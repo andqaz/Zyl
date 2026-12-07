@@ -14,6 +14,16 @@ constexpr wchar_t version[] = L"1.0.1";
 // Адрес одинаков для всех локализаций и для активации ссылки с клавиатуры.
 constexpr wchar_t github[] = L"https://github.com/andqaz/Zyl";
 
+// Открывает описание на языке интерфейса, даже когда язык Windows отличается.
+const wchar_t *ProjectPage(const Options &options)
+{
+    if (options.language == "kk")
+        return L"https://andqaz.github.io/Zyl/kk.html";
+    if (options.language == "en")
+        return L"https://andqaz.github.io/Zyl/en.html";
+    return L"https://andqaz.github.io/Zyl/";
+}
+
 void LayoutAbout(HWND dialog)
 {
     // Размер заголовка пересчитывается для монитора, на котором сейчас открыт диалог.
@@ -60,12 +70,15 @@ INT_PTR CALLBACK AboutProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         SetDlgItemTextW(w, ID_ABOUT_LICENSE, options->text(L"AboutLicense").c_str());
         ApplyTheme(w, *options);
         // Адрес помещаем и в разметку SysLink: так он доступен средствам автоматизации интерфейса.
-        SetDlgItemTextW(w, ID_ABOUT_GITHUB, (std::wstring(L"<a href=\"") + github + L"\">GitHub</a>").c_str());
-        // Нулевой индекс адресует единственную ссылку в диалоге.
+        const auto links = std::wstring(L"<a href=\"") + ProjectPage(*options) + L"\">" +
+                           options->text(L"ProjectWebsite") + L"</a>  ·  <a href=\"" + github + L"\">GitHub</a>";
+        SetDlgItemTextW(w, ID_ABOUT_GITHUB, links.c_str());
+        // Оба пункта SysLink используют палитру родительского диалога.
         LITEM link{};
         link.mask = LIF_ITEMINDEX | LIF_STATE;
         link.state = link.stateMask = LIS_DEFAULTCOLORS;
-        SendDlgItemMessageW(w, ID_ABOUT_GITHUB, LM_SETITEM, 0, (LPARAM)&link);
+        for (link.iLink = 0; link.iLink < 2; ++link.iLink)
+            SendDlgItemMessageW(w, ID_ABOUT_GITHUB, LM_SETITEM, 0, (LPARAM)&link);
         LayoutAbout(w);
         SetFocus(GetDlgItem(w, IDOK));
         return FALSE;
@@ -103,8 +116,10 @@ INT_PTR CALLBACK AboutProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         auto &header = *(NMHDR *)lp;
         if (header.idFrom == ID_ABOUT_GITHUB && (header.code == NM_CLICK || header.code == NM_RETURN))
         {
-            if ((INT_PTR)ShellExecuteW(w, L"open", github, nullptr, nullptr, SW_SHOWNORMAL) <= 32)
-                MessageBoxW(w, github, options->text(L"Error").c_str(), MB_ICONERROR);
+            // Порядок ссылок соответствует разметке, адреса принадлежат приложению.
+            const auto url = ((NMLINK *)lp)->item.iLink == 0 ? ProjectPage(*options) : github;
+            if ((INT_PTR)ShellExecuteW(w, L"open", url, nullptr, nullptr, SW_SHOWNORMAL) <= 32)
+                MessageBoxW(w, url, options->text(L"Error").c_str(), MB_ICONERROR);
             return TRUE;
         }
     }
