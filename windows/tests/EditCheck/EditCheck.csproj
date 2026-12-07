@@ -1,0 +1,9 @@
+<!-- Проверка службы редактирования на поставляемом ядре и настоящих архивах. -->
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+ <ItemGroup>
+  <Compile Include="../../Zyl.Desktop/Services/Engine.cs;../../Zyl.Desktop/Services/ProcessJob.cs;../../Zyl.Desktop/Services/EditSession.cs;../../Zyl.Desktop/Services/Text.cs"/>
+  <Content Include="../../../build/zyl*.exe;../../Zyl.Desktop/Languages/*.json" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+  <Content Update="../../Zyl.Desktop/Languages/*.json" Link="Languages/%(Filename)%(Extension)"/>
+ </ItemGroup>
+</Project>

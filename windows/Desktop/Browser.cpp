@@ -1,0 +1,888 @@
+// Навигация по виртуальным папкам архива. Системный ListView запрашивает строки по мере отображения.
+#include "ArchiveDrop.h"
+#include "ArchiveExport.h"
+#include "ArchiveTools.h"
+#include "Desktop.h"
+#include "ExtractSelection.h"
+#include "Ids.h"
+#include "PopupTheme.h"
+#include <commctrl.h>
+#include <dwmapi.h>
+#include <future>
+#include <map>
+#include <set>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <shlwapi.h>
+#include <winrt/base.h>
+struct Browser
+{
+    Options o;
+    Session session;
+    std::map<std::wstring, Session> edits;
+    std::vector<Entry> entries, visible;
+    std::wstring folder;
+    fs::path initial;
+    int sortColumn = 0;
+    bool descending = false;
+    std::shared_ptr<Operation> change;
+    std::future<int> changed;
+    std::thread progressThread;
+    std::wstring targetFolder;
+    winrt::com_ptr<IDataObjectAsyncCapability> exporting;
+    Handle exportLock;
+    bool closing = false;
+    bool busy = false;
+};
+
+static void Layout(HWND w)
+{
+    if (GetPropW(w, L"ZylArchive"))
+    {
+        LayoutArchive(w);
+        return;
+    }
+    if (GetPropW(w, L"ZylToolOptions"))
+        Welcome(w, true, *static_cast<Options *>(GetPropW(w, L"ZylToolOptions")));
+}
+
+static Session *SelectedEdit(HWND w, Browser &b)
+{
+    int i = ListView_GetNextItem(GetDlgItem(w, ID_LIST), -1, LVNI_SELECTED);
+    if (i < 0 || size_t(i) >= b.visible.size() || b.visible[i].folder)
+        return nullptr;
+    auto it = b.edits.find(b.visible[i].name);
+    return it == b.edits.end() ? nullptr : &it->second;
+}
+
+static void CloseEdits(HWND w, Browser &b)
+{
+    for (auto &[key, edit] : b.edits)
+    {
+        auto path = edit.file;
+        Release(edit);
+        if (!path.empty() && fs::exists(path))
+        {
+            auto message = b.o.text(L"Changes");
+            message.replace(message.find(L"{0}"), 3, path.wstring());
+            MessageBoxW(w, message.c_str(), L"Zyl", MB_OK);
+        }
+    }
+    b.edits.clear();
+}
+
+static void UpdateSelectionCount(HWND window, const Options &options)
+{
+    auto count = ListView_GetSelectedCount(GetDlgItem(window, ID_LIST));
+    auto text = options.text(L"SelectionCount") + L": " + std::to_wstring(count);
+    SendDlgItemMessageW(window, ID_STATUS, SB_SETTEXTW, 1, (LPARAM)text.c_str());
+}
+
+static void Render(HWND w, Browser &b, bool filterOnly = false)
+{
+    std::set<std::wstring> selected;
+    HWND rows = GetDlgItem(w, ID_LIST);
+    for (int i = -1; (i = ListView_GetNextItem(rows, i, LVNI_SELECTED)) != -1;)
+        if (size_t(i) < b.visible.size())
+            selected.insert(b.visible[i].name);
+    std::wstring query = WindowText(GetDlgItem(w, ID_SEARCH));
+    std::map<std::wstring, Entry> dirs;
+    std::vector<Entry> files;
+    for (auto &e : b.entries)
+    {
+        auto name = e.name;
+        std::replace(name.begin(), name.end(), L'\\', L'/');
+        if (!name.starts_with(b.folder))
+            continue;
+        auto leaf = name.substr(b.folder.size());
+        if (leaf.empty())
+            continue;
+        size_t start = 0;
+        for (;;)
+        {
+            auto slash = leaf.find(L'/', start);
+            bool folder = slash != leaf.npos || e.folder;
+            auto component = leaf.substr(start, slash - start);
+            if (!component.empty() && (query.empty() || StrStrIW(component.c_str(), query.c_str())))
+            {
+                auto relative = leaf.substr(0, slash);
+                if (folder)
+                    dirs.emplace(relative, Entry{relative, 0, true, false});
+                else
+                    files.push_back(e);
+            }
+            if (query.empty() || slash == leaf.npos)
+                break;
+            start = slash + 1;
+        }
+    }
+    b.visible.clear();
+    for (auto &item : dirs)
+        b.visible.push_back(item.second);
+    b.visible.insert(b.visible.end(), files.begin(), files.end());
+    std::stable_sort(b.visible.begin(), b.visible.end(), [&](const Entry &x, const Entry &y) {
+        if (x.folder != y.folder)
+            return x.folder;
+        int cmp = 0;
+        if (b.sortColumn == 2)
+            cmp = x.size < y.size ? -1 : x.size > y.size;
+        if (b.sortColumn == 1)
+            cmp = CompareStringOrdinal(FileAppearance(x).type.c_str(), -1, FileAppearance(y).type.c_str(), -1, TRUE) -
+                  CSTR_EQUAL;
+        if (!cmp)
+            cmp = StrCmpLogicalW(x.name.c_str(), y.name.c_str());
+        return b.descending ? cmp > 0 : cmp < 0;
+    });
+    HWND list = GetDlgItem(w, ID_LIST);
+    ListView_SetItemState(list, -1, 0, LVIS_SELECTED | LVIS_FOCUSED);
+    auto status = b.o.text(L"EntryCount");
+    auto token = status.find(L"{0}");
+    if (token != status.npos)
+        status.replace(token, 3, std::to_wstring(b.visible.size()));
+    if (b.visible.empty() && !query.empty())
+        status = b.o.text(L"NoMatches");
+    std::wstring archiveSize;
+    if (!b.session.archive.empty())
+    {
+        wchar_t bytes[64];
+        StrFormatByteSizeW(b.session.size, bytes, 64);
+        archiveSize = b.o.text(L"Archive") + L": " + bytes;
+    }
+    auto bar = GetDlgItem(w, ID_STATUS);
+    SendMessageW(bar, SB_SETTEXTW, 0, (LPARAM)status.c_str());
+    SendMessageW(bar, SB_SETTEXTW, 2, (LPARAM)archiveSize.c_str());
+    SetPropW(w, L"ZylArchive", (HANDLE)(INT_PTR)!b.session.archive.empty());
+    for (auto [id, key] : {std::pair{ID_OPEN, b.session.archive.empty() ? L"Open" : L"ToolOpen"},
+                           {ID_PACK, b.session.archive.empty() ? L"Create" : L"ToolCreate"},
+                           {ID_FILE, L"ToolView"},
+                           {ID_SAVE, L"ToolSave"},
+                           {ID_EXTRACT, L"ToolExtract"},
+                           {ID_TEST, L"ToolTest"}})
+        SetDlgItemTextW(w, id, b.o.text(key).c_str());
+    auto header = ListView_GetHeader(list);
+    for (int i = 0; i < 3; ++i)
+    {
+        HDITEMW col{};
+        col.mask = HDI_FORMAT;
+        Header_GetItem(header, i, &col);
+        col.fmt &= ~(HDF_SORTUP | HDF_SORTDOWN);
+        if (i == b.sortColumn)
+            col.fmt |= b.descending ? HDF_SORTDOWN : HDF_SORTUP;
+        Header_SetItem(header, i, &col);
+    }
+    ListView_SetItemCountEx(list, static_cast<int>(b.visible.size()), 0);
+    if (!selected.empty())
+        for (size_t i = 0; i < b.visible.size(); ++i)
+            if (selected.contains(b.visible[i].name))
+                ListView_SetItemState(list, (int)i, LVIS_SELECTED, LVIS_SELECTED);
+    UpdateSelectionCount(w, b.o);
+    InvalidateRect(list, nullptr, TRUE);
+    auto path =
+        b.session.archive.empty() ? b.o.text(L"Choose") : b.session.archive.filename().wstring() + L"  /  " + b.folder;
+    SetDlgItemTextW(w, ID_PATH, path.c_str());
+    SetWindowTextW(w,
+                   b.session.archive.empty() ? L"Zyl" : (b.session.archive.filename().wstring() + L" — Zyl").c_str());
+    if (!filterOnly)
+    {
+        Welcome(w, b.session.archive.empty(), b.o);
+        if (!b.session.archive.empty())
+            LayoutArchive(w);
+    }
+    EnableWindow(GetDlgItem(w, ID_UP), !b.folder.empty());
+    EnableWindow(GetDlgItem(w, ID_EXTRACT), !b.session.archive.empty());
+    EnableWindow(GetDlgItem(w, ID_ADD), !b.change);
+    EnableWindow(GetDlgItem(w, ID_DELETE), !b.change && ListView_GetSelectedCount(list) > 0);
+    EnableWindow(GetDlgItem(w, ID_SAVE), !b.change && SelectedEdit(w, b) != nullptr);
+    EnableWindow(GetDlgItem(w, ID_FILE), ListView_GetNextItem(list, -1, LVNI_SELECTED) >= 0);
+}
+
+static void Labels(HWND w, Browser &b)
+{
+    for (auto [id, key] : {std::pair{ID_OPEN, L"Open"},
+                           {ID_PACK, L"Create"},
+                           {ID_PREF, L"Settings"},
+                           {ID_ABOUT, L"About"},
+                           {ID_EXTRACT, L"Extract"},
+                           {ID_FILE, L"OpenFile"},
+                           {ID_SAVE, L"Save"}})
+        SetDlgItemTextW(w, id, b.o.text(key).c_str());
+    SetPropW(w, L"ZylToolOptions", (HANDLE)&b.o);
+    SetDlgItemTextW(w, ID_ADD, b.o.text(L"AddFiles").c_str());
+    SetDlgItemTextW(w, ID_DELETE, b.o.text(L"RemoveEntries").c_str());
+    SetDlgItemTextW(w, ID_PROPERTIES, b.o.text(L"Properties").c_str());
+    SetDlgItemTextW(w, ID_UP, L"↑");
+    SendDlgItemMessageW(w, ID_SEARCH, EM_SETCUEBANNER, 0, (LPARAM)b.o.text(L"Search").c_str());
+    auto list = GetDlgItem(w, ID_LIST);
+    for (int i = 0; i < 3; ++i)
+    {
+        auto s = b.o.text(i == 2 ? L"Size" : i == 1 ? L"EntryType" : L"Name");
+        LVCOLUMNW col{};
+        col.mask = LVCF_TEXT | LVCF_FMT | LVCF_SUBITEM;
+        col.iSubItem = i;
+        col.fmt = i == 2 ? LVCFMT_RIGHT : LVCFMT_LEFT;
+        col.pszText = s.data();
+        if (Header_GetItemCount(ListView_GetHeader(list)) <= i)
+            ListView_InsertColumn(list, i, &col);
+        else
+            ListView_SetColumn(list, i, &col);
+    }
+    ApplyTheme(w, b.o);
+    auto bg = IsDark(b.o) ? RGB(31, 34, 37) : GetSysColor(COLOR_WINDOW);
+    ListView_SetBkColor(list, bg);
+    ListView_SetTextBkColor(list, bg);
+    ListView_SetTextColor(list, IsDark(b.o) ? RGB(243, 245, 246) : GetSysColor(COLOR_WINDOWTEXT));
+}
+
+static bool PasswordIssue(const std::exception &e)
+{
+    auto s = Wide(e.what());
+    for (auto word :
+         {L"password", L"decod", L"encrypt", L"checksum", L"data error", L"парол", L"break signal", L"header"})
+        if (StrStrIW(s.c_str(), word))
+            return true;
+    return false;
+}
+
+static bool Ask(HWND w, Browser &b, std::wstring &password)
+{
+    Operation op;
+    op.options = b.o;
+    if (!RequestPassword(w, op))
+        return false;
+    password = std::move(op.password);
+    return true;
+}
+
+static void Load(HWND w, Browser &b, fs::path path, bool refresh = false)
+{
+    if (path.empty())
+        return;
+    Session next;
+    if (refresh)
+        next.password = b.session.password;
+    next.archive = fs::absolute(path);
+    next.size = fs::file_size(next.archive);
+    next.stamp = fs::last_write_time(next.archive);
+    for (;;)
+    {
+        try
+        {
+            auto task = std::async(std::launch::async, [&] {
+                winrt::init_apartment();
+                auto entries = Catalog(b.o, next.archive, next.password);
+                if (next.password.empty() && !_wcsicmp(next.archive.extension().c_str(), L".7z"))
+                {
+                    Operation probe;
+                    probe.options = b.o;
+                    probe.source = next.archive;
+                    InitJob(probe);
+                    auto encrypted = EncryptedMembers(probe);
+                    for (auto &entry : entries)
+                    {
+                        auto name = entry.name;
+                        std::replace(name.begin(), name.end(), L'\\', L'/');
+                        entry.encrypted = encrypted.contains(name);
+                    }
+                }
+                return entries;
+            });
+            while (task.wait_for(std::chrono::milliseconds(10)) != std::future_status::ready)
+            {
+                MSG msg;
+                while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
+                {
+                    TranslateMessage(&msg);
+                    DispatchMessageW(&msg);
+                }
+            }
+            auto entries = task.get();
+            if (!refresh)
+                CloseEdits(w, b);
+            b.session = std::move(next);
+            b.entries = std::move(entries);
+            break;
+        }
+        catch (const std::exception &e)
+        {
+            if (!PasswordIssue(e))
+                throw;
+            if (!Ask(w, b, next.password))
+                return;
+        }
+    }
+    if (!refresh)
+    {
+        b.folder.clear();
+        SetDlgItemTextW(w, ID_SEARCH, L"");
+    }
+    Render(w, b);
+}
+
+static void Activate(HWND w, Browser &b)
+{
+    int i = ListView_GetNextItem(GetDlgItem(w, ID_LIST), -1, LVNI_SELECTED);
+    if (i < 0 || size_t(i) >= b.visible.size())
+        return;
+    Entry e = b.visible[i];
+    if (e.folder)
+    {
+        b.folder += e.name + L"/";
+        SetDlgItemTextW(w, ID_SEARCH, L"");
+        Render(w, b);
+        return;
+    }
+    if (e.encrypted && b.session.password.empty() && !Ask(w, b, b.session.password))
+        return;
+    for (;;)
+    {
+        try
+        {
+            if (std::count_if(b.entries.begin(), b.entries.end(),
+                              [&](const Entry &other) { return other.name == e.name; }) != 1)
+                throw std::runtime_error(Utf8(b.o.text(L"Invalid")));
+            auto it = b.edits.find(e.name);
+            if (it == b.edits.end())
+            {
+                Session edit = b.session;
+                PrepareEntry(w, b.o, edit, e);
+                it = b.edits.emplace(e.name, std::move(edit)).first;
+            }
+            auto &file = it->second.file;
+            if ((INT_PTR)ShellExecuteW(w, L"open", file.c_str(), nullptr, file.parent_path().c_str(), SW_SHOWNORMAL) <=
+                32)
+            {
+                auto m = b.o.text(L"FailedLaunch");
+                m.replace(m.find(L"{0}"), 3, file.wstring());
+                throw std::runtime_error(Utf8(m));
+            }
+            break;
+        }
+        catch (const std::exception &ex)
+        {
+            if (!PasswordIssue(ex))
+                throw;
+            if (!Ask(w, b, b.session.password))
+                return;
+        }
+    }
+    Render(w, b);
+}
+
+static void BeginOperation(HWND w, Browser &b, const std::shared_ptr<Operation> &op)
+{
+    InitJob(*op);
+    std::packaged_task<int()> show([op] {
+        winrt::init_apartment(winrt::apartment_type::single_threaded);
+        INITCOMMONCONTROLSEX cc{sizeof(cc), ICC_PROGRESS_CLASS};
+        InitCommonControlsEx(&cc);
+        return ShowProgress(*op);
+    });
+    b.changed = show.get_future();
+    b.progressThread = std::thread(std::move(show));
+    b.change = op;
+    SetTimer(w, 2, 100, nullptr);
+    EnableWindow(GetDlgItem(w, ID_ADD), FALSE);
+    EnableWindow(GetDlgItem(w, ID_DELETE), FALSE);
+    EnableWindow(GetDlgItem(w, ID_SAVE), FALSE);
+}
+
+static void BeginChange(HWND w, Browser &b, Operation::Change kind, std::vector<std::wstring> items,
+                        std::wstring folder)
+{
+    if (b.change || items.empty() || b.session.archive.empty())
+        return;
+    auto op = std::make_shared<Operation>();
+    op->source = b.session.archive;
+    op->password = b.session.password;
+    op->options = b.o;
+    op->change = kind;
+    op->selected = std::move(items);
+    op->folder = std::move(folder);
+    BeginOperation(w, b, op);
+}
+
+static void Receive(HWND w, Browser &b, std::vector<std::wstring> paths)
+{
+    if (paths.empty() || b.busy || b.change)
+        return;
+    if (b.session.archive.empty())
+    {
+        if (paths.size() == 1)
+        {
+            b.initial = paths.front();
+            PostMessageW(w, WM_APP, 0, 0);
+        }
+        return;
+    }
+    BeginChange(w, b, Operation::Change::Add, std::move(paths), b.targetFolder.empty() ? b.folder : b.targetFolder);
+}
+
+static std::vector<std::wstring> SelectedNames(HWND w, const Browser &b)
+{
+    auto list = GetDlgItem(w, ID_LIST);
+    std::vector<std::wstring> names;
+    for (int i = -1; (i = ListView_GetNextItem(list, i, LVNI_SELECTED)) != -1;)
+    {
+        auto &e = b.visible.at(i);
+        names.push_back(e.folder ? b.folder + e.name : e.name);
+    }
+    return names;
+}
+
+static void RemoveSelected(HWND w, Browser &b)
+{
+    auto names = SelectedNames(w, b);
+    if (names.empty())
+        return;
+    auto question = b.o.text(L"ConfirmRemove") + L" (" + std::to_wstring(names.size()) + L")";
+    for (size_t i = 0; i < std::min<size_t>(names.size(), 5); ++i)
+        question += L"\n" + names[i];
+    if (!b.session.password.empty() ||
+        std::any_of(b.entries.begin(), b.entries.end(), [](const Entry &e) { return e.encrypted; }))
+        question += L"\n\n" + b.o.text(L"KeepEncryption");
+    if (MessageBoxW(w, question.c_str(), b.o.text(L"RemoveEntries").c_str(),
+                    MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION) == IDYES)
+        BeginChange(w, b, Operation::Change::Delete, std::move(names), {});
+}
+
+static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
+{
+    auto b = reinterpret_cast<Browser *>(GetWindowLongPtrW(w, DWLP_USER));
+    try
+    {
+        if (msg == WM_INITDIALOG)
+        {
+            b = reinterpret_cast<Browser *>(lp);
+            SetWindowLongPtrW(w, DWLP_USER, lp);
+            ListView_SetExtendedListViewStyle(GetDlgItem(w, ID_LIST), LVS_EX_DOUBLEBUFFER | LVS_EX_FULLROWSELECT);
+            SendMessageW(w, WM_SETICON, ICON_SMALL,
+                         (LPARAM)LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(103)));
+            InitArchiveStatus(GetDlgItem(w, ID_STATUS));
+            InitArchiveList(GetDlgItem(w, ID_LIST));
+            RegisterArchiveDrop(
+                w,
+                [w, b](POINTL pt, bool active) {
+                    auto list = GetDlgItem(w, ID_LIST);
+                    ListView_SetItemState(list, -1, 0, LVIS_DROPHILITED);
+                    b->targetFolder.clear();
+                    if (!active || b->busy || b->change)
+                        return false;
+                    LVHITTESTINFO hit{};
+                    hit.pt = {pt.x, pt.y};
+                    ScreenToClient(list, &hit.pt);
+                    int i = ListView_HitTest(list, &hit);
+                    if (i >= 0 && size_t(i) < b->visible.size() && b->visible[i].folder)
+                    {
+                        b->targetFolder = b->folder + b->visible[i].name + L"/";
+                        ListView_SetItemState(list, i, LVIS_DROPHILITED, LVIS_DROPHILITED);
+                    }
+                    return true;
+                },
+                [w, b](auto paths) { Receive(w, *b, std::move(paths)); });
+            auto font = CreateFontW(-MulDiv(23, GetDpiForWindow(w), 72), 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE,
+                                    DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Segoe UI Variable Display");
+            SendDlgItemMessageW(w, ID_WELCOME, WM_SETFONT, (WPARAM)font, 0);
+            SendDlgItemMessageW(
+                w, ID_BRAND, STM_SETICON,
+                (WPARAM)LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(103), IMAGE_ICON, 64, 64, LR_SHARED), 0);
+            Labels(w, *b);
+            Layout(w);
+            Render(w, *b);
+            PostMessageW(w, WM_APP, 0, 0);
+            return TRUE;
+        }
+        if (!b)
+            return FALSE;
+        if (msg == WM_GETMINMAXINFO)
+        {
+            auto m = (MINMAXINFO *)lp;
+            m->ptMinTrackSize = {MulDiv(650, GetDpiForWindow(w), 96), MulDiv(330, GetDpiForWindow(w), 96)};
+            return TRUE;
+        }
+        if (msg == WM_SIZE)
+        {
+            Layout(w);
+
+            return TRUE;
+        }
+        if (msg == WM_SETTINGCHANGE || msg == WM_DWMCOLORIZATIONCOLORCHANGED || msg == WM_THEMECHANGED)
+        {
+            if (msg != WM_THEMECHANGED)
+            {
+                Labels(w, *b);
+                Render(w, *b);
+            }
+            return FALSE;
+        }
+        if (msg == WM_CONTEXTMENU && (HWND)wp == GetDlgItem(w, ID_LIST) && !b->busy)
+        {
+            ShowArchiveMenu(w, {(short)LOWORD(lp), (short)HIWORD(lp)}, b->o);
+            return TRUE;
+        }
+        if (PaintArchivePopup(w, msg, lp))
+            return TRUE;
+        if (auto color = Palette(w, msg, wp, lp))
+            return color;
+        if (msg == WM_NOTIFY)
+        {
+            auto *hdr = (NMHDR *)lp;
+            if (hdr->idFrom != ID_LIST)
+                return FALSE;
+            if (hdr->code == LVN_BEGINDRAG && !b->busy && !b->change && !b->exporting)
+            {
+                auto list = hdr->hwndFrom;
+                std::vector<std::wstring> names;
+                bool encrypted = false;
+                for (int i = -1; (i = ListView_GetNextItem(list, i, LVNI_SELECTED)) != -1;)
+                {
+                    auto &e = b->visible.at(i);
+                    names.push_back(e.folder ? b->folder + e.name : e.name);
+                }
+                for (auto &e : b->entries)
+                    if (e.encrypted)
+                    {
+                        auto name = e.name;
+                        std::replace(name.begin(), name.end(), L'\\', L'/');
+                        for (auto &sel : names)
+                            if (name == sel || name.starts_with(sel + L"/"))
+                                encrypted = true;
+                    }
+                if (encrypted && b->session.password.empty() && !Ask(w, *b, b->session.password))
+                    return TRUE;
+                if (names.empty())
+                    return TRUE;
+                // Проводник может хранить COM-объект после копирования. Блокировка нужна лишь до конца передачи.
+                Handle exportLock(CreateFileW(b->session.archive.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
+                                              OPEN_EXISTING, 0, nullptr));
+                winrt::check_bool(exportLock.value != INVALID_HANDLE_VALUE);
+                winrt::com_ptr<IDataObject> data;
+                winrt::check_hresult(CreateArchiveExport(b->o, b->session, b->entries, b->folder, names, data.put()));
+                DWORD effect = 0;
+                auto hr = SHDoDragDrop(w, data.get(), nullptr, DROPEFFECT_COPY, &effect);
+                winrt::check_hresult(hr);
+                auto async = data.as<IDataObjectAsyncCapability>();
+                BOOL active = FALSE;
+                async->InOperation(&active);
+                if (active)
+                {
+                    b->exportLock.value = std::exchange(exportLock.value, nullptr);
+                    b->exporting = async;
+                    SetTimer(w, 3, 150, nullptr);
+                }
+                return TRUE;
+            }
+            if (hdr->code == LVN_COLUMNCLICK)
+            {
+                int col = ((NMLISTVIEW *)lp)->iSubItem;
+                b->descending = (col == b->sortColumn) && !b->descending;
+                b->sortColumn = col;
+                Render(w, *b);
+                return TRUE;
+            }
+            if (hdr->code == NM_CUSTOMDRAW)
+            {
+                auto &d = *(NMLVCUSTOMDRAW *)lp;
+                if (d.nmcd.dwDrawStage == CDDS_PREPAINT)
+                {
+                    SetWindowLongPtrW(w, DWLP_MSGRESULT, CDRF_NOTIFYITEMDRAW);
+                    return TRUE;
+                }
+                if (d.nmcd.dwDrawStage == CDDS_ITEMPREPAINT && d.nmcd.dwItemSpec < b->visible.size() &&
+                    DrawArchiveSelection(w, d, b->visible[d.nmcd.dwItemSpec], b->o, b->folder.size()))
+                {
+                    SetWindowLongPtrW(w, DWLP_MSGRESULT, CDRF_SKIPDEFAULT);
+                    return TRUE;
+                }
+            }
+            if (hdr->code == LVN_GETDISPINFOW)
+            {
+                auto &item = ((NMLVDISPINFOW *)lp)->item;
+                if (item.iItem < 0 || size_t(item.iItem) >= b->visible.size())
+                    return FALSE;
+                auto &entry = b->visible[item.iItem];
+                if (item.mask & LVIF_IMAGE)
+                    item.iImage = FileAppearance(entry).icon;
+                if (item.mask & LVIF_TEXT)
+                {
+                    wchar_t size[64]{};
+                    StrFormatByteSizeW(entry.size, size, 64);
+                    auto name = entry.folder ? entry.name : entry.name.substr(b->folder.size());
+                    lstrcpynW(item.pszText,
+                              item.iSubItem == 2 ? (entry.folder ? L"" : size)
+                              : item.iSubItem == 1
+                                  ? (entry.folder ? b->o.text(L"Folder") : FileAppearance(entry).type).c_str()
+                                  : name.c_str(),
+                              item.cchTextMax);
+                }
+                return TRUE;
+            }
+            if (hdr->code == LVN_ITEMCHANGED || hdr->code == LVN_ODSTATECHANGED)
+            {
+                UpdateSelectionCount(w, b->o);
+                EnableWindow(GetDlgItem(w, ID_DELETE), !b->change && ListView_GetSelectedCount(hdr->hwndFrom) > 0);
+                EnableWindow(GetDlgItem(w, ID_SAVE), !b->change && SelectedEdit(w, *b) != nullptr);
+                EnableWindow(GetDlgItem(w, ID_FILE), ListView_GetNextItem(hdr->hwndFrom, -1, LVNI_SELECTED) >= 0);
+            }
+            if (hdr->code == NM_DBLCLK || hdr->code == NM_RETURN)
+                PostMessageW(w, WM_COMMAND, ID_FILE, 0);
+            return FALSE;
+        }
+        if (msg == WM_DROPFILES)
+        {
+            HDROP drop = (HDROP)wp;
+            auto paths = ReadDrop(drop);
+            DragFinish(drop);
+            Receive(w, *b, std::move(paths));
+            return TRUE;
+        }
+        if (msg == WM_TIMER && wp == 3 && b->exporting)
+        {
+            BOOL active = FALSE;
+            b->exporting->InOperation(&active);
+            if (!active)
+            {
+                b->exportLock.reset();
+                b->exporting = nullptr;
+                KillTimer(w, 3);
+                if (b->closing)
+                    PostMessageW(w, WM_CLOSE, 0, 0);
+            }
+            return TRUE;
+        }
+        if (msg == WM_TIMER && wp == 2 && b->change && !b->busy &&
+            b->changed.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
+        {
+            KillTimer(w, 2);
+            auto op = std::move(b->change);
+            b->progressThread.join();
+            int result = b->changed.get();
+            b->busy = true;
+            if (!result && !b->closing && op->source == b->session.archive)
+            {
+                b->session.password = op->password;
+                if (op->extractSelection)
+                    Render(w, *b);
+                else
+                    Load(w, *b, op->source, true);
+            }
+            else
+                Render(w, *b);
+            b->busy = false;
+            if (b->closing)
+                PostMessageW(w, WM_CLOSE, 0, 0);
+            return TRUE;
+        }
+        if (b->busy)
+            return msg == WM_CLOSE || msg == WM_COMMAND;
+        if (msg == WM_CLOSE || (msg == WM_COMMAND && LOWORD(wp) == IDCANCEL))
+        {
+            if (b->exporting)
+            {
+                b->closing = true;
+                return TRUE;
+            }
+            if (b->change)
+            {
+                b->closing = true;
+                SetEvent(b->change->cancel.value);
+                TerminateJobObject(b->change->job.value, ERROR_CANCELLED);
+                if (HWND dialog = b->change->dialog)
+                {
+                    auto popup = GetLastActivePopup(dialog);
+                    if (popup != dialog)
+                        PostMessageW(popup, WM_CLOSE, 0, 0);
+                    PostMessageW(dialog, WM_CLOSE, 0, 0);
+                }
+                return TRUE;
+            }
+            CloseEdits(w, *b);
+            DestroyWindow(w);
+            return TRUE;
+        }
+        if (msg == WM_DESTROY)
+        {
+            RevokeDragDrop(w);
+            DeleteObject(RemovePropW(w, L"ZylToolFont"));
+            DeleteObject((HFONT)SendDlgItemMessageW(w, ID_WELCOME, WM_GETFONT, 0, 0));
+            PostQuitMessage(0);
+            return TRUE;
+        }
+        if (msg != WM_COMMAND && msg != WM_APP)
+            return FALSE;
+        b->busy = true;
+        if (msg == WM_APP)
+            Load(w, *b, b->initial);
+        else
+            switch (LOWORD(wp))
+            {
+            case ID_OPEN:
+                Load(w, *b, Pick(w, false, true));
+                break;
+            case ID_PACK:
+                CreateArchive(w, b->o);
+                break;
+            case ID_MORE:
+                ShowMoreTools(w);
+                break;
+            case ID_ABOUT:
+                ShowAbout(w, b->o);
+                break;
+            case ID_PREF:
+                Settings(w, b->o);
+                Labels(w, *b);
+                Render(w, *b);
+                break;
+            case ID_PROPERTIES: {
+                SHELLEXECUTEINFOW info{sizeof(info)};
+                info.fMask = SEE_MASK_INVOKEIDLIST;
+                info.hwnd = w;
+                info.lpVerb = L"properties";
+                info.lpFile = b->session.archive.c_str();
+                info.nShow = SW_SHOWNORMAL;
+                winrt::check_bool(ShellExecuteExW(&info));
+                break;
+            }
+            case ID_ADD:
+                if (!b->change)
+                    BeginChange(w, *b, Operation::Change::Add, PickInputs(w), b->folder);
+                break;
+            case ID_EXTRACT_SELECTED: {
+                auto names = SelectedNames(w, *b);
+                if (b->change || names.empty())
+                    break;
+                auto destination = Pick(w, true, false);
+                if (!destination.empty())
+                    BeginOperation(w, *b, PlanSelection(b->o, b->session, b->entries, b->folder, names, destination));
+                break;
+            }
+            case ID_DELETE:
+                if (!b->change)
+                    RemoveSelected(w, *b);
+                break;
+            case ID_TEST:
+                StartProgress(w, b->o, L"test", b->session.archive, {}, b->session.password);
+                break;
+            case ID_EXTRACT:
+                StartProgress(w, b->o, L"extract", b->session.archive);
+                break;
+            case ID_FILE:
+                Activate(w, *b);
+                break;
+            case ID_SAVE:
+                if (auto edit = SelectedEdit(w, *b);
+                    edit && MessageBoxW(w, b->o.text(L"Confirm").c_str(), L"Zyl", MB_YESNO | MB_ICONQUESTION) == IDYES)
+                    SaveEntry(w, b->o, *edit);
+                break;
+            case ID_UP:
+                if (!b->folder.empty())
+                {
+                    auto p = b->folder.substr(0, b->folder.size() - 1);
+                    b->folder = p.substr(0, p.find_last_of(L'/') + 1);
+                    SetDlgItemTextW(w, ID_SEARCH, L"");
+                    Render(w, *b);
+                }
+                break;
+            case ID_SEARCH:
+                if (HIWORD(wp) == EN_CHANGE)
+                    Render(w, *b, true);
+                break;
+            }
+        b->busy = false;
+        return TRUE;
+    }
+    catch (const winrt::hresult_error &e)
+    {
+        if (b)
+            b->busy = false;
+        MessageBoxW(w, e.message().c_str(), L"Zyl", MB_ICONERROR);
+        return TRUE;
+    }
+    catch (const std::exception &ex)
+    {
+        if (b)
+            b->busy = false;
+        MessageBoxW(w, Wide(ex.what()).c_str(), L"Zyl", MB_ICONERROR);
+        return TRUE;
+    }
+}
+
+int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR, int show)
+{
+    try
+    {
+        winrt::init_apartment(winrt::apartment_type::single_threaded);
+        INITCOMMONCONTROLSEX cc{sizeof(cc),
+                                ICC_LINK_CLASS | ICC_LISTVIEW_CLASSES | ICC_BAR_CLASSES | ICC_STANDARD_CLASSES};
+        InitCommonControlsEx(&cc);
+        winrt::check_hresult(OleInitialize(nullptr));
+        struct OleScope
+        {
+            ~OleScope()
+            {
+                OleUninitialize();
+            }
+        } oleScope;
+        Browser b;
+        b.o = LoadOptions();
+        int count;
+        auto raw = CommandLineToArgvW(GetCommandLineW(), &count);
+        std::vector<std::wstring> args(raw, raw + count);
+        LocalFree(raw);
+        if (count == 2 && args[1] == L"--register")
+        {
+            Register(b.o);
+            return 0;
+        }
+        if (count == 2 && args[1] == L"--settings")
+        {
+            Settings(nullptr, b.o);
+            return 0;
+        }
+        if (count == 3 && args[1] == L"browse")
+            b.initial = args[2];
+        else if (count >= 2)
+        {
+            StartProgress(nullptr, b.o, count == 3 && args[1] == L"create" ? L"create" : L"extract", args.back());
+            return 0;
+        }
+        HWND w = CreateDialogParamW(h, MAKEINTRESOURCEW(ID_MAIN), nullptr, Proc, (LPARAM)&b);
+        winrt::check_bool(w != nullptr);
+        ShowWindow(w, show);
+        UpdateWindow(w);
+        MSG msg;
+        while (GetMessageW(&msg, nullptr, 0, 0) > 0)
+            if (msg.message == WM_KEYDOWN && msg.wParam == VK_ESCAPE && GetFocus() == GetDlgItem(w, ID_SEARCH))
+            {
+                SetDlgItemTextW(w, ID_SEARCH, L"");
+                SetFocus(GetDlgItem(w, ID_LIST));
+            }
+            else if (msg.message == WM_KEYDOWN && msg.wParam == VK_DELETE && GetFocus() == GetDlgItem(w, ID_LIST))
+            {
+                PostMessageW(w, WM_COMMAND, ID_DELETE, 0);
+            }
+            else if (msg.message == WM_KEYDOWN && msg.wParam == 'O' && GetKeyState(VK_CONTROL) < 0)
+            {
+                PostMessageW(w, WM_COMMAND, ID_OPEN, 0);
+            }
+            else if (msg.message == WM_SYSKEYDOWN && msg.wParam == VK_RETURN && !b.session.archive.empty())
+            {
+                PostMessageW(w, WM_COMMAND, ID_PROPERTIES, 0);
+            }
+            else if (!IsDialogMessageW(w, &msg))
+            {
+                TranslateMessage(&msg);
+                DispatchMessageW(&msg);
+            }
+        return 0;
+    }
+    catch (const winrt::hresult_error &e)
+    {
+        MessageBoxW(nullptr, e.message().c_str(), L"Zyl", MB_ICONERROR);
+        return 1;
+    }
+    catch (const std::exception &ex)
+    {
+        MessageBoxW(nullptr, Wide(ex.what()).c_str(), L"Zyl", MB_ICONERROR);
+        return 1;
+    }
+}

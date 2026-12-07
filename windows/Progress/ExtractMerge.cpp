@@ -1,0 +1,213 @@
+// Объединяет распакованное дерево с существующим каталогом. Журнал переименований позволяет
+// вернуть прежние файлы при отмене и не требует второй копии распакованных данных.
+#include "ExtractMerge.h"
+#include "resource.h"
+#include <memory>
+#include <system_error>
+
+namespace
+{
+DWORD Attributes(const fs::path &p)
+{
+    DWORD a = GetFileAttributesW(p.c_str());
+    if (a == INVALID_FILE_ATTRIBUTES && GetLastError() != ERROR_FILE_NOT_FOUND &&
+        GetLastError() != ERROR_PATH_NOT_FOUND)
+        throw std::system_error(GetLastError(), std::system_category());
+    return a;
+}
+
+bool Directory(DWORD a)
+{
+    return (a & FILE_ATTRIBUTE_DIRECTORY) && !(a & FILE_ATTRIBUTE_REPARSE_POINT);
+}
+
+struct Rename
+{
+    fs::path from, to;
+};
+class Merge
+{
+    // Окно прогресса показывает запрос о конфликте на своём UI-потоке.
+    HWND owner;
+    // Операция владеет событием отмены и принимает результат публикации.
+    Operation &op;
+    // Начинаем с пользовательской настройки. Флажок в диалоге меняет решение для последующих конфликтов.
+    ConflictAction policy;
+    // Журнал хранит успешные перемещения в порядке выполнения. Откат читает его с конца.
+    std::vector<Rename> changes;
+    // Старые версии остаются на том же томе до успешного завершения слияния.
+    std::vector<fs::path> backups;
+    // Пока выполняется операция, уже проверенные каталоги нельзя заменить ссылкой.
+    std::vector<std::unique_ptr<Handle>> directories;
+
+    void CheckCancel()
+    {
+        if (WaitForSingleObject(op.cancel.value, 0) == WAIT_OBJECT_0)
+            throw std::runtime_error("Cancelled");
+    }
+
+    void Move(const fs::path &from, const fs::path &to)
+    {
+        CheckCancel();
+        changes.push_back({from, to});
+        if (!MoveFileExW(from.c_str(), to.c_str(), 0))
+        {
+            // Сохраняем код Win32 до изменения журнала.
+            auto error = GetLastError();
+            changes.pop_back();
+            throw std::system_error(error, std::system_category());
+        }
+    }
+
+    void LockDirectory(const fs::path &dir)
+    {
+        // Отсутствие FILE_SHARE_DELETE удерживает имя каталога до конца операции.
+        auto lock = std::make_unique<Handle>(
+            CreateFileW(dir.c_str(), FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING,
+                        FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
+        BY_HANDLE_FILE_INFORMATION info{};
+        if (lock->value == INVALID_HANDLE_VALUE || !GetFileInformationByHandle(lock->value, &info))
+            throw std::system_error(GetLastError(), std::system_category());
+        if (!Directory(info.dwFileAttributes))
+            throw std::runtime_error(Utf8(dir.wstring()));
+        directories.push_back(std::move(lock));
+    }
+
+    ConflictAction Decide(const fs::path &dest, bool replace)
+    {
+        if (policy != ConflictAction::Ask)
+            return policy == ConflictAction::Replace && !replace ? ConflictAction::KeepBoth : policy;
+        // SendMessage синхронен: адрес запроса действителен, пока UI выбирает ответ.
+        ConflictPrompt prompt{dest, replace};
+        SendMessageW(owner, WM_ZYL_CONFLICT, 0, (LPARAM)&prompt);
+        if (prompt.choice == ConflictAction::Ask)
+        {
+            SetEvent(op.cancel.value);
+            CheckCancel();
+        }
+        if (prompt.applyAll)
+            policy = prompt.choice;
+        return prompt.choice;
+    }
+
+    fs::path BackupName(const fs::path &dest)
+    {
+        GUID id{};
+        if (FAILED(CoCreateGuid(&id)))
+            throw std::runtime_error("GUID");
+        wchar_t guid[40];
+        StringFromGUID2(id, guid, 40);
+        return dest.parent_path() / (std::wstring(L".zyl-backup-") + guid);
+    }
+
+  public:
+    Merge(HWND w, Operation &o) : owner(w), op(o), policy(o.options.conflict)
+    {
+    }
+
+    void Children(const fs::path &src, const fs::path &dest)
+    {
+        LockDirectory(dest);
+        // Сначала фиксируем имена: перенос детей меняет каталог, по которому идёт обход.
+        std::vector<fs::path> names;
+        for (const auto &item : fs::directory_iterator(src))
+            names.push_back(item.path().filename());
+        std::sort(names.begin(), names.end());
+        for (const auto &name : names)
+            Entry(src / name, dest / name);
+    }
+
+    fs::path Entry(const fs::path &src, const fs::path &dest)
+    {
+        CheckCancel();
+        DWORD have = Attributes(dest);
+        if (have == INVALID_FILE_ATTRIBUTES)
+        {
+            Move(src, dest);
+            return dest;
+        }
+        DWORD incoming = Attributes(src);
+        if (Directory(incoming) && Directory(have))
+        {
+            Children(src, dest);
+            return dest;
+        }
+        // Заменять можно только обычный файл. Сам открытый архив тоже должен пережить распаковку.
+        const bool replace = !(have & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) &&
+                             !(incoming & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) &&
+                             !fs::equivalent(dest, op.source);
+        auto action = Decide(dest, replace);
+        if (action == ConflictAction::Skip)
+            return dest;
+        if (action == ConflictAction::Replace)
+        {
+            auto backup = BackupName(dest);
+            backups.push_back(backup);
+            Move(dest, backup);
+            Move(src, dest);
+            return dest;
+        }
+        const auto extension = Directory(incoming) ? fs::path() : dest.extension();
+        const auto stem = Directory(incoming) ? dest.filename() : dest.stem();
+        for (unsigned n = 2;; ++n)
+        {
+            CheckCancel();
+            auto name = stem.wstring() + L" (" + std::to_wstring(n) + L")" + extension.wstring();
+            // Имя должно быть свободно и в назначении, и среди ещё не опубликованных соседей.
+            auto target = dest.parent_path() / name;
+            if (Attributes(target) != INVALID_FILE_ATTRIBUTES ||
+                Attributes(src.parent_path() / name) != INVALID_FILE_ATTRIBUTES)
+                continue;
+            Move(src, target);
+            return target;
+        }
+    }
+
+    void Rollback()
+    {
+        for (auto it = changes.rbegin(); it != changes.rend(); ++it)
+            if (!MoveFileExW(it->to.c_str(), it->from.c_str(), 0))
+            {
+                if (op.error.empty())
+                    op.error = op.options.text(L"RestoreFailed");
+                op.error += L"\\n" + it->to.wstring();
+            }
+        if (!op.error.empty())
+            throw std::runtime_error(Utf8(op.error));
+    }
+
+    void Finish()
+    {
+        for (const auto &backup : backups)
+        {
+            DWORD attributes = Attributes(backup);
+            if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_READONLY))
+                SetFileAttributesW(backup.c_str(), attributes & ~FILE_ATTRIBUTE_READONLY);
+            if (!DeleteFileW(backup.c_str()))
+                throw std::runtime_error(Utf8(op.options.text(L"BackupCleanup") + L"\\n" + backup.wstring()));
+        }
+    }
+};
+} // namespace
+
+void PublishExtracted(HWND owner, Operation &op, const fs::path &source, const fs::path &destination, bool contents)
+{
+    Merge merge(owner, op);
+    fs::path result = destination;
+    try
+    {
+        if (contents)
+            merge.Children(source, destination);
+        else
+            result = merge.Entry(source, destination);
+        if (WaitForSingleObject(op.cancel.value, 0) == WAIT_OBJECT_0)
+            throw std::runtime_error("Cancelled");
+    }
+    catch (...)
+    {
+        merge.Rollback();
+        throw;
+    }
+    merge.Finish();
+    op.published = std::move(result);
+}

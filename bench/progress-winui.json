@@ -1,0 +1,37 @@
+[
+  {
+    "ms": 334.1,
+    "workingSet": 141107200,
+    "privateBytes": 101707776
+  },
+  {
+    "ms": 356.1,
+    "workingSet": 140976128,
+    "privateBytes": 100556800
+  },
+  {
+    "ms": 314.9,
+    "workingSet": 140689408,
+    "privateBytes": 100409344
+  },
+  {
+    "ms": 331.2,
+    "workingSet": 141033472,
+    "privateBytes": 100999168
+  },
+  {
+    "ms": 339.6,
+    "workingSet": 140918784,
+    "privateBytes": 101441536
+  },
+  {
+    "ms": 313.6,
+    "workingSet": 140951552,
+    "privateBytes": 100696064
+  },
+  {
+    "ms": 327.4,
+    "workingSet": 140894208,
+    "privateBytes": 101015552
+  }
+]

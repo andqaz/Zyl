@@ -1,0 +1,33 @@
+# Собирает просмотрщик и формирует отдельный каталог поставки без управляемой среды.
+param([string]$Go="go",[string]$SevenZip="$env:ProgramFiles/7-Zip")
+$ErrorActionPreference="Stop"
+$repo=(Resolve-Path "$PSScriptRoot/../..").Path
+$output=New-Item -Type Directory -Force "$repo/build/Zyl.Native"
+$objects=New-Item -Type Directory -Force "$repo/build/desktop-win32"
+Push-Location $repo
+try {
+ if(!(Test-Path build/zyl-7zr.exe)){python native/lzma2/build.py;if($LASTEXITCODE){throw "LZMA2 build"}}
+ if(!(Test-Path build/zyl-deflate.dll) -or (Get-Item native/deflate/segment.patch).LastWriteTimeUtc -gt (Get-Item build/zyl-deflate.dll).LastWriteTimeUtc){python native/deflate/build.py;if($LASTEXITCODE){throw "Deflate build"}}
+ & $Go build -trimpath -ldflags "-s -w" -o "$output/zyl.exe" ./cmd/zyl
+ if($LASTEXITCODE){throw "Go build"}
+ & "$repo/windows/Progress/build.ps1" -Destination $output.FullName
+ $sources=@((Get-ChildItem "$PSScriptRoot/*.cpp").FullName)+@("$repo/windows/Progress/Options.cpp","$repo/windows/Progress/Password.cpp","$repo/windows/Progress/Window.cpp","$repo/windows/Progress/Operation.cpp","$repo/windows/Progress/ExtractMerge.cpp","$repo/windows/Progress/ConflictDialog.cpp","$repo/windows/Progress/Worker.cpp","$repo/windows/Progress/Update.cpp","$repo/windows/Progress/UpdateInputs.cpp")
+ Push-Location $PSScriptRoot
+ try {rc.exe /nologo "/fo$objects/desktop.res" Desktop.rc;if($LASTEXITCODE){throw "Resources"}}finally{Pop-Location}
+ Push-Location $objects
+ try {cl.exe /nologo /utf-8 /std:c++20 /EHsc /O2 /MT /DUNICODE /D_UNICODE /DNOMINMAX $sources desktop.res /link /SUBSYSTEM:WINDOWS "/OUT:$output/Zyl.Desktop.exe" /MANIFEST:EMBED "/MANIFESTINPUT:$repo/windows/Zyl.Desktop/app.manifest" "/MANIFESTDEPENDENCY:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'" user32.lib gdi32.lib shell32.lib shlwapi.lib dwmapi.lib comctl32.lib ole32.lib uuid.lib windowsapp.lib advapi32.lib uxtheme.lib
+ if($LASTEXITCODE){throw "Win32 desktop build"}
+ cl.exe /nologo /utf-8 /std:c++17 /EHsc /O2 /MT /LD "$repo/windows/Shell/ExplorerCommand.cpp" /link "/OUT:$objects/Zyl.Shell.dll" "/DEF:$repo/windows/Shell/ExplorerCommand.def" shell32.lib ole32.lib shlwapi.lib advapi32.lib runtimeobject.lib
+ if($LASTEXITCODE){throw "Shell extension build"}
+ Copy-Item "$objects/Zyl.Shell.dll" $output -Force
+ }finally{Pop-Location}
+ Copy-Item LICENSE "$output/LICENSE.txt" -Force
+ Copy-Item build/zyl-7zr.exe,build/zyl-deflate.dll,build/libdeflate-COPYING.txt,build/7zip-*.txt $output -Force
+ Copy-Item "$SevenZip/7z.exe","$SevenZip/7z.dll" $output -Force
+ Copy-Item "$SevenZip/License.txt" "$output/7zip-codecs-License.txt" -Force
+ foreach($dir in 'Assets','Languages'){Copy-Item "windows/Zyl.Desktop/$dir" $output.FullName -Recurse -Force}
+ $identity=New-Item -ItemType Directory -Force "$output/Identity/Assets"
+ Copy-Item "$output/Assets/Zyl.png" $identity -Force
+ Copy-Item windows/Shell/AppxManifest.xml "$output/Identity" -Force
+ $output.FullName
+}finally{Pop-Location}

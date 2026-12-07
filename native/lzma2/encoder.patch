@@ -1,0 +1,308 @@
+diff --git a/C/LzFind.c b/C/LzFind.c
+index 330bc17..7265eb3 100644
+--- a/C/LzFind.c
++++ b/C/LzFind.c
+@@ -7,6 +7,7 @@
+ // #include <stdio.h>
+ 
+ #include "CpuArch.h"
++#include "ZylMatchLen.h"
+ #include "LzFind.h"
+ #include "LzHash.h"
+ 
+@@ -1624,6 +1625,24 @@ static void Hc4_MatchFinder_Skip(void *_p, UInt32 num)
+     UInt32 h2, h3;
+     HASH4_CALC
+     curMatch = (hash + kFix4HashSize)[hv];
++    /* All four-byte keys in a uniform run are equal. Install the same
++       predecessor chain but publish only the final value in each hash table. */
++    if (num2 >= 16 && cur[0] == cur[1] && cur[1] == cur[2] && cur[2] == cur[3])
++    {
++      const UInt32 extra = (UInt32)ZylMatchLen(cur + 4, cur + 3, num2 - 4);
++      if (extra)
++      {
++        UInt32 i;
++        son[0] = curMatch;
++        for (i = 1; i < extra; ++i)
++          son[i] = pos + i - 1;
++        pos += extra;
++        cur += extra;
++        son += extra;
++        num2 -= extra;
++        curMatch = pos - 1;
++      }
++    }
+     hash                  [h2] =
+     (hash + kFix3HashSize)[h3] =
+     (hash + kFix4HashSize)[hv] = pos;
+diff --git a/C/Lzma2Enc.c b/C/Lzma2Enc.c
+index 5d64828..3e94e61 100644
+--- a/C/Lzma2Enc.c
++++ b/C/Lzma2Enc.c
+@@ -11,6 +11,7 @@
+ 
+ #ifndef Z7_ST
+ #include "MtCoder.h"
++#include "ZylMatchLen.h"
+ #else
+ #define MTCODER_THREADS_MAX 1
+ #endif
+@@ -369,6 +370,12 @@ struct CLzma2Enc
+   BoolInt mtCoder_WasConstructed;
+   CMtCoder mtCoder;
+   Byte *outBufs[MTCODER_BLOCKS_MAX];
++  /* Each worker owns one encoded uniform block; no inter-worker synchronization. */
++  struct {
++    Byte *payload;
++    size_t inputSize, packedSize;
++    Byte value;
++  } uniform[MTCODER_THREADS_MAX];
+ 
+   #endif
+ };
+@@ -393,6 +400,7 @@ CLzma2EncHandle Lzma2Enc_Create(ISzAllocPtr alloc, ISzAllocPtr allocBig)
+   }
+   
+   #ifndef Z7_ST
++  memset(p->uniform, 0, sizeof(p->uniform));
+   p->mtCoder_WasConstructed = False;
+   {
+     unsigned i;
+@@ -446,6 +454,8 @@ void Lzma2Enc_Destroy(CLzma2EncHandle p)
+     p->mtCoder_WasConstructed = False;
+   }
+   Lzma2Enc_FreeOutBufs(p);
++  for (i = 0; i < MTCODER_THREADS_MAX; i++)
++    ISzAlloc_Free(p->alloc, p->uniform[i].payload);
+   #endif
+ 
+   ISzAlloc_Free(p->alloc, p->tempBufLzma);
+@@ -654,6 +664,8 @@ static SRes Lzma2Enc_MtCallback_Code(void *p, unsigned coderIndex, unsigned outB
+   size_t destSize = me->outBufSize;
+   SRes res;
+   CMtProgressThunk progressThunk;
++  const BoolInt uniform = srcSize >= ((size_t)1 << 20) && src[0] == src[srcSize - 1]
++      && ZylMatchLen(src + 1, src, srcSize - 1) == srcSize - 1;
+ 
+   Byte *dest = me->outBufs[outBufIndex];
+ 
+@@ -672,6 +684,21 @@ static SRes Lzma2Enc_MtCallback_Code(void *p, unsigned coderIndex, unsigned outB
+   progressThunk.inSize = 0;
+   progressThunk.outSize = 0;
+ 
++  /* Each MtCoder block resets the dictionary and probabilities. Byte and length
++     uniquely identify a uniform input. The EOF control belongs to the stream. */
++  if (uniform && me->uniform[coderIndex].inputSize == srcSize
++      && me->uniform[coderIndex].value == src[0])
++  {
++    const size_t n = me->uniform[coderIndex].packedSize;
++    if (n + (finished != 0) > destSize)
++      return SZ_ERROR_OUTPUT_EOF;
++    memcpy(dest, me->uniform[coderIndex].payload, n);
++    if (finished)
++      dest[n] = LZMA2_CONTROL_EOF;
++    me->outBufsDataSizes[outBufIndex] = n + (finished != 0);
++    return Progress(&progressThunk.vt, srcSize, me->outBufsDataSizes[outBufIndex]);
++  }
++
+   res = Lzma2Enc_EncodeMt1(me,
+       &me->coders[coderIndex],
+       NULL, dest, &destSize,
+@@ -679,6 +706,23 @@ static SRes Lzma2Enc_MtCallback_Code(void *p, unsigned coderIndex, unsigned outB
+       finished,
+       &progressThunk.vt);
+ 
++  if (res == SZ_OK && uniform && destSize > (unsigned)(finished != 0))
++  {
++    const size_t n = destSize - (finished != 0);
++    /* Bound memory even for unusually large user-selected block sizes. */
++    if (n <= 4096)
++    {
++      if (!me->uniform[coderIndex].payload)
++        me->uniform[coderIndex].payload = (Byte *)ISzAlloc_Alloc(me->alloc, 4096);
++      if (me->uniform[coderIndex].payload)
++      {
++        memcpy(me->uniform[coderIndex].payload, dest, n);
++        me->uniform[coderIndex].packedSize = n;
++        me->uniform[coderIndex].inputSize = srcSize;
++        me->uniform[coderIndex].value = src[0];
++      }
++    }
++  }
+   me->outBufsDataSizes[outBufIndex] = destSize;
+ 
+   return res;
+@@ -724,7 +768,12 @@ SRes Lzma2Enc_Encode2(CLzma2EncHandle p,
+   {
+     unsigned i;
+     for (i = 0; i < MTCODER_THREADS_MAX; i++)
++    {
+       p->coders[i].propsAreSet = False;
++      #ifndef Z7_ST
++      p->uniform[i].inputSize = 0;
++      #endif
++    }
+   }
+ 
+   #ifndef Z7_ST
+diff --git a/C/LzmaEnc.c b/C/LzmaEnc.c
+index f54e670..829e502 100644
+--- a/C/LzmaEnc.c
++++ b/C/LzmaEnc.c
+@@ -13,6 +13,7 @@ Igor Pavlov : Public domain */
+ #endif
+ 
+ #include "CpuArch.h"
++#include "ZylMatchLen.h"
+ #include "LzmaEnc.h"
+ 
+ #include "LzFind.h"
+@@ -1124,10 +1125,7 @@ static unsigned ReadMatchDistances(CLzmaEnc *p, unsigned *numPairsRes)
+         const Byte *p1 = p->matchFinder.GetPointerToCurrentPos(p->matchFinderObj) - 1;
+         const Byte *p2 = p1 + len;
+         const ptrdiff_t dif = (ptrdiff_t)-1 - (ptrdiff_t)p->matches[(size_t)numPairs - 1];
+-        const Byte *lim = p1 + numAvail;
+-        for (; p2 != lim && *p2 == p2[dif]; p2++)
+-        {}
+-        return (unsigned)(p2 - p1);
++        return len + (unsigned)ZylMatchLen(p2, p2 + dif, numAvail - len);
+       }
+     }
+   }
+@@ -2008,8 +2006,7 @@ static unsigned GetOptimumFast(CLzmaEnc *p)
+     const Byte *data2 = data - p->reps[i];
+     if (data[0] != data2[0] || data[1] != data2[1])
+       continue;
+-    for (len = 2; len < numAvail && data[len] == data2[len]; len++)
+-    {}
++    len = 2 + (unsigned)ZylMatchLen(data + 2, data2 + 2, numAvail - 2);
+     if (len >= p->numFastBytes)
+     {
+       p->backRes = (UInt32)i;
+diff --git a/C/ZylMatchLen.h b/C/ZylMatchLen.h
+new file mode 100644
+index 0000000..0d17033
+--- /dev/null
++++ b/C/ZylMatchLen.h
+@@ -0,0 +1,27 @@
++/* Bounded common-prefix scan shared by the Zyl LZMA parser and HC4 match finder. */
++#ifndef ZYL_MATCH_LEN_H
++#define ZYL_MATCH_LEN_H
++
++#include <string.h>
++#include "CpuArch.h"
++
++/* memcpy permits unaligned input on every target. Only complete words are read. */
++Z7_FORCE_INLINE
++static size_t ZylMatchLen(const Byte *a, const Byte *b, size_t size)
++{
++  size_t i = 0;
++  while (size - i >= sizeof(UInt64))
++  {
++    UInt64 x, y;
++    memcpy(&x, a + i, sizeof(x));
++    memcpy(&y, b + i, sizeof(y));
++    if (x != y)
++      break;
++    i += sizeof(UInt64);
++  }
++  while (i < size && a[i] == b[i])
++    ++i;
++  return i;
++}
++
++#endif
+diff --git a/CPP/7zip/Archive/7z/7zFolderInStream.cpp b/CPP/7zip/Archive/7z/7zFolderInStream.cpp
+index 0823189..1dc2786 100644
+--- a/CPP/7zip/Archive/7z/7zFolderInStream.cpp
++++ b/CPP/7zip/Archive/7z/7zFolderInStream.cpp
+@@ -5,6 +5,7 @@
+ #include "../../../Windows/TimeUtils.h"
+ 
+ #include "7zFolderInStream.h"
++#include "ZylUniformCrc.h"
+ 
+ namespace NArchive {
+ namespace N7z {
+@@ -174,7 +175,7 @@ Z7_COM7F_IMF(CFolderInStream::Read(void *data, UInt32 size, UInt32 *processedSiz
+       if (cur != 0)
+       {
+         // if (Need_Crc)
+-        _crc = CrcUpdate(_crc, data, cur);
++        _crc = NZylCrc::Update(_crc, data, cur);
+         /*
+         if (FolderCrc)
+           FolderCrc = CrcUpdate(FolderCrc, data, cur);
+diff --git a/CPP/7zip/Archive/7z/ZylUniformCrc.h b/CPP/7zip/Archive/7z/ZylUniformCrc.h
+new file mode 100644
+index 0000000..6577e21
+--- /dev/null
++++ b/CPP/7zip/Archive/7z/ZylUniformCrc.h
+@@ -0,0 +1,67 @@
++// Exact IEEE CRC-32 update for uniform 1 MiB input pages read by the archive writer.
++#ifndef ZYL_UNIFORM_CRC_H
++#define ZYL_UNIFORM_CRC_H
++
++#include <string.h>
++#include "../../../../C/7zCrc.h"
++
++namespace NArchive {
++namespace N7z {
++namespace NZylCrc {
++
++const unsigned kPageLog = 20;
++const size_t kPageSize = (size_t)1 << kPageLog;
++
++// Apply a GF(2) linear operator represented by the images of 32 unit vectors.
++inline UInt32 Apply(const UInt32 *matrix, UInt32 bits)
++{
++  UInt32 value = 0;
++  for (; bits; bits >>= 1, ++matrix)
++    if (bits & 1)
++      value ^= *matrix;
++  return value;
++}
++
++struct CPageTransform
++{
++  UInt32 Shift[32];
++  UInt32 Fill[8];
++
++  CPageTransform()
++  {
++    /* One zero input byte advances the CRC register by eight bits. */
++    for (unsigned i = 0; i < 32; ++i)
++    {
++      UInt32 v = (UInt32)1 << i;
++      for (unsigned j = 0; j < 8; ++j)
++        v = (v >> 1) ^ ((0 - (v & 1)) & (UInt32)0xedb88320);
++      Shift[i] = v;
++    }
++    memcpy(Fill, Shift, sizeof(Fill));
++    /* Concatenate two identical runs. Their CRC contributions combine by XOR. */
++    for (unsigned power = 0; power < kPageLog; ++power)
++    {
++      UInt32 squared[32];
++      for (unsigned i = 0; i < 8; ++i)
++        Fill[i] ^= Apply(Shift, Fill[i]);
++      for (unsigned i = 0; i < 32; ++i)
++        squared[i] = Apply(Shift, Shift[i]);
++      memcpy(Shift, squared, sizeof(Shift));
++    }
++  }
++};
++
++inline UInt32 Update(UInt32 crc, const void *data, size_t size)
++{
++  const Byte *p = (const Byte *)data;
++  if (size == kPageSize && p[0] == p[size-1] && p[0] == p[size/2]
++      && memcmp(p, p + 1, size - 1) == 0)
++  {
++    static const CPageTransform page;
++    return Apply(page.Shift, crc) ^ Apply(page.Fill, p[0]);
++  }
++  return CrcUpdate(crc, data, size);
++}
++
++}}}
++#endif

@@ -1,0 +1,290 @@
+[
+  {
+    "format": "zip",
+    "mode": "add-1",
+    "trial": 1,
+    "seconds": 1.0483910000002652,
+    "copy_seconds": 0.0,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "extract-copy",
+    "trial": 1,
+    "seconds": 1.467266200001177,
+    "copy_seconds": 0.47514570000021195,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "extract-1",
+    "trial": 1,
+    "seconds": 7.297929099999237,
+    "copy_seconds": 0.0,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "extract-8",
+    "trial": 1,
+    "seconds": 1.1364146000014443,
+    "copy_seconds": 0.0,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "add-8",
+    "trial": 1,
+    "seconds": 0.24066390000007232,
+    "copy_seconds": 0.0,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "native-8",
+    "trial": 1,
+    "seconds": 1.3977065999988554,
+    "copy_seconds": 0.0,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "extract-1",
+    "trial": 2,
+    "seconds": 6.7222825000008015,
+    "copy_seconds": 0.0,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "extract-8",
+    "trial": 2,
+    "seconds": 3.705466499999602,
+    "copy_seconds": 0.0,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "add-1",
+    "trial": 2,
+    "seconds": 1.0662406999999803,
+    "copy_seconds": 0.0,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "native-8",
+    "trial": 2,
+    "seconds": 1.6404653000008693,
+    "copy_seconds": 0.0,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "extract-copy",
+    "trial": 2,
+    "seconds": 1.4981582000000344,
+    "copy_seconds": 0.48037269999986165,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "add-8",
+    "trial": 2,
+    "seconds": 0.24168090000057418,
+    "copy_seconds": 0.0,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "add-1",
+    "trial": 3,
+    "seconds": 1.1229608999983611,
+    "copy_seconds": 0.0,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "native-8",
+    "trial": 3,
+    "seconds": 1.4226789999993343,
+    "copy_seconds": 0.0,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "extract-copy",
+    "trial": 3,
+    "seconds": 1.663649500000247,
+    "copy_seconds": 0.6547696999987238,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "extract-1",
+    "trial": 3,
+    "seconds": 6.820586699999694,
+    "copy_seconds": 0.0,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "add-8",
+    "trial": 3,
+    "seconds": 0.24147479999919597,
+    "copy_seconds": 0.0,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "zip",
+    "mode": "extract-8",
+    "trial": 3,
+    "seconds": 1.066536800000904,
+    "copy_seconds": 0.0,
+    "archive_bytes": 106816904
+  },
+  {
+    "format": "7z",
+    "mode": "add-1",
+    "trial": 1,
+    "seconds": 5.920678200000111,
+    "copy_seconds": 0.0,
+    "archive_bytes": 78809318
+  },
+  {
+    "format": "7z",
+    "mode": "extract-copy",
+    "trial": 1,
+    "seconds": 1.6527772999997978,
+    "copy_seconds": 0.472242499999993,
+    "archive_bytes": 78811948
+  },
+  {
+    "format": "7z",
+    "mode": "extract-1",
+    "trial": 1,
+    "seconds": 7.5223418999994465,
+    "copy_seconds": 0.0,
+    "archive_bytes": 78811948
+  },
+  {
+    "format": "7z",
+    "mode": "extract-8",
+    "trial": 1,
+    "seconds": 1.5434710000008636,
+    "copy_seconds": 0.0,
+    "archive_bytes": 78811948
+  },
+  {
+    "format": "7z",
+    "mode": "add-8",
+    "trial": 1,
+    "seconds": 3.820116400000188,
+    "copy_seconds": 0.0,
+    "archive_bytes": 78811948
+  },
+  {
+    "format": "7z",
+    "mode": "native-8",
+    "trial": 1,
+    "seconds": 1.224200499998915,
+    "copy_seconds": 0.0,
+    "archive_bytes": 78811948
+  },
+  {
+    "format": "7z",
+    "mode": "extract-1",
+    "trial": 2,
+    "seconds": 7.302490000000034,
+    "copy_seconds": 0.0,
+    "archive_bytes": 78811948
+  },
+  {
+    "format": "7z",
+    "mode": "extract-8",
+    "trial": 2,
+    "seconds": 1.192599699999846,
+    "copy_seconds": 0.0,
+    "archive_bytes": 78811948
+  },
+  {
+    "format": "7z",
+    "mode": "add-1",
+    "trial": 2,
+    "seconds": 5.921407199999521,
+    "copy_seconds": 0.0,
+    "archive_bytes": 78809318
+  },
+  {
+    "format": "7z",
+    "mode": "native-8",
+    "trial": 2,
+    "seconds": 1.2258109000013064,
+    "copy_seconds": 0.0,
+    "archive_bytes": 78811948
+  },
+  {
+    "format": "7z",
+    "mode": "extract-copy",
+    "trial": 2,
+    "seconds": 1.687298799999553,
+    "copy_seconds": 0.4845543000010366,
+    "archive_bytes": 78811948
+  },
+  {
+    "format": "7z",
+    "mode": "add-8",
+    "trial": 2,
+    "seconds": 3.755729499998779,
+    "copy_seconds": 0.0,
+    "archive_bytes": 78811948
+  },
+  {
+    "format": "7z",
+    "mode": "add-1",
+    "trial": 3,
+    "seconds": 5.820385399998486,
+    "copy_seconds": 0.0,
+    "archive_bytes": 78809318
+  },
+  {
+    "format": "7z",
+    "mode": "native-8",
+    "trial": 3,
+    "seconds": 1.2255444000002171,
+    "copy_seconds": 0.0,
+    "archive_bytes": 78811948
+  },
+  {
+    "format": "7z",
+    "mode": "extract-copy",
+    "trial": 3,
+    "seconds": 1.713818899999751,
+    "copy_seconds": 0.48299109999970824,
+    "archive_bytes": 78811948
+  },
+  {
+    "format": "7z",
+    "mode": "extract-1",
+    "trial": 3,
+    "seconds": 7.446475499998996,
+    "copy_seconds": 0.0,
+    "archive_bytes": 78811948
+  },
+  {
+    "format": "7z",
+    "mode": "add-8",
+    "trial": 3,
+    "seconds": 3.8504425000010087,
+    "copy_seconds": 0.0,
+    "archive_bytes": 78811948
+  },
+  {
+    "format": "7z",
+    "mode": "extract-8",
+    "trial": 3,
+    "seconds": 1.1882363000004261,
+    "copy_seconds": 0.0,
+    "archive_bytes": 78811948
+  }
+]

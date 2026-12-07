@@ -1,0 +1,174 @@
+// Формирует команды упаковки и распаковки, очищает рабочий каталог и публикует результат одним переименованием.
+#include "Operation.h"
+#include "ExtractMerge.h"
+#include "resource.h"
+#include <algorithm>
+#include <cwctype>
+#include <system_error>
+
+static bool PasswordError(std::wstring message)
+{
+    std::transform(message.begin(), message.end(), message.begin(), ::towlower);
+    for (auto word : {L"password", L"break signaled", L"encrypt", L"парол", L"шифр"})
+        if (message.find(word) != message.npos)
+            return true;
+    return false;
+}
+
+static fs::path Publish(const fs::path &candidate, fs::path target, bool file)
+{
+    for (unsigned index = 1;; ++index)
+    {
+        auto dest = target;
+        if (index > 1)
+        {
+            auto suffix = L" (" + std::to_wstring(index) + L")";
+            dest = file ? target.parent_path() / (target.stem().wstring() + suffix + target.extension().wstring())
+                        : fs::path(target.wstring() + suffix);
+        }
+        if (MoveFileExW(candidate.c_str(), dest.c_str(), 0))
+            return dest;
+        auto code = GetLastError();
+        if (code != ERROR_FILE_EXISTS && code != ERROR_ALREADY_EXISTS &&
+            !(code == ERROR_ACCESS_DENIED && fs::exists(dest)))
+            throw std::system_error(code, std::system_category());
+    }
+}
+
+void Execute(HWND window, Operation &op)
+{
+    fs::path stage;
+    try
+    {
+        if (op.extractSelection)
+        {
+            op.extractSelection(window, op);
+            PostMessageW(window, WM_ZYL_FINISH, 0, 0);
+            return;
+        }
+        if (op.change != Operation::Change::None)
+        {
+            UpdateArchive(window, op);
+            PostMessageW(window, WM_ZYL_FINISH, 0, 0);
+            return;
+        }
+        if (op.test)
+        {
+            auto result =
+                RunCore(window, op.job.value, op.cancel.value, op.options.home / L"7z.exe",
+                        {L"t", L"-bso0", L"-bsp1", L"-sccUTF-8", L"-spd", L"--", op.source.wstring()}, op.password);
+            if (WaitForSingleObject(op.cancel.value, 0) != WAIT_OBJECT_0)
+            {
+                if (!result.code)
+                    op.verified = true;
+                else
+                {
+                    auto detail = Wide(result.diagnostics);
+                    if (op.password.empty() && PasswordError(detail))
+                        op.needsPassword = true;
+                    else
+                        op.error = op.options.text(L"TestFailed") + L"\n" + detail;
+                }
+            }
+            PostMessageW(window, WM_ZYL_FINISH, 0, 0);
+            return;
+        }
+        auto parent = op.output.empty() ? op.source.parent_path() : op.output.parent_path();
+        if (parent.empty() || op.source.filename().empty())
+            throw std::runtime_error("Invalid source path");
+        GUID id{};
+        if (FAILED(CoCreateGuid(&id)))
+            throw std::runtime_error("CoCreateGuid");
+        wchar_t guid[40];
+        StringFromGUID2(id, guid, 40);
+        auto unique = parent / (std::wstring(L".zyl-work-") + guid);
+        if (!fs::create_directory(unique))
+            throw std::runtime_error("Cannot create workspace");
+        stage = unique;
+        auto stopped = [&] { return WaitForSingleObject(op.cancel.value, 0) == WAIT_OBJECT_0; };
+        auto stem = op.source.stem().wstring();
+        if (stem.empty() || stem == L".")
+            stem = L"Archive";
+        fs::path target = op.output, candidate;
+        if (op.create && target.empty())
+            target = parent / ((fs::is_directory(op.source) ? op.source.filename().wstring() : stem) +
+                               (op.options.format ? L".7z" : L".zip"));
+        for (;;)
+        {
+            if (stopped())
+                break;
+            std::vector<std::wstring> args;
+            if (op.create)
+            {
+                candidate = stage / (L"output" + target.extension().wstring());
+                args = {L"pack",   L"-progress",
+                        L"-j",     std::to_wstring(op.options.packThreads),
+                        L"-level", std::to_wstring(1 + 4 * op.options.level)};
+                if (!op.password.empty())
+                    args.push_back(L"-password");
+            }
+            else
+            {
+                candidate = stage / stem;
+                args = {L"extract", L"-smart", L"-progress", L"-j", std::to_wstring(op.options.extractThreads)};
+                if (!op.options.smart)
+                    args.push_back(L"-wrap");
+                if (!op.password.empty())
+                    args.push_back(L"-native");
+            }
+            args.insert(args.end(), {L"--", op.source.wstring(), candidate.wstring()});
+            auto result =
+                RunCore(window, op.job.value, op.cancel.value, op.options.home / L"zyl.exe", args, op.password);
+            if (stopped())
+                break;
+            if (result.code)
+            {
+                auto message = Wide(result.diagnostics);
+                if (!op.create && op.password.empty() && PasswordError(message))
+                {
+                    op.needsPassword = true;
+                    break;
+                }
+                op.error = message.empty() ? L"Zyl (" + std::to_wstring(result.code) + L")" : message;
+                break;
+            }
+            if (!op.create)
+            {
+                auto entries = fs::directory_iterator(stage);
+                if (entries == fs::directory_iterator{} || !entries->is_directory())
+                    throw std::runtime_error("Missing extracted directory");
+                candidate = entries->path();
+                target = parent / candidate.filename();
+            }
+            if (op.create)
+                op.published = Publish(candidate, target, true);
+            else
+                PublishExtracted(window, op, candidate, target, false);
+            break;
+        }
+    }
+    catch (const std::exception &e)
+    {
+        if (WaitForSingleObject(op.cancel.value, 0) != WAIT_OBJECT_0)
+            op.error = Wide(e.what());
+    }
+    if (!stage.empty())
+    {
+        std::error_code ec;
+        fs::remove_all(stage, ec);
+        if (ec && op.error.empty())
+            op.error = stage.wstring() + L"\n" + Wide(ec.message());
+    }
+    PostMessageW(window, WM_ZYL_FINISH, 0, 0);
+}
+
+void InitJob(Operation &op)
+{
+    op.job.value = CreateJobObjectW(nullptr, nullptr);
+    op.cancel.value = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
+    limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+    if (!op.job.value || !op.cancel.value ||
+        !SetInformationJobObject(op.job.value, JobObjectExtendedLimitInformation, &limits, sizeof(limits)))
+        throw std::system_error(GetLastError(), std::system_category());
+}

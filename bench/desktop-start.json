@@ -1,0 +1,90 @@
+{
+  "Zyl.Desktop": [
+    {
+      "ms": 269.6,
+      "workingSet": 145088512,
+      "privateBytes": 101982208,
+      "coreclr": true
+    },
+    {
+      "ms": 271.2,
+      "workingSet": 145223680,
+      "privateBytes": 100737024,
+      "coreclr": true
+    },
+    {
+      "ms": 251.9,
+      "workingSet": 145567744,
+      "privateBytes": 101498880,
+      "coreclr": true
+    },
+    {
+      "ms": 246.6,
+      "workingSet": 145649664,
+      "privateBytes": 101920768,
+      "coreclr": true
+    },
+    {
+      "ms": 269.8,
+      "workingSet": 145059840,
+      "privateBytes": 100741120,
+      "coreclr": true
+    },
+    {
+      "ms": 256.5,
+      "workingSet": 144822272,
+      "privateBytes": 101244928,
+      "coreclr": true
+    },
+    {
+      "ms": 269.0,
+      "workingSet": 145330176,
+      "privateBytes": 101863424,
+      "coreclr": true
+    }
+  ],
+  "Zyl.Native": [
+    {
+      "ms": 46.6,
+      "workingSet": 17149952,
+      "privateBytes": 2658304,
+      "coreclr": false
+    },
+    {
+      "ms": 47.0,
+      "workingSet": 17162240,
+      "privateBytes": 2666496,
+      "coreclr": false
+    },
+    {
+      "ms": 41.5,
+      "workingSet": 17178624,
+      "privateBytes": 2703360,
+      "coreclr": false
+    },
+    {
+      "ms": 50.6,
+      "workingSet": 17141760,
+      "privateBytes": 2654208,
+      "coreclr": false
+    },
+    {
+      "ms": 48.3,
+      "workingSet": 17166336,
+      "privateBytes": 2666496,
+      "coreclr": false
+    },
+    {
+      "ms": 55.1,
+      "workingSet": 17162240,
+      "privateBytes": 2691072,
+      "coreclr": false
+    },
+    {
+      "ms": 43.9,
+      "workingSet": 17178624,
+      "privateBytes": 2695168,
+      "coreclr": false
+    }
+  ]
+}

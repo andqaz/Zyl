@@ -1,0 +1,118 @@
+// Оформляет поле и список стандартного ComboBox, сохраняя клавиатурное управление и UI Automation.
+#include "Desktop.h"
+#include "../Progress/SystemAccent.h"
+#include <commctrl.h>
+
+static COLORREF Surface(HWND parent)
+{
+    return GetPropW(parent, L"ZylDark") ? RGB(47, 47, 47) : GetSysColor(COLOR_WINDOW);
+}
+
+static COLORREF TextColor(HWND parent)
+{
+    return GetPropW(parent, L"ZylDark") ? RGB(245, 245, 245) : GetSysColor(COLOR_WINDOWTEXT);
+}
+
+static std::wstring Item(HWND box, int index)
+{
+    int len = (int)SendMessageW(box, CB_GETLBTEXTLEN, index, 0);
+    if (len == CB_ERR)
+        return {};
+    std::wstring value(len + 1, L'\0');
+    SendMessageW(box, CB_GETLBTEXT, index, (LPARAM)value.data());
+    value.resize(len);
+    return value;
+}
+
+static void Paint(HWND box, HDC dc)
+{
+    HWND parent = GetParent(box);
+    bool dark = GetPropW(parent, L"ZylDark");
+    RECT r;
+    GetClientRect(box, &r);
+    int dpi = GetDpiForWindow(box);
+    auto px = [&](int n) { return MulDiv(n, dpi, 96); };
+    int saved = SaveDC(dc);
+    auto brush = GetStockObject(DC_BRUSH);
+    SelectObject(dc, brush);
+    SelectObject(dc, GetStockObject(DC_PEN));
+    SetDCBrushColor(dc, dark ? RGB(32, 33, 35) : RGB(249, 249, 249));
+    FillRect(dc, &r, (HBRUSH)brush);
+    bool focus = GetFocus() == box;
+    COLORREF accent = (COLORREF)(ULONG_PTR)GetPropW(parent, L"ZylAccent");
+    SetDCPenColor(dc, focus ? accent : dark ? RGB(78, 78, 78) : RGB(197, 197, 197));
+    SetDCBrushColor(dc, Surface(parent));
+    RoundRect(dc, 0, 0, r.right, r.bottom, px(6), px(6));
+    SetTextColor(dc, TextColor(parent));
+    SetBkMode(dc, TRANSPARENT);
+    SelectObject(dc, (HFONT)SendMessageW(box, WM_GETFONT, 0, 0));
+    RECT label = r;
+    label.left += px(8);
+    label.right -= px(25);
+    auto value = Item(box, (int)SendMessageW(box, CB_GETCURSEL, 0, 0));
+    DrawTextW(dc, value.c_str(), -1, &label, DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    int x = r.right - px(13), y = r.bottom / 2;
+    SetDCPenColor(dc, TextColor(parent));
+    MoveToEx(dc, x - px(4), y - px(2), nullptr);
+    LineTo(dc, x, y + px(2));
+    LineTo(dc, x + px(4), y - px(2));
+    RestoreDC(dc, saved);
+}
+
+static LRESULT CALLBACK Field(HWND box, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR id, DWORD_PTR)
+{
+    if (!GetPropW(GetParent(box), L"ZylHC"))
+    {
+        if (msg == WM_PAINT)
+        {
+            PAINTSTRUCT ps;
+            auto dc = BeginPaint(box, &ps);
+            Paint(box, dc);
+            EndPaint(box, &ps);
+            return 0;
+        }
+        if (msg == WM_PRINTCLIENT)
+        {
+            Paint(box, (HDC)wp);
+            return 0;
+        }
+    }
+    if (msg == WM_NCDESTROY)
+        RemoveWindowSubclass(box, Field, id);
+    auto result = DefSubclassProc(box, msg, wp, lp);
+    if (msg == CB_SETCURSEL || msg == WM_SETFOCUS || msg == WM_KILLFOCUS || msg == WM_KEYUP || msg == WM_LBUTTONUP ||
+        msg == WM_MOUSEWHEEL)
+        InvalidateRect(box, nullptr, FALSE);
+    return result;
+}
+
+void ThemeCombo(HWND box)
+{
+    SetWindowSubclass(box, Field, 1, 0);
+    int h = MulDiv(23, GetDpiForWindow(box), 96);
+    SendMessageW(box, CB_SETITEMHEIGHT, (WPARAM)-1, h);
+    SendMessageW(box, CB_SETITEMHEIGHT, 0, h);
+}
+
+INT_PTR ComboItem(HWND parent, const DRAWITEMSTRUCT &d)
+{
+    if (d.itemID == UINT(-1))
+        return TRUE;
+    bool high = GetPropW(parent, L"ZylHC"), selected = d.itemState & ODS_SELECTED;
+    auto accent = (COLORREF)(ULONG_PTR)GetPropW(parent, L"ZylAccent");
+    auto bg = selected ? accent : high ? GetSysColor(COLOR_WINDOW) : Surface(parent);
+    auto fg = selected ? (high ? GetSysColor(COLOR_HIGHLIGHTTEXT) : AccentText())
+              : high   ? GetSysColor(COLOR_WINDOWTEXT)
+                       : TextColor(parent);
+    int saved = SaveDC(d.hDC);
+    SetDCBrushColor(d.hDC, bg);
+    FillRect(d.hDC, &d.rcItem, (HBRUSH)GetStockObject(DC_BRUSH));
+    SetTextColor(d.hDC, fg);
+    SetBkMode(d.hDC, TRANSPARENT);
+    auto r = d.rcItem;
+    r.left += MulDiv(8, GetDpiForWindow(parent), 96);
+    auto s = Item(d.hwndItem, d.itemID);
+    DrawTextW(d.hDC, s.c_str(), -1, &r, DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    RestoreDC(d.hDC, saved);
+    return TRUE;
+}

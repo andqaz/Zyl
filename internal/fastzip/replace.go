@@ -1,0 +1,60 @@
+// Изменение одной записи ZIP с переносом остальных сжатых данных в новый архив.
+package fastzip
+
+import (
+	"archive/zip"
+	"fmt"
+	"io"
+	"os"
+	"time"
+)
+
+// Replace создаёт обновлённую копию совместимого ZIP. Исходный архив и заменяющий файл открываются только для чтения.
+func Replace(source, name, replacement string, output io.Writer) error {
+	src, err := zip.OpenReader(source)
+	if err != nil {
+		return err
+	}
+	defer src.Close()
+	var selected *zip.File
+	for _, f := range src.File {
+		if f.Name == name {
+			if selected != nil {
+				return fmt.Errorf("неоднозначное имя: %q", name)
+			}
+			selected = f
+		}
+	}
+	if selected == nil {
+		return fmt.Errorf("%s: %w", name, os.ErrNotExist)
+	}
+	if selected.Flags&1 != 0 || selected.NonUTF8 || !selected.Mode().IsRegular() {
+		return fmt.Errorf("для замены требуется обычный незашифрованный файл с именем Unicode")
+	}
+	info, err := os.Stat(replacement)
+	if err != nil {
+		return err
+	}
+	if !info.Mode().IsRegular() {
+		return fmt.Errorf("замена должна быть обычным файлом")
+	}
+	z := zip.NewWriter(output)
+	if err = z.SetComment(src.Comment); err != nil {
+		return err
+	}
+	for _, f := range src.File {
+		if f != selected {
+			if err := z.Copy(f); err != nil {
+				return err
+			}
+			continue
+		}
+		h := &zip.FileHeader{Name: name, Comment: f.Comment, Flags: 0x800, UncompressedSize64: uint64(info.Size())}
+		h.SetMode(f.Mode())
+		h.Modified = time.Unix(info.ModTime().Unix(), 0)
+		if err := streamFile(z, replacement, h); err != nil {
+			return err
+		}
+	}
+	return z.Close()
+}

@@ -1,0 +1,202 @@
+{
+  "profile": [
+    "a",
+    "-t7z",
+    "-mx=1",
+    "-m0=LZMA2:d=1m:fb=32:mf=hc4:a=0",
+    "-mmt=8",
+    "-ms=off",
+    "-mf=off",
+    "-snl",
+    "-spd"
+  ],
+  "binaries": {
+    "7z.exe": "dc0493429fe28136fcb177a0e77c9875cbb3b0bff5f2f8eeba4df302e98cef76",
+    "baseline-7zr.exe": "26bc8252d0d98cdd9861bfc9b297e69c27495c1e764a4d2a6d9afda3c12b46d3",
+    "zyl-7zr.exe": "d90e928b8aafcadab4a24cb931c0908af7292c978f1c600d8cba99cee2cff802",
+    "zyl.exe": "5e4ed50b74179752c7652c17c73d65eccb34ce0ddee8033eeb4a1fe738cfd862"
+  },
+  "commit": "d3296e39e1f1f92c7b41c0c3848e65640428d42d",
+  "runs": [
+    {
+      "corpus": "large-image.bin",
+      "input_bytes": 5368709120,
+      "files": 1,
+      "engine": "Zyl",
+      "trial": 1,
+      "seconds": 12.664759799999956,
+      "archive_bytes": 399293675,
+      "archive_sha256": "e0129d20857541bb454065c41766ab6dab73ea00d4e495c59c615609f24ae9a9"
+    },
+    {
+      "corpus": "large-image.bin",
+      "input_bytes": 5368709120,
+      "files": 1,
+      "engine": "7-Zip source",
+      "trial": 1,
+      "seconds": 12.538265299999694,
+      "archive_bytes": 399293675,
+      "archive_sha256": "e0129d20857541bb454065c41766ab6dab73ea00d4e495c59c615609f24ae9a9"
+    },
+    {
+      "corpus": "large-image.bin",
+      "input_bytes": 5368709120,
+      "files": 1,
+      "engine": "7-Zip installed",
+      "trial": 1,
+      "seconds": 12.778782299999875,
+      "archive_bytes": 399293675,
+      "archive_sha256": "e0129d20857541bb454065c41766ab6dab73ea00d4e495c59c615609f24ae9a9"
+    },
+    {
+      "corpus": "large-image.bin",
+      "input_bytes": 5368709120,
+      "files": 1,
+      "engine": "7-Zip source",
+      "trial": 2,
+      "seconds": 12.541055299998334,
+      "archive_bytes": 399293675,
+      "archive_sha256": "e0129d20857541bb454065c41766ab6dab73ea00d4e495c59c615609f24ae9a9"
+    },
+    {
+      "corpus": "large-image.bin",
+      "input_bytes": 5368709120,
+      "files": 1,
+      "engine": "7-Zip installed",
+      "trial": 2,
+      "seconds": 12.755646200001138,
+      "archive_bytes": 399293675,
+      "archive_sha256": "e0129d20857541bb454065c41766ab6dab73ea00d4e495c59c615609f24ae9a9"
+    },
+    {
+      "corpus": "large-image.bin",
+      "input_bytes": 5368709120,
+      "files": 1,
+      "engine": "Zyl",
+      "trial": 2,
+      "seconds": 12.611985100000311,
+      "archive_bytes": 399293675,
+      "archive_sha256": "e0129d20857541bb454065c41766ab6dab73ea00d4e495c59c615609f24ae9a9"
+    },
+    {
+      "corpus": "large-image.bin",
+      "input_bytes": 5368709120,
+      "files": 1,
+      "engine": "7-Zip installed",
+      "trial": 3,
+      "seconds": 12.962662899999486,
+      "archive_bytes": 399293675,
+      "archive_sha256": "e0129d20857541bb454065c41766ab6dab73ea00d4e495c59c615609f24ae9a9"
+    },
+    {
+      "corpus": "large-image.bin",
+      "input_bytes": 5368709120,
+      "files": 1,
+      "engine": "Zyl",
+      "trial": 3,
+      "seconds": 12.905950799999118,
+      "archive_bytes": 399293675,
+      "archive_sha256": "e0129d20857541bb454065c41766ab6dab73ea00d4e495c59c615609f24ae9a9"
+    },
+    {
+      "corpus": "large-image.bin",
+      "input_bytes": 5368709120,
+      "files": 1,
+      "engine": "7-Zip source",
+      "trial": 3,
+      "seconds": 15.211718700000347,
+      "archive_bytes": 399293675,
+      "archive_sha256": "e0129d20857541bb454065c41766ab6dab73ea00d4e495c59c615609f24ae9a9"
+    },
+    {
+      "corpus": "large-tree",
+      "input_bytes": 2147483648,
+      "files": 64,
+      "engine": "Zyl",
+      "trial": 1,
+      "seconds": 9.93725010000162,
+      "archive_bytes": 280798355,
+      "archive_sha256": "7a81228d4a0c610c7a683c06da711a645dae3304c33a7ee93bfc1947bc5c2885"
+    },
+    {
+      "corpus": "large-tree",
+      "input_bytes": 2147483648,
+      "files": 64,
+      "engine": "7-Zip source",
+      "trial": 1,
+      "seconds": 9.287154699999519,
+      "archive_bytes": 280798355,
+      "archive_sha256": "7a81228d4a0c610c7a683c06da711a645dae3304c33a7ee93bfc1947bc5c2885"
+    },
+    {
+      "corpus": "large-tree",
+      "input_bytes": 2147483648,
+      "files": 64,
+      "engine": "7-Zip installed",
+      "trial": 1,
+      "seconds": 9.5878675999993,
+      "archive_bytes": 280798355,
+      "archive_sha256": "7a81228d4a0c610c7a683c06da711a645dae3304c33a7ee93bfc1947bc5c2885"
+    },
+    {
+      "corpus": "large-tree",
+      "input_bytes": 2147483648,
+      "files": 64,
+      "engine": "7-Zip source",
+      "trial": 2,
+      "seconds": 9.55737020000015,
+      "archive_bytes": 280798355,
+      "archive_sha256": "7a81228d4a0c610c7a683c06da711a645dae3304c33a7ee93bfc1947bc5c2885"
+    },
+    {
+      "corpus": "large-tree",
+      "input_bytes": 2147483648,
+      "files": 64,
+      "engine": "7-Zip installed",
+      "trial": 2,
+      "seconds": 9.675172599998405,
+      "archive_bytes": 280798355,
+      "archive_sha256": "7a81228d4a0c610c7a683c06da711a645dae3304c33a7ee93bfc1947bc5c2885"
+    },
+    {
+      "corpus": "large-tree",
+      "input_bytes": 2147483648,
+      "files": 64,
+      "engine": "Zyl",
+      "trial": 2,
+      "seconds": 9.596482800001468,
+      "archive_bytes": 280798355,
+      "archive_sha256": "7a81228d4a0c610c7a683c06da711a645dae3304c33a7ee93bfc1947bc5c2885"
+    },
+    {
+      "corpus": "large-tree",
+      "input_bytes": 2147483648,
+      "files": 64,
+      "engine": "7-Zip installed",
+      "trial": 3,
+      "seconds": 9.50636829999894,
+      "archive_bytes": 280798355,
+      "archive_sha256": "7a81228d4a0c610c7a683c06da711a645dae3304c33a7ee93bfc1947bc5c2885"
+    },
+    {
+      "corpus": "large-tree",
+      "input_bytes": 2147483648,
+      "files": 64,
+      "engine": "Zyl",
+      "trial": 3,
+      "seconds": 11.246006299999863,
+      "archive_bytes": 280798355,
+      "archive_sha256": "7a81228d4a0c610c7a683c06da711a645dae3304c33a7ee93bfc1947bc5c2885"
+    },
+    {
+      "corpus": "large-tree",
+      "input_bytes": 2147483648,
+      "files": 64,
+      "engine": "7-Zip source",
+      "trial": 3,
+      "seconds": 9.566965800000617,
+      "archive_bytes": 280798355,
+      "archive_sha256": "7a81228d4a0c610c7a683c06da711a645dae3304c33a7ee93bfc1947bc5c2885"
+    }
+  ]
+}
