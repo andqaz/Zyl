@@ -14,6 +14,7 @@ import (
 
 // Run выполняет операцию в dir, передавая стандартные потоки для паролей и потокового чтения.
 func Run(dir string, args ...string) error {
+	// Путь к обнаруженному системному кодировщику.
 	bin, err := systemEngine()
 	if err != nil {
 		return err
@@ -22,14 +23,17 @@ func Run(dir string, args ...string) error {
 }
 
 func systemEngine() (string, error) {
+	// Порядок поиска учитывает разные имена исполняемого файла 7-Zip.
 	candidates := []string{"7zz", "7z"}
 	if runtime.GOOS == "windows" {
+		// Поставляемый декодер ищется относительно исполняемого файла Zyl.
 		if exe, err := os.Executable(); err == nil {
 			candidates = append([]string{filepath.Join(filepath.Dir(exe), "7z.exe")}, candidates...)
 		}
 		candidates = append(candidates, filepath.Join(os.Getenv("ProgramFiles"), "7-Zip", "7z.exe"))
 	}
 	for _, candidate := range candidates {
+		// Путь к обнаруженному системному кодировщику.
 		bin, err := exec.LookPath(candidate)
 		if err != nil {
 			continue
@@ -42,6 +46,7 @@ func systemEngine() (string, error) {
 // Pack7z запускает поставляемый рядом с Zyl кодировщик LZMA2 с изменённым поиском совпадений.
 // В отсутствие нативной сборки используется установленный 7-Zip с тем же профилем.
 func Pack7z(dir, archive, member string, password bool, workers, level int, progress bool) error {
+	// Общие параметры LZMA2 дополняются ключами нужной операции.
 	args := profile(workers)
 	if level != 1 {
 		args = []string{"a", "-t7z", fmt.Sprintf("-mx=%d", level), "-m0=LZMA2", ThreadOption(workers), "-ms=off", "-mf=off", "-snl", "-spd"}
@@ -69,6 +74,7 @@ func profile(workers int) []string {
 }
 
 func runBundled(dir string, args []string) error {
+	// Выбранный исполняемый модуль используется для этого запуска.
 	engine, err := bundledEngine()
 	if err != nil {
 		return err
@@ -77,15 +83,19 @@ func runBundled(dir string, args []string) error {
 }
 
 func bundledEngine() (string, error) {
+	// Каталог самого Zyl не зависит от рабочего каталога терминала.
 	location, err := os.Executable()
 	if err != nil {
 		return "", err
 	}
+	// Имя облегчённого модуля дополняется расширением для Windows.
 	name := "zyl-7zr"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
+	// Выбранный исполняемый модуль используется для этого запуска.
 	engine := filepath.Join(filepath.Dir(location), name)
+	// Отсутствующий модуль допускает поиск другого кодировщика.
 	if _, err := os.Stat(engine); os.IsNotExist(err) {
 		return systemEngine()
 	} else if err != nil {
@@ -96,6 +106,7 @@ func bundledEngine() (string, error) {
 
 // Decoder возвращает путь к системному декодеру с полным набором методов либо к поставляемому 7zr.
 func Decoder() (string, error) {
+	// Путь к обнаруженному системному кодировщику.
 	if bin, err := systemEngine(); err == nil {
 		return bin, nil
 	}
@@ -107,6 +118,7 @@ func ReadArchive(archive string, args ...string) error {
 	if !strings.EqualFold(filepath.Ext(archive), ".7z") {
 		return Run("", args...)
 	}
+	// Выбранный исполняемый модуль используется для этого запуска.
 	engine, err := Decoder()
 	if err != nil {
 		return err
@@ -115,6 +127,7 @@ func ReadArchive(archive string, args ...string) error {
 }
 
 func execute(engine, dir string, args []string) error {
+	// Дочерняя команда получает аргументы раздельно без разбора оболочкой.
 	cmd := exec.Command(engine, args...)
 	cmd.Dir = dir
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
@@ -123,29 +136,37 @@ func execute(engine, dir string, args []string) error {
 
 // Add7z формирует отдельный выходной архив. Существующие записи сохраняются при совпадении имени.
 func Add7z(dir, source, target string, password bool, workers int) error {
+	// Выбранный исполняемый модуль используется для этого запуска.
 	engine, err := bundledEngine()
 	if err != nil {
 		return err
 	}
 	if !password {
+		// Дочерняя команда получает аргументы раздельно без разбора оболочкой.
 		cmd := exec.Command(engine, "l", "-slt", "-ba", "-sccUTF-8", "--", source)
+		// Технический листинг разбирается по мере чтения.
 		pipe, err := cmd.StdoutPipe()
 		if err != nil {
 			return err
 		}
+		// Ошибку запуска нужно отличать от сбоя уже работающего декодера.
 		if err := cmd.Start(); err != nil {
 			return err
 		}
+		// Построчный сканер отделяет свойства отдельных записей.
 		s := bufio.NewScanner(pipe)
 		s.Buffer(make([]byte, 4096), 1<<20)
+		// Признак защиты влияет на допустимый режим обновления.
 		encrypted := false
 		for s.Scan() {
 			if strings.TrimSpace(s.Text()) == "Encrypted = +" {
 				encrypted = true
 			}
 		}
+		// Сохраняем результат этой стадии отдельно, чтобы не потерять причину неполного чтения.
 		scanErr := s.Err()
 		pipe.Close()
+		// Сохраняем результат этой стадии отдельно, чтобы не потерять причину неполного чтения.
 		waitErr := cmd.Wait()
 		if scanErr != nil {
 			return scanErr
@@ -157,6 +178,7 @@ func Add7z(dir, source, target string, password bool, workers int) error {
 			return fmt.Errorf("для добавления в зашифрованный 7z укажите -password")
 		}
 	}
+	// Общие параметры LZMA2 дополняются ключами нужной операции.
 	args := profile(workers)
 	args = append(args, "-u-", "-up1q1r2x1y1z1w1!"+target)
 	if password {

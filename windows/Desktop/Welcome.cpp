@@ -10,11 +10,16 @@ void Welcome(HWND w, bool empty, const Options &o)
         ShowWindow(GetDlgItem(w, id), empty ? SW_HIDE : SW_SHOWNA);
     if (!empty)
         return;
+    // Разметка зависит от реальной клиентской области.
     RECT r;
     GetClientRect(w, &r);
+    // Масштаб берём у конкретного окна: соседний монитор может иметь другой DPI.
     int dpi = GetDpiForWindow(w);
+    // Размеры в логических пикселях переводятся для текущего монитора.
     auto px = [&](int n) { return MulDiv(n, dpi, 96); };
+    // Центр клиентской области служит общей привязкой главных действий.
     int cx = r.right / 2, cy = r.bottom / 2;
+    // Координаты дочерних элементов остаются относительными к странице.
     auto move = [&](int id, int x, int y, int width, int height) {
         MoveWindow(GetDlgItem(w, id), x, y, width, height, TRUE);
     };

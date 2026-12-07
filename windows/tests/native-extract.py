@@ -18,7 +18,6 @@ def wait_window(process, password=False):
     for _ in range(200):
         found = []
         @callback
-
         def visit(hwnd, unused):
             pid = w.DWORD()
             user.GetWindowThreadProcessId(hwnd,c.byref(pid))

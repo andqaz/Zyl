@@ -13,32 +13,44 @@ int wmain(int n, wchar_t **v)
         if (n < 6)
             return 2;
         winrt::init_apartment(winrt::apartment_type::single_threaded);
+        // Состояние имитирует задание из просмотрщика.
         Operation op;
         op.options.home = fs::absolute(v[1]);
         op.options.packThreads = 4;
         op.source = fs::absolute(v[3]);
         op.folder = v[4];
+        // Тест передаёт пароль через ввод.
         std::string pass;
         std::getline(std::cin, pass);
         op.password = Wide(pass);
+        // Порядок аргументов совпадает с тестовым набором.
         for (int i = 5; i < n; ++i)
             op.selected.emplace_back(v[i]);
         if (std::wstring(v[2]) == L"export")
         {
+            // Сеанс указывает на проверяемый архив.
             Session s;
             s.archive = op.source;
             s.password = op.password;
+            // Каталог служит исходными данными для выборки.
             auto entries = Catalog(op.options, s.archive, s.password);
+            // Объект перетаскивания проверяется через публичный интерфейс COM.
             winrt::com_ptr<IDataObject> object;
             winrt::check_hresult(CreateArchiveExport(op.options, s, entries, op.folder, op.selected, object.put()));
+            // Оболочка и приложение договариваются о формате через зарегистрированное имя, а не фиксированное число.
             FORMATETC f{(CLIPFORMAT)RegisterClipboardFormatW(CFSTR_FILEDESCRIPTORW), nullptr, DVASPECT_CONTENT, -1,
                         TYMED_HGLOBAL};
+            // Носитель содержит группу описателей файлов.
             STGMEDIUM medium{};
             winrt::check_hresult(object->GetData(&f, &medium));
+            // Массив доступен только между блокировкой и освобождением HGLOBAL.
             auto desc = (FILEGROUPDESCRIPTORW *)GlobalLock(medium.hGlobal);
+            // Порядок аргументов совпадает с тестовым набором.
             for (unsigned i = 0; i < desc->cItems; ++i)
             {
+                // Каждому описателю должен соответствовать читаемый поток.
                 auto &d = desc->fgd[i];
+                // Назначение строится из имени, которое увидел бы Проводник.
                 fs::path out = d.cFileName;
                 if (d.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
                 {
@@ -47,13 +59,17 @@ int wmain(int n, wchar_t **v)
                 }
                 if (out.has_parent_path())
                     fs::create_directories(out.parent_path());
+                // Оболочка и приложение договариваются о формате через зарегистрированное имя, а не фиксированное число.
                 FORMATETC file{(CLIPFORMAT)RegisterClipboardFormatW(CFSTR_FILECONTENTS), nullptr, DVASPECT_CONTENT,
                                (LONG)i, TYMED_ISTREAM};
+                // Носитель отдельной записи имеет тип потока.
                 STGMEDIUM stream{};
                 winrt::check_hresult(object->GetData(&file, &stream));
 
                 std::ofstream sink(out, std::ios::binary);
+                // Чтение порциями проверяет потоковый экспорт.
                 char block[8192];
+                // Фактический размер последней порции может быть меньше буфера.
                 ULONG read = 0;
                 do
                 {
@@ -68,7 +84,9 @@ int wmain(int n, wchar_t **v)
         }
         InitJob(op);
         op.change = std::wstring(v[2]) == L"add" ? Operation::Change::Add : Operation::Change::Delete;
+        // Этот режим проверяет прерывание выполняющегося задания.
         bool cancel = std::wstring(v[2]) == L"cancel";
+        // Отмена посылается из другого потока.
         std::thread stopper;
         if (cancel)
         {

@@ -6,6 +6,7 @@
 
 static void Put(std::wstring key, const wchar_t *name, const std::wstring &s)
 {
+    // Функции реестра возвращают код ошибки непосредственно.
     auto rc = RegSetKeyValueW(HKEY_CURRENT_USER, key.c_str(), name, REG_SZ, s.c_str(),
                               static_cast<DWORD>((s.size() + 1) * sizeof(wchar_t)));
     if (rc)
@@ -14,10 +15,12 @@ static void Put(std::wstring key, const wchar_t *name, const std::wstring &s)
 
 void Register(const Options &o)
 {
+    // Пути регистрации привязаны к классам текущего пользователя и исполняемым файлам Zyl.
     std::wstring c = L"Software\\Classes\\", exe = (o.home / L"Zyl.Desktop.exe").wstring(),
                  p = L"\"" + (o.home / L"Zyl.Progress.exe").wstring() + L"\"";
     for (auto ext : {L"zip", L"7z"})
     {
+        // Отдельный ProgID описывает тип архива в Windows.
         auto prog = std::wstring(L"Zyl.Archive.") + ext;
         Put(c + prog, nullptr, L"Zyl · " + std::wstring(ext));
         Put(c + prog + L"\\DefaultIcon", nullptr,
@@ -34,6 +37,7 @@ void Register(const Options &o)
 
 static void DropVerb(const std::wstring &key)
 {
+    // Функции реестра возвращают код ошибки непосредственно.
     auto rc = RegDeleteTreeW(HKEY_CURRENT_USER, key.c_str());
     if (rc != ERROR_SUCCESS && rc != ERROR_FILE_NOT_FOUND && rc != ERROR_PATH_NOT_FOUND)
         throw std::system_error(rc, std::system_category());
@@ -42,11 +46,14 @@ static void DropVerb(const std::wstring &key)
 void ApplyExplorerMenu(const Options &o)
 {
     SyncExplorerPackage(o);
+    // Пути регистрации привязаны к классам текущего пользователя и исполняемым файлам Zyl.
     std::wstring c = L"Software\\Classes\\", exe = (o.home / L"Zyl.Desktop.exe").wstring(),
                  p = L"\"" + (o.home / L"Zyl.Progress.exe").wstring() + L"\"";
     for (auto ext : {L"zip", L"7z"})
     {
+        // Ветка команды формируется для соответствующего типа объекта.
         auto k = c + L"SystemFileAssociations\\." + ext + L"\\shell\\Zyl.Browse";
+        // Команда извлечения регистрируется отдельно от просмотра.
         auto extract = c + L"SystemFileAssociations\\." + ext + L"\\shell\\Zyl.Extract";
         if (o.extractMenu)
         {
@@ -67,6 +74,7 @@ void ApplyExplorerMenu(const Options &o)
     }
     for (auto kind : {L"*", L"Directory"})
     {
+        // Ветка команды формируется для соответствующего типа объекта.
         auto k = c + kind + L"\\shell\\Zyl.Create";
         if (!o.createMenu)
         {

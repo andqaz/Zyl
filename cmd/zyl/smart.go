@@ -9,6 +9,7 @@ import (
 )
 
 func publishSmart(stage, target string, useRoot bool) error {
+	// Только один элемент на верхнем уровне может стать общей корневой папкой.
 	entries, err := os.ReadDir(stage)
 	if err != nil {
 		return err
@@ -19,6 +20,7 @@ func publishSmart(stage, target string, useRoot bool) error {
 		source = filepath.Join(stage, entries[0].Name())
 		target = filepath.Join(filepath.Dir(target), entries[0].Name())
 	}
+	// Первое имя сохраняем, при конфликте используем числовой суффикс.
 	for i := 1; ; i++ {
 		// Переименование проверяет свободное имя атомарно, в том числе при одновременной распаковке двух архивов.
 		dest := target
@@ -30,6 +32,7 @@ func publishSmart(stage, target string, useRoot bool) error {
 			fmt.Fprintln(os.Stdout, "OUTPUT", dest)
 			return nil
 		}
+		// Продолжаем только при занятом имени, прочие ошибки возвращаем вызывающему.
 		if _, exists := os.Lstat(dest); exists != nil {
 			return err
 		}

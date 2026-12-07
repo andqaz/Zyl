@@ -12,7 +12,9 @@ using winrt::Windows::Foundation::Uri;
 
 static Uri FileUri(const fs::path &path)
 {
+    // Буфер для file URI после экранирования пути Windows.
     wchar_t url[32768];
+    // UrlCreateFromPathW получает ёмкость и возвращает фактическую длину.
     DWORD size = ARRAYSIZE(url);
     winrt::check_hresult(UrlCreateFromPathW(path.c_str(), url, &size, 0));
     return Uri(url);
@@ -26,14 +28,18 @@ static void Check(const DeploymentResult &result)
 
 void SyncExplorerPackage(const Options &options)
 {
+    // Сборка 22000 служит нижней границей современного меню Windows 11.
     OSVERSIONINFOEXW version{sizeof(version)};
     version.dwBuildNumber = 22000;
     if (!VerifyVersionInfoW(&version, VER_BUILDNUMBER, VerSetConditionMask(0, VER_BUILDNUMBER, VER_GREATER_EQUAL)))
         return;
     std::async(std::launch::async, [&] {
         winrt::init_apartment();
+        // Регистрация выполняется в отдельном COM apartment.
         PackageManager manager;
+        // Одной включённой команды достаточно для сохранения регистрации пакета.
         bool wanted = options.browseMenu || options.createMenu || options.extractMenu;
+        // Манифест идентичности хранится рядом с внешними файлами приложения.
         auto manifest = options.home / L"Identity" / L"AppxManifest.xml";
         for (auto package : manager.FindPackagesForUser(L"", L"Zyl.Explorer_0t36pspsekb6c"))
         {
@@ -45,6 +51,7 @@ void SyncExplorerPackage(const Options &options)
         }
         if (wanted)
         {
+            // Указываем каталог исполняемых файлов отдельно от манифеста.
             RegisterPackageOptions registration;
             registration.DeveloperMode(true);
             registration.ExternalLocationUri(FileUri(options.home));

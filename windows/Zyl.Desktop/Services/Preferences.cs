@@ -5,6 +5,7 @@ namespace Zyl.Desktop;
 
 internal sealed record Preferences(int Theme = 0, int Format = 0, int PackThreads = 0, int ExtractThreads = 0, bool SmartRoot = true, int Level = 0)
 {
+    // Параметры хранятся в профиле текущего пользователя.
     private static readonly string FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Zyl", "preferences.json");
 
     internal ElementTheme WindowTheme => Theme switch { 1 => ElementTheme.Light, 2 => ElementTheme.Dark, _ => ElementTheme.Default };
@@ -14,6 +15,7 @@ internal sealed record Preferences(int Theme = 0, int Format = 0, int PackThread
         if (!File.Exists(FileName)) return new();
         try
         {
+            // Прочитанная конфигурация проверяется до применения.
             var value = JsonSerializer.Deserialize<Preferences>(File.ReadAllText(FileName)) ?? new();
             return value with
             {
@@ -30,6 +32,7 @@ internal sealed record Preferences(int Theme = 0, int Format = 0, int PackThread
     internal void Save()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(FileName)!);
+        // Промежуточная версия записывается до замены настроек.
         var temp = FileName + Guid.NewGuid().ToString("N");
         try { File.WriteAllText(temp, JsonSerializer.Serialize(this)); File.Move(temp, FileName, true); }
         finally { File.Delete(temp); }

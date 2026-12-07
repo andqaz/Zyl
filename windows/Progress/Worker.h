@@ -6,6 +6,7 @@
 #include <functional>
 struct Handle
 {
+    // Дескриптор имеет одного владельца, пустое состояние допускает повторный reset.
     HANDLE value = nullptr;
 
     Handle() = default;
@@ -29,7 +30,9 @@ struct Handle
 };
 struct ChildResult
 {
+    // Код выхода принадлежит дочернему процессу.
     DWORD code;
+    // Последние сообщения декодера для окна ошибки.
     std::string diagnostics;
 };
 

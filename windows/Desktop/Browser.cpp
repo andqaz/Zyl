@@ -17,21 +17,37 @@
 #include <winrt/base.h>
 struct Browser
 {
+    // Тема, переводы и настройки действий для этого окна.
     Options o;
+    // Архив, каталог которого сейчас показан в списке.
     Session session;
+    // Отдельная рабочая копия для каждого документа, открытого во внешнем редакторе.
     std::map<std::wstring, Session> edits;
+    // entries хранит каталог целиком, visible — строки текущей папки после поиска и сортировки.
     std::vector<Entry> entries, visible;
+    // Префикс текущей виртуальной папки в именах записей.
     std::wstring folder;
+    // Путь для отложенного открытия после создания окна или перетаскивания архива.
     fs::path initial;
+    // Номер заголовка ListView, задающего порядок строк.
     int sortColumn = 0;
+    // Направление текущей сортировки сохраняется при обновлении списка.
     bool descending = false;
+    // Состояние задания должно пережить возврат из обработчика команды.
     std::shared_ptr<Operation> change;
+    // Результат фоновой операции забирает UI-поток перед обновлением каталога.
     std::future<int> changed;
+    // Окно прогресса обслуживает собственную очередь сообщений.
     std::thread progressThread;
+    // При сбросе на строку папки файлы добавляются в неё, при сбросе на фон — в текущую папку.
     std::wstring targetFolder;
+    // Оболочка может продолжать читать перетаскиваемые данные после возврата DoDragDrop.
     winrt::com_ptr<IDataObjectAsyncCapability> exporting;
+    // Пока оболочка читает записи, архив остаётся открытым без совместной записи.
     Handle exportLock;
+    // Отложенное закрытие после завершения текущего задания.
     bool closing = false;
+    // Защита от повторного запуска команды, пока просмотрщик занят.
     bool busy = false;
 };
 
@@ -48,9 +64,11 @@ static void Layout(HWND w)
 
 static Session *SelectedEdit(HWND w, Browser &b)
 {
+    // Индекс относится к текущему представлению списка. Минус один означает отсутствие подходящей строки.
     int i = ListView_GetNextItem(GetDlgItem(w, ID_LIST), -1, LVNI_SELECTED);
     if (i < 0 || size_t(i) >= b.visible.size() || b.visible[i].folder)
         return nullptr;
+    // По имени записи ищем уже открытую рабочую копию.
     auto it = b.edits.find(b.visible[i].name);
     return it == b.edits.end() ? nullptr : &it->second;
 }
@@ -59,10 +77,12 @@ static void CloseEdits(HWND w, Browser &b)
 {
     for (auto &[key, edit] : b.edits)
     {
+        // Путь для текущего действия сохраняется до обновления представления.
         auto path = edit.file;
         Release(edit);
         if (!path.empty() && fs::exists(path))
         {
+            // Сообщение показывает пользователю путь к изменённой копии.
             auto message = b.o.text(L"Changes");
             message.replace(message.find(L"{0}"), 3, path.wstring());
             MessageBoxW(w, message.c_str(), L"Zyl", MB_OK);
@@ -73,38 +93,53 @@ static void CloseEdits(HWND w, Browser &b)
 
 static void UpdateSelectionCount(HWND window, const Options &options)
 {
+    // Групповые команды используют весь выбор, даже если фокус стоит на одной строке.
     auto count = ListView_GetSelectedCount(GetDlgItem(window, ID_LIST));
+    // Подпись строки состояния учитывает выбранные строки.
     auto text = options.text(L"SelectionCount") + L": " + std::to_wstring(count);
     SendDlgItemMessageW(window, ID_STATUS, SB_SETTEXTW, 1, (LPARAM)text.c_str());
 }
 
 static void Render(HWND w, Browser &b, bool filterOnly = false)
 {
+    // Выбор сохраняется по именам, поскольку индексы изменятся после сортировки.
     std::set<std::wstring> selected;
+    // Состояние выделения запрашивается у действующего ListView.
     HWND rows = GetDlgItem(w, ID_LIST);
+    // Индекс относится к текущему представлению списка. Минус один означает отсутствие подходящей строки.
     for (int i = -1; (i = ListView_GetNextItem(rows, i, LVNI_SELECTED)) != -1;)
         if (size_t(i) < b.visible.size())
             selected.insert(b.visible[i].name);
+    // Поиск применяется к представлению открытой папки.
     std::wstring query = WindowText(GetDlgItem(w, ID_SEARCH));
+    // Неявные папки объединяются по имени до добавления в список.
     std::map<std::wstring, Entry> dirs;
+    // Обычные записи текущей папки добавляются после группировки каталогов.
     std::vector<Entry> files;
     for (auto &e : b.entries)
     {
+        // Имя используется в контексте текущей виртуальной папки.
         auto name = e.name;
         std::replace(name.begin(), name.end(), L'\\', L'/');
         if (!name.starts_with(b.folder))
             continue;
+        // Префикс открытой папки уже отброшен.
         auto leaf = name.substr(b.folder.size());
         if (leaf.empty())
             continue;
+        // Смещение начала очередного компонента имени.
         size_t start = 0;
         for (;;)
         {
+            // Разделитель определяет границу непосредственного дочернего элемента.
             auto slash = leaf.find(L'/', start);
+            // Дочерний префикс считается папкой даже без явной записи.
             bool folder = slash != leaf.npos || e.folder;
+            // С поиском сравнивается имя компонента внутри папки.
             auto component = leaf.substr(start, slash - start);
             if (!component.empty() && (query.empty() || StrStrIW(component.c_str(), query.c_str())))
             {
+                // Относительное имя используется как ключ отображаемой папки.
                 auto relative = leaf.substr(0, slash);
                 if (folder)
                     dirs.emplace(relative, Entry{relative, 0, true, false});
@@ -123,6 +158,7 @@ static void Render(HWND w, Browser &b, bool filterOnly = false)
     std::stable_sort(b.visible.begin(), b.visible.end(), [&](const Entry &x, const Entry &y) {
         if (x.folder != y.folder)
             return x.folder;
+        // Результат сравнения учитывает направление активной сортировки.
         int cmp = 0;
         if (b.sortColumn == 2)
             cmp = x.size < y.size ? -1 : x.size > y.size;
@@ -133,21 +169,27 @@ static void Render(HWND w, Browser &b, bool filterOnly = false)
             cmp = StrCmpLogicalW(x.name.c_str(), y.name.c_str());
         return b.descending ? cmp > 0 : cmp < 0;
     });
+    // Дескриптор списка принадлежит окну просмотрщика.
     HWND list = GetDlgItem(w, ID_LIST);
     ListView_SetItemState(list, -1, 0, LVIS_SELECTED | LVIS_FOCUSED);
+    // Число записей подставляется в переведённую строку.
     auto status = b.o.text(L"EntryCount");
+    // Позиция подстановки определяется переводом.
     auto token = status.find(L"{0}");
     if (token != status.npos)
         status.replace(token, 3, std::to_wstring(b.visible.size()));
     if (b.visible.empty() && !query.empty())
         status = b.o.text(L"NoMatches");
+    // В строке состояния показываем размер самого архива.
     std::wstring archiveSize;
     if (!b.session.archive.empty())
     {
+        // Буфер для форматированного системными средствами размера.
         wchar_t bytes[64];
         StrFormatByteSizeW(b.session.size, bytes, 64);
         archiveSize = b.o.text(L"Archive") + L": " + bytes;
     }
+    // У каждой части строкового статуса своё назначение.
     auto bar = GetDlgItem(w, ID_STATUS);
     SendMessageW(bar, SB_SETTEXTW, 0, (LPARAM)status.c_str());
     SendMessageW(bar, SB_SETTEXTW, 2, (LPARAM)archiveSize.c_str());
@@ -159,9 +201,12 @@ static void Render(HWND w, Browser &b, bool filterOnly = false)
                            {ID_EXTRACT, L"ToolExtract"},
                            {ID_TEST, L"ToolTest"}})
         SetDlgItemTextW(w, id, b.o.text(key).c_str());
+    // Заголовок принадлежит самому ListView и живёт вместе с ним.
     auto header = ListView_GetHeader(list);
+    // Индекс относится к текущему порядку элементов в представлении.
     for (int i = 0; i < 3; ++i)
     {
+        // Сведения о колонке передаются стандартному контролу таблицы.
         HDITEMW col{};
         col.mask = HDI_FORMAT;
         Header_GetItem(header, i, &col);
@@ -172,11 +217,13 @@ static void Render(HWND w, Browser &b, bool filterOnly = false)
     }
     ListView_SetItemCountEx(list, static_cast<int>(b.visible.size()), 0);
     if (!selected.empty())
+        // Индекс относится к текущему порядку элементов в представлении.
         for (size_t i = 0; i < b.visible.size(); ++i)
             if (selected.contains(b.visible[i].name))
                 ListView_SetItemState(list, (int)i, LVIS_SELECTED, LVIS_SELECTED);
     UpdateSelectionCount(w, b.o);
     InvalidateRect(list, nullptr, TRUE);
+    // Путь для текущего действия сохраняется до обновления представления.
     auto path =
         b.session.archive.empty() ? b.o.text(L"Choose") : b.session.archive.filename().wstring() + L"  /  " + b.folder;
     SetDlgItemTextW(w, ID_PATH, path.c_str());
@@ -212,10 +259,14 @@ static void Labels(HWND w, Browser &b)
     SetDlgItemTextW(w, ID_PROPERTIES, b.o.text(L"Properties").c_str());
     SetDlgItemTextW(w, ID_UP, L"↑");
     SendDlgItemMessageW(w, ID_SEARCH, EM_SETCUEBANNER, 0, (LPARAM)b.o.text(L"Search").c_str());
+    // Дескриптор списка принадлежит окну просмотрщика.
     auto list = GetDlgItem(w, ID_LIST);
+    // Индекс относится к текущему порядку элементов в представлении.
     for (int i = 0; i < 3; ++i)
     {
+        // Строка для интерфейса хранится в UTF-16.
         auto s = b.o.text(i == 2 ? L"Size" : i == 1 ? L"EntryType" : L"Name");
+        // Сведения о колонке передаются стандартному контролу таблицы.
         LVCOLUMNW col{};
         col.mask = LVCF_TEXT | LVCF_FMT | LVCF_SUBITEM;
         col.iSubItem = i;
@@ -227,6 +278,7 @@ static void Labels(HWND w, Browser &b)
             ListView_SetColumn(list, i, &col);
     }
     ApplyTheme(w, b.o);
+    // Цвет подложки должен совпадать с фоном списка.
     auto bg = IsDark(b.o) ? RGB(31, 34, 37) : GetSysColor(COLOR_WINDOW);
     ListView_SetBkColor(list, bg);
     ListView_SetTextBkColor(list, bg);
@@ -235,6 +287,7 @@ static void Labels(HWND w, Browser &b)
 
 static bool PasswordIssue(const std::exception &e)
 {
+    // Строка для интерфейса хранится в UTF-16.
     auto s = Wide(e.what());
     for (auto word :
          {L"password", L"decod", L"encrypt", L"checksum", L"data error", L"парол", L"break signal", L"header"})
@@ -245,6 +298,7 @@ static bool PasswordIssue(const std::exception &e)
 
 static bool Ask(HWND w, Browser &b, std::wstring &password)
 {
+    // Состояние задания содержит снимок параметров и источник.
     Operation op;
     op.options = b.o;
     if (!RequestPassword(w, op))
@@ -257,6 +311,7 @@ static void Load(HWND w, Browser &b, fs::path path, bool refresh = false)
 {
     if (path.empty())
         return;
+    // Новый сеанс заменяет текущий после успешного открытия.
     Session next;
     if (refresh)
         next.password = b.session.password;
@@ -267,18 +322,23 @@ static void Load(HWND w, Browser &b, fs::path path, bool refresh = false)
     {
         try
         {
+            // Исключение фоновой задачи становится доступно ожидающей стороне через future.
             auto task = std::async(std::launch::async, [&] {
                 winrt::init_apartment();
+                // Каталог становится доступным после окончания чтения.
                 auto entries = Catalog(b.o, next.archive, next.password);
                 if (next.password.empty() && !_wcsicmp(next.archive.extension().c_str(), L".7z"))
                 {
+                    // Проверка признаков шифрования использует параметры открываемого архива.
                     Operation probe;
                     probe.options = b.o;
                     probe.source = next.archive;
                     InitJob(probe);
+                    // Признаки защиты определяют необходимость запроса пароля.
                     auto encrypted = EncryptedMembers(probe);
                     for (auto &entry : entries)
                     {
+                        // Имя используется в контексте текущей виртуальной папки.
                         auto name = entry.name;
                         std::replace(name.begin(), name.end(), L'\\', L'/');
                         entry.encrypted = encrypted.contains(name);
@@ -288,6 +348,7 @@ static void Load(HWND w, Browser &b, fs::path path, bool refresh = false)
             });
             while (task.wait_for(std::chrono::milliseconds(10)) != std::future_status::ready)
             {
+                // Обработка сообщений сохраняет отзывчивость интерфейса.
                 MSG msg;
                 while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
                 {
@@ -295,6 +356,7 @@ static void Load(HWND w, Browser &b, fs::path path, bool refresh = false)
                     DispatchMessageW(&msg);
                 }
             }
+            // Каталог становится доступным после окончания чтения.
             auto entries = task.get();
             if (!refresh)
                 CloseEdits(w, b);
@@ -320,9 +382,11 @@ static void Load(HWND w, Browser &b, fs::path path, bool refresh = false)
 
 static void Activate(HWND w, Browser &b)
 {
+    // Индекс относится к текущему представлению списка. Минус один означает отсутствие подходящей строки.
     int i = ListView_GetNextItem(GetDlgItem(w, ID_LIST), -1, LVNI_SELECTED);
     if (i < 0 || size_t(i) >= b.visible.size())
         return;
+    // Строка относится к видимой части каталога.
     Entry e = b.visible[i];
     if (e.folder)
     {
@@ -340,17 +404,21 @@ static void Activate(HWND w, Browser &b)
             if (std::count_if(b.entries.begin(), b.entries.end(),
                               [&](const Entry &other) { return other.name == e.name; }) != 1)
                 throw std::runtime_error(Utf8(b.o.text(L"Invalid")));
+            // По имени записи ищем уже открытую рабочую копию.
             auto it = b.edits.find(e.name);
             if (it == b.edits.end())
             {
+                // Сеанс связывает исходную запись и файл внешнего редактора.
                 Session edit = b.session;
                 PrepareEntry(w, b.o, edit, e);
                 it = b.edits.emplace(e.name, std::move(edit)).first;
             }
+            // Рабочая копия сохраняет исходное расширение для запуска редактора.
             auto &file = it->second.file;
             if ((INT_PTR)ShellExecuteW(w, L"open", file.c_str(), nullptr, file.parent_path().c_str(), SW_SHOWNORMAL) <=
                 32)
             {
+                // Данные применяются к текущему сообщению интерфейса.
                 auto m = b.o.text(L"FailedLaunch");
                 m.replace(m.find(L"{0}"), 3, file.wstring());
                 throw std::runtime_error(Utf8(m));
@@ -371,8 +439,10 @@ static void Activate(HWND w, Browser &b)
 static void BeginOperation(HWND w, Browser &b, const std::shared_ptr<Operation> &op)
 {
     InitJob(*op);
+    // Результат модального прогресса возвращается просмотрщику через future.
     std::packaged_task<int()> show([op] {
         winrt::init_apartment(winrt::apartment_type::single_threaded);
+        // Системные классы контролов регистрируются до создания окна.
         INITCOMMONCONTROLSEX cc{sizeof(cc), ICC_PROGRESS_CLASS};
         InitCommonControlsEx(&cc);
         return ShowProgress(*op);
@@ -391,6 +461,7 @@ static void BeginChange(HWND w, Browser &b, Operation::Change kind, std::vector<
 {
     if (b.change || items.empty() || b.session.archive.empty())
         return;
+    // Состояние задания содержит снимок параметров и источник.
     auto op = std::make_shared<Operation>();
     op->source = b.session.archive;
     op->password = b.session.password;
@@ -419,10 +490,14 @@ static void Receive(HWND w, Browser &b, std::vector<std::wstring> paths)
 
 static std::vector<std::wstring> SelectedNames(HWND w, const Browser &b)
 {
+    // Дескриптор списка принадлежит окну просмотрщика.
     auto list = GetDlgItem(w, ID_LIST);
+    // Обработчик получает имена записей, а не нестабильные индексы строк.
     std::vector<std::wstring> names;
+    // Индекс относится к текущему представлению списка. Минус один означает отсутствие подходящей строки.
     for (int i = -1; (i = ListView_GetNextItem(list, i, LVNI_SELECTED)) != -1;)
     {
+        // Строка относится к видимой части каталога.
         auto &e = b.visible.at(i);
         names.push_back(e.folder ? b.folder + e.name : e.name);
     }
@@ -431,10 +506,13 @@ static std::vector<std::wstring> SelectedNames(HWND w, const Browser &b)
 
 static void RemoveSelected(HWND w, Browser &b)
 {
+    // Обработчик получает имена записей, а не нестабильные индексы строк.
     auto names = SelectedNames(w, b);
     if (names.empty())
         return;
+    // Подтверждение удаления содержит количество затронутых элементов.
     auto question = b.o.text(L"ConfirmRemove") + L" (" + std::to_wstring(names.size()) + L")";
+    // Индекс относится к текущему порядку элементов в представлении.
     for (size_t i = 0; i < std::min<size_t>(names.size(), 5); ++i)
         question += L"\n" + names[i];
     if (!b.session.password.empty() ||
@@ -447,6 +525,7 @@ static void RemoveSelected(HWND w, Browser &b)
 
 static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 {
+    // Диалог заимствует состояние у вызывающего кода на время обработки сообщений.
     auto b = reinterpret_cast<Browser *>(GetWindowLongPtrW(w, DWLP_USER));
     try
     {
@@ -462,14 +541,17 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             RegisterArchiveDrop(
                 w,
                 [w, b](POINTL pt, bool active) {
+                    // Дескриптор списка принадлежит окну просмотрщика.
                     auto list = GetDlgItem(w, ID_LIST);
                     ListView_SetItemState(list, -1, 0, LVIS_DROPHILITED);
                     b->targetFolder.clear();
                     if (!active || b->busy || b->change)
                         return false;
+                    // Координаты курсора определяют, на какую папку сброшены данные.
                     LVHITTESTINFO hit{};
                     hit.pt = {pt.x, pt.y};
                     ScreenToClient(list, &hit.pt);
+                    // Попадание отсчитывается в клиентских координатах списка и может указывать на пустой фон.
                     int i = ListView_HitTest(list, &hit);
                     if (i >= 0 && size_t(i) < b->visible.size() && b->visible[i].folder)
                     {
@@ -479,6 +561,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                     return true;
                 },
                 [w, b](auto paths) { Receive(w, *b, std::move(paths)); });
+            // Масштаб берём у конкретного окна: соседний монитор может иметь другой DPI.
             auto font = CreateFontW(-MulDiv(23, GetDpiForWindow(w), 72), 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE,
                                     DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Segoe UI Variable Display");
             SendDlgItemMessageW(w, ID_WELCOME, WM_SETFONT, (WPARAM)font, 0);
@@ -495,6 +578,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             return FALSE;
         if (msg == WM_GETMINMAXINFO)
         {
+            // Данные применяются к текущему сообщению интерфейса.
             auto m = (MINMAXINFO *)lp;
             m->ptMinTrackSize = {MulDiv(650, GetDpiForWindow(w), 96), MulDiv(330, GetDpiForWindow(w), 96)};
             return TRUE;
@@ -521,26 +605,34 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         }
         if (PaintArchivePopup(w, msg, lp))
             return TRUE;
+        // Результат общего обработчика возвращается диалоговой процедуре.
         if (auto color = Palette(w, msg, wp, lp))
             return color;
         if (msg == WM_NOTIFY)
         {
+            // Заголовок уведомления сообщает, какой контрол его отправил.
             auto *hdr = (NMHDR *)lp;
             if (hdr->idFrom != ID_LIST)
                 return FALSE;
             if (hdr->code == LVN_BEGINDRAG && !b->busy && !b->change && !b->exporting)
             {
+                // Дескриптор списка принадлежит окну просмотрщика.
                 auto list = hdr->hwndFrom;
+                // Обработчик получает имена записей, а не нестабильные индексы строк.
                 std::vector<std::wstring> names;
+                // Признаки защиты определяют необходимость запроса пароля.
                 bool encrypted = false;
+                // Индекс относится к текущему представлению списка. Минус один означает отсутствие подходящей строки.
                 for (int i = -1; (i = ListView_GetNextItem(list, i, LVNI_SELECTED)) != -1;)
                 {
+                    // Строка относится к видимой части каталога.
                     auto &e = b->visible.at(i);
                     names.push_back(e.folder ? b->folder + e.name : e.name);
                 }
                 for (auto &e : b->entries)
                     if (e.encrypted)
                     {
+                        // Имя используется в контексте текущей виртуальной папки.
                         auto name = e.name;
                         std::replace(name.begin(), name.end(), L'\\', L'/');
                         for (auto &sel : names)
@@ -555,12 +647,17 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 Handle exportLock(CreateFileW(b->session.archive.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
                                               OPEN_EXISTING, 0, nullptr));
                 winrt::check_bool(exportLock.value != INVALID_HANDLE_VALUE);
+                // Оболочка получит описатели и потоки выбранных записей.
                 winrt::com_ptr<IDataObject> data;
                 winrt::check_hresult(CreateArchiveExport(b->o, b->session, b->entries, b->folder, names, data.put()));
+                // Итоговый эффект заполняет принимающая сторона OLE.
                 DWORD effect = 0;
+                // Результат различает завершённое перетаскивание и отказ.
                 auto hr = SHDoDragDrop(w, data.get(), nullptr, DROPEFFECT_COPY, &effect);
                 winrt::check_hresult(hr);
+                // Интерфейс сообщает, продолжил ли получатель чтение в фоне.
                 auto async = data.as<IDataObjectAsyncCapability>();
+                // Архив остаётся заблокированным на время асинхронного экспорта.
                 BOOL active = FALSE;
                 async->InOperation(&active);
                 if (active)
@@ -573,6 +670,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             }
             if (hdr->code == LVN_COLUMNCLICK)
             {
+                // Сведения о колонке передаются стандартному контролу таблицы.
                 int col = ((NMLISTVIEW *)lp)->iSubItem;
                 b->descending = (col == b->sortColumn) && !b->descending;
                 b->sortColumn = col;
@@ -581,6 +679,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             }
             if (hdr->code == NM_CUSTOMDRAW)
             {
+                // ListView запрашивает пользовательскую отрисовку отдельной стадии.
                 auto &d = *(NMLVCUSTOMDRAW *)lp;
                 if (d.nmcd.dwDrawStage == CDDS_PREPAINT)
                 {
@@ -596,16 +695,20 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             }
             if (hdr->code == LVN_GETDISPINFOW)
             {
+                // Владелец виртуального списка заполняет только запрошенные поля.
                 auto &item = ((NMLVDISPINFOW *)lp)->item;
                 if (item.iItem < 0 || size_t(item.iItem) >= b->visible.size())
                     return FALSE;
+                // Индекс из уведомления адресует текущий отсортированный список.
                 auto &entry = b->visible[item.iItem];
                 if (item.mask & LVIF_IMAGE)
                     item.iImage = FileAppearance(entry).icon;
                 if (item.mask & LVIF_TEXT)
                 {
+                    // Буфер предназначен для человекочитаемого размера записи.
                     wchar_t size[64]{};
                     StrFormatByteSizeW(entry.size, size, 64);
+                    // Имя используется в контексте текущей виртуальной папки.
                     auto name = entry.folder ? entry.name : entry.name.substr(b->folder.size());
                     lstrcpynW(item.pszText,
                               item.iSubItem == 2 ? (entry.folder ? L"" : size)
@@ -629,7 +732,9 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         }
         if (msg == WM_DROPFILES)
         {
+            // Дескриптор передан системой вместе с WM_DROPFILES.
             HDROP drop = (HDROP)wp;
+            // Файловые пути копируются до завершения обработки перетаскивания.
             auto paths = ReadDrop(drop);
             DragFinish(drop);
             Receive(w, *b, std::move(paths));
@@ -637,6 +742,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         }
         if (msg == WM_TIMER && wp == 3 && b->exporting)
         {
+            // Архив остаётся заблокированным на время асинхронного экспорта.
             BOOL active = FALSE;
             b->exporting->InOperation(&active);
             if (!active)
@@ -653,8 +759,10 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             b->changed.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
         {
             KillTimer(w, 2);
+            // Состояние задания содержит снимок параметров и источник.
             auto op = std::move(b->change);
             b->progressThread.join();
+            // Код фонового задания определяет, нужно ли перечитать архив.
             int result = b->changed.get();
             b->busy = true;
             if (!result && !b->closing && op->source == b->session.archive)
@@ -686,8 +794,10 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 b->closing = true;
                 SetEvent(b->change->cancel.value);
                 TerminateJobObject(b->change->job.value, ERROR_CANCELLED);
+                // Состояние окна прогресса запрашивается перед взаимодействием с ним.
                 if (HWND dialog = b->change->dialog)
                 {
+                    // Модальный запрос может быть активнее самого окна прогресса.
                     auto popup = GetLastActivePopup(dialog);
                     if (popup != dialog)
                         PostMessageW(popup, WM_CLOSE, 0, 0);
@@ -733,6 +843,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 Render(w, *b);
                 break;
             case ID_PROPERTIES: {
+                // ShellExecuteEx получает команду и владельца диалога.
                 SHELLEXECUTEINFOW info{sizeof(info)};
                 info.fMask = SEE_MASK_INVOKEIDLIST;
                 info.hwnd = w;
@@ -747,9 +858,11 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                     BeginChange(w, *b, Operation::Change::Add, PickInputs(w), b->folder);
                 break;
             case ID_EXTRACT_SELECTED: {
+                // Обработчик получает имена записей, а не нестабильные индексы строк.
                 auto names = SelectedNames(w, *b);
                 if (b->change || names.empty())
                     break;
+                // Выбранная пользователем папка становится корнем выборочной распаковки.
                 auto destination = Pick(w, true, false);
                 if (!destination.empty())
                     BeginOperation(w, *b, PlanSelection(b->o, b->session, b->entries, b->folder, names, destination));
@@ -769,6 +882,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 Activate(w, *b);
                 break;
             case ID_SAVE:
+                // Сеанс связывает исходную запись и файл внешнего редактора.
                 if (auto edit = SelectedEdit(w, *b);
                     edit && MessageBoxW(w, b->o.text(L"Confirm").c_str(), L"Zyl", MB_YESNO | MB_ICONQUESTION) == IDYES)
                     SaveEntry(w, b->o, *edit);
@@ -776,6 +890,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             case ID_UP:
                 if (!b->folder.empty())
                 {
+                    // При переходе вверх завершающий слеш сначала отбрасывается.
                     auto p = b->folder.substr(0, b->folder.size() - 1);
                     b->folder = p.substr(0, p.find_last_of(L'/') + 1);
                     SetDlgItemTextW(w, ID_SEARCH, L"");
@@ -811,10 +926,12 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR, int show)
     try
     {
         winrt::init_apartment(winrt::apartment_type::single_threaded);
+        // Системные классы контролов регистрируются до создания окна.
         INITCOMMONCONTROLSEX cc{sizeof(cc),
                                 ICC_LINK_CLASS | ICC_LISTVIEW_CLASSES | ICC_BAR_CLASSES | ICC_STANDARD_CLASSES};
         InitCommonControlsEx(&cc);
         winrt::check_hresult(OleInitialize(nullptr));
+        // Время жизни OLE привязано к потоку главного окна.
         struct OleScope
         {
             ~OleScope()
@@ -822,10 +939,14 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR, int show)
                 OleUninitialize();
             }
         } oleScope;
+        // Состояние просмотрщика должно пережить весь цикл сообщений.
         Browser b;
         b.o = LoadOptions();
+        // Число строк возвращено системным разбором командной строки.
         int count;
+        // Массив аргументов выделен оболочкой единым блоком и освобождается через LocalFree.
         auto raw = CommandLineToArgvW(GetCommandLineW(), &count);
+        // Копии строк можно использовать после освобождения массива оболочки.
         std::vector<std::wstring> args(raw, raw + count);
         LocalFree(raw);
         if (count == 2 && args[1] == L"--register")
@@ -845,10 +966,12 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR, int show)
             StartProgress(nullptr, b.o, count == 3 && args[1] == L"create" ? L"create" : L"extract", args.back());
             return 0;
         }
+        // Нативный диалог выступает главным окном приложения.
         HWND w = CreateDialogParamW(h, MAKEINTRESOURCEW(ID_MAIN), nullptr, Proc, (LPARAM)&b);
         winrt::check_bool(w != nullptr);
         ShowWindow(w, show);
         UpdateWindow(w);
+        // Обработка сообщений сохраняет отзывчивость интерфейса.
         MSG msg;
         while (GetMessageW(&msg, nullptr, 0, 0) > 0)
             if (msg.message == WM_KEYDOWN && msg.wParam == VK_ESCAPE && GetFocus() == GetDlgItem(w, ID_SEARCH))

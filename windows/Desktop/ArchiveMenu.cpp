@@ -4,11 +4,14 @@
 
 void ShowArchiveMenu(HWND window, POINT at, const Options &options)
 {
+    // Список определяет выбор и координаты вызова меню.
     HWND list = GetDlgItem(window, ID_LIST);
+    // При вызове с клавиатуры опираемся на фокус, при щелчке — на попадание курсора.
     int row;
     if (at.x == -1 && at.y == -1)
     {
         row = ListView_GetNextItem(list, -1, LVNI_FOCUSED);
+        // Меню с клавиатуры привязывается к подписи или заголовку пустого списка.
         RECT bounds{};
         if (row >= 0)
             ListView_GetItemRect(list, row, &bounds, LVIR_LABEL);
@@ -24,6 +27,7 @@ void ShowArchiveMenu(HWND window, POINT at, const Options &options)
     }
     else
     {
+        // Для проверки попадания нужны клиентские координаты.
         LVHITTESTINFO hit{};
         hit.pt = at;
         ScreenToClient(list, &hit.pt);
@@ -36,12 +40,15 @@ void ShowArchiveMenu(HWND window, POINT at, const Options &options)
             ListView_SetItemState(list, row, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
     }
     SetFocus(list);
+    // Вызывающая сторона владеет меню вплоть до завершения выбора команды.
     auto menu = CreatePopupMenu();
     if (!menu)
         return;
+    // Каждая команда получает перевод и явный признак доступности.
     auto append = [&](UINT id, const wchar_t *label, bool enabled) {
         AppendMenuW(menu, MF_STRING | (enabled ? MF_ENABLED : MF_GRAYED), id, options.text(label).c_str());
     };
+    // Групповые команды используют весь выбор, даже если фокус стоит на одной строке.
     const int selected = ListView_GetSelectedCount(list);
     if (selected)
     {
@@ -55,6 +62,7 @@ void ShowArchiveMenu(HWND window, POINT at, const Options &options)
     append(ID_SELECT_ALL, L"SelectAll", ListView_GetItemCount(list) > 0);
     if (!selected)
         append(ID_TEST, L"TestArchive", true);
+    // Ноль означает закрытие меню без выбора.
     int command = TrackArchivePopup(window, menu, at);
     DestroyMenu(menu);
     if (command == ID_SELECT_ALL)

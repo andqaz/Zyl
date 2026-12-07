@@ -6,11 +6,14 @@
 #include <windows.h>
 #include <wrl.h>
 using namespace Microsoft::WRL;
+// Символ компоновщика указывает на модуль расширения оболочки.
 extern "C" IMAGE_DOS_HEADER __ImageBase;
 
 static HRESULT DesktopPath(std::wstring &path)
 {
+    // Путь к модулю нужен для поиска исполняемого файла рядом с DLL.
     wchar_t buffer[32768];
+    // Возвращённая длина позволяет отличить корректное имя модуля от усечённого пути.
     DWORD length = GetModuleFileNameW(reinterpret_cast<HMODULE>(&__ImageBase), buffer, ARRAYSIZE(buffer));
     if (!length || length == ARRAYSIZE(buffer))
         return E_FAIL;
@@ -26,17 +29,22 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
 {
     static bool IsArchive(IShellItemArray *items)
     {
+        // Объект выбора Проводника остаётся в пространстве имён оболочки до запроса пути.
         ComPtr<IShellItem> item;
         if (!items || FAILED(items->GetItemAt(0, &item)))
             return false;
+        // Имя выделяется оболочкой и требует CoTaskMemFree.
         PWSTR name = nullptr;
         if (FAILED(item->GetDisplayName(SIGDN_FILESYSPATH, &name)))
             return false;
+        // Расширение указывает внутрь исходной строки пути и отдельно не освобождается.
         auto ext = PathFindExtensionW(name);
+        // Распознавание расширения не требует открытия и чтения файла.
         bool archive = !_wcsicmp(ext, L".zip") || !_wcsicmp(ext, L".7z");
         CoTaskMemFree(name);
         if (!archive)
             return false;
+        // SFGAO определяет, является ли объект настоящей папкой.
         SFGAOF attributes{};
         return SUCCEEDED(item->GetAttributes(SFGAO_FOLDER | SFGAO_STREAM, &attributes)) &&
                (!(attributes & SFGAO_FOLDER) || (attributes & SFGAO_STREAM));
@@ -53,10 +61,15 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
   public:
     IFACEMETHODIMP GetTitle(IShellItemArray *items, PWSTR *title) override
     {
+        // Локализованная подпись зарегистрирована для текущего пользователя.
         wchar_t label[256]{};
+        // Длина буфера для чтения строки реестра измеряется в байтах.
         DWORD size = sizeof(label);
+        // Для архива оболочка предлагает просмотр или извлечение.
         bool browse = IsArchive(items);
+        // Отдельная ветка соответствует конкретной команде.
         auto key = VerbKey(browse);
+        // Код реестра позволяет проверить наличие регистрации команды.
         auto result = RegGetValueW(HKEY_CURRENT_USER, key, nullptr, RRF_RT_REG_SZ, nullptr, label, &size);
         return SHStrDupW(result == ERROR_SUCCESS ? label
                          : Extract               ? L"Extract with Zyl"
@@ -65,12 +78,16 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
                          title);
     }
 
+
     IFACEMETHODIMP GetIcon(IShellItemArray *, PWSTR *icon) override
     {
+        // Путь строится от установленного модуля.
         std::wstring path;
+        // Код результата COM сохраняет различие между отказом и успешным ответом S_FALSE.
         HRESULT hr = DesktopPath(path);
         return FAILED(hr) ? hr : SHStrDupW(path.c_str(), icon);
     }
+
 
     IFACEMETHODIMP GetToolTip(IShellItemArray *, PWSTR *tip) override
     {
@@ -78,18 +95,22 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         return E_NOTIMPL;
     }
 
+
     IFACEMETHODIMP GetCanonicalName(GUID *id) override
     {
         *id = __uuidof(Command);
         return S_OK;
     }
 
+
     IFACEMETHODIMP GetState(IShellItemArray *items, BOOL, EXPCMDSTATE *state) override
     {
+        // Команда учитывает количество выбранных объектов.
         DWORD count = 0;
         *state = items && SUCCEEDED(items->GetCount(&count)) && count == 1 ? ECS_ENABLED : ECS_HIDDEN;
         if (*state == ECS_ENABLED)
         {
+            // Отдельная ветка соответствует конкретной команде.
             auto key = VerbKey(IsArchive(items));
             if ((Extract && !IsArchive(items)) || RegGetValueW(HKEY_CURRENT_USER, key, nullptr, RRF_RT_REG_SZ, nullptr,
                                                                nullptr, nullptr) != ERROR_SUCCESS)
@@ -98,20 +119,25 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         return S_OK;
     }
 
+
     IFACEMETHODIMP Invoke(IShellItemArray *items, IBindCtx *) override
     {
         if (!items)
             return E_INVALIDARG;
+        // Объект выбора Проводника остаётся в пространстве имён оболочки до запроса пути.
         ComPtr<IShellItem> item;
+        // Код результата COM сохраняет различие между отказом и успешным ответом S_FALSE.
         HRESULT hr = items->GetItemAt(0, &item);
         if (FAILED(hr))
             return hr;
+        // Полный путь выделен Shell API.
         PWSTR raw = nullptr;
         hr = item->GetDisplayName(SIGDN_FILESYSPATH, &raw);
         if (FAILED(hr))
             return hr;
 
         std::unique_ptr<wchar_t, decltype(&CoTaskMemFree)> selected(raw, CoTaskMemFree);
+        // Просмотрщик ищется рядом с расширением оболочки.
         std::wstring exe;
         if (FAILED(hr = DesktopPath(exe)))
             return hr;
@@ -119,13 +145,17 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         bool browse = IsArchive(items);
         if (Extract || !browse)
             exe.replace(exe.find_last_of(L'\\') + 1, std::wstring::npos, L"Zyl.Progress.exe");
+        // Выбор команды определяет режим запуска Zyl.
         std::wstring args = Extract ? L"extract \"" : browse ? L"browse \"" : L"create \"";
         args += raw;
         if (args.back() == L'\\')
             args += L'\\';
         args += L'"';
+        // Изменяемый буфер нужен CreateProcessW для разбора аргументов.
         std::wstring command = L"\"" + exe + L"\" " + args;
+        // Перенаправление стандартных потоков задаётся до запуска дочернего процесса.
         STARTUPINFOW startup{sizeof(startup)};
+        // После успешного запуска вызывающий код получает два отдельных дескриптора: процесса и первичного потока.
         PROCESS_INFORMATION child{};
         if (!CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &startup,
                             &child))
@@ -135,11 +165,13 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         return S_OK;
     }
 
+
     IFACEMETHODIMP GetFlags(EXPCMDFLAGS *flags) override
     {
         *flags = ECF_DEFAULT;
         return S_OK;
     }
+
 
     IFACEMETHODIMP EnumSubCommands(IEnumExplorerCommand **commands) override
     {

@@ -14,19 +14,26 @@ import (
 )
 
 type entry struct {
-	path   string
+	// Путь на диске до переименования в пространство имён ZIP.
+	path string
+	// Заголовок переносит имя и атрибуты к последовательному писателю.
 	header zip.FileHeader
 }
 type result struct {
+	// Заголовок переносит имя и атрибуты к последовательному писателю.
 	header zip.FileHeader
-	data   []byte
-	err    error
+	// Байты одной записи передаются писателю вместе с заголовком.
+	data []byte
+	// Писатель получит ошибку той записи, на которой остановился работник.
+	err error
 }
 
+// Отдельные пулы нужны потому, что Reset сохраняет уровень кодировщика.
 var pools = map[int]*sync.Pool{1: newPool(1), 5: newPool(5), 9: newPool(9)}
 
 func newPool(level int) *sync.Pool {
 	return &sync.Pool{New: func() any {
+		// Кодировщик Deflate выделяется или переиспользуется с заранее выбранным уровнем.
 		w, err := flate.NewWriter(io.Discard, level)
 		if err != nil {
 			panic(err)
@@ -41,19 +48,25 @@ func prepare(e entry, encoders *sync.Pool, counter *packCounter, cache *contentC
 	if e.header.FileInfo().IsDir() {
 		return
 	}
+	// Файл открывает сам работник только на время подготовки записи.
 	f, err := os.Open(e.path)
 	if err != nil {
 		r.err = err
 		return
 	}
 	defer f.Close()
+	// CRC и итоговый размер заполняются непосредственно в возвращаемом заголовке.
 	h := &r.header
 	h.Method = zip.Deflate
+	// Дополнительный байт позволяет заметить рост файла после обхода каталога.
 	reader := io.LimitReader(counter.reader(f), int64(h.UncompressedSize64)+1)
 	if nativeAvailable() && h.UncompressedSize64 >= 64 {
+		// Нативному кодировщику нужен непрерывный входной буфер.
 		var input bytes.Buffer
 		input.Grow(int(h.UncompressedSize64) + 1)
+		// Писатель получит ошибку той записи, на которой остановился работник.
 		_, err := input.ReadFrom(reader)
+		// Байты одной записи передаются писателю вместе с заголовком.
 		data := input.Bytes()
 		if err != nil {
 			r.err = err
@@ -63,6 +76,7 @@ func prepare(e entry, encoders *sync.Pool, counter *packCounter, cache *contentC
 			r.err = fmt.Errorf("размер файла изменился: %s", e.path)
 			return
 		}
+		// Готовый блок включает конец потока, поскольку это самостоятельная запись ZIP.
 		if encoded := cache.encode(data, level, false); encoded != nil {
 			r.data = encoded
 			h.CRC32 = crc32.ChecksumIEEE(data)
@@ -71,11 +85,15 @@ func prepare(e entry, encoders *sync.Pool, counter *packCounter, cache *contentC
 		}
 		reader = bytes.NewReader(data)
 	}
+	// Буфер хранит сжатый результат до очереди этой записи.
 	var out bytes.Buffer
+	// Контрольная сумма вычисляется по тем же исходным байтам, которые получает Deflate.
 	crc := crc32.NewIEEE()
+	// Кодировщик Deflate выделяется или переиспользуется с заранее выбранным уровнем.
 	w := encoders.Get().(*flate.Writer)
 	defer encoders.Put(w)
 	w.Reset(&out)
+	// Число перенесённых байтов относится к фактическому потоку, даже если чтение завершилось ошибкой.
 	n, err := io.Copy(io.MultiWriter(w, crc), reader)
 	if err == nil {
 		err = w.Close()

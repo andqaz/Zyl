@@ -14,23 +14,33 @@ import (
 )
 
 func extractCommand(args []string) error {
+	// Параметры принадлежат одной подкоманде и не изменяют глобальный набор флагов.
 	flags := flag.NewFlagSet("extract", flag.ContinueOnError)
+	// Ноль передаёт выбор параллелизма ядру, положительное значение задаёт бюджет работников.
 	workers := flags.Int("j", 0, "число параллельных декодеров (1–8)")
+	// Флаг выбирает внешний декодер для форматов и методов, требующих его поддержки.
 	native := flags.Bool("native", false, "использовать установленный 7-Zip, в том числе для архивов с паролем")
+	// При нуле используется стандартное распознавание. Явная кодовая страница нужна старым именам ZIP.
 	cp := flags.Uint("cp", 0, "кодовая страница ZIP для системного 7-Zip")
+	// При единственной корневой папке допускается публикация её содержимого под исходным именем.
 	smart := flags.Bool("smart", false, "публиковать единственный корневой каталог рядом с архивом")
+	// Пользователь может потребовать отдельную папку с именем архива.
 	wrap := flags.Bool("wrap", false, "при быстрой распаковке всегда создавать папку с именем архива")
+	// Отчёты служат протоколом обмена с окном прогресса.
 	showProgress := flags.Bool("progress", false, "выводить процент записи")
+	// Ошибка разбора возвращается до открытия файлов.
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
 	if flags.NArg() != 2 || *workers < 0 || *workers > 8 {
 		return fmt.Errorf("zyl extract [-j 1..8] [-native] [-cp N] АРХИВ НОВАЯ_ПАПКА")
 	}
+	// Абсолютный путь не зависит от рабочего каталога декодера.
 	archive, err := filepath.Abs(flags.Arg(0))
 	if err != nil {
 		return err
 	}
+	// Публикация происходит после проверки всех извлечённых данных.
 	target, err := filepath.Abs(flags.Arg(1))
 	if err != nil {
 		return err
@@ -40,12 +50,14 @@ func extractCommand(args []string) error {
 	} else if err != nil && !os.IsNotExist(err) {
 		return err
 	}
+	// Промежуточное дерево и назначение находятся на одном томе.
 	stage, err := os.MkdirTemp(filepath.Dir(target), ".zyl-extract-")
 	if err != nil {
 		return err
 	}
 	defer os.RemoveAll(stage)
 	if !*native && *cp == 0 {
+		// Пустой обработчик исключает подсчёт прогресса для обычного CLI.
 		var notify func(int)
 		if *showProgress {
 			notify = func(v int) { fmt.Fprintln(os.Stdout, "PROGRESS", v) }
@@ -53,6 +65,7 @@ func extractCommand(args []string) error {
 		err = unpack.ExtractProgress(archive, stage, *workers, notify)
 	}
 	if *native || *cp != 0 || errors.Is(err, unpack.ErrNative) {
+		// Нативный декодер получает целевой рабочий каталог и лимит потоков.
 		opts := []string{"x", "-y", "-aos", sevenzip.ThreadOption(*workers), "-o" + stage}
 		if *showProgress {
 			opts = append(opts, "-bsp1", "-bso0")

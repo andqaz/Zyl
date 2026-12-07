@@ -5,6 +5,7 @@ namespace Zyl.Desktop;
 
 internal sealed partial class BrowserWindow
 {
+    // Контейнер переключает просмотр и настройки в одном окне.
     private readonly NavigationView navigation = new()
     {
         PaneDisplayMode = NavigationViewPaneDisplayMode.Auto,
@@ -15,7 +16,9 @@ internal sealed partial class BrowserWindow
         IsBackButtonVisible = NavigationViewBackButtonVisible.Collapsed,
         IsSettingsVisible = false
     };
+    // Элемент навигации возвращает к текущему архиву.
     private readonly NavigationViewItem archivePage = new() { Icon = new SymbolIcon(Symbol.Folder) };
+    // Параметры доступны из общей навигации.
     private readonly NavigationViewItem settingsPage = new() { Icon = new SymbolIcon(Symbol.Setting) };
 
     private void BuildNavigation()

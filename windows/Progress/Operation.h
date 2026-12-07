@@ -13,6 +13,7 @@ struct Operation
     fs::path source, output, published;
     // Пароль для дочернего процесса и отдельное сообщение об ошибке для интерфейса.
     std::wstring password, error;
+    // Вид изменения определяет, как интерпретировать выбранные имена.
     enum class Change
     {
         None,

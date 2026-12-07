@@ -26,6 +26,7 @@ func ExtractProgress(path, dir string, workers int, progress func(int)) error {
 	if workers == 0 {
 		workers = min(8, runtime.GOMAXPROCS(0))
 	}
+	// Открытый каталог содержит план очередей и владельца файлового дескриптора.
 	c, err := openCatalog(path)
 	if err != nil {
 		return err
@@ -41,16 +42,20 @@ func ExtractProgress(path, dir string, workers int, progress func(int)) error {
 	}
 	defer root.Close()
 	for _, e := range c.directories {
+		// Путь проверен и локализован относительно каталога назначения.
 		name, err := localName(e.name)
 		if err != nil {
 			return err
 		}
+		// Родитель создаётся относительно открытого корня до записи дочернего элемента.
 		if err := root.MkdirAll(name, 0755); err != nil {
 			return err
 		}
 	}
+	// Общая причина отмены сохраняет ошибку первого работника.
 	ctx, cancel := context.WithCancelCause(context.Background())
 	defer cancel(nil)
+	// Признак показывает, взял ли нативный путь ответственность за эти данные.
 	if handled, err := nativeStreams(ctx, cancel, path, root, c.groups, workers); handled {
 		if err != nil {
 			return err
@@ -67,6 +72,7 @@ func ExtractProgress(path, dir string, workers int, progress func(int)) error {
 						if ctx.Err() != nil {
 							return
 						}
+						// Первая ошибка записи останавливает оставшихся работников.
 						if err := extractFile(root, e); err != nil {
 							cancel(fmt.Errorf("%s: %w", e.name, err))
 							return
@@ -85,17 +91,20 @@ func ExtractProgress(path, dir string, workers int, progress func(int)) error {
 		}
 		close(jobs)
 		wg.Wait()
+		// Возвращаем исходную ошибку отмены после остановки всех работников.
 		if err := context.Cause(ctx); err != nil {
 			return err
 		}
 	}
 	// Устанавливаем времена каталогов после создания всех дочерних файлов.
 	for _, e := range c.directories {
+		// Путь проверен и локализован относительно каталога назначения.
 		name, err := localName(e.name)
 		if err != nil {
 			return err
 		}
 		if !e.modified.IsZero() {
+			// Ошибка восстановления времени относится к соответствующей записи.
 			if err := root.Chtimes(name, e.modified, e.modified); err != nil {
 				return err
 			}
@@ -116,23 +125,29 @@ func extractFile(root *os.Root, e entry) error {
 	if !e.mode.IsRegular() {
 		return fmt.Errorf("ожидается обычный файл")
 	}
+	// Путь проверен и локализован относительно каталога назначения.
 	name, err := localName(e.name)
 	if err != nil {
 		return err
 	}
+	// Родитель создаётся относительно открытого корня до записи дочернего элемента.
 	if err := root.MkdirAll(filepath.Dir(name), 0755); err != nil {
 		return err
 	}
+	// Поток одной записи открывается только при начале записи файла.
 	r, err := e.open()
 	if err != nil {
 		return err
 	}
+	// Эксклюзивное создание исключает незаметную замену уже записанного имени.
 	f, err := root.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil {
 		r.Close()
 		return err
 	}
+	// Цепочка писателей объединяет вывод в файл с проверкой и прогрессом.
 	var out io.Writer = f
+	// CRC вычисляется по фактически записываемым байтам.
 	crc := crc32.NewIEEE()
 	if e.checkCRC {
 		out = io.MultiWriter(f, crc)
@@ -140,8 +155,11 @@ func extractFile(root *os.Root, e entry) error {
 	if e.progress != nil {
 		out = io.MultiWriter(out, byteCounter(e.progress))
 	}
+	// Число перенесённых байтов относится к фактическому потоку, даже если чтение завершилось ошибкой.
 	n, copyErr := io.Copy(out, r)
+	// Сохраняем результат этой стадии отдельно, чтобы не потерять причину неполного чтения.
 	readErr := r.Close()
+	// Завершение записи может обнаружить ошибку уже после успешной передачи данных.
 	writeErr := f.Close()
 	for _, err := range []error{copyErr, readErr, writeErr} {
 		if err != nil {
@@ -152,6 +170,7 @@ func extractFile(root *os.Root, e entry) error {
 		return fmt.Errorf("не совпадает размер или CRC")
 	}
 	if !e.modified.IsZero() {
+		// Ошибка восстановления времени относится к соответствующей записи.
 		if err := root.Chtimes(name, e.modified, e.modified); err != nil {
 			return err
 		}

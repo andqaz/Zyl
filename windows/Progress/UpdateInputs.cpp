@@ -19,9 +19,11 @@ std::wstring MemberPath(std::wstring name)
             throw std::runtime_error("Invalid archive path");
     for (auto &part : path)
     {
+        // Компоненты проверяются по отдельности, до построения пути назначения.
         auto s = part.wstring();
         if (s.empty() || s.back() == L'.' || s.back() == L' ')
             throw std::runtime_error("Invalid archive path");
+        // Имена устройств Windows остаются зарезервированными при добавлении расширения.
         auto stem = s.substr(0, s.find(L'.'));
         CharUpperBuffW(stem.data(), (DWORD)stem.size());
         if (stem == L"NUL" || stem == L"CON" || stem == L"AUX" || stem == L"PRN" || stem == L"CONIN$" ||
@@ -35,17 +37,23 @@ std::wstring MemberPath(std::wstring name)
 
 UpdateInputs PlanInputs(const Operation &op)
 {
+    // План связывает внутреннее имя с проверенным источником.
     UpdateInputs inputs;
+    // Канонический путь нужен для исключения исходного архива из входов.
     auto archive = fs::canonical(op.source);
+    // Каждое допустимое имя попадает в план ровно один раз.
     auto insert = [&](const fs::path &src, const std::wstring &member) {
         if (WaitForSingleObject(op.cancel.value, 0) == WAIT_OBJECT_0)
             throw std::runtime_error("Cancelled");
+        // Маска атрибутов отличает каталог и точку повторной обработки от обычного файла.
         auto attr = GetFileAttributesW(src.c_str());
         if (attr == INVALID_FILE_ATTRIBUTES || attr & FILE_ATTRIBUTE_REPARSE_POINT)
             throw std::runtime_error("Unsupported link: " + Utf8(src.wstring()));
+        // Папка попадает в план и при отсутствии дочерних файлов.
         bool dir = fs::is_directory(src);
         if (!dir && !fs::is_regular_file(src))
             throw std::runtime_error("Invalid file");
+        // Имя проверяется по правилам пути внутри архива до обращения к файловой системе.
         auto [it, ok] = inputs.emplace(MemberPath(member),
                                        UpdateInput{src, dir, dir ? 0 : fs::file_size(src), fs::last_write_time(src)});
         if (!ok)
@@ -53,15 +61,18 @@ UpdateInputs PlanInputs(const Operation &op)
     };
     for (auto &value : op.selected)
     {
+        // Нормализованный путь устраняет неоднозначность относительных компонентов.
         fs::path src = fs::absolute(value).lexically_normal();
         if (fs::equivalent(src, archive))
             throw std::runtime_error("Archive is an input");
         if (fs::is_directory(src))
         {
+            // Проверяем, не захватит ли рекурсивный обход сам архив.
             auto rel = fs::relative(archive, src);
             if (!rel.empty() && !rel.is_absolute() && *rel.begin() != L"..")
                 throw std::runtime_error("Archive is inside the input directory");
         }
+        // Имя проверяется по правилам пути внутри архива до обращения к файловой системе.
         auto prefix = (op.folder.empty() ? L"" : MemberPath(op.folder) + L"/") + src.filename().wstring();
         insert(src, prefix);
         if (fs::is_directory(src))
@@ -79,9 +90,11 @@ static DWORD CALLBACK CopyProgress(LARGE_INTEGER, LARGE_INTEGER, LARGE_INTEGER, 
 
 void PrepareInputs(const Operation &op, const UpdateInputs &inputs, const fs::path &root, unsigned workers)
 {
+    // Пары путей для обработки после создания родительских папок.
     std::vector<std::pair<fs::path, fs::path>> files;
     for (auto &[name, input] : inputs)
     {
+        // Путь в рабочем дереве повторяет имя внутри архива.
         auto dest = root / name;
         if (input.directory)
             fs::create_directories(dest);
@@ -91,15 +104,20 @@ void PrepareInputs(const Operation &op, const UpdateInputs &inputs, const fs::pa
             files.emplace_back(input.source, dest);
         }
     }
+    // Следующая пара выдаётся свободному работнику атомарно.
     std::atomic_size_t index{};
+    // Завершение подготовки всех входов предшествует запуску кодировщика.
     std::vector<std::future<void>> tasks;
+    // Запускаем не больше работников, чем есть отдельных файлов.
     for (size_t n = 0; n < std::min<size_t>(workers, files.size()); ++n)
         tasks.emplace_back(std::async(std::launch::async, [&] {
             for (;;)
             {
+                // Индекс закрепляет одну пару путей за одним работником.
                 auto i = index.fetch_add(1);
                 if (i >= files.size() || WaitForSingleObject(op.cancel.value, 0) == WAIT_OBJECT_0)
                     return;
+                // Первый путь задаёт источник данных, второй — имя в рабочем дереве. Путь в рабочем дереве повторяет имя внутри архива.
                 auto &[source, dest] = files[i];
                 if (!(GetFileAttributesW(source.c_str()) & FILE_ATTRIBUTE_READONLY) &&
                     CreateHardLinkW(dest.c_str(), source.c_str(), nullptr))
@@ -107,6 +125,7 @@ void PrepareInputs(const Operation &op, const UpdateInputs &inputs, const fs::pa
                 if (!CopyFileExW(source.c_str(), dest.c_str(), CopyProgress, op.cancel.value, nullptr,
                                  COPY_FILE_FAIL_IF_EXISTS))
                     throw std::system_error(GetLastError(), std::system_category());
+                // Маска атрибутов отличает каталог и точку повторной обработки от обычного файла.
                 auto attrs = GetFileAttributesW(dest.c_str());
                 if (attrs & FILE_ATTRIBUTE_READONLY)
                     SetFileAttributesW(dest.c_str(), attrs & ~FILE_ATTRIBUTE_READONLY);

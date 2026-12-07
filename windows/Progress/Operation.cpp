@@ -17,17 +17,21 @@ static bool PasswordError(std::wstring message)
 
 static fs::path Publish(const fs::path &candidate, fs::path target, bool file)
 {
+    // Первое имя сохраняет исходное написание, суффикс появляется со второй попытки.
     for (unsigned index = 1;; ++index)
     {
+        // На каждой попытке строим новое имя от исходного target.
         auto dest = target;
         if (index > 1)
         {
+            // Номер вставляется до расширения файла.
             auto suffix = L" (" + std::to_wstring(index) + L")";
             dest = file ? target.parent_path() / (target.stem().wstring() + suffix + target.extension().wstring())
                         : fs::path(target.wstring() + suffix);
         }
         if (MoveFileExW(candidate.c_str(), dest.c_str(), 0))
             return dest;
+        // Код ошибки сохраняется сразу после отказа, пока следующий вызов Win32 его не изменил.
         auto code = GetLastError();
         if (code != ERROR_FILE_EXISTS && code != ERROR_ALREADY_EXISTS &&
             !(code == ERROR_ACCESS_DENIED && fs::exists(dest)))
@@ -37,6 +41,7 @@ static fs::path Publish(const fs::path &candidate, fs::path target, bool file)
 
 void Execute(HWND window, Operation &op)
 {
+    // Рабочий каталог удерживается до публикации или очистки при ошибке.
     fs::path stage;
     try
     {
@@ -54,6 +59,7 @@ void Execute(HWND window, Operation &op)
         }
         if (op.test)
         {
+            // Код завершения и диагностика возвращаются вместе.
             auto result =
                 RunCore(window, op.job.value, op.cancel.value, op.options.home / L"7z.exe",
                         {L"t", L"-bso0", L"-bsp1", L"-sccUTF-8", L"-spd", L"--", op.source.wstring()}, op.password);
@@ -63,6 +69,7 @@ void Execute(HWND window, Operation &op)
                     op.verified = true;
                 else
                 {
+                    // Текст декодера переводится из UTF-8 для интерфейса Win32.
                     auto detail = Wide(result.diagnostics);
                     if (op.password.empty() && PasswordError(detail))
                         op.needsPassword = true;
@@ -73,22 +80,29 @@ void Execute(HWND window, Operation &op)
             PostMessageW(window, WM_ZYL_FINISH, 0, 0);
             return;
         }
+        // Результат готовится на томе конечного назначения.
         auto parent = op.output.empty() ? op.source.parent_path() : op.output.parent_path();
         if (parent.empty() || op.source.filename().empty())
             throw std::runtime_error("Invalid source path");
+        // Системный идентификатор даёт операции отдельное имя, в том числе при одновременном запуске.
         GUID id{};
         if (FAILED(CoCreateGuid(&id)))
             throw std::runtime_error("CoCreateGuid");
+        // Идентификатор отделяет рабочие файлы одновременно запущенных заданий.
         wchar_t guid[40];
         StringFromGUID2(id, guid, 40);
+        // Путь предназначен только этой операции.
         auto unique = parent / (std::wstring(L".zyl-work-") + guid);
         if (!fs::create_directory(unique))
             throw std::runtime_error("Cannot create workspace");
         stage = unique;
+        // Проверка события отмены не блокирует рабочего.
         auto stopped = [&] { return WaitForSingleObject(op.cancel.value, 0) == WAIT_OBJECT_0; };
+        // Базовое имя архива участвует в выборе выходного каталога.
         auto stem = op.source.stem().wstring();
         if (stem.empty() || stem == L".")
             stem = L"Archive";
+        // target задаёт назначение пользователя, candidate содержит подготовленный результат.
         fs::path target = op.output, candidate;
         if (op.create && target.empty())
             target = parent / ((fs::is_directory(op.source) ? op.source.filename().wstring() : stem) +
@@ -97,6 +111,7 @@ void Execute(HWND window, Operation &op)
         {
             if (stopped())
                 break;
+            // Аргументы формируются отдельно от секретов, передаваемых через stdin.
             std::vector<std::wstring> args;
             if (op.create)
             {
@@ -117,12 +132,14 @@ void Execute(HWND window, Operation &op)
                     args.push_back(L"-native");
             }
             args.insert(args.end(), {L"--", op.source.wstring(), candidate.wstring()});
+            // Код завершения и диагностика возвращаются вместе.
             auto result =
                 RunCore(window, op.job.value, op.cancel.value, op.options.home / L"zyl.exe", args, op.password);
             if (stopped())
                 break;
             if (result.code)
             {
+                // Сообщение кодировщика нужно для запроса пароля или показа ошибки.
                 auto message = Wide(result.diagnostics);
                 if (!op.create && op.password.empty() && PasswordError(message))
                 {
@@ -134,6 +151,7 @@ void Execute(HWND window, Operation &op)
             }
             if (!op.create)
             {
+                // Один корневой каталог можно опубликовать напрямую.
                 auto entries = fs::directory_iterator(stage);
                 if (entries == fs::directory_iterator{} || !entries->is_directory())
                     throw std::runtime_error("Missing extracted directory");
@@ -154,6 +172,7 @@ void Execute(HWND window, Operation &op)
     }
     if (!stage.empty())
     {
+        // Вариант файлового API с кодом ошибки позволяет проверить результат без исключения.
         std::error_code ec;
         fs::remove_all(stage, ec);
         if (ec && op.error.empty())
@@ -166,6 +185,7 @@ void InitJob(Operation &op)
 {
     op.job.value = CreateJobObjectW(nullptr, nullptr);
     op.cancel.value = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+    // Закрытие последнего дескриптора задания завершает дерево процессов.
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
     limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
     if (!op.job.value || !op.cancel.value ||

@@ -9,17 +9,21 @@ namespace
 {
 struct DialogState
 {
+    // Настройки и перевод берутся у извлекающего задания.
     Operation &op;
+    // Ответ записывается в запрос, который ожидает рабочий поток.
     ConflictPrompt &prompt;
 };
 
 INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 {
+    // Диалог заимствует состояние у вызывающего кода на время обработки сообщений.
     auto state = reinterpret_cast<DialogState *>(GetWindowLongPtrW(w, DWLP_USER));
     if (msg == WM_INITDIALOG)
     {
         state = reinterpret_cast<DialogState *>(lp);
         SetWindowLongPtrW(w, DWLP_USER, lp);
+        // Диалог использует тот же язык, что и окно прогресса.
         auto &o = state->op.options;
         SetWindowTextW(w, o.text(L"ConflictCaption").c_str());
         SetDlgItemTextW(w, ID_CONFLICT_PATH, state->prompt.destination.c_str());
@@ -29,6 +33,7 @@ INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                                {ID_APPLY_ALL, L"ConflictAll"}})
             SetDlgItemTextW(w, id, o.text(key).c_str());
         EnableWindow(GetDlgItem(w, ID_REPLACE_FILE), state->prompt.canReplace);
+        // Признак передаётся оконному менеджеру для оформления заголовка.
         BOOL dark = FALSE;
         DwmGetWindowAttribute(GetParent(w), DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
         DwmSetWindowAttribute(w, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
@@ -51,6 +56,7 @@ INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
     }
     if (msg == WM_COMMAND)
     {
+        // Команда однозначно определяет выбранный исход конфликта.
         int id = LOWORD(wp);
         if (id != ID_SKIP_FILE && id != ID_KEEP_BOTH && (id != ID_REPLACE_FILE || !state->prompt.canReplace))
             return FALSE;
@@ -67,6 +73,7 @@ INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 
 void ShowConflictDialog(HWND owner, Operation &op, ConflictPrompt &prompt)
 {
+    // Время жизни совпадает с модальным вызовом.
     DialogState state{op, prompt};
     if (WaitForSingleObject(op.cancel.value, 0) == WAIT_TIMEOUT &&
         DialogBoxParamW(nullptr, MAKEINTRESOURCEW(ID_CONFLICT), owner, Dialog, (LPARAM)&state) == -1)

@@ -16,29 +16,43 @@ import (
 )
 
 type entry struct {
+	// Получает число обработанных байтов очередной порции.
 	progress func(int)
-	name     string
-	mode     fs.FileMode
+	// Имя из каталога архива до проверки и перевода в путь целевой ОС.
+	name string
+	// Тип записи и права доступа из метаданных архива.
+	mode fs.FileMode
+	// Время изменения для восстановления после записи.
 	modified time.Time
-	size     uint64
-	crc      uint32
+	// Ожидаемое число несжатых байтов.
+	size uint64
+	// Контрольная сумма из метаданных.
+	crc uint32
+	// Флаг отделяет отсутствие проверки от корректной суммы, равной нулю.
 	checkCRC bool
-	open     func() (io.ReadCloser, error)
-	order    int
+	// Открывает поток данных по требованию, когда работник дошёл до записи.
+	open func() (io.ReadCloser, error)
+	// Исходная позиция в каталоге 7z для сохранения порядка чтения.
+	order int
 }
 type catalog struct {
-	groups      [][]entry
+	// Каждую группу читает один декодер, соседние группы можно распределить по работникам.
+	groups [][]entry
+	// Папки обрабатываем отдельно, чтобы восстановить их время после записи детей.
 	directories []entry
-	closer      io.Closer
+	// Файл архива остаётся открытым, пока записи могут запросить новые потоки.
+	closer io.Closer
 }
 
 // ErrNative сообщает, что для архива нужен системный декодер, до записи первого файла.
 var ErrNative = errors.New("требуется штатный декодер 7-Zip")
 
 func openCatalog(path string) (*catalog, error) {
+	// Каталог сохраняет связь записей с открытым архивом на время извлечения.
 	c := new(catalog)
 	switch strings.ToLower(filepath.Ext(path)) {
 	case ".zip":
+		// Читатель держит открытым файл архива до завершения работы с его центральным каталогом.
 		z, err := zip.OpenReader(path)
 		if err != nil {
 			return nil, err
@@ -50,6 +64,7 @@ func openCatalog(path string) (*catalog, error) {
 				z.Close()
 				return nil, ErrNative
 			}
+			// Запись содержит метаданные и отложенное открытие потока.
 			e := entry{name: f.Name, mode: f.Mode(), size: f.UncompressedSize64, modified: f.Modified, open: f.Open}
 			if e.mode.IsDir() {
 				c.directories = append(c.directories, e)
@@ -58,8 +73,10 @@ func openCatalog(path string) (*catalog, error) {
 			}
 		}
 	case ".7z":
+		// Читатель 7z связывает файлы с общими solid-потоками.
 		z, err := sz.OpenReader(path)
 		if err != nil {
+			// Типизированная ошибка позволяет определить необходимость штатного декодера.
 			var readErr *sz.ReadError
 			if errors.As(err, &readErr) && readErr.Encrypted {
 				return nil, ErrNative
@@ -67,8 +84,10 @@ func openCatalog(path string) (*catalog, error) {
 			return nil, err
 		}
 		c.closer = z
+		// Отображение номера потока 7z в индекс очереди работников.
 		indices := make(map[int]int)
 		for order, f := range z.File {
+			// Контрольная сумма относится к несжатому содержимому записи.
 			e := entry{name: f.Name, mode: f.Mode(), size: f.UncompressedSize, modified: f.Modified, open: f.Open, crc: f.CRC32, checkCRC: true, order: order}
 			if e.mode.IsDir() {
 				c.directories = append(c.directories, e)
@@ -79,6 +98,7 @@ func openCatalog(path string) (*catalog, error) {
 				z.Close()
 				return nil, ErrNative
 			}
+			// Один solid-поток должен целиком попасть в одну группу. Отсутствующий поток получает новую группу.
 			index, ok := indices[f.Stream]
 			if !ok {
 				index = len(c.groups)

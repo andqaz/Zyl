@@ -25,27 +25,36 @@ static std::string Read(const fs::path &file)
 
 std::wstring Options::text(const wchar_t *key) const
 {
+    // При отсутствующем переводе сам ключ позволяет распознать проблемную строку.
     auto it = strings.find(key);
     return it == strings.end() ? key : it->second;
 }
 
 Options LoadOptions()
 {
+    // Сначала действуют значения по умолчанию, затем сохранённый профиль.
     Options result;
+    // Путь текущего модуля определяет расположение кодеков и переводов.
     wchar_t exe[32768];
+    // Возвращённая длина позволяет отличить корректное имя модуля от усечённого пути.
     DWORD len = GetModuleFileNameW(nullptr, exe, 32768);
     if (!len || len == 32768)
         throw std::runtime_error("Application path");
     result.home = fs::path(exe).parent_path();
+    // Строку пути к LocalAppData выделяет оболочка.
     PWSTR local = nullptr;
     winrt::check_hresult(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &local));
+    // Настройки текущего пользователя отделены от каталога программы.
     fs::path profile = fs::path(local) / L"Zyl";
     CoTaskMemFree(local);
     result.profile = profile;
+    // Отсутствующий или некорректный JSON оставляет штатные значения.
     JsonObject settings{nullptr};
     if (JsonObject::TryParse(Wide(Read(profile / L"preferences.json")), settings))
     {
+        // Значения старого профиля ограничиваем текущим диапазоном элемента.
         auto number = [&](const wchar_t *key, int max) {
+            // Числа JSON читаются как double перед преобразованием в индекс.
             double n = settings.GetNamedNumber(key, 0);
             return static_cast<int>(std::clamp(n, 0.0, double(max)));
         };
@@ -60,15 +69,18 @@ Options LoadOptions()
         result.createMenu = settings.GetNamedBoolean(L"CreateMenu", true);
         result.smart = settings.GetNamedBoolean(L"SmartRoot", true);
     }
+    // Сохранённый язык имеет приоритет над локалью Windows.
     auto lang = Read(profile / L"language");
     if (lang.empty())
     {
+        // Язык интерфейса пользователя задаёт исходную локализацию при первом запуске.
         auto id = PRIMARYLANGID(GetUserDefaultUILanguage());
         lang = id == LANG_RUSSIAN ? "ru" : id == LANG_KAZAK ? "kk" : "en";
     }
     if (lang != "ru" && lang != "kk")
         lang = "en";
     result.language = lang;
+    // Файл выбранного языка загружается один раз для этого профиля.
     auto words = JsonObject::Parse(Wide(Read(result.home / L"Languages" / (lang + ".json"))));
     for (auto const &pair : words)
         result.strings.emplace(std::wstring(pair.Key()), std::wstring(pair.Value().GetString()));

@@ -13,16 +13,22 @@ import (
 )
 
 type memberInfo struct {
-	Name      string
-	Size      uint64
+	// Полное имя, по которому просмотрщик затем запрашивает запись.
+	Name string
+	// Распакованный размер в байтах.
+	Size uint64
+	// Даёт интерфейсу отличить папку от пустого файла.
 	Directory bool
+	// Определяет необходимость запроса пароля при чтении.
 	Encrypted bool
 }
 
 func writeCatalog(path string) error {
+	// Пустой каталог сериализуется как массив, который ожидает просмотрщик.
 	entries := []memberInfo{}
 	switch strings.ToLower(filepath.Ext(path)) {
 	case ".zip":
+		// Читатель держит открытым файл архива до завершения работы с его центральным каталогом.
 		z, err := zip.OpenReader(path)
 		if err != nil {
 			return err
@@ -32,10 +38,12 @@ func writeCatalog(path string) error {
 			entries = append(entries, memberInfo{f.Name, f.UncompressedSize64, f.Mode().IsDir(), f.Flags&1 != 0})
 		}
 	case ".7z":
+		// Ввод пароля ограничен по длине и остаётся вне командной строки.
 		pass, err := io.ReadAll(io.LimitReader(os.Stdin, 65536))
 		if err != nil {
 			return err
 		}
+		// Пароль может понадобиться ещё до получения имён записей 7z.
 		z, err := sz.OpenReaderWithPassword(path, strings.TrimRight(string(pass), "\r\n"))
 		if err != nil {
 			return err

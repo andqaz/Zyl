@@ -19,7 +19,6 @@ def measure(executable):
     handles = []
 
     @callback
-
     def visit(hwnd, unused):
         pid = w.DWORD()
         user.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))

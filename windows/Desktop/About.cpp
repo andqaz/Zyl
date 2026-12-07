@@ -59,7 +59,9 @@ INT_PTR CALLBACK AboutProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         SetDlgItemTextW(w, ID_ABOUT_VERSION, (options->text(L"AboutVersion") + L" " + version).c_str());
         SetDlgItemTextW(w, ID_ABOUT_LICENSE, options->text(L"AboutLicense").c_str());
         ApplyTheme(w, *options);
-        // Нулевой индекс соответствует единственной ссылке в ресурсе диалога.
+        // Адрес помещаем и в разметку SysLink: так он доступен средствам автоматизации интерфейса.
+        SetDlgItemTextW(w, ID_ABOUT_GITHUB, (std::wstring(L"<a href=\"") + github + L"\">GitHub</a>").c_str());
+        // Нулевой индекс адресует единственную ссылку в диалоге.
         LITEM link{};
         link.mask = LIF_ITEMINDEX | LIF_STATE;
         link.state = link.stateMask = LIS_DEFAULTCOLORS;

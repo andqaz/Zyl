@@ -14,14 +14,23 @@
 
 struct View
 {
+    // Владелец окна держит задание живым до выхода из модального цикла.
     Operation &op;
+    // Длительная операция не должна блокировать сообщения рисования и отмены.
     std::thread worker;
+    // Заголовку нужен собственный шрифт на текущем DPI.
     HFONT heading{};
+    // Кисть фона используется при обработке WM_CTLCOLOR.
     HBRUSH brush{};
+    // Фон, текст и акцент составляют один набор для текущей темы.
     COLORREF bg{}, fg{}, accent{};
+    // До первого сообщения декодера достоверной оценки прогресса нет.
     int percent = -1;
+    // Отсчёт времени по монотонному GetTickCount64 для оценки оставшейся длительности.
     ULONGLONG start{};
+    // Отличает обычное закрытие от запроса отмены работающего задания.
     bool finished = false;
+    // В режиме высокой контрастности используем системные цвета доступности.
     bool highContrast = false;
 };
 
@@ -32,12 +41,15 @@ static void Label(HWND w, int id, const std::wstring &text)
 
 static void Theme(HWND w, View &v)
 {
+    // При высокой контрастности приоритет имеют системные цвета.
     HIGHCONTRASTW hc{sizeof(hc)};
     SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(hc), &hc, 0);
     v.highContrast = (hc.dwFlags & HCF_HIGHCONTRASTON) != 0;
+    // Параметр Windows содержит DWORD и его размер в байтах.
     DWORD light = 1, size = sizeof(light);
     RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
                  L"AppsUseLightTheme", RRF_RT_REG_DWORD, nullptr, &light, &size);
+    // Ветка оформления учитывает выбранную тему или текущую яркость фона.
     BOOL dark = v.op.options.theme == 2 || (v.op.options.theme == 0 && !light);
     DwmSetWindowAttribute(w, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
     v.bg = v.highContrast ? GetSysColor(COLOR_WINDOW) : dark ? RGB(32, 32, 34) : RGB(249, 249, 250);
@@ -47,6 +59,7 @@ static void Theme(HWND w, View &v)
         DeleteObject(v.brush);
     v.brush = CreateSolidBrush(v.bg);
     DwmSetWindowAttribute(w, DWMWA_CAPTION_COLOR, &v.bg, sizeof(v.bg));
+    // Нативный progress bar получает значения реального прогресса.
     HWND bar = GetDlgItem(w, ID_BAR);
     SetWindowTheme(bar, L"", L"");
     SendMessageW(bar, PBM_SETBARCOLOR, 0, v.accent);
@@ -61,19 +74,26 @@ static void Estimate(HWND w, View &v)
 {
     if (v.percent <= 0)
         return;
+    // Монотонный счётчик подходит для интервалов независимо от перевода системных часов.
     auto seconds = (GetTickCount64() - v.start) * (100 - v.percent) / (1000 * v.percent);
+    // Длительность и локальное время завершения форматируются отдельно.
     wchar_t duration[48], finish[64];
     swprintf_s(duration, L"%llu:%02llu", seconds / 60, seconds % 60);
+    // Ожидаемый момент окончания выражен в календарном времени.
     time_t end = time(nullptr) + seconds;
+    // Переход к локальному часовому поясу нужен только для показа.
     tm local{};
     localtime_s(&local, &end);
+    // Windows форматирует значение по настройкам пользователя.
     SYSTEMTIME clock{};
     clock.wHour = static_cast<WORD>(local.tm_hour);
     clock.wMinute = static_cast<WORD>(local.tm_min);
     GetTimeFormatEx(LOCALE_NAME_USER_DEFAULT, TIME_NOSECONDS, &clock, nullptr, finish, 64);
+    // Порядок времени и длительности задаётся переводом.
     auto text = v.op.options.text(L"RemainingTime");
     for (auto pair : {std::pair{L"{0}", duration + 0}, std::pair{L"{1}", finish + 0}})
     {
+        // Место подстановки определяется строкой ресурса.
         auto pos = text.find(pair.first);
         if (pos != text.npos)
             text.replace(pos, 3, pair.second);
@@ -83,12 +103,15 @@ static void Estimate(HWND w, View &v)
 
 static INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 {
+    // Диалог заимствует состояние у вызывающего кода на время обработки сообщений.
     auto *v = reinterpret_cast<View *>(GetWindowLongPtrW(w, DWLP_USER));
     if (msg == WM_INITDIALOG)
     {
         v = reinterpret_cast<View *>(lp);
         SetWindowLongPtrW(w, DWLP_USER, lp);
+        // Окно отображает состояние одного фонового задания.
         auto &op = v->op;
+        // Заголовок выбирается по действию, которое можно отменить.
         auto title = op.options.text(op.change == Operation::Change::Add      ? L"AddFiles"
                                      : op.change == Operation::Change::Delete ? L"RemoveEntries"
                                      : op.test                                ? L"TestArchive"
@@ -100,10 +123,12 @@ static INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         Label(w, ID_TIME, op.options.text(L"Scanning"));
         Label(w, ID_PERCENT, L"…");
         Label(w, IDCANCEL, op.options.text(L"Cancel"));
+        // Масштаб берём у конкретного окна: соседний монитор может иметь другой DPI.
         const int dpi = GetDpiForWindow(w);
         v->heading = CreateFontW(-MulDiv(15, dpi, 72), 0, 0, 0, FW_SEMIBOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0,
                                  CLEARTYPE_QUALITY, 0, L"Segoe UI Variable Display");
         SendDlgItemMessageW(w, ID_HEADING, WM_SETFONT, reinterpret_cast<WPARAM>(v->heading), FALSE);
+        // Малый значок заголовка берётся из ресурсов приложения.
         auto icon = LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(ID_APPICON));
         SendMessageW(w, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(icon));
         SendDlgItemMessageW(w, ID_GLYPH, STM_SETICON, reinterpret_cast<WPARAM>(icon), 0);
@@ -129,15 +154,23 @@ static INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         SetBkColor((HDC)wp, v->bg);
         return reinterpret_cast<INT_PTR>(v->brush);
     case WM_DRAWITEM: {
+        // Windows предоставляет размеры и состояние кнопки для WM_DRAWITEM.
         auto d = reinterpret_cast<DRAWITEMSTRUCT *>(lp);
         if (d->CtlID != IDCANCEL)
             break;
+        // За пределами этого сообщения контекст использовать нельзя.
         auto dc = d->hDC;
+        // Пока сохранён этот уровень DC, обработчик может менять шрифт, перо и цвета, не затрагивая следующую отрисовку.
         int saved = SaveDC(dc);
+        // Клиентские границы кнопки ограничивают заливку и клавиатурный фокус.
         RECT r = d->rcItem;
+        // Нажатие меняет тон заливки до отправки команды.
         bool down = d->itemState & ODS_SELECTED;
+        // Наведение отличается от активного нажатия.
         bool hot = d->itemState & ODS_HOTLIGHT;
+        // Временно недоступная отмена получает системный вид.
         bool disabled = d->itemState & ODS_DISABLED;
+        // Контур выводится только при видимом клавиатурном фокусе.
         bool focus = (d->itemState & ODS_FOCUS) && !(d->itemState & ODS_NOFOCUSRECT) &&
                      !(SendMessageW(w, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS);
         if (v->highContrast)
@@ -147,12 +180,15 @@ static INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         }
         else
         {
+            // Общий объект GDI принадлежит системе. Удалять его при выходе из обработчика нельзя.
             auto brush = GetStockObject(DC_BRUSH);
             SelectObject(dc, brush);
             SelectObject(dc, GetStockObject(NULL_PEN));
             SetDCBrushColor(dc, v->bg);
             FillRect(dc, &r, (HBRUSH)brush);
+            // Ветка оформления учитывает выбранную тему или текущую яркость фона.
             bool dark = GetRValue(v->bg) < 128;
+            // Оттенок зависит от темы и состояния кнопки.
             COLORREF fill = dark ? (down  ? RGB(67, 67, 67)
                                     : hot ? RGB(59, 59, 59)
                                           : RGB(49, 49, 49))
@@ -160,6 +196,7 @@ static INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                                     : hot ? RGB(224, 224, 224)
                                           : RGB(233, 233, 233));
             SetDCBrushColor(dc, fill);
+            // Масштаб берём у конкретного окна: соседний монитор может иметь другой DPI.
             int radius = MulDiv(8, GetDpiForWindow(w), 96);
             RoundRect(dc, r.left, r.top, r.right, r.bottom, radius, radius);
         }
@@ -167,6 +204,7 @@ static INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         SetBkMode(dc, TRANSPARENT);
         if (down)
             OffsetRect(&r, 0, 1);
+        // Команда отмены переводится языком данного задания.
         auto label = v->op.options.text(L"Cancel");
         DrawTextW(dc, label.c_str(), -1, &r, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
         if (focus)
@@ -241,7 +279,9 @@ static INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 
 int ShowProgress(Operation &op)
 {
+    // Представление и рабочий поток живут до окончания диалога.
     View view{op};
+    // Немодальное окно прогресса обслуживает собственный цикл сообщений.
     HWND w = CreateDialogParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(ID_PROGRESS), nullptr, Dialog,
                                 reinterpret_cast<LPARAM>(&view));
     if (!w)
@@ -250,6 +290,7 @@ int ShowProgress(Operation &op)
     ShowWindow(w, SW_SHOWNORMAL);
     UpdateWindow(w);
     view.worker = std::thread([&] { Execute(w, op); });
+    // Цикл передаёт клавиатурную навигацию менеджеру диалогов.
     MSG msg{};
     while (GetMessageW(&msg, nullptr, 0, 0) > 0)
         if (!IsDialogMessageW(w, &msg))

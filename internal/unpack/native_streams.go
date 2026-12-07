@@ -20,8 +20,10 @@ import (
 const nativeMinimumSize = 8 << 20
 
 type batch struct {
+	// Группа записей для одного запуска нативного декодера.
 	files []entry
-	size  uint64
+	// Несжатый объём группы используется как оценка нагрузки.
+	size uint64
 }
 
 // nativeStreams сохраняет каждый solid-блок у одного работника и проверяет CRC каждой записи на выходе.
@@ -29,10 +31,14 @@ func nativeStreams(ctx context.Context, cancel context.CancelCauseFunc, archive 
 	if !strings.EqualFold(filepath.Ext(archive), ".7z") || len(groups) == 0 {
 		return false, nil
 	}
+	// Количество групп задач ограничено и числом работников, и числом потоков архива.
 	bins := make([]batch, min(workers, len(groups)))
+	// Мелкие наборы обходятся без накладных расходов на отдельный процесс.
 	var total uint64
 	for _, group := range groups {
+		// Индекс наименее загруженного декодера для очередной целой группы.
 		best := 0
+		// При выборе сравнивается ожидаемый объём записи каждого работника.
 		for i := 1; i < len(bins); i++ {
 			if bins[i].size < bins[best].size {
 				best = i
@@ -42,6 +48,7 @@ func nativeStreams(ctx context.Context, cancel context.CancelCauseFunc, archive 
 			if e.name != strings.TrimSpace(e.name) || strings.ContainsAny(e.name, "\r\n*?") || strings.HasPrefix(e.name, "@") {
 				return false, nil
 			}
+			// Непереносимое имя отклоняется до запуска нативного декодера.
 			if _, err := localName(e.name); err != nil {
 				return true, err
 			}
@@ -56,10 +63,12 @@ func nativeStreams(ctx context.Context, cancel context.CancelCauseFunc, archive 
 	if total < nativeMinimumSize {
 		return false, nil
 	}
+	// Абсолютный путь или системное имя декодера выбирается до запуска задач.
 	engine, err := sevenzip.Decoder()
 	if err != nil {
 		return false, nil
 	}
+	// Открытые ресурсы можно освобождать только после выхода всех работников.
 	var wg sync.WaitGroup
 	for _, b := range bins {
 		if len(b.files) == 0 {
@@ -67,6 +76,7 @@ func nativeStreams(ctx context.Context, cancel context.CancelCauseFunc, archive 
 		}
 		sort.Slice(b.files, func(i, j int) bool { return b.files[i].order < b.files[j].order })
 		wg.Go(func() {
+			// Отказ декодера отменяет соседние группы той же операции.
 			if err := decodeBatch(ctx, engine, archive, root, b.files, workers/len(bins)); err != nil {
 				cancel(err)
 			}
@@ -83,14 +93,18 @@ func decodeBatch(ctx context.Context, engine, archive string, root *os.Root, fil
 		return err
 	}
 	defer os.Remove(list.Name())
+	// Служебный файл содержит имена записей в порядке извлечения.
 	writer := bufio.NewWriter(list)
 	for _, e := range files {
+		// При неполной записи списка имён декодер запускать нельзя.
 		if _, err := fmt.Fprintln(writer, e.name); err != nil {
 			list.Close()
 			return err
 		}
 	}
+	// Завершение записи может обнаружить ошибку уже после успешной передачи данных.
 	flushErr := writer.Flush()
+	// Завершение записи может обнаружить ошибку уже после успешной передачи данных.
 	closeErr := list.Close()
 	if flushErr != nil {
 		return flushErr
@@ -98,15 +112,19 @@ func decodeBatch(ctx context.Context, engine, archive string, root *os.Root, fil
 	if closeErr != nil {
 		return closeErr
 	}
+	// Дочерний декодер привязан к контексту отмены.
 	cmd := exec.CommandContext(ctx, engine, "x", "-so", "-bso0", "-bsp0", "-spd", "-ssc", "-scsUTF-8", "-mmt="+strconv.Itoa(threads), "-i@"+list.Name(), "--", archive)
 	cmd.Stderr = os.Stderr
+	// Стандартный вывод декодера содержит байты файлов в порядке списка.
 	stream, err := cmd.StdoutPipe()
 	if err != nil {
 		return err
 	}
+	// Ошибку запуска нужно отличать от сбоя уже работающего декодера.
 	if err := cmd.Start(); err != nil {
 		return err
 	}
+	// Буфер чтения сглаживает разницу между размером системного канала и записями архива.
 	reader := bufio.NewReaderSize(stream, 128<<10)
 	for _, e := range files {
 		e.open = func() (io.ReadCloser, error) { return io.NopCloser(io.LimitReader(reader, int64(e.size))), nil }
@@ -116,6 +134,7 @@ func decodeBatch(ctx context.Context, engine, archive string, root *os.Root, fil
 		}
 	}
 	if err == nil {
+		// После последней записи ожидается конец потока без лишних данных.
 		if _, e := reader.ReadByte(); e != io.EOF {
 			err = fmt.Errorf("неожиданный конец потока декодера: %v", e)
 		}
@@ -123,6 +142,7 @@ func decodeBatch(ctx context.Context, engine, archive string, root *os.Root, fil
 	if err != nil {
 		stream.Close()
 	}
+	// Сохраняем результат этой стадии отдельно, чтобы не потерять причину неполного чтения.
 	waitErr := cmd.Wait()
 	if err != nil {
 		return err

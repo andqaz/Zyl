@@ -36,7 +36,6 @@ def wait(fn):
 def window(process, control):
     result = []
     @c.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
-
     def visit(handle, _):
         pid = w.DWORD()
         ui.GetWindowThreadProcessId(handle, c.byref(pid))

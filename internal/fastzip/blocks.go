@@ -11,28 +11,39 @@ import (
 const blockSize = 1 << 20
 
 type compressedBlock struct {
+	// Сжатый фрагмент, готовый для присоединения к общему потоку.
 	data []byte
-	err  error
+	// Ошибка кодирования этого фрагмента переходит к писателю в порядке входных блоков.
+	err error
 }
 type blockWriter struct {
-	output  io.Writer
-	cache   *contentCache
+	// Приёмник готового потока одной ZIP-записи.
+	output io.Writer
+	// Повторно использует результат кодирования одинаковых входных блоков.
+	cache *contentCache
+	// Верхняя граница числа одновременно ожидающих блоков.
 	workers int
-	level   int
-	buffer  []byte
+	// Уровень Deflate одинаков для всех фрагментов файла.
+	level int
+	// Неполный входной блок между последовательными вызовами Write.
+	buffer []byte
+	// Каналы расположены в порядке входных данных.
 	pending []chan compressedBlock
 }
 
 func (b *blockWriter) Write(data []byte) (int, error) {
+	// Начальная длина нужна для контракта io.Writer при частичной записи.
 	total := len(data)
 	for len(data) > 0 {
 		if b.buffer == nil {
 			b.buffer = make([]byte, 0, blockSize)
 		}
+		// За раз копируется столько, сколько осталось в текущем блоке.
 		n := min(blockSize-len(b.buffer), len(data))
 		b.buffer = append(b.buffer, data[:n]...)
 		data = data[n:]
 		if len(b.buffer) == blockSize {
+			// Ошибка предыдущего блока может проявиться при передаче следующего.
 			if err := b.submit(); err != nil {
 				return total - len(data), err
 			}
@@ -50,18 +61,23 @@ func (b *blockWriter) submit() error {
 	b.pending = append(b.pending, done)
 	go func() {
 		if nativeAvailable() {
+			// Байты продолжающего сегмента можно сразу поместить в очередь писателя.
 			if data := b.cache.encode(chunk, b.level, true); data != nil {
 				done <- compressedBlock{data, nil}
 				return
 			}
 		}
+		// Отдельный буфер работника сохраняет результат до очереди этого блока.
 		var encoded bytes.Buffer
+		// Пул соответствует уровню Deflate конкретного писателя.
 		encoders := pools[b.level]
 		if encoders == nil {
 			encoders = pools[1]
 		}
+		// Контекст возвращается в пул после отсоединения от выходного буфера.
 		w := encoders.Get().(*flate.Writer)
 		w.Reset(&encoded)
+		// Ошибку кодирования передаём писателю вместе с результатом блока.
 		_, err := w.Write(chunk)
 		// Sync Flush заканчивает нефинальный блок на границе байта. Следующий кодировщик начинает с пустой историей.
 		if err == nil {
@@ -84,17 +100,20 @@ func (b *blockWriter) drain() error {
 	if block.err != nil {
 		return block.err
 	}
+	// Отказ конечного писателя нельзя скрыть успешным сжатием блока.
 	_, err := b.output.Write(block.data)
 	return err
 }
 
 func (b *blockWriter) Close() error {
 	if len(b.buffer) > 0 {
+		// Ошибка предыдущего блока может проявиться при передаче следующего.
 		if err := b.submit(); err != nil {
 			return err
 		}
 	}
 	for len(b.pending) > 0 {
+		// Закрытие писателя проверяет каждый оставшийся результат.
 		if err := b.drain(); err != nil {
 			return err
 		}

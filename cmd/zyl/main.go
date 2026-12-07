@@ -16,6 +16,7 @@ import (
 )
 
 func main() {
+	// Ошибка команды попадает в stderr и превращается в ненулевой код процесса.
 	if err := run(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -39,12 +40,14 @@ func run(args []string) error {
 		if len(args) != 5 {
 			return fmt.Errorf("zyl replace ZIP ЭЛЕМЕНТ ФАЙЛ НОВЫЙ_ZIP")
 		}
+		// Уникальное рабочее имя позволяет подготовить результат до публикации под запрошенным именем.
 		f, err := os.CreateTemp(filepath.Dir(args[4]), ".zyl-replace-*")
 		if err != nil {
 			return err
 		}
 		defer os.Remove(f.Name())
 		err = fastzip.Replace(args[1], args[2], args[3], f)
+		// Завершение записи может обнаружить ошибку уже после успешной передачи данных.
 		closeErr := f.Close()
 		if err != nil {
 			return err
@@ -54,19 +57,27 @@ func run(args []string) error {
 		}
 		return publish.Move(f.Name(), args[4])
 	}
+	// Параметры принадлежат одной подкоманде и не изменяют глобальный набор флагов.
 	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	if args[0] == "pack" {
 		// Процесс ожидает присоединения к Windows Job до создания файлов и запуска кодировщика.
 		if os.Getenv("ZYL_WAIT_FOR_OWNER") == "1" {
+			// Один байт подтверждает, что родитель успел включить процесс в задание Windows.
 			var ready [1]byte
+			// Конец ввода до подтверждения означает, что окно-владелец закрылось.
 			if _, err := io.ReadFull(os.Stdin, ready[:]); err != nil || ready[0] != 1 {
 				return fmt.Errorf("окно упаковки закрыто")
 			}
 		}
+		// Отчёты служат протоколом обмена с окном прогресса.
 		progress := flags.Bool("progress", false, "выводить прогресс упаковки")
+		// Уровень кодирования передаётся и собственному ZIP-пути, и внешнему архиватору.
 		level := flags.Int("level", 1, "уровень сжатия: 1, 5 или 9")
+		// Флаг разрешает запрос пароля. Сам секрет не попадает в аргументы этой команды.
 		password := flags.Bool("password", false, "запросить пароль шифрования")
+		// Ноль передаёт выбор параллелизма ядру, положительное значение задаёт бюджет работников.
 		workers := flags.Int("j", 0, "параллельные файлы собственного ZIP-кодировщика (1–8, 0 автоматически)")
+		// Ошибка разбора возвращается до открытия файлов.
 		if err := flags.Parse(args[1:]); err != nil {
 			return err
 		}
@@ -84,20 +95,26 @@ func run(args []string) error {
 	if args[0] != "list" && args[0] != "read" {
 		return fmt.Errorf("неизвестная команда %q", args[0])
 	}
+	// При нуле используется стандартное распознавание. Явная кодовая страница нужна старым именам ZIP.
 	cp := flags.Uint("cp", 0, "кодовая страница старых ZIP")
+	// Ошибка разбора возвращается до открытия файлов.
 	if err := flags.Parse(args[1:]); err != nil {
 		return err
 	}
+	// Команда чтения выводит байты файла, команда списка — сведения о записях.
 	read := args[0] == "read"
 	if (!read && flags.NArg() != 1) || (read && flags.NArg() != 2) {
 		return fmt.Errorf("укажите архив и, для read, имя файла")
 	}
+	// Абсолютный путь сохраняет смысл при запуске внешнего декодера.
 	archive, err := filepath.Abs(flags.Arg(0))
 	if err != nil {
 		return err
 	}
+	// Список ключей уточняется по режиму и кодовой странице.
 	options := []string{"l", "-sccUTF-8"}
 	if !read && *cp == 0 && strings.EqualFold(filepath.Ext(archive), ".zip") {
+		// Только специальная ошибка требует повторной попытки через внешний декодер.
 		if err := fastzip.List(archive, os.Stdout); !errors.Is(err, fastzip.ErrBackend) {
 			return err
 		}
@@ -110,8 +127,10 @@ func run(args []string) error {
 	}
 	options = append(options, "--", archive)
 	if read {
+		// Внутреннее имя файла передаётся декодеру отдельно от пути к архиву.
 		member := flags.Arg(1)
 		if *cp == 0 && strings.EqualFold(filepath.Ext(archive), ".zip") {
+			// Ошибку самого файла нужно отличить от запроса другого декодера.
 			err := fastzip.Read(archive, member, os.Stdout)
 			if !errors.Is(err, fastzip.ErrBackend) {
 				return err

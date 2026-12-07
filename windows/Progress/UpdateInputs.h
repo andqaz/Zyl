@@ -4,9 +4,13 @@
 #include <map>
 struct UpdateInput
 {
+    // Исходный путь на диске до подготовки рабочей папки.
     fs::path source;
+    // Пустая папка является полноценным входным элементом.
     bool directory;
+    // Ожидаемый объём обычного файла в байтах.
     uintmax_t size;
+    // Снимок времени изменения учитывается при подготовке файлов к упаковке.
     fs::file_time_type modified;
 };
 using UpdateInputs = std::map<std::wstring, UpdateInput>;

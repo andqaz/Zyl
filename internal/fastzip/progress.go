@@ -10,9 +10,12 @@ import (
 )
 
 type packCounter struct {
+	// Объём входа и обработанная часть измеряются в байтах до сжатия.
 	total, done int64
-	last        time.Time
+	// Время последнего отчёта ограничивает частоту обновления интерфейса.
+	last time.Time
 	sync.Mutex
+	// Подписчик получает процент выполнения всего обхода.
 	report func(int)
 }
 
@@ -20,7 +23,9 @@ func countSources(root string, report func(int)) (*packCounter, error) {
 	if report == nil {
 		return nil, nil
 	}
+	// Этот счётчик разделяют все читатели одной упаковки.
 	counter := &packCounter{report: report}
+	// Ошибка обхода учитывается наравне с ошибкой обработки файла.
 	err := filepath.WalkDir(root, func(_ string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -28,6 +33,7 @@ func countSources(root string, report func(int)) (*packCounter, error) {
 		if !entry.Type().IsRegular() {
 			return nil
 		}
+		// Размер берётся у обычных файлов, каталоги не увеличивают знаменатель.
 		info, err := entry.Info()
 		if err == nil {
 			counter.total += info.Size()

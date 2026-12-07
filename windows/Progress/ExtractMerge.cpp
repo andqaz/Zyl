@@ -9,6 +9,7 @@ namespace
 {
 DWORD Attributes(const fs::path &p)
 {
+    // Маска атрибутов отличает каталог и точку повторной обработки от обычного файла.
     DWORD a = GetFileAttributesW(p.c_str());
     if (a == INVALID_FILE_ATTRIBUTES && GetLastError() != ERROR_FILE_NOT_FOUND &&
         GetLastError() != ERROR_PATH_NOT_FOUND)
@@ -23,6 +24,7 @@ bool Directory(DWORD a)
 
 struct Rename
 {
+    // Откат переносит путь to обратно в from в обратном порядке журнала.
     fs::path from, to;
 };
 class Merge
@@ -65,6 +67,7 @@ class Merge
         auto lock = std::make_unique<Handle>(
             CreateFileW(dir.c_str(), FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING,
                         FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
+        // Атрибуты проверяются на открытом объекте, который останется заблокированным.
         BY_HANDLE_FILE_INFORMATION info{};
         if (lock->value == INVALID_HANDLE_VALUE || !GetFileInformationByHandle(lock->value, &info))
             throw std::system_error(GetLastError(), std::system_category());
@@ -92,9 +95,11 @@ class Merge
 
     fs::path BackupName(const fs::path &dest)
     {
+        // Системный идентификатор даёт операции отдельное имя, в том числе при одновременном запуске.
         GUID id{};
         if (FAILED(CoCreateGuid(&id)))
             throw std::runtime_error("GUID");
+        // Текстовый GUID входит во временное имя старой версии рядом с назначением.
         wchar_t guid[40];
         StringFromGUID2(id, guid, 40);
         return dest.parent_path() / (std::wstring(L".zyl-backup-") + guid);
@@ -120,12 +125,14 @@ class Merge
     fs::path Entry(const fs::path &src, const fs::path &dest)
     {
         CheckCancel();
+        // Атрибуты уже существующего назначения определяют вид конфликта.
         DWORD have = Attributes(dest);
         if (have == INVALID_FILE_ATTRIBUTES)
         {
             Move(src, dest);
             return dest;
         }
+        // Тип входящего объекта определяет, можно ли объединить папки.
         DWORD incoming = Attributes(src);
         if (Directory(incoming) && Directory(have))
         {
@@ -136,22 +143,28 @@ class Merge
         const bool replace = !(have & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) &&
                              !(incoming & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) &&
                              !fs::equivalent(dest, op.source);
+        // Решение относится к этой паре путей.
         auto action = Decide(dest, replace);
         if (action == ConflictAction::Skip)
             return dest;
         if (action == ConflictAction::Replace)
         {
+            // Старая версия остаётся доступной для отката до успешного окончания.
             auto backup = BackupName(dest);
             backups.push_back(backup);
             Move(dest, backup);
             Move(src, dest);
             return dest;
         }
+        // При сохранении обоих файлов номер вставляется перед расширением.
         const auto extension = Directory(incoming) ? fs::path() : dest.extension();
+        // Для папки сохраняем всё имя, включая точки.
         const auto stem = Directory(incoming) ? dest.filename() : dest.stem();
+        // У исходного имени номер один подразумевается, первая копия получает два.
         for (unsigned n = 2;; ++n)
         {
             CheckCancel();
+            // Имя проверяется и среди опубликованных, и среди ожидающих объектов.
             auto name = stem.wstring() + L" (" + std::to_wstring(n) + L")" + extension.wstring();
             // Имя должно быть свободно и в назначении, и среди ещё не опубликованных соседей.
             auto target = dest.parent_path() / name;
@@ -165,6 +178,7 @@ class Merge
 
     void Rollback()
     {
+        // Обратный обход восстанавливает дочерние пути до их родителей.
         for (auto it = changes.rbegin(); it != changes.rend(); ++it)
             if (!MoveFileExW(it->to.c_str(), it->from.c_str(), 0))
             {
@@ -180,6 +194,7 @@ class Merge
     {
         for (const auto &backup : backups)
         {
+            // Атрибут только для чтения может мешать удалению резервной версии.
             DWORD attributes = Attributes(backup);
             if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_READONLY))
                 SetFileAttributesW(backup.c_str(), attributes & ~FILE_ATTRIBUTE_READONLY);
@@ -193,6 +208,7 @@ class Merge
 void PublishExtracted(HWND owner, Operation &op, const fs::path &source, const fs::path &destination, bool contents)
 {
     Merge merge(owner, op);
+    // После «Сохранить оба» фактическое назначение отличается от запрошенного.
     fs::path result = destination;
     try
     {

@@ -7,14 +7,18 @@
 
 static void Write(const fs::path &target, const std::string &data)
 {
+    // Уникальное имя отделяет параллельные попытки записи настроек.
     GUID guid;
     winrt::check_hresult(CoCreateGuid(&guid));
+    // GUID переводится в строку для временного пути.
     wchar_t name[40];
     StringFromGUID2(guid, name, 40);
+    // Новая конфигурация создаётся рядом с целевой для замены на одном томе.
     auto tmp = target.parent_path() / name;
     fs::create_directories(target.parent_path());
     try
     {
+        // Файл закрывается до публикации настроек.
         std::ofstream out;
         out.exceptions(std::ios::failbit | std::ios::badbit);
         out.open(tmp, std::ios::binary);
@@ -31,6 +35,7 @@ static void Write(const fs::path &target, const std::string &data)
 
 static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 {
+    // Диалог заимствует состояние у вызывающего кода на время обработки сообщений.
     auto *o = reinterpret_cast<Options *>(GetWindowLongPtrW(w, DWLP_USER));
     try
     {
@@ -57,6 +62,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                                    {ID_ASSOC, L"Defaults"},
                                    {IDCANCEL, L"Cancel"}})
                 SetDlgItemTextW(w, id, o->text(key).c_str());
+            // Один путь заполнения поддерживает соответствие сохранённых индексов вариантам интерфейса.
             auto items = [&](int id, const std::vector<std::wstring> &names, int sel) {
                 for (auto &n : names)
                     SendDlgItemMessageW(w, id, CB_ADDSTRING, 0, (LPARAM)n.c_str());
@@ -67,7 +73,9 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             CheckDlgButton(w, ID_MENU_CREATE, o->createMenu);
             items(ID_FORMAT, {L"ZIP", L"7z"}, o->format);
             items(ID_LEVEL, {o->text(L"Fast"), o->text(L"Normal"), o->text(L"Maximum")}, o->level);
+            // Нулевой индекс зарезервирован для автоматического выбора.
             std::vector<std::wstring> threads{o->text(L"Auto")};
+            // Положительные значения представляют явный лимит работников.
             for (int i = 1; i <= 8; i++)
                 threads.push_back(std::to_wstring(i));
             items(ID_CONFLICT_POLICY,
@@ -79,11 +87,14 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             CheckDlgButton(w, ID_SMART, o->smart ? BST_CHECKED : BST_UNCHECKED);
             items(ID_LANG, {L"Русский", L"Қазақша", L"English"}, o->language == "ru" ? 0 : o->language == "kk" ? 1 : 2);
             items(ID_THEME, {o->text(L"SystemTheme"), o->text(L"Light"), o->text(L"Dark")}, o->theme);
+            // За основу заголовков берём текущий системный шрифт диалога.
             auto font = (HFONT)SendMessageW(w, WM_GETFONT, 0, 0);
+            // Меняется начертание, сохраняя семейство и исходные метрики.
             LOGFONTW lf{};
             if (GetObjectW(font, sizeof(lf), &lf))
             {
                 lf.lfWeight = FW_SEMIBOLD;
+                // Шрифт заголовка должен жить всё время использования контролами.
                 if (auto heading = CreateFontIndirectW(&lf))
                 {
                     SetPropW(w, L"ZylHeading", heading);
@@ -102,15 +113,18 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         if (o && (msg == WM_SETTINGCHANGE || msg == WM_DWMCOLORIZATIONCOLORCHANGED ||
                   (msg == WM_COMMAND && LOWORD(wp) == ID_THEME && HIWORD(wp) == CBN_SELCHANGE)))
         {
+            // Предпросмотр темы работает со снимком до подтверждения настроек.
             auto preview = *o;
             preview.theme = (int)SendDlgItemMessageW(w, ID_THEME, CB_GETCURSEL, 0, 0);
             ApplyTheme(w, preview);
             return TRUE;
         }
+        // Общий обработчик возвращает кисть для текущего контрола.
         if (auto color = Palette(w, msg, wp, lp))
             return color;
         if (msg == WM_COMMAND)
         {
+            // Идентификатор отличает действие пользователя от уведомления другого элемента.
             auto id = LOWORD(wp);
             if (id == ID_ASSOC)
             {
@@ -119,14 +133,18 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             }
             if (id == IDOK)
             {
+                // Сохранение читает фактически выбранный индекс списка.
                 auto n = [&](int control) {
                     return std::to_string(SendDlgItemMessageW(w, control, CB_GETCURSEL, 0, 0));
                 };
+                // Снимок прежних настроек нужен при ошибке применения изменений.
                 auto previous = *o;
+                // Кандидат собирается из всех контролов до записи на диск.
                 auto updated = *o;
                 updated.browseMenu = IsDlgButtonChecked(w, ID_MENU_BROWSE) == BST_CHECKED;
                 updated.extractMenu = IsDlgButtonChecked(w, ID_MENU_EXTRACT) == BST_CHECKED;
                 updated.createMenu = IsDlgButtonChecked(w, ID_MENU_CREATE) == BST_CHECKED;
+                // Регистрация требуется только при изменении состава команд.
                 bool changeMenu = updated.extractMenu != o->extractMenu || updated.browseMenu != o->browseMenu ||
                                   updated.createMenu != o->createMenu;
                 if (changeMenu)
@@ -148,10 +166,13 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                         ApplyExplorerMenu(previous);
                     throw;
                 }
+                // Порядок кодов совпадает с порядком видимых названий языков.
                 const char *languages[] = {"ru", "kk", "en"};
                 Write(o->profile / L"language", languages[SendDlgItemMessageW(w, ID_LANG, CB_GETCURSEL, 0, 0)]);
                 *o = LoadOptions();
+                // Имя зарегистрированного значения считывается в буфер UTF-16.
                 wchar_t current[32768];
+                // Функция реестра ожидает ёмкость в байтах.
                 DWORD size = sizeof(current);
                 if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\Classes\\Zyl.Archive.zip\\shell\\open\\command",
                                  nullptr, RRF_RT_REG_SZ, nullptr, current, &size) == ERROR_SUCCESS &&

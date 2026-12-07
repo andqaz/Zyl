@@ -21,7 +21,6 @@ def window_for(condition):
         windows = []
 
         @visit_type
-
         def visit(hwnd, _):
             pid = wintypes.DWORD()
             user.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))

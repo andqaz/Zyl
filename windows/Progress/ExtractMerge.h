@@ -4,9 +4,13 @@
 
 struct ConflictPrompt
 {
+    // Конфликтующий путь показывается пользователю до записи.
     const fs::path &destination;
+    // Папку и специальные объекты нельзя перезаписывать как обычный файл.
     bool canReplace;
+    // Ask также обозначает закрытие запроса без выбора.
     ConflictAction choice = ConflictAction::Ask;
+    // Меняет решение только до окончания текущей распаковки.
     bool applyAll = false;
 };
 

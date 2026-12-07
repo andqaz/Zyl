@@ -4,6 +4,7 @@
 
 static INT_PTR CALLBACK Password(HWND dlg, UINT msg, WPARAM wp, LPARAM lp)
 {
+    // Диалог заимствует состояние у вызывающего кода на время обработки сообщений.
     auto *op = reinterpret_cast<Operation *>(GetWindowLongPtrW(dlg, DWLP_USER));
     if (msg == WM_INITDIALOG)
     {
@@ -19,8 +20,11 @@ static INT_PTR CALLBACK Password(HWND dlg, UINT msg, WPARAM wp, LPARAM lp)
     {
         if (LOWORD(wp) == IDOK)
         {
+            // Поле ввода принадлежит модальному окну запроса.
             auto edit = GetDlgItem(dlg, ID_SECRET);
+            // Временный UTF-16 буфер включает место для завершающего нуля.
             std::wstring value(GetWindowTextLengthW(edit) + 1, L'\0');
+            // Фактическая длина пароля исключает завершающий нуль.
             const int copied = GetWindowTextW(edit, value.data(), static_cast<int>(value.size()));
             value.resize(copied);
             op->password = std::move(value);
