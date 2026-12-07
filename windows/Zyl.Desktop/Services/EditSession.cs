@@ -103,7 +103,7 @@ internal sealed class EditSession
             // Эксклюзивная блокировка сериализует сохранения.
             using (var gate = new Mutex(false, "Local\\ZylSave-" + Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(archive.ToUpperInvariant())))))
             {
-                // Рабочие файлы освобождаются после завершения соответствующего сеанса.
+                // Замену архива выполняет только владелец именованного мьютекса. После AbandonedMutexException владение переходит текущему потоку.
                 bool owned;
                 try { owned = gate.WaitOne(0); } catch (AbandonedMutexException) { owned = true; }
                 if (!owned) throw new IOException(Text.Get("Changed", FilePath));

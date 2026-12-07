@@ -122,7 +122,7 @@ bool DrawArchiveSelection(HWND w, NMLVCUSTOMDRAW &d, const Entry &e, const Optio
     int index = (int)d.nmcd.dwItemSpec;
     if (GetPropW(w, L"ZylHC") || !(ListView_GetItemState(list, index, LVIS_SELECTED) & LVIS_SELECTED))
         return false;
-    // Контекст рисования может предоставить система или родитель при печати контрола.
+    // ListView передаёт контекст для этой строки в уведомлении NM_CUSTOMDRAW.
     HDC dc = d.nmcd.hdc;
     // Пока сохранён этот уровень DC, обработчик может менять шрифт, перо и цвета, не затрагивая следующую отрисовку.
     int saved = SaveDC(dc);

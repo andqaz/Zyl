@@ -25,7 +25,7 @@ internal static class NativeProgress
         if (!string.IsNullOrEmpty(password)) info.ArgumentList.Add("--password");
         // Дочернее окно работает независимо от просмотрщика.
         using var process = Process.Start(info) ?? throw new IOException(Executable);
-        // Работающее задание удерживается до завершения.
+        // Обработчик закрытия владельца прекращает попытки закрыть дочернее окно после выхода из Run.
         bool active = true;
 
         async void OwnerClosed(object sender, WindowEventArgs args)
