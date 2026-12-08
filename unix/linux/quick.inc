@@ -1,7 +1,7 @@
 // Компактная страница для действий файлового менеджера. Она использует ту же
 // операцию и тот же канал отмены, что и полное окно просмотра.
 static gboolean compact;
-static GtkWidget *pages, *quickPage, *quickIcon, *quickTitle, *quickName, *quickBar;
+static GtkWidget *pages, *quickPage, *quickIcon, *quickTitle, *quickName, *quickBar, *quickCancel;
 
 static void quick_stop(GtkWidget *button, gpointer unused) {
     cancelled = TRUE;
@@ -25,10 +25,10 @@ static GtkWidget *make_quick(void) {
     quickBar = gtk_progress_bar_new();
     gtk_progress_bar_set_show_text(GTK_PROGRESS_BAR(quickBar), TRUE);
     gtk_box_pack_start(GTK_BOX(box), quickBar, FALSE, FALSE, 0);
-    GtkWidget *button = gtk_button_new_with_label(tr("Cancel"));
-    gtk_widget_set_halign(button, GTK_ALIGN_END);
-    g_signal_connect(button, "clicked", G_CALLBACK(quick_stop), NULL);
-    gtk_box_pack_end(GTK_BOX(box), button, FALSE, FALSE, 0);
+    quickCancel = gtk_button_new_with_label(tr("Cancel"));
+    gtk_widget_set_halign(quickCancel, GTK_ALIGN_END);
+    g_signal_connect(quickCancel, "clicked", G_CALLBACK(quick_stop), NULL);
+    gtk_box_pack_end(GTK_BOX(box), quickCancel, FALSE, FALSE, 0);
     return box;
 }
 
@@ -53,5 +53,6 @@ static void show_quick(const char *mode, const char *file) {
         gtk_image_set_from_pixbuf(GTK_IMAGE(quickIcon), pix);
         g_object_unref(pix);
     }
-    gtk_window_resize(GTK_WINDOW(window), 390, 160);
+    gtk_widget_show_all(quickPage);
+    gtk_window_resize(GTK_WINDOW(window), 420, 168);
 }

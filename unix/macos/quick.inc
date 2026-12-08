@@ -10,7 +10,7 @@
     _window.title = title;
     NSView *view = [NSView new];
     _window.contentView = view;
-    [_window setContentSize:NSMakeSize(400, 150)];
+    [_window setContentSize:NSMakeSize(420, 168)];
     NSImageView *icon = [NSImageView new];
     NSString *asset = [path.pathExtension.lowercaseString isEqual:@"7z"] ? @"SevenZip" : @"Zip";
     icon.image = [[NSImage alloc]
@@ -22,17 +22,27 @@
     NSStackView *top = [NSStackView stackViewWithViews:@[ icon, name ]];
     _quickBar = [NSProgressIndicator new];
     _quickBar.maxValue = 100;
-    NSStackView *bottom = [NSStackView stackViewWithViews:@[ _status, _cancel ]];
-    NSStackView *stack = [NSStackView stackViewWithViews:@[ top, _quickBar, bottom ]];
-    stack.orientation = NSUserInterfaceLayoutOrientationVertical;
-    stack.alignment = NSLayoutAttributeLeading;
-    stack.spacing = 8;
-    stack.translatesAutoresizingMaskIntoConstraints = NO;
-    [view addSubview:stack];
+    // Кнопка имеет собственные ограничения, поэтому длинное имя или строка
+    // прогресса не вытесняет её за нижний край компактного окна.
+    _cancel = [NSButton buttonWithTitle:[self word:@"Cancel"] target:self action:@selector(cancel:)];
+    _cancel.keyEquivalent = @"\e";
+    _status = [NSTextField labelWithString:@""];
+    _status.lineBreakMode = NSLineBreakByTruncatingMiddle;
+    for (NSView *control in @[ top, _quickBar, _status, _cancel ]) {
+        control.translatesAutoresizingMaskIntoConstraints = NO;
+        [view addSubview:control];
+    }
     [NSLayoutConstraint activateConstraints:@[
-        [stack.leadingAnchor constraintEqualToAnchor:view.leadingAnchor constant:16],
-        [stack.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-16],
-        [stack.topAnchor constraintEqualToAnchor:view.topAnchor constant:12],
-        [_quickBar.widthAnchor constraintEqualToAnchor:stack.widthAnchor]
+        [top.leadingAnchor constraintEqualToAnchor:view.leadingAnchor constant:16],
+        [top.trailingAnchor constraintLessThanOrEqualToAnchor:view.trailingAnchor constant:-16],
+        [top.topAnchor constraintEqualToAnchor:view.topAnchor constant:12],
+        [_quickBar.leadingAnchor constraintEqualToAnchor:top.leadingAnchor],
+        [_quickBar.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-16],
+        [_quickBar.topAnchor constraintEqualToAnchor:top.bottomAnchor constant:10],
+        [_status.leadingAnchor constraintEqualToAnchor:top.leadingAnchor],
+        [_status.trailingAnchor constraintLessThanOrEqualToAnchor:_cancel.leadingAnchor constant:-8],
+        [_status.centerYAnchor constraintEqualToAnchor:_cancel.centerYAnchor],
+        [_cancel.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-16],
+        [_cancel.bottomAnchor constraintEqualToAnchor:view.bottomAnchor constant:-12],
     ]];
 }

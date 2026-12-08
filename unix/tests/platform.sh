@@ -12,6 +12,22 @@ make_encrypted_gui_archives() {
     (cd "$fixture/inputs" && "$codec" a -tzip -mem=AES256 -pfixture "$fixture/ui.zip" Құжаттар/Отчёт.txt >/dev/null &&
       "$codec" a -t7z -mhe=on -pfixture "$fixture/ui.7z" Құжаттар/Отчёт.txt >/dev/null)
 }
+# Большая запись удерживает настоящую операцию активной во время нажатия кнопки.
+python3 - "$fixture" <<'PY'
+import os, sys, zipfile
+from pathlib import Path
+root = Path(sys.argv[1])
+with (root / "cancel.bin").open("wb") as stream:
+    for _ in range(32):
+        stream.write(os.urandom(1 << 20))
+with zipfile.ZipFile(root / "cancel.zip", "w") as archive:
+    archive.write(root / "cancel.bin", "payload")
+PY
+check_cancel() {
+    ZYL_TEST_CANCEL=pack "$@" "$fixture/cancel.bin"
+    ZYL_TEST_CANCEL=extract "$@" "$fixture/cancel.zip"
+    [[ ! -e "$fixture/cancel.bin.out.zip" && ! -e "$fixture/cancel.zip.out" ]]
+}
 if [[ "$(uname)" == Linux ]]; then
     sudo apt-get install -y ./build/unix-release/*.deb
     python3 unix/tests/jobs.py /usr/lib/zyl/zyl
@@ -30,6 +46,7 @@ if [[ "$(uname)" == Linux ]]; then
     ln -s /usr/lib/zyl/Zyl.png "$fixture/Zyl.png"
     ln -s /usr/lib/zyl/Languages "$fixture/Languages"
     ln -s /usr/lib/zyl/zyl "$fixture/zyl"
+    check_cancel xvfb-run -a "$fixture/gtk-check"
     make_encrypted_gui_archives /usr/lib/zyl/7zz
     for archive in "$fixture/ui.zip" "$fixture/ui.7z"; do xvfb-run -a "$fixture/gtk-check" "$archive"; done
 else
@@ -51,6 +68,7 @@ else
     cp -R "$app" "$fixture/Smoke.app"
     clang -O1 -fobjc-arc -framework AppKit -framework UniformTypeIdentifiers unix/tests/mac_viewer.m unix/task.c unix/queue.c unix/editor.c -o "$fixture/Smoke.app/Contents/MacOS/ZylViewer"
     codesign --force --sign - "$fixture/Smoke.app"
+    check_cancel "$fixture/Smoke.app/Contents/MacOS/ZylViewer"
     make_encrypted_gui_archives "$app/Contents/MacOS/7zz"
     for archive in "$fixture/ui.zip" "$fixture/ui.7z"; do "$fixture/Smoke.app/Contents/MacOS/ZylViewer" "$archive"; done
     for archive in "$fixture/ui.zip" "$fixture/ui.7z"; do

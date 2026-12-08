@@ -26,6 +26,29 @@ static gboolean verify_queue(gpointer unused) {
     static int saved = 0, attempts = 0;
     if (++attempts > 200)
         exit(2);
+    const char *cancelMode = g_getenv("ZYL_TEST_CANCEL");
+    if (cancelMode && window) {
+        static gboolean started;
+        if (!started) {
+            const char *source = g_getenv("ZYL_TEST_ARCHIVE");
+            g_autofree char *out =
+                g_strconcat(source, !strcmp(cancelMode, "pack") ? ".out.zip" : ".out", NULL);
+            show_quick(cancelMode, !strcmp(cancelMode, "pack") ? out : source);
+            start(cancelMode, source, out);
+            started = TRUE;
+        }
+        gtk_container_check_resize(GTK_CONTAINER(window));
+        int x, y;
+        if (!gtk_widget_get_mapped(quickCancel) || !gtk_widget_get_sensitive(quickCancel) ||
+            !gtk_widget_translate_coordinates(quickCancel, window, 0, 0, &x, &y) || y < 0 ||
+            y + gtk_widget_get_allocated_height(quickCancel) > gtk_widget_get_allocated_height(window))
+            exit(6);
+        capture(!strcmp(cancelMode, "pack") ? "pack-progress.png" : "extract-progress.png");
+        gtk_button_clicked(GTK_BUTTON(quickCancel));
+        if (!cancelled)
+            exit(7);
+        return G_SOURCE_REMOVE;
+    }
     if (!archive && !job.pid && window) {
         capture("welcome.png");
         gtk_entry_set_text(GTK_ENTRY(password), "fixture");

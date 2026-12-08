@@ -514,7 +514,8 @@ static void activate(GtkApplication *app, gpointer unused) {
     progress = gtk_progress_bar_new();
     gtk_progress_bar_set_show_text(GTK_PROGRESS_BAR(progress), TRUE);
     gtk_box_pack_start(GTK_BOX(footer), progress, TRUE, TRUE, 0);
-    cancel = action("process-stop-symbolic", "Cancel", G_CALLBACK(stop));
+    cancel = gtk_button_new_with_label(tr("Cancel"));
+    g_signal_connect(cancel, "clicked", G_CALLBACK(stop), NULL);
     gtk_box_pack_end(GTK_BOX(footer), cancel, FALSE, FALSE, 0);
     g_signal_connect(window, "key-press-event", G_CALLBACK(shortcuts), NULL);
     g_signal_connect(window, "delete-event", G_CALLBACK(close_window), NULL);
