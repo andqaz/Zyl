@@ -57,3 +57,26 @@
                            a.suppressionButton.state == NSControlStateValueOn);
               }];
 }
+
+// При открытии из Finder место рядом с архивом может оказаться доступным лишь
+// для чтения. Выбор папки сохраняет пароль и оставшуюся очередь архивов.
+- (void)chooseExtractionDestination:(NSString *)archive reason:(NSString *)reason {
+    NSOpenPanel *panel = [NSOpenPanel openPanel];
+    panel.canChooseDirectories = YES;
+    panel.canChooseFiles = NO;
+    panel.canCreateDirectories = YES;
+    panel.message = [NSString stringWithFormat:@"%@\n%@", [self word:@"PickFolder"], reason];
+    [panel beginSheetModalForWindow:_window
+                  completionHandler:^(NSModalResponse reply) {
+                    if (reply == NSModalResponseOK) {
+                        NSString *name = archive.lastPathComponent.stringByDeletingPathExtension;
+                        [self run:@"extract"
+                            source:archive
+                            target:[panel.URL.path stringByAppendingPathComponent:name]];
+                    } else {
+                        [self->_shellArchives removeAllObjects];
+                        if (self->_quick)
+                            [NSApp terminate:nil];
+                    }
+                  }];
+}

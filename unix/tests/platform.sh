@@ -45,6 +45,7 @@ else
     codesign --verify --deep --strict "$app"
     python3 unix/tests/jobs.py "$app/Contents/MacOS/zyl"
     bash unix/tests/mac_update.sh "$app" "$fixture"
+    bash unix/tests/mac_finder.sh "$app" "$fixture"
     cp -R "$app" "$fixture/Smoke.app"
     clang -O1 -fobjc-arc -framework AppKit -framework UniformTypeIdentifiers unix/tests/mac_viewer.m unix/task.c unix/queue.c unix/editor.c -o "$fixture/Smoke.app/Contents/MacOS/ZylViewer"
     codesign --force --sign - "$fixture/Smoke.app"
@@ -53,10 +54,4 @@ else
     for archive in "$fixture/ui.zip" "$fixture/ui.7z"; do
         "$app/Contents/MacOS/7zz" t -pfixture "$archive.export.zip" >/dev/null
     done
-    open -a "$app" "$fixture/check.zip"
-    for i in {1..100}; do
-        if [[ -f "$fixture/Құжаттар/Отчёт.txt" ]]; then break; fi
-        sleep .1
-    done
-    [[ "$(cat "$fixture/Құжаттар/Отчёт.txt")" == Zyl ]]
 fi

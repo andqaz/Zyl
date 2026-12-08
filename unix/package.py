@@ -184,6 +184,9 @@ def main():
             "CFBundleDevelopmentRegion": "en",
             "CFBundleLocalizations": ["en", "ru", "kk"],
             "NSHighResolutionCapable": True,
+            "NSDownloadsFolderUsageDescription": "Zyl reads selected archives and writes extracted files in Downloads.",
+            "NSDocumentsFolderUsageDescription": "Zyl reads selected archives and writes extracted files in Documents.",
+            "NSDesktopFolderUsageDescription": "Zyl reads selected archives and writes extracted files on your Desktop.",
             "NSServices": [
                 {
                     "NSMenuItem": {"default": label},

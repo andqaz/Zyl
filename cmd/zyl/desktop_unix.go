@@ -7,6 +7,7 @@ package main
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 
 	"os"
@@ -80,6 +81,9 @@ func desktopJob(args []string) error {
 			parent = dest
 		}
 		stage, err = os.MkdirTemp(parent, ".zyl-job-")
+		if mode == "extract" && (errors.Is(err, os.ErrPermission) || errors.Is(err, syscall.EROFS)) {
+			return fmt.Errorf("ZYL_DESTINATION_DENIED %w", err)
+		}
 		if err != nil {
 			return err
 		}

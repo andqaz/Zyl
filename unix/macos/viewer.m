@@ -429,7 +429,8 @@
         char *detail = zyl_text(_job.errors, 65536);
         error = detail ? [NSString stringWithUTF8String:detail] : nil;
         if (!error.length)
-            error = [NSString stringWithFormat:@"%@ — %@ (%d)", _pending.lastPathComponent, _mode, _job.status];
+            error =
+                [NSString stringWithFormat:@"%@ — %@ (%d)", _pending.lastPathComponent, _mode, _job.status];
         free(detail);
     } else if (catalog && !_cancelled) {
         char *raw = zyl_text(_job.output, SIZE_MAX - 1);
@@ -495,6 +496,18 @@
         }
         _closeAfterSave = NO;
         [self refreshQueue];
+    }
+    if (!_closing && !_cancelled && [_mode isEqual:@"extract"] &&
+        [error hasPrefix:@"ZYL_DESTINATION_DENIED "]) {
+        [self chooseExtractionDestination:_pending
+                                   reason:[error substringFromIndex:[@"ZYL_DESTINATION_DENIED " length]]];
+        return;
+    }
+    if (!_closing && checked && _earlyURLs.count) {
+        NSArray *files = [_earlyURLs copy];
+        _earlyURLs = nil;
+        [self handleFiles:files action:@"extract"];
+        return;
     }
     if (_cancelled || error)
         [_shellArchives removeAllObjects];
@@ -573,7 +586,9 @@
     NSMutableArray *urls = [NSMutableArray array];
     for (NSString *path in paths)
         [urls addObject:[NSURL fileURLWithPath:path]];
-    if (!_window) {
+    if (!_window || (_job.pid && _silentUpdate && [_mode isEqual:@"update-info"])) {
+        if (_job.pid)
+            [self cancel:nil];
         if (!_earlyURLs)
             _earlyURLs = [NSMutableArray array];
         [_earlyURLs addObjectsFromArray:urls];
@@ -586,7 +601,7 @@
 }
 
 - (BOOL)application:(NSApplication *)app openFile:(NSString *)path {
-    if (_job.pid || _queue.count)
+    if ((_job.pid && !(_silentUpdate && [_mode isEqual:@"update-info"])) || _queue.count)
         return NO;
     [self application:app openFiles:@[ path ]];
     return YES;
