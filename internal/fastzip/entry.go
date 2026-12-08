@@ -8,6 +8,7 @@ import (
 	"hash/crc32"
 	"io"
 	"os"
+	"path/filepath"
 	"sync"
 
 	"github.com/klauspost/compress/flate"
@@ -48,6 +49,21 @@ func newPool(level int) *sync.Pool {
 func prepare(e entry, encoders *sync.Pool, counter *packCounter, cache *contentCache, level int, slots chan struct{}) (r result) {
 	r.header = e.header
 	if e.header.FileInfo().IsDir() {
+		return
+	}
+	// В ZIP данные Unix-ссылки содержат путь назначения, в том числе для
+	// незакреплённых зависимостей npm. Обход не читает файл за ссылкой.
+	if e.header.Mode()&os.ModeSymlink != 0 {
+		target, err := os.Readlink(e.path)
+		if err != nil {
+			r.err = err
+			return
+		}
+		r.data = []byte(filepath.ToSlash(target))
+		size := uint64(len(r.data))
+		r.header.Method = zip.Store
+		r.header.UncompressedSize64, r.header.CompressedSize64 = size, size
+		r.header.CRC32 = crc32.ChecksumIEEE(r.data)
 		return
 	}
 	// Файл открывает сам работник только на время подготовки записи.

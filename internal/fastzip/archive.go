@@ -102,7 +102,7 @@ func appendTree(z *zip.Writer, root string, workers, level int, existing map[str
 		if err != nil {
 			return err
 		}
-		if !info.IsDir() && !info.Mode().IsRegular() {
+		if info.Mode()&fs.ModeSymlink == 0 && !info.IsDir() && !info.Mode().IsRegular() {
 			return fmt.Errorf("неподдерживаемый тип файла: %s", path)
 		}
 		// Атрибуты исходного файла переходят в заголовок ZIP. Имя внутри архива задаётся отдельно.
@@ -137,7 +137,7 @@ func appendTree(z *zip.Writer, root string, workers, level int, existing map[str
 			h.UncompressedSize64 = 0
 			h.UncompressedSize = 0
 		}
-		if info.Size() > memoryEntryLimit && !info.IsDir() {
+		if info.Size() > memoryEntryLimit && info.Mode().IsRegular() {
 			for len(pending) > 0 {
 				// Ошибка ожидающей записи останавливает публикацию всего ZIP.
 				if err := flush(); err != nil {

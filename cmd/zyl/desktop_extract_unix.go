@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"zyl/internal/publish"
+	"zyl/internal/unpack"
 	"zyl/internal/zipname"
 )
 
@@ -136,7 +137,7 @@ func mergeExtract(stage, target string, selected bool, answers <-chan string, st
 			if err != nil {
 				return err
 			}
-			if !fs.ValidPath(link) || link == "." || strings.ContainsAny(link, "\\:\x00") {
+			if !unpack.ValidLinkTarget(filepath.ToSlash(rel), link) {
 				return fmt.Errorf("unsupported link target: %s", rel)
 			}
 		} else if !e.Type().IsRegular() {

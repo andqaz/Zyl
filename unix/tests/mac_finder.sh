@@ -29,7 +29,7 @@ open --stderr "$work/provider.log" -a "$app"
 sleep 1
 cp "$work/Мои документы (zip).zip" "$work/service.zip"
 for i in {1..15}; do
-    if "$work/service-test" "$work/service.zip"; then break; fi
+    if "$work/service-test" "$work/service.zip" "Extract with Zyl" "$work/service/Отчёт №1.txt"; then break; fi
     sleep 1
 done
 for i in {1..100}; do
@@ -43,6 +43,17 @@ if [[ ! -f "$work/service/Отчёт №1.txt" ]]; then
     exit 1
 fi
 cmp "$work/in/Отчёт №1.txt" "$work/service/Отчёт №1.txt"
+project="$work/one.posobie.kz"
+bin=node_modules/.bin/autoprefixer
+target=../autoprefixer/bin/autoprefixer
+mkdir -p "$project/node_modules/.bin" "$project/node_modules/autoprefixer/bin" "$work/roundtrip"
+printf 'npm fixture' > "$project/node_modules/autoprefixer/bin/autoprefixer"
+chmod 755 "$project/node_modules/autoprefixer/bin/autoprefixer"
+ln -s "$target" "$project/$bin"
+"$work/service-test" "$project" "Compress with Zyl" "$project.zip"
+mv "$project.zip" "$work/roundtrip/project.zip"
+open -W -n -a "$app" "$work/roundtrip/project.zip"
+[[ "$(readlink "$work/roundtrip/project/$bin")" == "$target" || "$(readlink "$work/roundtrip/node_modules/.bin/autoprefixer")" == "$target" ]]
 cp "$work/Мои документы (zip).zip" "$work/readonly/check.zip"
 hdiutil create -fs HFS+ -format UDZO -volname ZylFixture -srcfolder "$work/readonly" "$work/readonly.dmg"
 hdiutil attach -readonly -nobrowse -mountpoint "$work/mount" "$work/readonly.dmg"

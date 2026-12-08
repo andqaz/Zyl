@@ -38,16 +38,20 @@
     NSString *mode = NSProcessInfo.processInfo.environment[@"ZYL_TEST_CANCEL"];
     if (mode) {
         NSString *out = [self.fixture stringByAppendingString:[mode isEqual:@"pack"] ? @".out.zip" : @".out"];
-        [self showQuick:mode path:[mode isEqual:@"pack"] ? out : self.fixture];
-        [self run:mode source:self.fixture target:out];
+        if ([mode isEqual:@"pack"])
+            [self packFiles:@[[NSURL fileURLWithPath:self.fixture]] target:out];
+        else {
+            [self showQuick:mode path:self.fixture];
+            [self run:mode source:self.fixture target:out];
+        }
         NSButton *button = [self valueForKey:@"cancel"];
         NSView *body = button.window.contentView;
         [body layoutSubtreeIfNeeded];
         NSRect bounds = [button convertRect:button.bounds toView:body];
         if (!body || button.isHiddenOrHasHiddenAncestor || !button.isEnabled ||
             NSIsEmptyRect(bounds) || !NSContainsRect(body.bounds,bounds)) exit(6);
-        [button sendAction:button.action to:button.target];
         [self capture:[mode stringByAppendingString:@"-progress.png"]];
+        [button performClick:nil];
         if (![[self valueForKey:@"cancelled"] boolValue]) exit(7);
         return;
     }

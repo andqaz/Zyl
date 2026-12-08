@@ -25,6 +25,8 @@
     // Кнопка имеет собственные ограничения, поэтому длинное имя или строка
     // прогресса не вытесняет её за нижний край компактного окна.
     _cancel = [NSButton buttonWithTitle:[self word:@"Cancel"] target:self action:@selector(cancel:)];
+    _cancel.bezelStyle = NSBezelStyleRounded;
+    [_cancel setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
     _cancel.keyEquivalent = @"\e";
     _status = [NSTextField labelWithString:@""];
     _status.lineBreakMode = NSLineBreakByTruncatingMiddle;

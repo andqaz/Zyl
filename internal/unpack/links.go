@@ -8,12 +8,30 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strings"
 )
 
 type archiveLink struct{ name, target string }
+
+// ValidLinkTarget РїСЂРѕРІРµСЂСЏРµС‚ РѕС‚РЅРѕСЃРёС‚РµР»СЊРЅСѓСЋ С†РµР»СЊ СЃСЃС‹Р»РєРё СЃ СѓС‡С‘С‚РѕРј СЂР°СЃРїРѕР»РѕР¶РµРЅРёСЏ
+// Р·Р°РїРёСЃРё. РќР°С‡Р°Р»СЊРЅС‹Рµ В«../В» СЂР°Р·СЂРµС€РµРЅС‹ РІРЅСѓС‚СЂРё РґРµСЂРµРІР°, РІРєР»СЋС‡Р°СЏ СЃСЃС‹Р»РєРё npm .bin.
+func ValidLinkTarget(name, target string) bool {
+	if len(target) > 4096 || strings.ContainsAny(target, "\\:\x00") {
+		return false
+	}
+	dir := path.Dir(name)
+	for strings.HasPrefix(target, "../") {
+		if dir == "." {
+			return false
+		}
+		dir = path.Dir(dir)
+		target = strings.TrimPrefix(target, "../")
+	}
+	return target != "." && fs.ValidPath(target)
+}
 
 func restoreLinks(root *os.Root, links []entry) error {
 	sort.Slice(links, func(i, j int) bool { return strings.Count(links[i].name, "/") > strings.Count(links[j].name, "/") })
@@ -40,17 +58,32 @@ func restoreLinks(root *os.Root, links []entry) error {
 			return closeErr
 		}
 		target := string(data)
-		if uint64(len(data)) != e.size || !fs.ValidPath(target) || target == "." || strings.ContainsAny(target, "\\:\x00") {
+		if uint64(len(data)) != e.size || !ValidLinkTarget(e.name, target) {
 			return fmt.Errorf("%s: unsupported link target %q", name, target)
 		}
-		if err := root.MkdirAll(filepath.Dir(name), 0755); err != nil {
+		// При публикации единственная корневая папка может быть перенесена
+        // отдельно. Ссылка в соседнюю ветвь должна вести в дерево архива.
+        if strings.HasPrefix(target, "../") {
+            top, _, _ := strings.Cut(e.name, "/")
+            destTop, _, _ := strings.Cut(path.Join(path.Dir(e.name), target), "/")
+            if top != destTop {
+                if _, err := root.Lstat(destTop); err != nil {
+                    return fmt.Errorf("%s: link outside published tree: %w", name, err)
+                }
+            }
+        }
+        if err := root.MkdirAll(filepath.Dir(name), 0755); err != nil {
 			return err
 		}
-		target, err = filepath.Localize(target)
+		suffix := target
+		for strings.HasPrefix(suffix, "../") {
+			suffix = suffix[3:]
+		}
+		_, err = filepath.Localize(suffix)
 		if err != nil {
 			return err
 		}
-		pending = append(pending, archiveLink{name, target})
+		pending = append(pending, archiveLink{name, filepath.FromSlash(target)})
 	}
 	return restorePlatformLinks(root, pending)
 }

@@ -127,7 +127,9 @@
     _progress.minValue = 0;
     _progress.maxValue = 100;
     _cancel = [NSButton buttonWithTitle:[self word:@"Cancel"] target:self action:@selector(cancel:)];
-    NSStackView *footer = [NSStackView stackViewWithViews:@[ _password, _status, _progress, _cancel ]];
+    NSStackView *footer = [NSStackView stackViewWithViews:@[ _password, _status, _progress ]];
+    [_window.contentView addSubview:_cancel];
+    _cancel.translatesAutoresizingMaskIntoConstraints = NO;
     footer.spacing = 10;
     NSView *body = _window.contentView;
     NSStackView *nav = [self navigation];
@@ -155,7 +157,9 @@
         [scroll.trailingAnchor constraintEqualToAnchor:body.trailingAnchor],
         [scroll.bottomAnchor constraintEqualToAnchor:footer.topAnchor constant:-8],
         [footer.leadingAnchor constraintEqualToAnchor:body.leadingAnchor constant:12],
-        [footer.trailingAnchor constraintLessThanOrEqualToAnchor:body.trailingAnchor constant:-12],
+        [footer.trailingAnchor constraintLessThanOrEqualToAnchor:_cancel.leadingAnchor constant:-8],
+        [_cancel.trailingAnchor constraintEqualToAnchor:body.trailingAnchor constant:-12],
+        [_cancel.centerYAnchor constraintEqualToAnchor:footer.centerYAnchor],
         [footer.bottomAnchor constraintEqualToAnchor:body.bottomAnchor constant:-8],
         [_password.widthAnchor constraintEqualToConstant:165],
         [_progress.widthAnchor constraintEqualToConstant:110]

@@ -51,6 +51,13 @@ func packSelection(manifest, candidate string) error {
 			if d.IsDir() {
 				return os.Mkdir(to, 0755)
 			}
+			if d.Type()&fs.ModeSymlink != 0 {
+				target, err := os.Readlink(file)
+				if err != nil {
+					return err
+				}
+				return os.Symlink(target, to)
+			}
 			if !d.Type().IsRegular() {
 				return fmt.Errorf("unsupported file: %s", file)
 			}
