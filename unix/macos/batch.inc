@@ -5,13 +5,13 @@
                                      action:nil
                               keyEquivalent:@""];
   NSMenu *edits = [NSMenu new];
-  root.submenu = edits;
+  root.submenu = edits;_editMenu=edits;
   NSArray *labels = @[
     @"AddFiles", @"RemoveEntries", @"ReplaceEntry", @"RenameEntry",
-    @"ReviewChanges", @"UndoEdit", @"ToolSave"
+    @"ReviewChanges", @"UndoEdit", @"ToolSave",@"ExtractSelected"
   ];
   NSArray *commands = @[
-    @"add", @"delete", @"replace", @"rename", @"review", @"undo", @"save"
+    @"add", @"delete", @"replace", @"rename", @"review", @"undo", @"save",@"selected"
   ];
   for (NSUInteger i = 0; i < labels.count; i++) {
     NSMenuItem *item = [edits addItemWithTitle:[self word:labels[i]]
@@ -31,7 +31,7 @@
     return _queue.count > 0;
   if ([op isEqual:@"add"])
     return YES;
-  if ([op isEqual:@"delete"])
+  if ([op isEqual:@"selected"] || [op isEqual:@"delete"])
     return _list.numberOfSelectedRows > 0;
   return _list.numberOfSelectedRows == 1 &&
          (![op isEqual:@"replace"] ||
@@ -70,6 +70,7 @@
 }
 - (void)editAction:(NSMenuItem *)sender {
   NSString *op = sender.representedObject;
+ if([op isEqual:@"selected"]){[self extractSelection];return;}
   if ([op isEqual:@"save"]) {
     [self saveQueue:nil];
     return;

@@ -79,3 +79,7 @@ print("ZIP, 7z, encrypted catalog/extraction, Unicode, collision and cancellatio
 from batch_jobs import check_batch
 
 check_batch(core, run_job)
+
+from selection_jobs import check_selection
+
+check_selection(core, run_job)

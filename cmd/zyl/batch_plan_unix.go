@@ -11,6 +11,7 @@ import (
 	"io/fs"
 	"os"
 	"path"
+	"strconv"
 	"strings"
 )
 
@@ -23,7 +24,8 @@ type batchPlan struct {
 
 func batchCatalog(archive, password string) (map[string]memberInfo, error) {
 	var out bytes.Buffer
-	if err := encodeCatalog(archive, 0, strings.NewReader(password), &out); err != nil {
+	cp, _ := strconv.ParseUint(os.Getenv("ZYL_ENCODING"), 10, 32)
+	if err := encodeCatalog(archive, uint(cp), strings.NewReader(password), &out); err != nil {
 		return nil, err
 	}
 	var rows []memberInfo

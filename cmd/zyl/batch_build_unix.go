@@ -124,6 +124,11 @@ func buildBatch(source, candidate, manifest string) error {
 		}
 	}
 	opts := []string{}
+	if strings.EqualFold(filepath.Ext(source), ".zip") {
+		if cp := os.Getenv("ZYL_ENCODING"); cp != "" && cp != "0" {
+			opts = append(opts, "-mcp="+cp)
+		}
+	}
 	if password != "" {
 		opts = append(opts, "-p")
 		if strings.EqualFold(filepath.Ext(source), ".7z") {

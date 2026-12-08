@@ -91,6 +91,7 @@ def main():
         shutil.copy2(
             ROOT / f"windows/Zyl.Desktop/Languages/{lang}.json", resources / "Languages"
         )
+    shutil.copytree(ROOT / "docs/help", resources / "Help",dirs_exist_ok=True)
     shutil.copy2(ROOT / "LICENSE", licenses / "Zyl-MIT.txt")
     shutil.copy2(ROOT / "internal/zipname/chardet-LICENSE.txt", licenses)
     icon = ROOT / "windows/Zyl.Desktop/Assets/Zyl.png"

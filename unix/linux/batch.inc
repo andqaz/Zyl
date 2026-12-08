@@ -31,6 +31,7 @@ static void save_queue(GtkWidget *b, gpointer unused) {
 }
 static void edit_action(GtkWidget *b, gpointer key) {
   const char *op = key;
+  if(!strcmp(op,"selected")){extract_selection();return;}
   if (!strcmp(op, "undo")) {
     zyl_undo(&queue);
     sync_queue();

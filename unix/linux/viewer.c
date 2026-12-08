@@ -4,6 +4,7 @@
 #include "../task.h"
 #include <errno.h>
 #include <gtk/gtk.h>
+#include <glib/gstdio.h>
 #include <json-glib/json-glib.h>
 #include <stdlib.h>
 #include <string.h>
@@ -55,15 +56,20 @@ static gboolean populate(const char *json) {
 
 static void start(const char *, const char *, const char *);
 static char *choose(GtkFileChooserAction, const char *, const char *, gboolean);
+static void start_member(const char *,const char *,const char *,const char *);
+static void extract_selection(void);
 #include "batch.inc"
+#include "extraction.inc"
+#include "settings.inc"
 
 static gboolean tick(gpointer unused) {
   gboolean catalog = !strcmp(operation, "catalog");
   int done = zyl_poll(&job, !catalog);
+  if(job.conflict[0])ask_conflict();
   if (job.percent >= 0) {
     gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress),
                                   job.percent / 100.);
-    g_autofree char *label = g_strdup_printf("%d %%", job.percent);
+    char label[96];zyl_progress_text(&job,label,sizeof(label));
     gtk_progress_bar_set_text(GTK_PROGRESS_BAR(progress), label);
   } else
     gtk_progress_bar_pulse(GTK_PROGRESS_BAR(progress));
@@ -84,6 +90,7 @@ static gboolean tick(gpointer unused) {
   }
   char *details = ok ? NULL : zyl_text(job.errors, 65536);
   zyl_dispose(&job);
+  zyl_clear(&selectionPlan);
   gtk_widget_set_sensitive(openButton, TRUE);
   gtk_widget_set_sensitive(newButton, TRUE);
   gtk_widget_set_sensitive(verify, archive != NULL);
@@ -180,7 +187,7 @@ static void create(GtkWidget *item, gpointer folder) {
   if (!source)
     return;
   g_autofree char *name = g_path_get_basename(source);
-  g_autofree char *suggested = g_strconcat(name, ".zip", NULL);
+  g_autofree char *suggested = g_strconcat(name, ".",g_getenv("ZYL_FORMAT"), NULL);
   g_autofree char *target =
       choose(GTK_FILE_CHOOSER_ACTION_SAVE, tr("Create"), suggested, TRUE);
   if (target)
@@ -286,6 +293,8 @@ static void activate(GtkApplication *app, gpointer unused) {
   openButton =
       action("document-open-symbolic", "Open", G_CALLBACK(open_archive));
   gtk_header_bar_pack_start(GTK_HEADER_BAR(bar), openButton);
+  utility_menu();
+  theme();
   newButton = gtk_menu_button_new();
   GtkWidget *menu = gtk_menu_new();
   gtk_button_set_image(
@@ -330,6 +339,7 @@ static void activate(GtkApplication *app, gpointer unused) {
   gtk_tree_view_insert_column_with_attributes(
       GTK_TREE_VIEW(list), -1, tr("Size"), gtk_cell_renderer_text_new(), "text",
       2, NULL);
+  g_signal_connect(list,"button-press-event",G_CALLBACK(context_menu),NULL);
   g_signal_connect(list, "row-activated", G_CALLBACK(save_entry), NULL);
   gtk_tree_view_set_search_column(GTK_TREE_VIEW(list), 1);
   GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
@@ -371,11 +381,14 @@ int main(int argc, char **argv) {
     return 1;
   home = g_path_get_dirname(exe);
   core = g_build_filename(home, "zyl", NULL);
+  load_settings();
   const char *lang = "en", *locale = g_get_language_names()[0];
   if (g_str_has_prefix(locale, "ru"))
     lang = "ru";
   else if (g_str_has_prefix(locale, "kk"))
     lang = "kk";
+  if(strcmp(g_getenv("ZYL_LANGUAGE"),"System"))lang=g_getenv("ZYL_LANGUAGE");
+  language=g_intern_string(lang);
   g_autofree char *file = g_strdup_printf("%s/Languages/%s.json", home, lang);
   translations = json_parser_new();
   if (!json_parser_load_from_file(translations, file, NULL))

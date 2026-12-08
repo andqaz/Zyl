@@ -8,7 +8,7 @@ package main
 import (
 	"bufio"
 	"fmt"
-	"io"
+
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -26,7 +26,7 @@ func desktopJob(args []string) error {
 		return fmt.Errorf("desktop-job: missing input")
 	}
 	mode, source := args[0], args[1]
-	arity := map[string]int{"batch": 3, "catalog": 2, "test": 2, "pack": 3, "extract": 3, "save-entry": 4}
+	arity := map[string]int{"selection": 4, "batch": 3, "catalog": 2, "test": 2, "pack": 3, "extract": 3, "save-entry": 4}
 	if arity[mode] != len(args) {
 		return fmt.Errorf("desktop-job: invalid arguments")
 	}
@@ -37,7 +37,17 @@ func desktopJob(args []string) error {
 	}
 	secret := strings.TrimSuffix(string(password), "\n")
 	var stage, candidate string
-	command := []string{"catalog", "--", source}
+	option := func(key, fallback string) string {
+		if v := os.Getenv(key); v != "" {
+			return v
+		}
+		return fallback
+	}
+	cp := "0"
+	if strings.EqualFold(filepath.Ext(source), ".zip") {
+		cp = option("ZYL_ENCODING", "0")
+	}
+	command := []string{"catalog", "-cp", cp, "--", source}
 	var original *os.File
 	var snapshot os.FileInfo
 	if mode == "batch" {
@@ -62,7 +72,11 @@ func desktopJob(args []string) error {
 		command = []string{"desktop-job", "build-batch", source, candidate, args[2]}
 	} else if len(args) >= 3 {
 		dest := args[2]
-		stage, err = os.MkdirTemp(filepath.Dir(dest), ".zyl-job-")
+		parent := filepath.Dir(dest)
+		if mode == "selection" {
+			parent = dest
+		}
+		stage, err = os.MkdirTemp(parent, ".zyl-job-")
 		if err != nil {
 			return err
 		}
@@ -70,14 +84,18 @@ func desktopJob(args []string) error {
 		candidate = filepath.Join(stage, "result")
 		command = []string{mode, "-progress"}
 		if mode == "pack" {
+			command = append(command, "-level", option("ZYL_LEVEL", "5"), "-j", option("ZYL_PACK_THREADS", "0"))
 			candidate += filepath.Ext(dest)
 			if secret != "" {
 				command = append(command, "-password")
 			}
 		}
 		if mode == "save-entry" {
-			command = []string{"read", "--", source, args[3]}
+			command = []string{"read", "-cp", cp, "--", source, args[3]}
 		} else {
+			if mode == "extract" {
+				command = append(command, "-cp", cp, "-j", option("ZYL_EXTRACT_THREADS", "0"))
+			}
 			if mode == "extract" && secret != "" {
 				command = append(command, "-native")
 			}
@@ -87,6 +105,16 @@ func desktopJob(args []string) error {
 	exe, err := os.Executable()
 	if err != nil {
 		return err
+	}
+	if mode == "selection" {
+		exe, err = sevenzip.Decoder()
+		if err != nil {
+			return err
+		}
+		command, err = selectionCommand(source, candidate, args[3], stage, cp)
+		if err != nil {
+			return err
+		}
 	}
 	if mode == "test" {
 		exe, err = sevenzip.Decoder()
@@ -120,7 +148,18 @@ func desktopJob(args []string) error {
 		defer memberFile.Close()
 	}
 	stopped := make(chan struct{})
-	go func() { _, _ = io.Copy(io.Discard, input); close(stopped) }()
+	answers := make(chan string, 8)
+	go func() {
+		defer close(stopped)
+		scanner := bufio.NewScanner(input)
+		for scanner.Scan() {
+			select {
+			case answers <- scanner.Text():
+			default:
+				return
+			}
+		}
+	}()
 	finished := make(chan error, 1)
 	go func() { finished <- child.Wait() }()
 	select {
@@ -162,8 +201,8 @@ func desktopJob(args []string) error {
 		return publish.Move(candidate, args[2])
 	case "pack":
 		return publish.Move(candidate, args[2])
-	case "extract":
-		return publishSmart(candidate, args[2], true)
+	case "selection", "extract":
+		return mergeExtract(candidate, args[2], mode == "selection", answers, stopped)
 	}
 	return nil
 }

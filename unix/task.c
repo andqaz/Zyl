@@ -29,7 +29,7 @@ void zyl_dispose(ZylTask *t) {
 
 int zyl_start(ZylTask *t, const char *core, const char *mode, const char *source, const char *target,
               const char *member, const char *password) {
-    *t = (ZylTask){.input = -1, .percent = -1};
+    *t = (ZylTask){.input = -1, .percent = -1,.started=time(NULL)};
     if (strlen(password) > 4000 || strpbrk(password, "\r\n"))
         return EINVAL;
     int pipefd[2];
@@ -82,6 +82,7 @@ static void scan_progress(ZylTask *t) {
             char c = buffer[i];
             if (c == '\n' || c == '\r' || c == '\b') {
                 t->line[t->length] = 0;
+                if(!strncmp(t->line,"CONFLICT ",9)) snprintf(t->conflict,sizeof(t->conflict),"%s",t->line+9);
                 int value;
                 char suffix;
                 if ((sscanf(t->line, "PROGRESS %d", &value) == 1 ||
@@ -122,4 +123,14 @@ char *zyl_text(FILE *file, size_t limit) {
     }
     text[end] = 0;
     return text;
+}
+
+void zyl_answer(ZylTask *t,const char *choice,int all){
+ t->conflict[0]=0;if(t->input>=0)dprintf(t->input,"%s%s\n",choice,all?" ALL":"");
+}
+void zyl_progress_text(const ZylTask *t,char *s,size_t size){
+ int value=t->percent;long elapsed=(long)difftime(time(NULL),t->started);
+ if(value<=0||value>=100||elapsed<1){snprintf(s,size,"%d %%",value);return;}
+ long left=elapsed*(100-value)/value;time_t end=time(NULL)+left;struct tm local;localtime_r(&end,&local);
+ snprintf(s,size,"%d %% · %ld:%02ld → %02d:%02d",value,left/60,left%60,local.tm_hour,local.tm_min);
 }

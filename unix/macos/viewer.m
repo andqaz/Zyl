@@ -1,6 +1,7 @@
 // Интерфейс архиватора на AppKit. Панели Finder и системная панель инструментов
 // используют оформление текущей macOS. Кодек работает в отдельном процессе.
 #import "../queue.h"
+#import "../preferences.h"
 #import "../task.h"
 #import <Cocoa/Cocoa.h>
 #include <errno.h>
@@ -21,7 +22,9 @@
   NSArray<NSDictionary *> *_rows;
   NSString *_archive, *_pending, *_mode, *_earlyFile;
   ZylTask _job;
-  ZylQueue _queue;
+  ZylQueue _queue,_selection;
+  NSMenu *_editMenu;
+  NSString *_language;
   BOOL _closeAfterSave;
   BOOL _closing, _cancelled;
 }
@@ -36,6 +39,8 @@
       [NSBundle preferredLocalizationsFromArray:@[ @"en", @"kk", @"ru" ]]
               .firstObject
           ?: @"en";
+  [self loadPreferences];
+  if(strcmp(getenv("ZYL_LANGUAGE"),"System"))locale=@(getenv("ZYL_LANGUAGE"));_language=locale;
   NSURL *url = [bundle URLForResource:locale
                         withExtension:@"json"
                          subdirectory:@"Languages"];
@@ -47,6 +52,7 @@
                                      action:nil
                               keyEquivalent:@""];
   root.submenu = appMenu;
+  [self installUtilities:appMenu];
   [appMenu addItemWithTitle:[self word:@"Close"]
                      action:@selector(terminate:)
               keyEquivalent:@"q"];
@@ -69,6 +75,7 @@
   _window.toolbarStyle = NSWindowToolbarStyleUnified;
   _list = [NSTableView new];
   _list.allowsMultipleSelection = YES;
+  _list.menu=[_editMenu copy];
   _list.target = self;
   _list.doubleAction = @selector(saveEntry:);
   _list.dataSource = self;
@@ -198,7 +205,7 @@
                   NSString *source = input.URL.path;
                   NSSavePanel *output = [NSSavePanel savePanel];
                   output.nameFieldStringValue = [source.lastPathComponent
-                      stringByAppendingPathExtension:@"zip"];
+                      stringByAppendingPathExtension:@(getenv("ZYL_FORMAT"))];
                   output.directoryURL =
                       input.URL.URLByDeletingLastPathComponent;
                   [output beginSheetModalForWindow:self->_window
@@ -295,10 +302,11 @@
 - (void)tick:(NSTimer *)timer {
   BOOL catalog = [_mode isEqual:@"catalog"];
   int done = zyl_poll(&_job, !catalog);
+  if(_job.conflict[0])[self askConflict];
   if (_job.percent >= 0) {
     _progress.indeterminate = NO;
     _progress.doubleValue = _job.percent;
-    _status.stringValue = [NSString stringWithFormat:@"%d %%", _job.percent];
+    char text[96];zyl_progress_text(&_job,text,sizeof(text));_status.stringValue=@(text);
   }
   if (!done)
     return;
@@ -327,7 +335,7 @@
     } else
       error = [self word:@"Error"];
   }
-  zyl_dispose(&_job);
+  zyl_dispose(&_job);zyl_clear(&_selection);
   [_progress stopAnimation:nil];
   _progress.hidden = YES;
   _cancel.hidden = YES;
@@ -389,7 +397,9 @@
   [self run:@"catalog" source:filename target:nil];
   return YES;
 }
+#include "extraction.inc"
 #include "batch.inc"
+#include "settings.inc"
 @end
 
 int main(void) {

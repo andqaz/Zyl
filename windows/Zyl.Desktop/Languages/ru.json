@@ -147,5 +147,9 @@
   "BatchOverlap": "Пересекающиеся пути в очереди",
   "HelpGuide": "Справка",
   "UndoEdit": "Отменить последнее",
-  "DiscardEdits": "Не сохранять"
+  "DiscardEdits": "Не сохранять",
+  "System": "Системная",
+  "PackThreads": "Потоки упаковки",
+  "ExtractThreads": "Потоки распаковки",
+  "LanguageRestart": "Язык изменится при следующем запуске."
 }

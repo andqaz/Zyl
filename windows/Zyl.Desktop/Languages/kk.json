@@ -147,5 +147,9 @@
   "BatchOverlap": "Кезектегі жолдар қабаттасады",
   "HelpGuide": "Анықтама",
   "UndoEdit": "Соңғысын болдырмау",
-  "DiscardEdits": "Сақтамау"
+  "DiscardEdits": "Сақтамау",
+  "System": "Жүйелік",
+  "PackThreads": "Сығу ағындары",
+  "ExtractThreads": "Шығару ағындары",
+  "LanguageRestart": "Тіл келесі іске қосқанда өзгереді."
 }

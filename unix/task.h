@@ -2,6 +2,7 @@
 // Окно периодически вызывает poll и закрывает входной канал для отмены.
 #pragma once
 #include <stdio.h>
+#include <time.h>
 #include <sys/types.h>
 
 typedef struct {
@@ -9,7 +10,8 @@ typedef struct {
     int input, percent, status;
     FILE *output, *errors;
     off_t position;
-    char line[1024];
+    time_t started;
+    char line[4096], conflict[4096];
     size_t length;
 } ZylTask;
 
@@ -24,3 +26,8 @@ void zyl_cancel(ZylTask *task);
 char *zyl_text(FILE *file, size_t limit);
 // Закрывает каналы и временные файлы завершённого задания.
 void zyl_dispose(ZylTask *task);
+
+// Передаёт выбор коллизии ожидающему процессу.
+void zyl_answer(ZylTask *task,const char *choice,int all);
+// Формирует процент и оценку оставшегося времени из прошедшего времени.
+void zyl_progress_text(const ZylTask *task,char *text,size_t size);
