@@ -116,6 +116,7 @@ def main():
             "-O2",
             "unix/linux/viewer.c",
             "unix/task.c",
+            "unix/queue.c",
             "-o",
             bin_dir / "Zyl",
             *flags,
@@ -155,6 +156,7 @@ def main():
             "AppKit",
             "unix/macos/viewer.m",
             "unix/task.c",
+            "unix/queue.c",
             "-o",
             bin_dir / "ZylViewer",
         )

@@ -145,5 +145,7 @@
   "QueueEdit": "Queue edited file",
   "DiscardBatch": "Discard the pending changes?",
   "BatchOverlap": "Overlapping paths in the queue",
-  "HelpGuide": "Help"
+  "HelpGuide": "Help",
+  "UndoEdit": "Undo last",
+  "DiscardEdits": "Discard"
 }

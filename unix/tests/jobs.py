@@ -75,3 +75,7 @@ with tempfile.TemporaryDirectory() as td:
         and not list(base.glob(".zyl-job-*"))
     )
 print("ZIP, 7z, encrypted catalog/extraction, Unicode, collision and cancellation OK")
+
+from batch_jobs import check_batch
+
+check_batch(core, run_job)

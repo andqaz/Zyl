@@ -27,6 +27,10 @@ type memberInfo struct {
 }
 
 func writeCatalog(path string, cp uint) error {
+	return encodeCatalog(path, cp, os.Stdin, os.Stdout)
+}
+
+func encodeCatalog(path string, cp uint, input io.Reader, output io.Writer) error {
 	// Пустой каталог сериализуется как массив, который ожидает просмотрщик.
 	entries := []memberInfo{}
 	switch strings.ToLower(filepath.Ext(path)) {
@@ -53,7 +57,7 @@ func writeCatalog(path string, cp uint) error {
 		}
 	case ".7z":
 		// Ввод пароля ограничен по длине и остаётся вне командной строки.
-		pass, err := io.ReadAll(io.LimitReader(os.Stdin, 65536))
+		pass, err := io.ReadAll(io.LimitReader(input, 65536))
 		if err != nil {
 			return err
 		}
@@ -69,5 +73,5 @@ func writeCatalog(path string, cp uint) error {
 	default:
 		return fmt.Errorf("ZIP / 7z")
 	}
-	return json.NewEncoder(os.Stdout).Encode(entries)
+	return json.NewEncoder(output).Encode(entries)
 }

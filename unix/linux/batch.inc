@@ -1,0 +1,155 @@
+// Команды GTK над очередью. Сохранение передаёт снимок в фоновое задание;
+// при отмене и ошибке операции остаются в окне для повторной попытки.
+static ZylQueue queue;
+static GtkWidget *batchbar, *saveButton, *undoButton, *list;
+static gboolean closeAfterSave;
+
+static void sync_queue(void) {
+  gtk_widget_set_sensitive(batchbar, archive && !job.pid);
+  gtk_widget_set_sensitive(undoButton, queue.count > 0);
+  gtk_widget_set_sensitive(saveButton, queue.count > 0);
+  g_autofree char *caption =
+      g_strdup_printf("%s (%zu)", tr("ToolSave"), queue.count);
+  gtk_button_set_label(GTK_BUTTON(saveButton), caption);
+  gtk_widget_set_sensitive(openButton, !job.pid && !queue.count);
+}
+static void enqueue_edit(const char *op, const char *name, const char *target) {
+  int err = zyl_enqueue(&queue, op, name, target);
+  if (err)
+    message(err == EEXIST ? tr("BatchOverlap") : g_strerror(err));
+  sync_queue();
+}
+static void save_queue(GtkWidget *b, gpointer unused) {
+  if (!queue.count || job.pid)
+    return;
+  int err = zyl_manifest(&queue);
+  if (err) {
+    message(g_strerror(err));
+    return;
+  }
+  start("batch", archive, queue.manifest);
+}
+static void edit_action(GtkWidget *b, gpointer key) {
+  const char *op = key;
+  if (!strcmp(op, "undo")) {
+    zyl_undo(&queue);
+    sync_queue();
+    return;
+  }
+  if (!strcmp(op, "review")) {
+    GString *lines = g_string_new(NULL);
+    for (size_t i = 0; i < queue.count; i++) {
+      ZylEdit e = queue.edits[i];
+      const char *label = !strcmp(e.op, "rename")    ? "RenameEntry"
+                          : !strcmp(e.op, "delete")  ? "ToolDelete"
+                          : !strcmp(e.op, "replace") ? "ConflictReplace"
+                                                     : "ToolAdd";
+      g_string_append_printf(lines, "%s  %s%s%s\n", tr(label), e.name,
+                             !strcmp(e.op, "rename") ? " → " : "",
+                             !strcmp(e.op, "rename") ? e.target : "");
+    }
+    GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(window), GTK_DIALOG_MODAL,
+                                          GTK_MESSAGE_INFO, GTK_BUTTONS_CLOSE,
+                                          "%s", lines->str);
+    gtk_dialog_run(GTK_DIALOG(d));
+    gtk_widget_destroy(d);
+    g_string_free(lines, TRUE);
+    return;
+  }
+  GtkTreeSelection *selection =
+      gtk_tree_view_get_selection(GTK_TREE_VIEW(list));
+  GList *paths = gtk_tree_selection_get_selected_rows(selection, NULL);
+  g_autofree char *name = NULL, *size = NULL;
+  if (paths) {
+    GtkTreeIter iter;
+    gtk_tree_model_get_iter(GTK_TREE_MODEL(model), &iter, paths->data);
+    gtk_tree_model_get(GTK_TREE_MODEL(model), &iter, 1, &name, 2, &size, -1);
+  }
+  if (name) {
+    size_t n = strlen(name);
+    if (n && name[n - 1] == '/')
+      name[n - 1] = 0;
+  }
+  if (!strcmp(op, "delete")) {
+    for (GList *p = paths; p; p = p->next) {
+      GtkTreeIter it;
+      gtk_tree_model_get_iter(GTK_TREE_MODEL(model), &it, p->data);
+      g_autofree char *entry = NULL;
+      gtk_tree_model_get(GTK_TREE_MODEL(model), &it, 1, &entry, -1);
+      size_t n = strlen(entry);
+      if (n && entry[n - 1] == '/')
+        entry[n - 1] = 0;
+      enqueue_edit(op, entry, "");
+    }
+  } else if (!strcmp(op, "add")) {
+    g_autofree char *dest =
+        name ? (size ? g_path_get_dirname(name) : g_strdup(name)) : NULL;
+    GtkFileChooserNative *picker =
+        gtk_file_chooser_native_new(tr("AddFiles"), GTK_WINDOW(window),
+                                    GTK_FILE_CHOOSER_ACTION_OPEN, NULL, NULL);
+    gtk_file_chooser_set_select_multiple(GTK_FILE_CHOOSER(picker), TRUE);
+    if (gtk_native_dialog_run(GTK_NATIVE_DIALOG(picker)) ==
+        GTK_RESPONSE_ACCEPT) {
+      GSList *files = gtk_file_chooser_get_filenames(GTK_FILE_CHOOSER(picker));
+      for (GSList *i = files; i; i = i->next) {
+        g_autofree char *leaf = g_path_get_basename(i->data);
+        g_autofree char *member = dest && strcmp(dest, ".")
+                                      ? g_build_filename(dest, leaf, NULL)
+                                      : g_strdup(leaf);
+        enqueue_edit(op, member, i->data);
+      }
+      g_slist_free_full(files, g_free);
+    }
+    g_object_unref(picker);
+  } else if (name && paths && !paths->next) {
+    if (!strcmp(op, "replace") && size) {
+      g_autofree char *file =
+          choose(GTK_FILE_CHOOSER_ACTION_OPEN, tr("ReplaceEntry"), NULL, FALSE);
+      if (file)
+        enqueue_edit(op, name, file);
+    } else if (!strcmp(op, "rename")) {
+      GtkWidget *d = gtk_dialog_new_with_buttons(
+          tr("RenameEntry"), GTK_WINDOW(window), GTK_DIALOG_MODAL, tr("Cancel"),
+          GTK_RESPONSE_CANCEL, tr("RenameEntry"), GTK_RESPONSE_OK, NULL);
+      GtkWidget *field = gtk_entry_new();
+      g_autofree char *leaf = g_path_get_basename(name);
+      gtk_entry_set_text(GTK_ENTRY(field), leaf);
+      gtk_container_add(
+          GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(d))), field);
+      gtk_widget_show(field);
+      if (gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_OK) {
+        const char *value = gtk_entry_get_text(GTK_ENTRY(field));
+        if (!*value || strchr(value, '/') || !strcmp(value, ".") ||
+            !strcmp(value, ".."))
+          message(tr("Invalid"));
+        else {
+          g_autofree char *parent = g_path_get_dirname(name);
+          g_autofree char *to = strcmp(parent, ".")
+                                    ? g_build_filename(parent, value, NULL)
+                                    : g_strdup(value);
+          enqueue_edit(op, name, to);
+        }
+      }
+      gtk_widget_destroy(d);
+    }
+  }
+  g_list_free_full(paths, (GDestroyNotify)gtk_tree_path_free);
+}
+static GtkWidget *batch_bar(void) {
+  batchbar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+  const char *labels[] = {"ToolAdd",     "ToolDelete",    "ConflictReplace",
+                          "RenameEntry", "ReviewChanges", "UndoEdit"};
+  const char *ops[] = {"add", "delete", "replace", "rename", "review", "undo"};
+  for (int i = 0; i < 6; i++) {
+    GtkWidget *b = gtk_button_new_with_label(tr(labels[i]));
+    gtk_box_pack_start(GTK_BOX(batchbar), b, FALSE, FALSE, 0);
+    g_signal_connect(b, "clicked", G_CALLBACK(edit_action), (gpointer)ops[i]);
+    if (i == 5)
+      undoButton = b;
+  }
+  saveButton = gtk_button_new();
+  gtk_box_pack_end(GTK_BOX(batchbar), saveButton, FALSE, FALSE, 0);
+  g_signal_connect(saveButton, "clicked", G_CALLBACK(save_queue), NULL);
+  sync_queue();
+  return batchbar;
+}

@@ -1,0 +1,188 @@
+// Меню пакетных операций AppKit. Очередь принадлежит документу до успешного
+// завершения транзакции; закрытие окна и Cmd-Q проходят одну проверку.
+- (void)installEditMenu:(NSMenu *)menu {
+  NSMenuItem *root = [menu addItemWithTitle:[self word:@"BatchMode"]
+                                     action:nil
+                              keyEquivalent:@""];
+  NSMenu *edits = [NSMenu new];
+  root.submenu = edits;
+  NSArray *labels = @[
+    @"AddFiles", @"RemoveEntries", @"ReplaceEntry", @"RenameEntry",
+    @"ReviewChanges", @"UndoEdit", @"ToolSave"
+  ];
+  NSArray *commands = @[
+    @"add", @"delete", @"replace", @"rename", @"review", @"undo", @"save"
+  ];
+  for (NSUInteger i = 0; i < labels.count; i++) {
+    NSMenuItem *item = [edits addItemWithTitle:[self word:labels[i]]
+                                        action:@selector(editAction:)
+                                 keyEquivalent:i == 6 ? @"s" : @""];
+    item.target = self;
+    item.representedObject = commands[i];
+  }
+}
+- (BOOL)validateMenuItem:(NSMenuItem *)item {
+  if (item.action != @selector(editAction:))
+    return YES;
+  if (!_archive || _job.pid)
+    return NO;
+  NSString *op = item.representedObject;
+  if ([@[ @"review", @"undo", @"save" ] containsObject:op])
+    return _queue.count > 0;
+  if ([op isEqual:@"add"])
+    return YES;
+  if ([op isEqual:@"delete"])
+    return _list.numberOfSelectedRows > 0;
+  return _list.numberOfSelectedRows == 1 &&
+         (![op isEqual:@"replace"] ||
+          ![_rows[_list.selectedRow][@"Directory"] boolValue]);
+}
+- (void)refreshQueue {
+  _window.documentEdited = _queue.count > 0;
+  for (NSToolbarItem *item in _window.toolbar.items)
+    if ([item.itemIdentifier isEqual:@"ToolSave"])
+      item.label = [NSString
+          stringWithFormat:@"%@ (%zu)", [self word:@"ToolSave"], _queue.count];
+  [_window.toolbar validateVisibleItems];
+}
+- (void)queueOp:(NSString *)op name:(NSString *)name target:(NSString *)target {
+  int err =
+      zyl_enqueue(&_queue, op.UTF8String, name.UTF8String, target.UTF8String);
+  if (err) {
+    [self showError:err == EEXIST
+                        ? [self word:@"BatchOverlap"]
+                        : [NSString stringWithUTF8String:strerror(err)]];
+    return;
+  }
+  [self refreshQueue];
+}
+- (void)saveQueue:(id)sender {
+  if (_job.pid || !_queue.count)
+    return;
+  int err = zyl_manifest(&_queue);
+  if (err) {
+    [self showError:[NSString stringWithUTF8String:strerror(err)]];
+    return;
+  }
+  [self run:@"batch"
+      source:_archive
+      target:[NSString stringWithUTF8String:_queue.manifest]];
+}
+- (void)editAction:(NSMenuItem *)sender {
+  NSString *op = sender.representedObject;
+  if ([op isEqual:@"save"]) {
+    [self saveQueue:nil];
+    return;
+  }
+  if ([op isEqual:@"undo"]) {
+    zyl_undo(&_queue);
+    [self refreshQueue];
+    return;
+  }
+  if ([op isEqual:@"review"]) {
+    NSMutableArray *lines = [NSMutableArray array];
+    NSDictionary *labels = @{
+      @"add" : @"ToolAdd",
+      @"delete" : @"ToolDelete",
+      @"rename" : @"RenameEntry",
+      @"replace" : @"ConflictReplace"
+    };
+    for (size_t i = 0; i < _queue.count; i++) {
+      ZylEdit e = _queue.edits[i];
+      NSString *kind = @(e.op);
+      [lines
+          addObject:[NSString
+                        stringWithFormat:
+                            @"%@  %@%@", [self word:labels[kind]], @(e.name),
+                            [kind isEqual:@"rename"]
+                                ? [@" → " stringByAppendingString:@(e.target)]
+                                : @""]];
+    }
+    NSAlert *a = [NSAlert new];
+    a.messageText = [self word:@"ReviewChanges"];
+    a.informativeText = [lines componentsJoinedByString:@"\n"];
+    [a beginSheetModalForWindow:_window completionHandler:nil];
+    return;
+  }
+  NSInteger row = _list.selectedRow;
+  NSString *name = row >= 0 ? _rows[row][@"Name"] : nil;
+  if ([name hasSuffix:@"/"])
+    name = [name substringToIndex:name.length - 1];
+  if ([op isEqual:@"delete"]) {
+    [_list.selectedRowIndexes enumerateIndexesUsingBlock:^(NSUInteger i,
+                                                           BOOL *stop) {
+      NSString *n = self->_rows[i][@"Name"];
+      [self queueOp:op
+               name:[n hasSuffix:@"/"] ? [n substringToIndex:n.length - 1] : n
+             target:@""];
+    }];
+    return;
+  }
+  if ([op isEqual:@"rename"] && name) {
+    NSAlert *a = [NSAlert new];
+    a.messageText = [self word:@"RenameEntry"];
+    NSTextField *field =
+        [NSTextField textFieldWithString:name.lastPathComponent];
+    field.frame = NSMakeRect(0, 0, 300, 24);
+    a.accessoryView = field;
+    [a addButtonWithTitle:[self word:@"RenameEntry"]];
+    [a addButtonWithTitle:[self word:@"Cancel"]];
+    [a beginSheetModalForWindow:_window
+              completionHandler:^(NSModalResponse answer) {
+                if (answer != NSAlertFirstButtonReturn)
+                  return;
+                NSString *v = field.stringValue;
+                if (!v.length || [v containsString:@"/"] || [v isEqual:@"."] ||
+                    [v isEqual:@".."]) {
+                  [self showError:[self word:@"Invalid"]];
+                  return;
+                }
+                [self queueOp:op
+                         name:name
+                       target:[name.stringByDeletingLastPathComponent
+                                  stringByAppendingPathComponent:v]];
+              }];
+    return;
+  }
+  NSOpenPanel *panel = [NSOpenPanel openPanel];
+  BOOL add = [op isEqual:@"add"];
+  panel.allowsMultipleSelection = add;
+  NSString *folder = row >= 0 && [_rows[row][@"Directory"] boolValue]
+                         ? name
+                         : name.stringByDeletingLastPathComponent;
+  [panel beginSheetModalForWindow:_window
+                completionHandler:^(NSModalResponse answer) {
+                  if (answer != NSModalResponseOK)
+                    return;
+                  for (NSURL *url in panel.URLs) {
+                    NSString *member =
+                        add ? [(folder ?: @"") stringByAppendingPathComponent:
+                                                   url.lastPathComponent]
+                            : name;
+                    [self queueOp:op name:member target:url.path];
+                  }
+                }];
+}
+- (BOOL)confirmQueueClose {
+  if (!_queue.count)
+    return YES;
+  if (_job.pid) {
+    [self cancel:nil];
+    return NO;
+  }
+  NSAlert *a = [NSAlert new];
+  a.messageText = [self word:@"SaveOnClose"];
+  [a addButtonWithTitle:[self word:@"ToolSave"]];
+  [a addButtonWithTitle:[self word:@"Cancel"]];
+  [a addButtonWithTitle:[self word:@"DiscardEdits"]];
+  NSModalResponse choice = [a runModal];
+  if (choice == NSAlertThirdButtonReturn) {
+    zyl_clear(&_queue);
+    return YES;
+  }
+  if (choice == NSAlertFirstButtonReturn) {
+    _closeAfterSave = YES;
+    [self saveQueue:nil];
+  }
+  return NO;
+}
