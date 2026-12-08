@@ -31,6 +31,11 @@ check_cancel() {
 if [[ "$(uname)" == Linux ]]; then
     sudo apt-get install -y ./build/unix-release/*.deb
     python3 unix/tests/jobs.py /usr/lib/zyl/zyl
+    curl -fsSL --retry 3 https://github.com/noah-nuebling/mac-mouse-fix/releases/download/3.1.0/MacMouseFixApp.zip -o "$fixture/MacMouseFixApp.zip"
+    (cd "$fixture" && echo 'afee98a91e86b287cc28c652fddefeeb02e17573af0e666d1ffa542f1025308f  MacMouseFixApp.zip' | sha256sum -c -)
+    /usr/lib/zyl/zyl extract "$fixture/MacMouseFixApp.zip" "$fixture/output"
+    framework="$fixture/output/Mac Mouse Fix.app/Contents/Frameworks/Sparkle.framework"
+    [[ -d "$framework/Resources" && -x "$framework/Sparkle" && -L "$framework/Versions/Current" ]]
     xvfb-run -a /usr/bin/python3 unix/tests/nautilus_actions.py
     xvfb-run -a bash -ec '
       /usr/lib/zyl/Zyl "$1" &

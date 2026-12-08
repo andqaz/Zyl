@@ -13,8 +13,11 @@ import (
 	"strings"
 )
 
+type archiveLink struct{ name, target string }
+
 func restoreLinks(root *os.Root, links []entry) error {
 	sort.Slice(links, func(i, j int) bool { return strings.Count(links[i].name, "/") > strings.Count(links[j].name, "/") })
+	var pending []archiveLink
 	for _, e := range links {
 		name, err := localName(e.name)
 		if err != nil {
@@ -43,9 +46,11 @@ func restoreLinks(root *os.Root, links []entry) error {
 		if err := root.MkdirAll(filepath.Dir(name), 0755); err != nil {
 			return err
 		}
-		if err := root.Symlink(target, name); err != nil {
+		target, err = filepath.Localize(target)
+		if err != nil {
 			return err
 		}
+		pending = append(pending, archiveLink{name,target})
 	}
-	return nil
+	return restorePlatformLinks(root, pending)
 }
