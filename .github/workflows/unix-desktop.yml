@@ -31,7 +31,12 @@ jobs:
           go-version-file: go.mod
       - name: GTK development libraries
         if: runner.os == 'Linux'
-        run: sudo apt-get update -qq && sudo apt-get install -y libgtk-3-dev libjson-glib-dev xvfb xdotool python3-nautilus gir1.2-nautilus-4.0
+        run: |
+          if [[ "$(dpkg --print-architecture)" == amd64 ]]; then
+            sudo sed -Ei 's|http://[a-z0-9.-]+\.ec2\.archive\.ubuntu\.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list.d/ubuntu.sources
+          fi
+          sudo apt-get -o Acquire::http::Timeout=10 -o Acquire::https::Timeout=10 update -qq
+          sudo apt-get -o Acquire::http::Timeout=10 -o Acquire::https::Timeout=10 install -y libgtk-3-dev libjson-glib-dev xvfb xdotool python3-nautilus gir1.2-nautilus-4.0
       - run: go test ./cmd/... ./internal/...
       - uses: actions/cache@v4
         with:
