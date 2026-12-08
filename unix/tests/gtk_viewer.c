@@ -43,8 +43,8 @@ static gboolean verify_queue(gpointer unused) {
             !gtk_widget_translate_coordinates(quickCancel, window, 0, 0, &x, &y) || y < 0 ||
             y + gtk_widget_get_allocated_height(quickCancel) > gtk_widget_get_allocated_height(window))
             exit(6);
-        capture(!strcmp(cancelMode, "pack") ? "pack-progress.png" : "extract-progress.png");
         gtk_button_clicked(GTK_BUTTON(quickCancel));
+        capture(!strcmp(cancelMode, "pack") ? "pack-progress.png" : "extract-progress.png");
         if (!cancelled)
             exit(7);
         return G_SOURCE_REMOVE;

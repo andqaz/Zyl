@@ -46,8 +46,8 @@
         NSRect bounds = [button convertRect:button.bounds toView:body];
         if (!body || button.isHiddenOrHasHiddenAncestor || !button.isEnabled ||
             NSIsEmptyRect(bounds) || !NSContainsRect(body.bounds,bounds)) exit(6);
+        [button sendAction:button.action to:button.target];
         [self capture:[mode stringByAppendingString:@"-progress.png"]];
-        [button performClick:nil];
         if (![[self valueForKey:@"cancelled"] boolValue]) exit(7);
         return;
     }

@@ -20,13 +20,17 @@ root = Path(sys.argv[1])
 with (root / "cancel.bin").open("wb") as stream:
     for _ in range(32):
         stream.write(os.urandom(1 << 20))
-with zipfile.ZipFile(root / "cancel.zip", "w") as archive:
-    archive.write(root / "cancel.bin", "payload")
+with zipfile.ZipFile(root / "cancel.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+    with archive.open("payload", "w") as payload:
+        for _ in range(256):
+            payload.write(bytes(1 << 20))
 PY
 check_cancel() {
     ZYL_TEST_CANCEL=pack "$@" "$fixture/cancel.bin"
     ZYL_TEST_CANCEL=extract "$@" "$fixture/cancel.zip"
-    [[ ! -e "$fixture/cancel.bin.out.zip" && ! -e "$fixture/cancel.zip.out" ]]
+    for output in "$fixture/cancel.bin.out.zip" "$fixture/cancel.zip.out"; do
+        if [[ -e "$output" ]]; then echo "Published after cancellation: $output"; return 1; fi
+    done
 }
 if [[ "$(uname)" == Linux ]]; then
     sudo apt-get install -y ./build/unix-release/*.deb

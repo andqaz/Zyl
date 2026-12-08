@@ -50,7 +50,7 @@ func restoreLinks(root *os.Root, links []entry) error {
 		if err != nil {
 			return err
 		}
-		pending = append(pending, archiveLink{name,target})
+		pending = append(pending, archiveLink{name, target})
 	}
 	return restorePlatformLinks(root, pending)
 }
