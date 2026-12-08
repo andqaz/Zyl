@@ -20,7 +20,7 @@
 - (void)updateEncoding{
  [_encoding removeAllItems];NSString *detected=_catalog.firstObject[@"AutoEncoding"];NSString *automatic=[self word:@"AutoEncoding"];
  [_encoding addItemWithTitle:detected.length?[NSString stringWithFormat:@"%@ (%@)",automatic,detected]:automatic];_encoding.lastItem.representedObject=@"0";
- for(NSString *v in @[@"866",@"1251",@"437",@"850",@"852",@"1252",@"932",@"936",@"949",@"950"]){[_encoding addItemWithTitle:[@"CP" stringByAppendingString:v]];_encoding.lastItem.representedObject=v;}
+ for(NSString *v in @[@"866",@"1251",@"437",@"850",@"1250",@"1252",@"1253",@"1254",@"1255",@"1256",@"932",@"936",@"949",@"950"]){[_encoding addItemWithTitle:[@"CP" stringByAppendingString:v]];_encoding.lastItem.representedObject=v;}
  for(NSMenuItem *item in _encoding.itemArray)if([item.representedObject isEqual:@(getenv("ZYL_ENCODING"))])[_encoding selectItem:item];
  _encoding.hidden=![_archive.pathExtension.lowercaseString isEqual:@"zip"];
 }

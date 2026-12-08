@@ -51,6 +51,7 @@ static gboolean silentUpdate;
 #include "update.inc"
 #include "quick.inc"
 #include "shell.inc"
+#include "export.inc"
 
 static gboolean tick(gpointer unused) {
   gboolean catalog = !strcmp(operation, "catalog");
@@ -348,7 +349,7 @@ static void activate(GtkApplication *app, gpointer unused) {
   gtk_tree_view_insert_column_with_attributes(
       GTK_TREE_VIEW(list), -1, tr("Size"), gtk_cell_renderer_text_new(), "text",
       2, NULL);
-  GtkTargetEntry targets[]={{"text/uri-list",0,0}};gtk_drag_dest_set(list,GTK_DEST_DEFAULT_ALL,targets,1,GDK_ACTION_COPY);g_signal_connect(list,"drag-data-received",G_CALLBACK(received),NULL);
+  GtkTargetEntry targets[]={{"text/uri-list",0,0}};gtk_drag_source_set(list,GDK_BUTTON1_MASK,targets,1,GDK_ACTION_COPY);g_signal_connect(list,"drag-data-get",G_CALLBACK(export_files),NULL);gtk_drag_dest_set(list,GTK_DEST_DEFAULT_ALL,targets,1,GDK_ACTION_COPY);g_signal_connect(list,"drag-data-received",G_CALLBACK(received),NULL);
   g_signal_connect(list,"button-press-event",G_CALLBACK(context_menu),NULL);
   g_signal_connect(list, "row-activated", G_CALLBACK(save_entry), NULL);
   gtk_tree_view_set_search_column(GTK_TREE_VIEW(list), 1);

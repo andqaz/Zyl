@@ -30,7 +30,7 @@ static gboolean populate(const char *json){
  const char *detected=NULL;if(json_array_get_length(allRows)){JsonObject *first=json_array_get_object_element(allRows,0);if(json_object_has_member(first,"AutoEncoding"))detected=json_object_get_string_member(first,"AutoEncoding");}
  g_autofree char *automatic=detected?g_strdup_printf("%s (%s)",tr("AutoEncoding"),detected):g_strdup(tr("AutoEncoding"));
  gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(encoding),"0",automatic);
- const char *pages[]={"866","1251","437","850","852","1252","932","936","949","950",NULL};
+ const char *pages[]={"866","1251","437","850","1250","1252","1253","1254","1255","1256","932","936","949","950",NULL};
  for(int i=0;pages[i];i++){g_autofree char *label=g_strconcat("CP",pages[i],NULL);gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(encoding),pages[i],label);}
  gtk_combo_box_set_active_id(GTK_COMBO_BOX(encoding),g_getenv("ZYL_ENCODING"));changingEncoding=FALSE;
  g_autofree char *lower=g_ascii_strdown(pending,-1);gtk_widget_set_visible(encoding,g_str_has_suffix(lower,".zip"));return TRUE;

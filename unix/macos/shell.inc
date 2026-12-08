@@ -26,7 +26,7 @@
  if(_job.pid||!urls.count){if(error)*error=[self word:@"Busy"];return;}[self handleFiles:urls action:action];[_window makeKeyAndOrderFront:nil];
 }
 - (NSDragOperation)tableView:(NSTableView*)table validateDrop:(id<NSDraggingInfo>)info proposedRow:(NSInteger)row proposedDropOperation:(NSTableViewDropOperation)operation{
- return _job.pid?NSDragOperationNone:NSDragOperationCopy;
+ return _job.pid||info.draggingSource==table?NSDragOperationNone:NSDragOperationCopy;
 }
 - (BOOL)tableView:(NSTableView*)table acceptDrop:(id<NSDraggingInfo>)info row:(NSInteger)row dropOperation:(NSTableViewDropOperation)operation{
  NSArray<NSURL*> *urls=[info.draggingPasteboard readObjectsForClasses:@[NSURL.class] options:@{NSPasteboardURLReadingFileURLsOnlyKey:@YES}];

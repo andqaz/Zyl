@@ -23,12 +23,12 @@
   NSButton *_cancel,*_batchToggle;BOOL _scheduledSave;
   NSDictionary *_words;
   NSArray<NSDictionary *> *_rows;
-  NSString *_archive, *_pending, *_mode, *_earlyFile,*_lastTarget,*_lastMember;
+  NSString *_archive, *_pending, *_mode,*_lastTarget,*_lastMember;
   ZylTask _job;struct stat _stamp;
   ZylQueue _queue,_selection,_packFiles;
- NSMutableArray<NSString*> *_shellArchives;
+ NSMutableArray<NSString*> *_shellArchives;NSMutableArray *_promises;NSURL *_promiseDir;
   ZylCopy *_copies,*_editing;
-  NSMenu *_editMenu;
+  NSMenu *_editMenu;NSMutableArray<NSURL*> *_earlyURLs;
   NSArray *_catalog;NSString *_folder;NSSearchField *_search;NSTextField *_pathLabel;NSPopUpButton *_encoding;
   NSString *_language,*_updateFile,*_updateTag,*_updateDigest;BOOL _silentUpdate;
   BOOL _closeAfterSave;
@@ -83,6 +83,7 @@
   _list.allowsMultipleSelection = YES;
   _list.menu=[_editMenu copy];
   [_list registerForDraggedTypes:@[NSPasteboardTypeFileURL]];NSApp.servicesProvider=self;
+  [_list setDraggingSourceOperationMask:NSDragOperationCopy forLocal:NO];
   _list.target = self;
   _list.doubleAction = @selector(saveEntry:);
   _list.dataSource = self;
@@ -134,7 +135,7 @@
   [_window center];
   [_window makeKeyAndOrderFront:nil];
   [NSApp activateIgnoringOtherApps:YES];[self performSelector:@selector(dailyUpdate) withObject:nil afterDelay:3];
-  if (_earlyFile)[self handleFiles:@[[NSURL fileURLWithPath:_earlyFile]] action:@"extract"];
+  if (_earlyURLs.count){[self handleFiles:_earlyURLs action:@"extract"];_earlyURLs=nil;}
 }
 
 - (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar {
@@ -363,6 +364,7 @@
     [self refreshQueue];
   }
   if(_cancelled||error)[_shellArchives removeAllObjects];else if([_mode isEqual:@"extract"]&&!_closing)[self nextArchive];zyl_clear(&_packFiles);
+  if([_mode isEqual:@"export"] && _promises.count){[self finishPromise:(error||_cancelled)?[NSError errorWithDomain:NSCocoaErrorDomain code:NSUserCancelledError userInfo:nil]:nil];}
   if (_closing || (_quick && !_job.pid && (!error||_cancelled))) {
     [NSApp terminate:nil];
     return;
@@ -405,20 +407,21 @@
     (NSApplication *)sender {
   return YES;
 }
-- (BOOL)application:(NSApplication *)app openFile:(NSString *)filename {
-  if (!_window) {
-    _earlyFile = [filename copy];
-    return YES;
-  }
-  if (_job.pid || _queue.count)
-    return NO;
-  [self handleFiles:@[[NSURL fileURLWithPath:filename]] action:@"extract"];
-  return YES;
+- (void)application:(NSApplication*)app openFiles:(NSArray<NSString*>*)paths {
+  NSMutableArray *urls=[NSMutableArray array];for(NSString *path in paths)[urls addObject:[NSURL fileURLWithPath:path]];
+  if(!_window){if(!_earlyURLs)_earlyURLs=[NSMutableArray array];[_earlyURLs addObjectsFromArray:urls];}
+  else if(_job.pid || _queue.count){[app replyToOpenOrPrint:NSApplicationDelegateReplyFailure];return;}
+  else [self handleFiles:urls action:@"extract"];
+  [app replyToOpenOrPrint:NSApplicationDelegateReplySuccess];
+}
+- (BOOL)application:(NSApplication*)app openFile:(NSString*)path{
+ if(_job.pid || _queue.count)return NO;[self application:app openFiles:@[path]];return YES;
 }
 - (void)applicationWillTerminate:(NSNotification*)note {zyl_free_copies(&_copies);zyl_clear(&_queue);zyl_clear(&_selection);}
 #include "update.inc"
 #include "navigation.inc"
 #include "quick.inc"
+#include "export.inc"
 #include "shell.inc"
 #include "extraction.inc"
 #include "batch.inc"

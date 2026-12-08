@@ -35,7 +35,7 @@ func desktopJob(args []string) error {
 		return fmt.Errorf("desktop-job: missing input")
 	}
 	mode, source := args[0], args[1]
-	arity := map[string]int{"pack-list": 3, "selection": 4, "update-info": 2, "update-download": 3, "batch": 3, "catalog": 2, "test": 2, "pack": 3, "extract": 3, "save-entry": 4}
+	arity := map[string]int{"pack-list": 3, "selection": 4,"export":4, "update-info": 2, "update-download": 3, "batch": 3, "catalog": 2, "test": 2, "pack": 3, "extract": 3, "save-entry": 4}
 	if arity[mode] != len(args) {
 		return fmt.Errorf("desktop-job: invalid arguments")
 	}
@@ -46,15 +46,9 @@ func desktopJob(args []string) error {
 	}
 	secret := strings.TrimSuffix(string(password), "\n")
 	var stage, candidate string
-	option := func(key, fallback string) string {
-		if v := os.Getenv(key); v != "" {
-			return v
-		}
-		return fallback
-	}
 	cp := "0"
 	if strings.EqualFold(filepath.Ext(source), ".zip") {
-		cp = option("ZYL_ENCODING", "0")
+		cp = envDefault("ZYL_ENCODING", "0")
 	}
 	command := []string{"catalog", "-cp", cp, "--", source}
 	var original *os.File
@@ -93,7 +87,7 @@ func desktopJob(args []string) error {
 		candidate = filepath.Join(stage, "result")
 		command = []string{mode, "-progress"}
 		if mode == "pack" {
-			command = append(command, "-level", option("ZYL_LEVEL", "5"), "-j", option("ZYL_PACK_THREADS", "0"))
+			command = append(command, "-level", envDefault("ZYL_LEVEL", "5"), "-j", envDefault("ZYL_PACK_THREADS", "0"))
 			candidate += filepath.Ext(dest)
 			if secret != "" {
 				command = append(command, "-password")
@@ -103,7 +97,7 @@ func desktopJob(args []string) error {
 			command = []string{"read", "-cp", cp, "--", source, args[3]}
 		} else {
 			if mode == "extract" {
-				command = append(command, "-cp", cp, "-j", option("ZYL_EXTRACT_THREADS", "0"))
+				command = append(command, "-cp", cp, "-j", envDefault("ZYL_EXTRACT_THREADS", "0"))
 			}
 			if mode == "extract" && secret != "" {
 				command = append(command, "-native")
@@ -115,7 +109,7 @@ func desktopJob(args []string) error {
 	if err != nil {
 		return err
 	}
-	if mode == "selection" {
+	if mode == "selection" || mode=="export" {
 		exe, err = sevenzip.Decoder()
 		if err != nil {
 			return err
@@ -223,7 +217,9 @@ func desktopJob(args []string) error {
 		return publish.Move(candidate, args[2])
 	case "pack", "pack-list", "update-download":
 		return publish.Move(candidate, args[2])
-	case "selection", "extract":
+	case "export":
+        dir,err:=exportPrefix(args[3]);if err!=nil{return err};return publish.Move(filepath.Join(candidate,dir),args[2])
+    case "selection", "extract":
 		return mergeExtract(candidate, args[2], mode == "selection", answers, stopped)
 	}
 	return nil

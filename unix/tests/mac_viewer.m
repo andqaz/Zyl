@@ -9,10 +9,15 @@
 @end
 
 @implementation SmokeViewer
+// Тест открывает документ после ввода пароля. AppKit также может доставить
+// аргумент запуска отдельным событием Finder до applicationDidFinishLaunching.
+- (BOOL)application:(NSApplication *)app openFile:(NSString *)path { return YES; }
+- (void)application:(NSApplication *)app openFiles:(NSArray<NSString *> *)paths {[app replyToOpenOrPrint:NSApplicationDelegateReplySuccess];}
+
 - (void)applicationDidFinishLaunching:(NSNotification *)note {
     [super applicationDidFinishLaunching:note];
     [(NSSecureTextField*)[self valueForKey:@"password"] setStringValue:@"fixture"];
-    [self handleFiles:@[[NSURL fileURLWithPath:self.fixture]] action:@"view"];
+    [self run:@"catalog" source:self.fixture target:nil];
     __block int stage=0;
     NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:18];
     [NSTimer

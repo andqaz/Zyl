@@ -30,6 +30,7 @@ static void handle_paths(char **paths,int count,const char *action){
  start("pack-list",packFiles.manifest,target);
 }
 static void received(GtkWidget *w,GdkDragContext *ctx,gint x,gint y,GtkSelectionData *data,guint info,guint time,gpointer unused){
+ if(gtk_drag_get_source_widget(ctx)==w){gtk_drag_finish(ctx,FALSE,FALSE,time);return;}
  g_auto(GStrv) uris=gtk_selection_data_get_uris(data);GPtrArray *files=g_ptr_array_new_with_free_func(g_free);gboolean archives=TRUE;
  for(int i=0;uris&&uris[i];i++){char *path=g_filename_from_uri(uris[i],NULL,NULL);if(path){g_ptr_array_add(files,path);if(!is_archive(path))archives=FALSE;}}
  if(files->len)handle_paths((char**)files->pdata,files->len,archive?"add":archives&&x<gtk_widget_get_allocated_width(w)/2?"extract":"pack");

@@ -177,3 +177,14 @@ func mergeExtract(stage, target string, selected bool, answers <-chan string, st
 		}
 	})
 }
+
+// Для перетаскивания наружу сохраняем дерево относительно просматриваемой
+// папки; внутренние имена остаются полными до завершения декодирования.
+func exportPrefix(manifest string)(string,error){
+ data,err:=os.ReadFile(manifest);if err!=nil{return "",err}
+ var edits []batchEdit;if err=json.Unmarshal(data,&edits);err!=nil{return "",err}
+ if len(edits)==0{return "",fmt.Errorf("empty export")}
+ dir:=filepath.Dir(edits[0].Name)
+ for _,e:=range edits{if !batchName(e.Name)||filepath.Dir(e.Name)!=dir{return "",fmt.Errorf("selection spans folders")}}
+ return dir,nil
+}
