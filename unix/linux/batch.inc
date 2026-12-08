@@ -3,6 +3,13 @@
 static ZylQueue queue;
 static GtkWidget *batchbar, *saveButton, *undoButton, *list;
 static gboolean closeAfterSave;
+static GtkWidget *batchToggle;
+static guint immediateSave;
+static void save_queue(GtkWidget*,gpointer);
+static gboolean commit_idle(gpointer unused){immediateSave=0;if(!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(batchToggle)))save_queue(NULL,NULL);return G_SOURCE_REMOVE;}
+static void toggle_batch(GtkToggleButton *b,gpointer unused){
+ if(!gtk_toggle_button_get_active(b)&&queue.count){gtk_toggle_button_set_active(b,TRUE);message(tr("SaveBeforeEncoding"));}
+}
 
 static void sync_queue(void) {
   gtk_widget_set_sensitive(batchbar, archive && !job.pid);
@@ -17,11 +24,14 @@ static void enqueue_edit(const char *op, const char *name, const char *target) {
   int err = zyl_enqueue(&queue, op, name, target);
   if (err)
     message(err == EEXIST ? tr("BatchOverlap") : g_strerror(err));
+  if(!err && !gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(batchToggle)) && !immediateSave)immediateSave=g_idle_add(commit_idle,NULL);
+  if(err && immediateSave){g_source_remove(immediateSave);immediateSave=0;gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(batchToggle),TRUE);}
   sync_queue();
 }
 static void save_queue(GtkWidget *b, gpointer unused) {
   if (!queue.count || job.pid)
     return;
+  struct stat st;if(stat(archive,&st)||st.st_dev!=archiveStamp.st_dev||st.st_ino!=archiveStamp.st_ino||st.st_size!=archiveStamp.st_size||st.st_mtim.tv_sec!=archiveStamp.st_mtim.tv_sec||st.st_mtim.tv_nsec!=archiveStamp.st_mtim.tv_nsec){message(tr("UpdateLocked"));return;}
   int err = zyl_manifest(&queue);
   if (err) {
     message(g_strerror(err));
@@ -73,6 +83,7 @@ static void edit_action(GtkWidget *b, gpointer key) {
       name[n - 1] = 0;
   }
   if (!strcmp(op, "delete")) {
+    if(!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(batchToggle)) && paths){GtkWidget *d=gtk_message_dialog_new(GTK_WINDOW(window),GTK_DIALOG_MODAL,GTK_MESSAGE_QUESTION,GTK_BUTTONS_OK_CANCEL,"%s",tr("ConfirmRemove"));int answer=gtk_dialog_run(GTK_DIALOG(d));gtk_widget_destroy(d);if(answer!=GTK_RESPONSE_OK){g_list_free_full(paths,(GDestroyNotify)gtk_tree_path_free);return;}}
     for (GList *p = paths; p; p = p->next) {
       GtkTreeIter it;
       gtk_tree_model_get_iter(GTK_TREE_MODEL(model), &it, p->data);
@@ -139,11 +150,13 @@ static void edit_action(GtkWidget *b, gpointer key) {
 }
 static GtkWidget *batch_bar(void) {
   batchbar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+  batchToggle=gtk_check_button_new_with_label(tr("BatchMode"));gtk_widget_set_tooltip_text(batchToggle,tr("BatchHint"));gtk_box_pack_start(GTK_BOX(batchbar),batchToggle,FALSE,FALSE,0);g_signal_connect(batchToggle,"toggled",G_CALLBACK(toggle_batch),NULL);
   const char *labels[] = {"ToolAdd",     "ToolDelete",    "ConflictReplace",
                           "RenameEntry", "ReviewChanges", "UndoEdit"};
   const char *ops[] = {"add", "delete", "replace", "rename", "review", "undo"};
   for (int i = 0; i < 6; i++) {
-    GtkWidget *b = gtk_button_new_with_label(tr(labels[i]));
+    const char *icons[]={"list-add-symbolic","edit-delete-symbolic","document-revert-symbolic","edit-rename-symbolic","view-list-symbolic","edit-undo-symbolic"};
+    GtkWidget *b = gtk_button_new_from_icon_name(icons[i],GTK_ICON_SIZE_BUTTON);gtk_widget_set_tooltip_text(b,tr(labels[i]));atk_object_set_name(gtk_widget_get_accessible(b),tr(labels[i]));
     gtk_box_pack_start(GTK_BOX(batchbar), b, FALSE, FALSE, 0);
     g_signal_connect(b, "clicked", G_CALLBACK(edit_action), (gpointer)ops[i]);
     if (i == 5)

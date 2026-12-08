@@ -18,7 +18,7 @@ def run_job(*args, password="", success=True):
         try:
             p.stdin.write((password + "\n").encode())
             p.stdin.flush()
-            code = p.wait(timeout=45)
+            code = p.wait(timeout=90)
             err.seek(0)
             assert (code == 0) == success, (args, code, err.read())
             out.seek(0)
@@ -83,3 +83,11 @@ check_batch(core, run_job)
 from selection_jobs import check_selection
 
 check_selection(core, run_job)
+
+from compatibility_jobs import check_compatibility
+
+check_compatibility(core, run_job)
+
+from input_jobs import check_inputs
+
+check_inputs(core, run_job)

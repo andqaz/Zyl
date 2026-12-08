@@ -20,11 +20,11 @@
   NSSecureTextField *_password;
   NSTextField *_status;
   NSProgressIndicator *_progress;
-  NSButton *_cancel;
+  NSButton *_cancel,*_batchToggle;BOOL _scheduledSave;
   NSDictionary *_words;
   NSArray<NSDictionary *> *_rows;
-  NSString *_archive, *_pending, *_mode, *_earlyFile;
-  ZylTask _job;
+  NSString *_archive, *_pending, *_mode, *_earlyFile,*_lastTarget,*_lastMember;
+  ZylTask _job;struct stat _stamp;
   ZylQueue _queue,_selection,_packFiles;
  NSMutableArray<NSString*> *_shellArchives;
   ZylCopy *_copies,*_editing;
@@ -140,7 +140,7 @@
 - (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar {
   return @[
     @"Open", @"Create", NSToolbarFlexibleSpaceItemIdentifier, @"TestArchive",
-    @"Extract", @"ToolSave"
+    @"Extract", @"ToolSave", @"ToolAdd", @"ToolDelete"
   ];
 }
 - (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar {
@@ -154,6 +154,7 @@
   item.target = self;
   NSDictionary *icons = @{
     @"ToolSave" : @"square.and.arrow.down",
+    @"ToolAdd":@"plus.square",@"ToolDelete":@"trash",
     @"Open" : @"folder",
     @"Create" : @"plus",
     @"Extract" : @"arrow.down.to.line",
@@ -161,7 +162,7 @@
   };
   item.image = [NSImage imageWithSystemSymbolName:icons[key]
                          accessibilityDescription:item.label];
-  item.action = [key isEqual:@"ToolSave"]      ? @selector(saveQueue:)
+  item.action = [key isEqual:@"ToolAdd"] || [key isEqual:@"ToolDelete"] ? @selector(toolbarEdit:) : [key isEqual:@"ToolSave"]      ? @selector(saveQueue:)
                 : [key isEqual:@"Open"]        ? @selector(open:)
                 : [key isEqual:@"Create"]      ? @selector(create:)
                 : [key isEqual:@"TestArchive"] ? @selector(testArchive:)
@@ -285,6 +286,7 @@
     [self showError:[NSString stringWithUTF8String:strerror(error)]];
     return;
   }
+  _lastTarget=[target copy];_lastMember=[member copy];
   _pending = [source copy];
   _mode = mode;
   _cancelled = NO;
@@ -331,16 +333,16 @@
     free(raw);
     if ([entries isKindOfClass:NSArray.class]) {
       if(![_archive isEqual:_pending])_folder=@"";_catalog=entries;
-      _archive = _pending;
+      _archive = _pending;stat(_archive.fileSystemRepresentation,&_stamp);
       _window.title = _archive.lastPathComponent;[self renderFolder];[self updateEncoding];
       [_list reloadData];
     } else
       error = [self word:@"Error"];
   }
-  if([_mode isEqual:@"save-entry"] && !error && !_cancelled && _editing)[NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:@(_editing->path)]];
+  if([_mode isEqual:@"save-entry"] && !error && !_cancelled && _editing){zyl_record_copy(_editing);[NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:@(_editing->path)]];}
   BOOL checked=[_mode isEqual:@"update-info"],downloaded=[_mode isEqual:@"update-download"];NSString *releaseInfo=nil;
   if(checked && !error){char *text=zyl_text(_job.output,512);if(text){releaseInfo=@(text);free(text);}}
-  zyl_dispose(&_job);zyl_clear(&_selection);
+  zyl_dispose(&_job);if(!error||_cancelled)zyl_clear(&_selection);
   [_progress stopAnimation:nil];
   _progress.hidden = YES;
   _cancel.hidden = YES;
@@ -349,6 +351,7 @@
   [_window.toolbar validateVisibleItems];
   if ([_mode isEqual:@"batch"]) {
     if (!error) {
+      for(ZylCopy *c=_copies;c;c=c->next)for(size_t i=0;i<_queue.count;i++)if(!strcmp(c->path,_queue.edits[i].target))zyl_record_copy(c);
       zyl_clear(&_queue);
       if (_closeAfterSave)
         _closing = YES;
@@ -365,8 +368,14 @@
   }
   if(!error && !_cancelled && checked)[self updateInfo:releaseInfo];
   if(!error && !_cancelled && downloaded)[self installUpdate];
-  if (error && !_cancelled && !(checked && _silentUpdate))
-    [self showError:error];
+  if (error && !_cancelled && !(checked && _silentUpdate)){
+    NSString *lower=error.lowercaseString;
+    if([lower containsString:@"password"]||[lower containsString:@"encrypted"]||[lower containsString:@"checksum"]){
+      NSAlert *a=[NSAlert new];a.messageText=[self word:@"PasswordHint"];NSSecureTextField *field=[[NSSecureTextField alloc]initWithFrame:NSMakeRect(0,0,300,24)];a.accessoryView=field;
+      [a addButtonWithTitle:@"OK"];[a addButtonWithTitle:[self word:@"Cancel"]];
+      [a beginSheetModalForWindow:_window completionHandler:^(NSModalResponse choice){if(choice==NSAlertFirstButtonReturn){self->_password.stringValue=field.stringValue;[self run:self->_mode source:self->_pending target:self->_lastTarget member:self->_lastMember];}}];
+    }else [self showError:error];
+  }
 }
 - (void)cancel:(id)sender {
   _cancelled = YES;

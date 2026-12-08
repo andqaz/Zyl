@@ -3,7 +3,7 @@
 - (void)renderFolder{
  NSString *prefix=_folder.length?[_folder stringByAppendingString:@"/"]:@"";
  NSMutableSet *seen=[NSMutableSet set];NSMutableArray *rows=[NSMutableArray array];
- for(NSDictionary *e in _catalog){NSString *name=e[@"Name"];if(![name hasPrefix:prefix])continue;
+ for(NSDictionary *e in _catalog){NSString *name=e[@"Name"];if(prefix.length && ![name hasPrefix:prefix])continue;
  NSString *rest=[name substringFromIndex:prefix.length];NSString *leaf=[rest componentsSeparatedByString:@"/"].firstObject;
  if(!leaf.length||[seen containsObject:leaf]||(_search.stringValue.length && ![leaf localizedCaseInsensitiveContainsString:_search.stringValue]))continue;
  [seen addObject:leaf];BOOL dir=[e[@"Directory"] boolValue]||[rest containsString:@"/"];
@@ -30,5 +30,6 @@
  _encoding=[NSPopUpButton new];_encoding.target=self;_encoding.action=@selector(chooseEncoding:);_encoding.hidden=YES;
  _search=[NSSearchField new];_search.delegate=(id<NSSearchFieldDelegate>)self;_search.placeholderString=[self word:@"Search"];
  [_search.widthAnchor constraintEqualToConstant:170].active=YES;
- return [NSStackView stackViewWithViews:@[up,_pathLabel,_encoding,_search]];
+ _batchToggle=[NSButton checkboxWithTitle:[self word:@"BatchMode"] target:self action:@selector(toggleBatch:)];_batchToggle.toolTip=[self word:@"BatchHint"];
+ return [NSStackView stackViewWithViews:@[up,_pathLabel,_batchToggle,_encoding,_search]];
 }

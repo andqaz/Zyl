@@ -11,8 +11,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"zyl/internal/sevenzip"
+	"zyl/internal/zipname"
 )
 
 func copyBatchFile(from, to string) error {
@@ -130,7 +132,15 @@ func buildBatch(source, candidate, manifest string) error {
 	}
 	opts := []string{}
 	if strings.EqualFold(filepath.Ext(source), ".zip") {
-		if cp := os.Getenv("ZYL_ENCODING"); cp != "" && cp != "0" {
+		cp := os.Getenv("ZYL_ENCODING")
+		if cp == "" || cp == "0" {
+			detected, err := zipname.DetectFile(source)
+			if err != nil {
+				return err
+			}
+			cp = strconv.FormatUint(uint64(detected), 10)
+		}
+		if cp != "0" {
 			opts = append(opts, "-mcp="+cp)
 		}
 	}

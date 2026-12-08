@@ -4,6 +4,13 @@ set -euo pipefail
 fixture="$(mktemp -d)"
 trap 'rm -rf "$fixture"' EXIT
 python3 -c 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],"w"); z.writestr("Құжаттар/Отчёт.txt",b"Zyl"); z.close()' "$fixture/check.zip"
+make_encrypted_gui_archives() {
+    local codec="$1"
+    mkdir -p "$fixture/inputs/Құжаттар"
+    printf Zyl > "$fixture/inputs/Құжаттар/Отчёт.txt"
+    (cd "$fixture/inputs" && "$codec" a -tzip -mem=AES256 -pfixture "$fixture/ui.zip" Құжаттар/Отчёт.txt >/dev/null &&
+      "$codec" a -t7z -mhe=on -pfixture "$fixture/ui.7z" Құжаттар/Отчёт.txt >/dev/null)
+}
 if [[ "$(uname)" == Linux ]]; then
     sudo apt-get install -y ./build/unix-release/*.deb
     python3 unix/tests/jobs.py /usr/lib/zyl/zyl
@@ -20,14 +27,16 @@ if [[ "$(uname)" == Linux ]]; then
     cc -O1 unix/tests/gtk_viewer.c unix/task.c unix/queue.c unix/editor.c -o "$fixture/gtk-check" $(pkg-config --cflags --libs gtk+-3.0 json-glib-1.0 gio-unix-2.0)
     ln -s /usr/lib/zyl/Languages "$fixture/Languages"
     ln -s /usr/lib/zyl/zyl "$fixture/zyl"
-    xvfb-run -a "$fixture/gtk-check" "$fixture/check.zip"
+    make_encrypted_gui_archives /usr/lib/zyl/7zz
+    for archive in "$fixture"/ui.*; do xvfb-run -a "$fixture/gtk-check" "$archive"; done
 else
     app="$(find build/unix-release -name Zyl.app -type d | head -1)"
     python3 unix/tests/jobs.py "$app/Contents/MacOS/zyl"
     cp -R "$app" "$fixture/Smoke.app"
     clang -O1 -fobjc-arc -framework AppKit -framework UniformTypeIdentifiers unix/tests/mac_viewer.m unix/task.c unix/queue.c unix/editor.c -o "$fixture/Smoke.app/Contents/MacOS/ZylViewer"
     codesign --force --sign - "$fixture/Smoke.app"
-    "$fixture/Smoke.app/Contents/MacOS/ZylViewer" "$fixture/check.zip"
+    make_encrypted_gui_archives "$PWD/$app/Contents/MacOS/7zz"
+    for archive in "$fixture"/ui.*; do "$fixture/Smoke.app/Contents/MacOS/ZylViewer" "$archive"; done
     open -a "$PWD/$app" "$fixture/check.zip"
     sleep 2
     pgrep -x ZylViewer >/dev/null

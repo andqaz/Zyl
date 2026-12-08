@@ -11,8 +11,9 @@
 @implementation SmokeViewer
 - (void)applicationDidFinishLaunching:(NSNotification *)note {
     [super applicationDidFinishLaunching:note];
+    [(NSSecureTextField*)[self valueForKey:@"password"] setStringValue:@"fixture"];
     [self handleFiles:@[[NSURL fileURLWithPath:self.fixture]] action:@"view"];
-    __block BOOL saving=NO;
+    __block int stage=0;
     NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:18];
     [NSTimer
         scheduledTimerWithTimeInterval:.1
@@ -26,14 +27,16 @@
                                                                        row:0]
                                            : nil;
                                    if([entry isEqual:@"Құжаттар"]){[self openFolder:@"Құжаттар"];return;}
-                                   if(!saving && [entry isEqual:@"Отчёт.txt"]){
-                                      saving=YES;[self queueOp:@"rename" name:@"Құжаттар/Отчёт.txt" target:@"Құжаттар/Жаңа.txt"];[self saveQueue:nil];return;
+                                   if(stage==1 && [entry isEqual:@"Отчёт.txt"] && [(NSButton*)[self valueForKey:@"cancel"] isHidden]){stage=2;[self saveQueue:nil];return;}
+                                   if(stage==0 && [entry isEqual:@"Отчёт.txt"]){
+                                      stage=1;[(NSButton*)[self valueForKey:@"batchToggle"] setState:NSControlStateValueOn];[self queueOp:@"rename" name:@"Құжаттар/Отчёт.txt" target:@"Құжаттар/Жаңа.txt"];[self saveQueue:nil];[self cancel:nil];return;
                                    }
                                    if ([entry isEqual:@"Жаңа.txt"]) {
                                        NSLog(@"AppKit rendered %@", entry);
                                        exit(EXIT_SUCCESS);
                                    }
                                    if (deadline.timeIntervalSinceNow <= 0) {
+                                       NSLog(@"catalog=%@ folder=%@ progress=%d", [self valueForKey:@"catalog"],[self valueForKey:@"folder"],stage);
                                        NSLog(@"AppKit check failed: rows=%ld entry=%@ status=%@ bundle=%@",
                                              (long)table.numberOfRows, entry,
                                              [[self valueForKey:@"status"] stringValue],

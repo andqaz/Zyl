@@ -41,7 +41,11 @@ def check_batch(core, run):
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE) as job:
                 job.stdin.write((password + "\n").encode())
                 job.stdin.flush()
-                assert job.stdout.readline().startswith(b"PROGRESS ")
+                for line in job.stdout:
+                    if line.startswith(b"PROGRESS ") and int(line.split()[1]) >= 35:
+                        break
+                else:
+                    raise AssertionError("save finished before cancellation")
                 job.stdin.close()
                 assert job.wait(15) != 0
             assert not list(root.glob(".zyl-job-*"))

@@ -45,20 +45,26 @@
           stringWithFormat:@"%@ (%zu)", [self word:@"ToolSave"], _queue.count];
   [_window.toolbar validateVisibleItems];
 }
+- (void)toggleBatch:(id)sender{if(_queue.count && _batchToggle.state!=NSControlStateValueOn){_batchToggle.state=NSControlStateValueOn;[self showError:[self word:@"SaveBeforeEncoding"]];}}
+- (void)toolbarEdit:(NSToolbarItem*)item{NSMenuItem *command=[NSMenuItem new];command.representedObject=[item.itemIdentifier isEqual:@"ToolAdd"]?@"add":@"delete";[self editAction:command];}
+- (void)commitImmediate{_scheduledSave=NO;if(_batchToggle.state!=NSControlStateValueOn)[self saveQueue:nil];}
 - (void)queueOp:(NSString *)op name:(NSString *)name target:(NSString *)target {
   int err =
       zyl_enqueue(&_queue, op.UTF8String, name.UTF8String, target.UTF8String);
   if (err) {
+    _batchToggle.state=NSControlStateValueOn;
     [self showError:err == EEXIST
                         ? [self word:@"BatchOverlap"]
                         : [NSString stringWithUTF8String:strerror(err)]];
     return;
   }
   [self refreshQueue];
+  if(_batchToggle.state!=NSControlStateValueOn && !_scheduledSave){_scheduledSave=YES;[self performSelector:@selector(commitImmediate) withObject:nil afterDelay:0];}
 }
 - (void)saveQueue:(id)sender {
   if (_job.pid || !_queue.count)
     return;
+  struct stat st;if(stat(_archive.fileSystemRepresentation,&st)||st.st_dev!=_stamp.st_dev||st.st_ino!=_stamp.st_ino||st.st_size!=_stamp.st_size||st.st_mtimespec.tv_sec!=_stamp.st_mtimespec.tv_sec||st.st_mtimespec.tv_nsec!=_stamp.st_mtimespec.tv_nsec){[self showError:[self word:@"UpdateLocked"]];return;}
   int err = zyl_manifest(&_queue);
   if (err) {
     [self showError:[NSString stringWithUTF8String:strerror(err)]];
@@ -111,6 +117,7 @@
   if ([name hasSuffix:@"/"])
     name = [name substringToIndex:name.length - 1];
   if ([op isEqual:@"delete"]) {
+    if(_batchToggle.state!=NSControlStateValueOn){NSAlert *a=[NSAlert new];a.messageText=[self word:@"ConfirmRemove"];[a addButtonWithTitle:[self word:@"ToolDelete"]];[a addButtonWithTitle:[self word:@"Cancel"]];if([a runModal]!=NSAlertFirstButtonReturn)return;}
     [_list.selectedRowIndexes enumerateIndexesUsingBlock:^(NSUInteger i,
                                                            BOOL *stop) {
       NSString *n = self->_rows[i][@"Name"];
@@ -166,6 +173,7 @@
                 }];
 }
 - (BOOL)confirmQueueClose {
+  if(!_job.pid && _archive){for(ZylCopy *c=_copies;c;c=c->next)if(!strcmp(c->archive,_archive.fileSystemRepresentation)&&zyl_copy_changed(c)){int err=zyl_enqueue(&_queue,"replace",c->member,c->path);if(err&&err!=EEXIST){[self showError:@(strerror(err))];return NO;}}}
   if (!_queue.count)
     return YES;
   if (_job.pid) {

@@ -17,9 +17,10 @@ static GtkWidget *window, *bar, *cancel, *password, *progress, *status,
 static GtkListStore *model;
 static JsonParser *translations;
 static char *currentFolder;
-static char *home, *core, *archive, *pending, *operation;
+static char *home, *core, *archive, *pending, *operation,*lastTarget,*lastMember;
 static gboolean closing, cancelled;
 static ZylTask job;
+static struct stat archiveStamp;
 static ZylCopy *copies,*editing;
 static void launch_copy(void){g_autofree char *uri=g_filename_to_uri(editing->path,NULL,NULL);GError *err=NULL;if(!gtk_show_uri_on_window(GTK_WINDOW(window),uri,GDK_CURRENT_TIME,&err)){g_warning("%s",err->message);g_error_free(err);}}
 
@@ -70,7 +71,7 @@ static gboolean tick(gpointer unused) {
     free(json);
     if (ok) {
       g_free(archive);
-      archive = g_strdup(pending);
+      archive = g_strdup(pending);stat(archive,&archiveStamp);
       g_autofree char *name = g_path_get_basename(archive);
       gtk_header_bar_set_subtitle(GTK_HEADER_BAR(bar), name);
       gtk_window_set_title(GTK_WINDOW(window), name);
@@ -80,7 +81,7 @@ static gboolean tick(gpointer unused) {
   char *releaseInfo=ok && checked?zyl_text(job.output,512):NULL;
   char *details = ok ? NULL : zyl_text(job.errors, 65536);
   zyl_dispose(&job);
-  zyl_clear(&selectionPlan);
+  if(ok||cancelled)zyl_clear(&selectionPlan);
   gtk_widget_set_sensitive(openButton, TRUE);
   gtk_widget_set_sensitive(newButton, TRUE);
   gtk_widget_set_sensitive(verify, archive != NULL);
@@ -88,10 +89,11 @@ static gboolean tick(gpointer unused) {
   gtk_widget_set_sensitive(extract, archive != NULL);
   gtk_widget_hide(progress);
   gtk_widget_hide(cancel);
-  if(ok && !cancelled && !strcmp(operation,"save-entry") && editing)launch_copy();
+  if(ok && !cancelled && !strcmp(operation,"save-entry") && editing){zyl_record_copy(editing);launch_copy();}
   gtk_label_set_text(GTK_LABEL(status), ok && !cancelled ? tr("Done") : "");
   if (!strcmp(operation, "batch")) {
     if (ok) {
+      for(ZylCopy *c=copies;c;c=c->next)for(size_t i=0;i<queue.count;i++)if(!strcmp(c->path,queue.edits[i].target))zyl_record_copy(c);
       zyl_clear(&queue);
       if (closeAfterSave)
         closing = TRUE;
@@ -106,8 +108,17 @@ static gboolean tick(gpointer unused) {
   if (closing)
     gtk_widget_destroy(window);
   else if(ok && !cancelled && (checked||downloaded))show_update(releaseInfo,downloaded);
-  else if (!ok && !cancelled && !(checked&&silentUpdate))
-    message(details && *details ? details : tr("Error"));
+  else if (!ok && !cancelled && !(checked&&silentUpdate)) {
+    g_autofree char *errText=g_ascii_strdown(details?details:"",-1);
+    if(strstr(errText,"password")||strstr(errText,"encrypted")||strstr(errText,"checksum")){
+      GtkWidget *d=gtk_dialog_new_with_buttons(tr("PasswordHint"),GTK_WINDOW(window),GTK_DIALOG_MODAL,tr("Cancel"),GTK_RESPONSE_CANCEL,"OK",GTK_RESPONSE_OK,NULL);
+      GtkWidget *field=gtk_entry_new();gtk_entry_set_visibility(GTK_ENTRY(field),FALSE);gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(d))),field);
+      gtk_entry_set_activates_default(GTK_ENTRY(field),TRUE);gtk_dialog_set_default_response(GTK_DIALOG(d),GTK_RESPONSE_OK);gtk_widget_show(field);
+      if(gtk_dialog_run(GTK_DIALOG(d))==GTK_RESPONSE_OK){gtk_entry_set_text(GTK_ENTRY(password),gtk_entry_get_text(GTK_ENTRY(field)));
+        g_autofree char *m=g_strdup(operation),*src=g_strdup(pending),*dest=g_strdup(lastTarget),*member=g_strdup(lastMember);start_member(m,src,dest,member);}
+      gtk_widget_destroy(d);
+    }else message(details && *details ? details : tr("Error"));
+  }
   free(releaseInfo);free(details);
   return G_SOURCE_REMOVE;
 }
@@ -122,6 +133,7 @@ static void start_member(const char *mode, const char *source,
     message(g_strerror(err));
     return;
   }
+  g_free(lastTarget);lastTarget=g_strdup(target);g_free(lastMember);lastMember=g_strdup(member);
   g_free(pending);
   pending = g_strdup(source);
   g_free(operation);
@@ -231,6 +243,8 @@ static void stop(GtkWidget *button, gpointer unused) {
 
 static gboolean close_window(GtkWidget *widget, GdkEvent *event,
                              gpointer unused) {
+  if(!job.pid && archive){for(ZylCopy *c=copies;c;c=c->next){
+    if(!strcmp(c->archive,archive)&&zyl_copy_changed(c)){int err=zyl_enqueue(&queue,"replace",c->member,c->path);if(err && err!=EEXIST){message(g_strerror(err));return TRUE;}}}}
   if (queue.count) {
     if (job.pid) {
       stop(NULL, NULL);
