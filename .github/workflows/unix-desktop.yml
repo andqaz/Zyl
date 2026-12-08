@@ -2,6 +2,12 @@
 name: Unix desktop
 on:
   workflow_dispatch:
+    inputs:
+      macos:
+        description: "Additional macOS runner to verify"
+        type: choice
+        options: [macos-26, macos-27]
+        default: macos-26
   push:
     branches: [main]
     paths: [".github/workflows/unix-desktop.yml", "unix/**", "native/**", "windows/Zyl.Desktop/Languages/**", "cmd/**", "internal/**", "go.*"]
@@ -12,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-26, macos-15-intel]
+        os: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', inputs.macos)) || fromJSON('["ubuntu-24.04","ubuntu-24.04-arm","macos-26","macos-15-intel"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:

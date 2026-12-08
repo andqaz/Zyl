@@ -177,7 +177,7 @@ def main():
             "CFBundleName": "Zyl",
             "CFBundleExecutable": "ZylViewer",
             "CFBundlePackageType": "APPL",
-            "CFBundleVersion": RELEASE,
+            "CFBundleVersion": "10604",
             "CFBundleShortVersionString": RELEASE,
             "CFBundleIconFile": "Zyl.icns",
             "LSMinimumSystemVersion": "13.0",
@@ -189,7 +189,10 @@ def main():
                     "NSMenuItem": {"default": label},
                     "NSMessage": "zylFiles",
                     "NSPortName": "Zyl",
-                    "NSSendTypes": ["public.file-url"],
+                    "NSRequiredContext": {},
+                    "NSSendFileTypes": ["public.item"]
+                    if action == "pack"
+                    else ["public.zip-archive", "org.7-zip.7-zip-archive"],
                     "NSUserData": action,
                 }
                 for action, label in [
@@ -198,12 +201,22 @@ def main():
                     ("extract", "Extract with Zyl"),
                 ]
             ],
+            "UTImportedTypeDeclarations": [
+                {
+                    "UTTypeIdentifier": "org.7-zip.7-zip-archive",
+                    "UTTypeConformsTo": ["public.archive"],
+                    "UTTypeTagSpecification": {"public.filename-extension": ["7z"]},
+                }
+            ],
             "CFBundleDocumentTypes": [
                 {
                     "CFBundleTypeName": "ZIP / 7z",
                     "CFBundleTypeRole": "Editor",
                     "LSHandlerRank": "Alternate",
-                    "CFBundleTypeExtensions": ["zip", "7z"],
+                    "LSItemContentTypes": [
+                        "public.zip-archive",
+                        "org.7-zip.7-zip-archive",
+                    ],
                 }
             ],
         }

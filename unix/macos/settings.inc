@@ -18,6 +18,8 @@
     for (NSString *title in services)
         NSSetShowsServicesMenuItem(title, !strcmp(getenv("ZYL_MENU"), "Enabled") &&
                                               !strcmp(getenv([services[title] UTF8String]), "Enabled"));
+    if (NSApp.servicesProvider)
+        NSUpdateDynamicServices();
     NSString *theme = @(getenv("ZYL_THEME"));
     NSApp.appearance =
         [theme isEqual:@"System"]

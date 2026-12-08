@@ -93,6 +93,7 @@
     _list.menu = [_editMenu copy];
     [_list registerForDraggedTypes:@[ NSPasteboardTypeFileURL ]];
     NSApp.servicesProvider = self;
+    NSUpdateDynamicServices();
     [_list setDraggingSourceOperationMask:NSDragOperationCopy forLocal:NO];
     _list.target = self;
     _list.doubleAction = @selector(saveEntry:);
@@ -426,7 +427,9 @@
     NSString *error = nil;
     if (_job.status != 0) {
         char *detail = zyl_text(_job.errors, 65536);
-        error = detail ? [NSString stringWithUTF8String:detail] : [self word:@"Error"];
+        error = detail ? [NSString stringWithUTF8String:detail] : nil;
+        if (!error.length)
+            error = [NSString stringWithFormat:@"%@ — %@ (%d)", _pending.lastPathComponent, _mode, _job.status];
         free(detail);
     } else if (catalog && !_cancelled) {
         char *raw = zyl_text(_job.output, SIZE_MAX - 1);
