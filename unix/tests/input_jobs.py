@@ -25,9 +25,16 @@ def check_inputs(core, run):
                 json.dumps([{"op": "add", "name": "копия", "target": str(folder)}])
             )
             run("batch", archive, plan, password="test")
+            overlay = root / ("overlay-" + fmt)
+            overlay.mkdir()
+            (overlay / "子.txt").write_bytes(b"merged")
+            plan.write_text(
+                json.dumps([{"op": "merge", "name": "копия", "target": str(overlay)}])
+            )
+            run("batch", archive, plan, password="test")
             dest = root / ("extracted-" + fmt)
             run("extract", archive, dest, password="test")
             assert (dest / "копия/empty").is_dir()
-            assert (dest / "копия/子.txt").read_bytes() == b"test"
+            assert (dest / "копия/子.txt").read_bytes() == b"merged"
             assert (dest / "материалы/子.txt").read_bytes() == b"test"
             assert (dest / file.name).read_bytes() == b"content"

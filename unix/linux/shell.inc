@@ -21,6 +21,26 @@ static void next_archive(void) {
     start("extract", file, target);
 }
 
+static void pack_paths(char **paths, int count, const char *target) {
+    zyl_clear(&packFiles);
+    if (count == 1) {
+        start("pack", paths[0], target);
+        return;
+    }
+    int err = 0;
+    for (int i = 0; i < count && !err; i++) {
+        g_autofree char *leaf = g_path_get_basename(paths[i]);
+        err = zyl_enqueue(&packFiles, "add", leaf, paths[i]);
+    }
+    if (!err)
+        err = zyl_manifest(&packFiles);
+    if (err) {
+        message(g_strerror(err));
+        return;
+    }
+    start("pack-list", packFiles.manifest, target);
+}
+
 static void handle_paths(char **paths, int count, const char *action) {
     if (job.pid || !count)
         return;
@@ -63,22 +83,7 @@ static void handle_paths(char **paths, int count, const char *action) {
             break;
     }
     show_quick("pack", target);
-    if (count == 1) {
-        start("pack", paths[0], target);
-        return;
-    }
-    int err = 0;
-    for (int i = 0; i < count && !err; i++) {
-        g_autofree char *leaf = g_path_get_basename(paths[i]);
-        err = zyl_enqueue(&packFiles, "add", leaf, paths[i]);
-    }
-    if (!err)
-        err = zyl_manifest(&packFiles);
-    if (err) {
-        message(g_strerror(err));
-        return;
-    }
-    start("pack-list", packFiles.manifest, target);
+    pack_paths(paths, count, target);
 }
 
 static void received(GtkWidget *w, GdkDragContext *ctx, gint x, gint y, GtkSelectionData *data, guint info,

@@ -80,7 +80,7 @@
             stringWithFormat:@"%@\n%@ · %lu", _archive,
                              [NSByteCountFormatter stringFromByteCount:[attr fileSize]
                                                             countStyle:NSByteCountFormatterCountStyleFile],
-                             (unsigned long)_rows.count];
+                             (unsigned long)_catalog.count];
         [a beginSheetModalForWindow:_window completionHandler:nil];
         return;
     }

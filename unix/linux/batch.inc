@@ -31,6 +31,25 @@ static void sync_queue(void) {
 }
 
 static void enqueue_edit(const char *op, const char *name, const char *target) {
+    if (!strcmp(op, "add") && allRows) {
+        size_t n = strlen(name);
+        for (guint i = 0; i < json_array_get_length(allRows); i++) {
+            const char *entry =
+                json_object_get_string_member(json_array_get_object_element(allRows, i), "Name");
+            if (strncmp(entry, name, n) || (entry[n] && entry[n] != '/'))
+                continue;
+            GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(window), GTK_DIALOG_MODAL,
+                                                  GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE, "%s", name);
+            gtk_dialog_add_buttons(GTK_DIALOG(d), tr("ConflictSkip"), GTK_RESPONSE_CANCEL,
+                                   tr("ConflictReplace"), GTK_RESPONSE_OK, NULL);
+            int result = gtk_dialog_run(GTK_DIALOG(d));
+            gtk_widget_destroy(d);
+            if (result != GTK_RESPONSE_OK)
+                return;
+            op = g_file_test(target, G_FILE_TEST_IS_DIR) ? "merge" : "replace";
+            break;
+        }
+    }
     int err = zyl_enqueue(&queue, op, name, target);
     if (err)
         message(err == EEXIST ? tr("BatchOverlap") : g_strerror(err));

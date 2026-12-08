@@ -7,6 +7,13 @@
 @end
 @implementation ZylTable
 
+- (NSMenu *)menuForEvent:(NSEvent *)event {
+    NSInteger row = [self rowAtPoint:[self convertPoint:event.locationInWindow fromView:nil]];
+    if (row >= 0 && ![self.selectedRowIndexes containsIndex:row])
+        [self selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
+    return [super menuForEvent:event];
+}
+
 - (void)drawRect:(NSRect)dirty {
     [super drawRect:dirty];
     NSRect bounds = self.visibleRect;

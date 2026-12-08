@@ -15,12 +15,23 @@
         NSMenuItem *item = [edits addItemWithTitle:[self word:labels[i]]
                                             action:@selector(editAction:)
                                      keyEquivalent:i == 6 ? @"s" : @""];
+        if ([commands[i] isEqual:@"rename"]) {
+            item.keyEquivalent = [NSString stringWithFormat:@"%C", (unichar)NSF2FunctionKey];
+            item.keyEquivalentModifierMask = 0;
+        }
         item.target = self;
         item.representedObject = commands[i];
     }
 }
 
 - (BOOL)validateMenuItem:(NSMenuItem *)item {
+    if (item.action == @selector(utility:)) {
+        NSString *kind = item.representedObject;
+        if ([kind isEqual:@"Settings"] || [kind isEqual:@"CheckUpdates"])
+            return !_job.pid && !_queue.count;
+        if ([kind isEqual:@"Properties"])
+            return _archive != nil;
+    }
     if (item.action != @selector(editAction:))
         return YES;
     if (!_archive || _job.pid)
@@ -64,6 +75,24 @@
 }
 
 - (void)queueOp:(NSString *)op name:(NSString *)name target:(NSString *)target {
+    if ([op isEqual:@"add"]) {
+        NSString *prefix = [name stringByAppendingString:@"/"];
+        for (NSDictionary *row in _catalog) {
+            NSString *entry = row[@"Name"];
+            if (![entry isEqual:name] && ![entry hasPrefix:prefix])
+                continue;
+            NSAlert *a = [NSAlert new];
+            a.messageText = name;
+            [a addButtonWithTitle:[self word:@"ConflictReplace"]];
+            [a addButtonWithTitle:[self word:@"ConflictSkip"]];
+            if ([a runModal] != NSAlertFirstButtonReturn)
+                return;
+            BOOL dir = NO;
+            [NSFileManager.defaultManager fileExistsAtPath:target isDirectory:&dir];
+            op = dir ? @"merge" : @"replace";
+            break;
+        }
+    }
     int err = zyl_enqueue(&_queue, op.UTF8String, name.UTF8String, target.UTF8String);
     if (err) {
         _batchToggle.state = NSControlStateValueOn;
@@ -120,6 +149,7 @@
     if ([op isEqual:@"review"]) {
         NSMutableArray *lines = [NSMutableArray array];
         NSDictionary *labels = @{
+            @"merge" : @"ToolAdd",
             @"add" : @"ToolAdd",
             @"delete" : @"ToolDelete",
             @"rename" : @"RenameEntry",

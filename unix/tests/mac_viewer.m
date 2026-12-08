@@ -25,7 +25,7 @@
     [(NSSecureTextField *)[self valueForKey:@"password"] setStringValue:@"fixture"];
     [self run:@"catalog" source:self.fixture target:nil];
     __block int stage = 0;
-    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:18];
+    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:35];
     [NSTimer
         scheduledTimerWithTimeInterval:.1
                                repeats:YES
@@ -58,10 +58,44 @@
                                        [self cancel:nil];
                                        return;
                                    }
-                                   if ([entry isEqual:@"Жаңа.txt"]) {
+                                   if (stage == 2 && [entry isEqual:@"Жаңа.txt"]) {
+                                       stage = 3;
                                        NSLog(@"AppKit rendered %@", entry);
-                                       exit(EXIT_SUCCESS);
+                                       NSFilePromiseProvider *provider =
+                                           (NSFilePromiseProvider *)[self tableView:table
+                                                             pasteboardWriterForRow:0];
+                                       NSURL *target =
+                                           [NSURL fileURLWithPath:[self.fixture
+                                                                      stringByAppendingString:@".export"]];
+                                       [self
+                                           filePromiseProvider:provider
+                                             writePromiseToURL:target
+                                             completionHandler:^(NSError *err) {
+                                               NSData *data = [NSData dataWithContentsOfURL:target];
+                                               if (err ||
+                                                   ![data
+                                                       isEqual:[@"Zyl"
+                                                                   dataUsingEncoding:NSUTF8StringEncoding]])
+                                                   exit(EXIT_FAILURE);
+                                               NSPasteboard *pasteboard =
+                                                   [NSPasteboard pasteboardWithUniqueName];
+                                               [pasteboard writeObjects:@[ target ]];
+                                               NSString *serviceError = nil;
+                                               [self zylFiles:pasteboard
+                                                     userData:@"pack"
+                                                        error:&serviceError];
+                                               [pasteboard releaseGlobally];
+                                               if (serviceError)
+                                                   exit(EXIT_FAILURE);
+                                               stage = 4;
+                                             }];
+                                       return;
                                    }
+                                   if (stage == 4 &&
+                                       [NSFileManager.defaultManager
+                                           fileExistsAtPath:[self.fixture
+                                                                stringByAppendingString:@".export.zip"]])
+                                       exit(EXIT_SUCCESS);
                                    if (deadline.timeIntervalSinceNow <= 0) {
                                        NSLog(@"catalog=%@ folder=%@ progress=%d",
                                              [self valueForKey:@"catalog"], [self valueForKey:@"folder"],

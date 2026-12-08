@@ -17,6 +17,7 @@ static GtkWidget *window, *bar, *cancel, *password, *progress, *status, *extract
 static GtkListStore *model;
 static JsonParser *translations;
 static char *currentFolder;
+static JsonArray *allRows;
 static char *home, *core, *archive, *pending, *operation, *lastTarget, *lastMember;
 static gboolean closing, cancelled;
 static ZylTask job;
@@ -230,16 +231,27 @@ static void open_archive(GtkWidget *button, gpointer unused) {
 }
 
 static void create(GtkWidget *item, gpointer folder) {
-    g_autofree char *source =
-        choose(folder ? GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER : GTK_FILE_CHOOSER_ACTION_OPEN,
-               tr(folder ? "PickFolder" : "PickFile"), NULL, FALSE);
-    if (!source)
-        return;
-    g_autofree char *name = g_path_get_basename(source);
-    g_autofree char *suggested = g_strconcat(name, ".", g_getenv("ZYL_FORMAT"), NULL);
-    g_autofree char *target = choose(GTK_FILE_CHOOSER_ACTION_SAVE, tr("Create"), suggested, TRUE);
-    if (target)
-        start("pack", source, target);
+    GtkFileChooserNative *picker = gtk_file_chooser_native_new(
+        tr(folder ? "PickFolder" : "PickFile"), GTK_WINDOW(window),
+        folder ? GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER : GTK_FILE_CHOOSER_ACTION_OPEN, NULL, NULL);
+    gtk_file_chooser_set_select_multiple(GTK_FILE_CHOOSER(picker), TRUE);
+    GPtrArray *paths = g_ptr_array_new_with_free_func(g_free);
+    if (gtk_native_dialog_run(GTK_NATIVE_DIALOG(picker)) == GTK_RESPONSE_ACCEPT) {
+        GSList *files = gtk_file_chooser_get_filenames(GTK_FILE_CHOOSER(picker));
+        for (GSList *n = files; n; n = n->next)
+            g_ptr_array_add(paths, n->data);
+        g_slist_free(files);
+    }
+    g_object_unref(picker);
+    if (paths->len) {
+        g_autofree char *parent = g_path_get_dirname(paths->pdata[0]),
+                        *name = g_path_get_basename(paths->len == 1 ? paths->pdata[0] : parent);
+        g_autofree char *suggested = g_strconcat(name, ".", g_getenv("ZYL_FORMAT"), NULL);
+        g_autofree char *target = choose(GTK_FILE_CHOOSER_ACTION_SAVE, tr("Create"), suggested, TRUE);
+        if (target)
+            pack_paths((char **)paths->pdata, paths->len, target);
+    }
+    g_ptr_array_free(paths, TRUE);
 }
 
 static void unpack(GtkWidget *button, gpointer unused) {
@@ -339,6 +351,38 @@ static GtkWidget *action(const char *icon, const char *key, GCallback callback) 
     return button;
 }
 
+static gboolean shortcuts(GtkWidget *w, GdkEventKey *e, gpointer unused) {
+    if (job.pid)
+        return FALSE;
+    if (e->keyval == GDK_KEY_F1) {
+        utility(NULL, "HelpGuide");
+        return TRUE;
+    }
+    if ((e->state & GDK_CONTROL_MASK) && e->keyval == GDK_KEY_f) {
+        gtk_widget_grab_focus(searchField);
+        return TRUE;
+    }
+    if ((e->state & GDK_CONTROL_MASK) && e->keyval == GDK_KEY_s) {
+        save_queue(NULL, NULL);
+        return TRUE;
+    }
+    if (gtk_window_get_focus(GTK_WINDOW(window)) != list || !archive)
+        return FALSE;
+    if (e->keyval == GDK_KEY_F2) {
+        edit_action(NULL, "rename");
+        return TRUE;
+    }
+    if (e->keyval == GDK_KEY_Delete) {
+        edit_action(NULL, "delete");
+        return TRUE;
+    }
+    if (e->keyval == GDK_KEY_BackSpace) {
+        go_up(NULL, NULL);
+        return TRUE;
+    }
+    return FALSE;
+}
+
 static void activate(GtkApplication *app, gpointer unused) {
     if (window) {
         gtk_window_present(GTK_WINDOW(window));
@@ -435,6 +479,7 @@ static void activate(GtkApplication *app, gpointer unused) {
     gtk_box_pack_start(GTK_BOX(footer), progress, TRUE, TRUE, 0);
     cancel = action("process-stop-symbolic", "Cancel", G_CALLBACK(stop));
     gtk_box_pack_end(GTK_BOX(footer), cancel, FALSE, FALSE, 0);
+    g_signal_connect(window, "key-press-event", G_CALLBACK(shortcuts), NULL);
     g_signal_connect(window, "delete-event", G_CALLBACK(close_window), NULL);
     gtk_widget_show_all(window);
     gtk_widget_hide(progress);

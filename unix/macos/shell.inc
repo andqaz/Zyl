@@ -48,25 +48,7 @@
             break;
     }
     [self showQuick:@"pack" path:target];
-    if (files.count == 1) {
-        [self run:@"pack" source:first.path target:target];
-        return;
-    }
-    zyl_clear(&_packFiles);
-    int err = 0;
-    for (NSURL *f in files) {
-        err = zyl_enqueue(&_packFiles, "add", f.lastPathComponent.UTF8String,
-                          f.path.fileSystemRepresentation);
-        if (err)
-            break;
-    }
-    if (!err)
-        err = zyl_manifest(&_packFiles);
-    if (err) {
-        [self showError:@(strerror(err))];
-        return;
-    }
-    [self run:@"pack-list" source:@(_packFiles.manifest) target:target];
+    [self packFiles:files target:target];
 }
 
 - (void)zylFiles:(NSPasteboard *)pasteboard userData:(NSString *)action error:(NSString **)error {
@@ -122,4 +104,26 @@
                action:_archive ? @"add"
                                : (archives && pos.x < NSWidth(table.bounds) / 2 ? @"extract" : @"pack")];
     return urls.count > 0;
+}
+
+- (void)packFiles:(NSArray<NSURL *> *)files target:(NSString *)target {
+    if (files.count == 1) {
+        [self run:@"pack" source:files.firstObject.path target:target];
+        return;
+    }
+    zyl_clear(&_packFiles);
+    int err = 0;
+    for (NSURL *f in files) {
+        err = zyl_enqueue(&_packFiles, "add", f.lastPathComponent.UTF8String,
+                          f.path.fileSystemRepresentation);
+        if (err)
+            break;
+    }
+    if (!err)
+        err = zyl_manifest(&_packFiles);
+    if (err) {
+        [self showError:@(strerror(err))];
+        return;
+    }
+    [self run:@"pack-list" source:@(_packFiles.manifest) target:target];
 }

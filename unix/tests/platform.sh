@@ -29,7 +29,7 @@ if [[ "$(uname)" == Linux ]]; then
     ln -s /usr/lib/zyl/Languages "$fixture/Languages"
     ln -s /usr/lib/zyl/zyl "$fixture/zyl"
     make_encrypted_gui_archives /usr/lib/zyl/7zz
-    for archive in "$fixture"/ui.*; do xvfb-run -a "$fixture/gtk-check" "$archive"; done
+    for archive in "$fixture/ui.zip" "$fixture/ui.7z"; do xvfb-run -a "$fixture/gtk-check" "$archive"; done
 else
     app="$(find build/unix-release -name Zyl.app -type d | head -1)"
     python3 unix/tests/jobs.py "$app/Contents/MacOS/zyl"
@@ -38,7 +38,10 @@ else
     clang -O1 -fobjc-arc -framework AppKit -framework UniformTypeIdentifiers unix/tests/mac_viewer.m unix/task.c unix/queue.c unix/editor.c -o "$fixture/Smoke.app/Contents/MacOS/ZylViewer"
     codesign --force --sign - "$fixture/Smoke.app"
     make_encrypted_gui_archives "$PWD/$app/Contents/MacOS/7zz"
-    for archive in "$fixture"/ui.*; do "$fixture/Smoke.app/Contents/MacOS/ZylViewer" "$archive"; done
+    for archive in "$fixture/ui.zip" "$fixture/ui.7z"; do "$fixture/Smoke.app/Contents/MacOS/ZylViewer" "$archive"; done
+    for archive in "$fixture/ui.zip" "$fixture/ui.7z"; do
+        "$app/Contents/MacOS/7zz" t -pfixture "$archive.export.zip" >/dev/null
+    done
     open -a "$PWD/$app" "$fixture/check.zip"
     for i in {1..100}; do
         if [[ -f "$fixture/Құжаттар/Отчёт.txt" ]]; then break; fi

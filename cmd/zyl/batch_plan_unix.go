@@ -110,12 +110,12 @@ func planBatch(archive, manifest, password string) (batchPlan, error) {
 			for n, row := range moved {
 				p.expected[n] = row
 			}
-		case "add", "replace":
-			if (e.Op == "replace") != exists || original.Directory {
+		case "add", "replace", "merge":
+			if e.Op != "merge" && ((e.Op == "replace") != exists || original.Directory) || e.Op == "merge" && exists && !original.Directory {
 				return p, fmt.Errorf("entry conflict: %q", e.Name)
 			}
 			for n, row := range p.expected {
-				if (n != e.Name && within(n, e.Name)) || (n != e.Name && within(e.Name, n) && !row.Directory) {
+				if (e.Op != "merge" && n != e.Name && within(n, e.Name)) || (n != e.Name && within(e.Name, n) && !row.Directory) {
 					return p, fmt.Errorf("entry conflict: %q", n)
 				}
 			}
@@ -123,7 +123,10 @@ func planBatch(archive, manifest, password string) (batchPlan, error) {
 			if err != nil {
 				return p, err
 			}
-			if info.IsDir() && e.Op == "add" {
+			if e.Op == "merge" && !info.IsDir() {
+				return p, fmt.Errorf("directory expected: %s", e.Target)
+			}
+			if info.IsDir() && e.Op != "replace" {
 				real, err := filepath.EvalSymlinks(e.Target)
 				if err != nil {
 					return p, err
@@ -146,6 +149,9 @@ func planBatch(archive, manifest, password string) (batchPlan, error) {
 					name := path.Join(e.Name, filepath.ToSlash(rel))
 					if !batchName(name) {
 						return fmt.Errorf("invalid entry: %s", name)
+					}
+					if old, ok := p.expected[name]; ok && (e.Op != "merge" || old.Directory != d.IsDir()) {
+						return fmt.Errorf("entry conflict: %q", name)
 					}
 					row := memberInfo{Name: name, Directory: d.IsDir()}
 					if !d.IsDir() {

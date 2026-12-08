@@ -219,20 +219,24 @@
 - (void)create:(id)sender {
     NSOpenPanel *input = [NSOpenPanel openPanel];
     input.canChooseDirectories = YES;
+    input.allowsMultipleSelection = YES;
     input.canChooseFiles = YES;
     [input beginSheetModalForWindow:_window
                   completionHandler:^(NSModalResponse answer) {
                     if (answer != NSModalResponseOK)
                         return;
-                    NSString *source = input.URL.path;
+                    NSArray<NSURL *> *files = input.URLs;
+                    NSString *source = files.count == 1
+                                           ? files.firstObject.path
+                                           : files.firstObject.URLByDeletingLastPathComponent.path;
                     NSSavePanel *output = [NSSavePanel savePanel];
                     output.nameFieldStringValue =
                         [source.lastPathComponent stringByAppendingPathExtension:@(getenv("ZYL_FORMAT"))];
-                    output.directoryURL = input.URL.URLByDeletingLastPathComponent;
+                    output.directoryURL = files.firstObject.URLByDeletingLastPathComponent;
                     [output beginSheetModalForWindow:self->_window
                                    completionHandler:^(NSModalResponse choice) {
                                      if (choice == NSModalResponseOK)
-                                         [self run:@"pack" source:source target:output.URL.path];
+                                         [self packFiles:files target:output.URL.path];
                                    }];
                   }];
 }

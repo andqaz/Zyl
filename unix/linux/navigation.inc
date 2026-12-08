@@ -1,6 +1,5 @@
 // Строит список непосредственных потомков, включая неявные каталоги ZIP.
 // Исходные пути хранятся отдельно от подписи и остаются ключами операций.
-static JsonArray *allRows;
 
 static GtkWidget *searchField, *pathLabel, *encoding;
 static gboolean changingEncoding;

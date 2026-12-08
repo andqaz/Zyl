@@ -124,7 +124,7 @@ static void utility(GtkMenuItem *item, gpointer data) {
     GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(window), GTK_DIALOG_MODAL, GTK_MESSAGE_INFO,
                                           GTK_BUTTONS_CLOSE, "%s", archive);
     gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s · %d", size,
-                                             gtk_tree_model_iter_n_children(GTK_TREE_MODEL(model), NULL));
+                                             (int)(allRows ? json_array_get_length(allRows) : 0));
     gtk_dialog_run(GTK_DIALOG(d));
     gtk_widget_destroy(d);
 }

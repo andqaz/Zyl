@@ -4,6 +4,10 @@
 #include "../linux/viewer.c"
 #undef main
 
+static void supply_export(GtkClipboard *clipboard, GtkSelectionData *data, guint info, gpointer unused) {
+    export_files(list, NULL, data, info, 0, NULL);
+}
+
 static gboolean verify_queue(gpointer unused) {
     static int saved = 0, attempts = 0;
     if (++attempts > 200)
@@ -34,8 +38,20 @@ static gboolean verify_queue(gpointer unused) {
         gtk_button_clicked(GTK_BUTTON(saveButton));
         gtk_button_clicked(GTK_BUTTON(cancel));
         saved = 1;
-    } else if (saved && !queue.count && !strcmp(entry, "Құжаттар/Жаңа.txt"))
-        exit(0);
+    } else if (saved && !queue.count && !strcmp(entry, "Құжаттар/Жаңа.txt")) {
+        gtk_tree_selection_select_iter(gtk_tree_view_get_selection(GTK_TREE_VIEW(list)), &row);
+        GtkClipboard *clipboard = gtk_clipboard_get(GDK_SELECTION_CLIPBOARD);
+        GtkTargetEntry targets[] = {{"text/uri-list", 0, 0}};
+        gtk_clipboard_set_with_data(clipboard, targets, 1, supply_export, NULL, NULL);
+        g_auto(GStrv) uris = gtk_clipboard_wait_for_uris(clipboard);
+        if (!uris || !uris[0])
+            exit(3);
+        g_autofree char *path = g_filename_from_uri(uris[0], NULL, NULL), *bytes = NULL;
+        gsize length = 0;
+        exit(g_file_get_contents(path, &bytes, &length, NULL) && length == 3 && !memcmp(bytes, "Zyl", 3)
+                 ? 0
+                 : 4);
+    }
     return G_SOURCE_CONTINUE;
 }
 
