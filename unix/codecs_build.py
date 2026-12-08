@@ -1,5 +1,6 @@
 """Собирает кодеки из тех же ревизий и патчей, что использует сборка Windows."""
 
+import hashlib
 import os
 import shutil
 import subprocess
@@ -28,7 +29,12 @@ def checkout(root, repo, revision):
 def build_codecs(output):
     """Возвращает каталог заголовка, статической библиотеки и полного 7zz."""
     output.mkdir(parents=True, exist_ok=True)
-    if (output / "ready").exists():
+    stamp = output / "ready"
+    digest = hashlib.sha256(Path(__file__).read_bytes())
+    for patch in sorted((ROOT / "native").glob("*/*.patch")):
+        digest.update(patch.read_bytes())
+    identity = digest.hexdigest()
+    if stamp.is_file() and stamp.read_text() == identity:
         return
     with tempfile.TemporaryDirectory(dir=output) as temp:
         source = Path(temp)
@@ -91,4 +97,4 @@ def build_codecs(output):
         shutil.copy2(next(bundle.rglob("7zz")), output)
         for name in ("License.txt", "copying.txt"):
             shutil.copy2(seven / "DOC" / name, output / ("7zip-" + name))
-    (output / "ready").touch()
+    stamp.write_text(identity)

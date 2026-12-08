@@ -395,6 +395,8 @@
     _password.enabled = YES;
     _status.stringValue = (_cancelled || error) ? @"" : [self word:@"Done"];
     [_window.toolbar validateVisibleItems];
+    if (catalog && !error)
+        [self updateStatus];
     if ([_mode isEqual:@"batch"]) {
         if (!error) {
             for (ZylCopy *c = _copies; c; c = c->next)

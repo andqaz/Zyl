@@ -44,6 +44,13 @@ def check_compatibility(core, run):
             dest = root / f"full-{cp}"
             run("extract", archive, dest, password="fixture")
             assert (dest / names[2]).read_bytes() == b"*"
+            plan.write_text(
+                json.dumps([{"op": "rename", "name": names[0], "target": "Письмо.txt"}])
+            )
+            run("batch", archive, plan, password="fixture")
+            renamed = root / f"renamed-{cp}"
+            run("save-entry", archive, renamed, "Письмо.txt", password="fixture")
+            assert renamed.read_bytes() == b"("
         archive = root / "entries.zip"
         with zipfile.ZipFile(archive, "w", allowZip64=True) as z:
             for i in range(65536):

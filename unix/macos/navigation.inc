@@ -1,5 +1,22 @@
 // Формирует содержимое текущей папки из каталога архива без распаковки.
 // Фильтр меняет только представление, все команды используют полное имя.
+- (void)updateStatus {
+    if (!_archive || _job.pid || _quick)
+        return;
+    NSString *items =
+        [[self word:@"EntryCount"] stringByReplacingOccurrencesOfString:@"{0}"
+                                                             withString:[@(_rows.count) stringValue]];
+    NSString *size = [NSByteCountFormatter stringFromByteCount:_stamp.st_size
+                                                    countStyle:NSByteCountFormatterCountStyleFile];
+    _status.stringValue =
+        [NSString stringWithFormat:@"%@ · %@: %ld · %@", items, [self word:@"SelectionCount"],
+                                   (long)_list.numberOfSelectedRows, size];
+}
+
+- (void)tableViewSelectionDidChange:(NSNotification *)notification {
+    [self updateStatus];
+}
+
 - (void)renderFolder {
     NSString *prefix = _folder.length ? [_folder stringByAppendingString:@"/"] : @"";
     NSMutableSet *seen = [NSMutableSet set];
@@ -26,6 +43,7 @@
     _rows = rows;
     [_list reloadData];
     _pathLabel.stringValue = _folder.length ? _folder : @"/";
+    [self updateStatus];
 }
 
 - (void)openFolder:(NSString *)folder {

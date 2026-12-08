@@ -4,6 +4,19 @@
 static GtkWidget *searchField, *pathLabel, *encoding;
 static gboolean changingEncoding;
 
+static void selection_status(GtkTreeSelection *selection, gpointer unused) {
+    if (!archive || job.pid || !status)
+        return;
+    int count = gtk_tree_model_iter_n_children(GTK_TREE_MODEL(model), NULL);
+    int selected = gtk_tree_selection_count_selected_rows(selection);
+    g_autofree char *items = g_strdup_printf("%d", count);
+    g_auto(GStrv) parts = g_strsplit(tr("EntryCount"), "{0}", 2);
+    g_autofree char *first = g_strjoinv(items, parts), *size = g_format_size(archiveStamp.st_size);
+    g_autofree char *line =
+        g_strdup_printf("%s · %s: %d · %s", first, tr("SelectionCount"), selected, size);
+    gtk_label_set_text(GTK_LABEL(status), line);
+}
+
 static void render_folder(void) {
     gtk_list_store_clear(model);
     if (!allRows)
@@ -37,6 +50,7 @@ static void render_folder(void) {
     }
     g_hash_table_destroy(seen);
     gtk_label_set_text(GTK_LABEL(pathLabel), *folder ? folder : "/");
+    selection_status(gtk_tree_view_get_selection(GTK_TREE_VIEW(list)), NULL);
 }
 
 static void open_folder(const char *name) {

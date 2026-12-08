@@ -118,6 +118,8 @@ static gboolean tick(gpointer unused) {
         launch_copy();
     }
     gtk_label_set_text(GTK_LABEL(status), ok && !cancelled ? tr("Done") : "");
+    if (ok && catalog)
+        selection_status(gtk_tree_view_get_selection(GTK_TREE_VIEW(list)), NULL);
     if (!strcmp(operation, "batch")) {
         if (ok) {
             for (ZylCopy *c = copies; c; c = c->next)
@@ -432,6 +434,8 @@ static void activate(GtkApplication *app, gpointer unused) {
     model = gtk_list_store_new(4, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING);
     list = gtk_tree_view_new_with_model(GTK_TREE_MODEL(model));
     gtk_tree_selection_set_mode(gtk_tree_view_get_selection(GTK_TREE_VIEW(list)), GTK_SELECTION_MULTIPLE);
+    g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(list)), "changed",
+                     G_CALLBACK(selection_status), NULL);
     gtk_box_pack_start(GTK_BOX(box), batch_bar(), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box), navigation(), FALSE, FALSE, 0);
     GtkTreeViewColumn *names = gtk_tree_view_column_new();
@@ -473,6 +477,7 @@ static void activate(GtkApplication *app, gpointer unused) {
     gtk_entry_set_placeholder_text(GTK_ENTRY(password), tr("OptionalPassword"));
     gtk_box_pack_start(GTK_BOX(footer), password, FALSE, FALSE, 0);
     status = gtk_label_new(tr("Choose"));
+    gtk_label_set_ellipsize(GTK_LABEL(status), PANGO_ELLIPSIZE_END);
     gtk_box_pack_start(GTK_BOX(footer), status, TRUE, TRUE, 0);
     progress = gtk_progress_bar_new();
     gtk_progress_bar_set_show_text(GTK_PROGRESS_BAR(progress), TRUE);
