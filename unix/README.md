@@ -11,7 +11,7 @@ operation cancels the job and cleans up its staging directory.
 - **macOS:** open the DMG for your architecture, drag Zyl.app onto Applications,
   then eject the image. CI produces ad hoc signed development builds.
 - **Ubuntu 24.04:** install the downloaded Debian package with
-  `sudo apt install ./Zyl-1.0.6-linux-amd64.deb`. Use the `arm64` package
+  `sudo apt install ./Zyl-1.1.0-linux-amd64.deb`. Use the `arm64` package
   on ARM. Open Zyl from the application launcher or the file manager’s
   **Open With** menu. The package also installs `/usr/bin/zyl`.
 

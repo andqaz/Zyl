@@ -9,7 +9,7 @@
 #include <array>
 #include <memory>
 
-inline constexpr wchar_t ZylVersion[] = L"1.0.6";
+inline constexpr wchar_t ZylVersion[] = L"1.1.0";
 
 struct ReleaseInfo {
     std::wstring version, asset, digest;

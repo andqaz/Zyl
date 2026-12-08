@@ -14,7 +14,7 @@ from pathlib import Path
 from codecs_build import build_codecs
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = "1.0.6"
+RELEASE = "1.1.0"
 
 
 def run(*cmd, **kwargs):
@@ -177,7 +177,7 @@ def main():
             "CFBundleName": "Zyl",
             "CFBundleExecutable": "ZylViewer",
             "CFBundlePackageType": "APPL",
-            "CFBundleVersion": "10605",
+            "CFBundleVersion": "11000",
             "CFBundleShortVersionString": RELEASE,
             "CFBundleIconFile": "Zyl.icns",
             "LSMinimumSystemVersion": "13.0",

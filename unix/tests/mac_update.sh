@@ -7,13 +7,13 @@ mkdir -p "$work/new"
 cp -R "$original" "$work/Zyl.app"
 cp -R "$original" "$work/new/Zyl.app"
 plist="$work/new/Zyl.app/Contents/Info.plist"
-/usr/libexec/PlistBuddy -c 'Set :CFBundleShortVersionString 1.0.7' "$plist"
+/usr/libexec/PlistBuddy -c 'Set :CFBundleShortVersionString 1.1.1' "$plist"
 codesign --force --sign - "$work/new/Zyl.app"
 hdiutil create -fs HFS+ -format UDZO -volname Zyl -srcfolder "$work/new" "$work/new.dmg"
 hash=$(shasum -a 256 "$work/new.dmg" | awk '{print $1}')
 core="$original/Contents/MacOS/zyl"
-if "$core" desktop-job install-mac "$work/new.dmg" "$work/Zyl.app" v1.0.7 sha256:invalid; then exit 1; fi
-[[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$work/Zyl.app/Contents/Info.plist")" == 1.0.6 ]]
-"$core" desktop-job install-mac "$work/new.dmg" "$work/Zyl.app" v1.0.7 "sha256:$hash"
-[[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$work/Zyl.app/Contents/Info.plist")" == 1.0.7 ]]
+if "$core" desktop-job install-mac "$work/new.dmg" "$work/Zyl.app" v1.1.1 sha256:invalid; then exit 1; fi
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$work/Zyl.app/Contents/Info.plist")" == 1.1.0 ]]
+"$core" desktop-job install-mac "$work/new.dmg" "$work/Zyl.app" v1.1.1 "sha256:$hash"
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$work/Zyl.app/Contents/Info.plist")" == 1.1.1 ]]
 codesign --verify --deep --strict "$work/Zyl.app"

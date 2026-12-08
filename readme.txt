@@ -1,4 +1,4 @@
-Zyl 1.0.6 — Руководство пользователя
+Zyl 1.1.0 — Руководство пользователя
 Быстрый архиватор ZIP и 7z для Windows.
 
 Установка и первый запуск Zyl в macOS 27
@@ -17,7 +17,7 @@ Zyl 1.0.6 — Руководство пользователя
    действует только для Zyl, защита Gatekeeper остаётся включённой.
 
 Выпуск Zyl на GitHub
-https://github.com/andqaz/Zyl/releases/tag/v1.0.6-desktop.5
+https://github.com/andqaz/Zyl/releases/tag/v1.1.0
 Инструкция Apple
 https://support.apple.com/ru-ru/102445
 
@@ -77,7 +77,7 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 
 ------------------------------
 
-Zyl 1.0.6 — Пайдаланушы нұсқаулығы
+Zyl 1.1.0 — Пайдаланушы нұсқаулығы
 Windows жүйесіне арналған жылдам ZIP және 7z архиваторы.
 
 macOS 27 жүйесіне Zyl орнату және алғаш рет ашу
@@ -96,7 +96,7 @@ macOS 27 жүйесіне Zyl орнату және алғаш рет ашу
    үшін беріледі, Gatekeeper қорғанысы қосулы қалады.
 
 GitHub-тағы Zyl шығарылымы
-https://github.com/andqaz/Zyl/releases/tag/v1.0.6-desktop.5
+https://github.com/andqaz/Zyl/releases/tag/v1.1.0
 Apple нұсқаулығы
 https://support.apple.com/en-us/102445
 
@@ -157,7 +157,7 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 
 ------------------------------
 
-Zyl 1.0.6 — User guide
+Zyl 1.1.0 — User guide
 Fast ZIP and 7z archiver for Windows.
 
 Install and open Zyl for the first time on macOS 27
@@ -174,7 +174,7 @@ Install and open Zyl for the first time on macOS 27
    stays enabled.
 
 Zyl release on GitHub
-https://github.com/andqaz/Zyl/releases/tag/v1.0.6-desktop.5
+https://github.com/andqaz/Zyl/releases/tag/v1.1.0
 Apple’s guide
 https://support.apple.com/en-us/102445
 
@@ -230,5 +230,5 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
   "C:\Data\edited.zip"
 
 Copyright (C) 2026, Andrey Komarov. MIT.
-Source and codec patches: https://github.com/andqaz/Zyl/tree/v1.0.6
+Source and codec patches: https://github.com/andqaz/Zyl/tree/v1.1.0
 See LICENSE.txt, 7zip-*.txt and libdeflate-COPYING.txt.

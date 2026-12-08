@@ -9,13 +9,13 @@
 создания и распаковки из Проводника сразу запускают компактное окно Win32.
 [Замеры запуска и памяти](bench/progress-window.md).
 
-## Скачать Zyl 1.0.6 desktop.5 (предварительная сборка)
+## Скачать Zyl 1.1.0
 
 | Система | Пакет |
 |---|---|
-| Windows x64 | [Установщик exe](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.5/Zyl-1.0.6-Setup-x64.exe) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.5/Zyl-1.0.6-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.5/Zyl-1.0.6-macOS-amd64.dmg) |
-| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.5/Zyl-1.0.6-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.5/Zyl-1.0.6-linux-arm64.deb) |
+| Windows x64 | [Установщик exe](https://github.com/andqaz/Zyl/releases/download/v1.1.0/Zyl-1.1.0-Setup-x64.exe) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.1.0/Zyl-1.1.0-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.1.0/Zyl-1.1.0-macOS-amd64.dmg) |
+| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.1.0/Zyl-1.1.0-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.1.0/Zyl-1.1.0-linux-arm64.deb) |
 
 Общее ядро находится в `cmd/zyl` и `internal`. Нативные интерфейсы —
 в `windows/Desktop` (Win32), `unix/macos` (AppKit) и `unix/linux` (GTK 3).
@@ -40,7 +40,7 @@
    «Открыть». В дальнейшем запускайте Zyl обычным способом. Разрешение
    действует только для Zyl, защита Gatekeeper остаётся включённой.
 
-[Выпуск Zyl на GitHub](https://github.com/andqaz/Zyl/releases/tag/v1.0.6-desktop.5) · [Инструкция Apple](https://support.apple.com/ru-ru/102445)
+[Выпуск Zyl на GitHub](https://github.com/andqaz/Zyl/releases/tag/v1.1.0) · [Инструкция Apple](https://support.apple.com/ru-ru/102445)
 
 ### macOS 27 жүйесіне Zyl орнату және алғаш рет ашу
 
@@ -58,7 +58,7 @@
    басыңыз. Келесі жолы Zyl қолданбасын әдеттегідей аша аласыз. Рұқсат тек Zyl
    үшін беріледі, Gatekeeper қорғанысы қосулы қалады.
 
-[GitHub-тағы Zyl шығарылымы](https://github.com/andqaz/Zyl/releases/tag/v1.0.6-desktop.5) · [Apple нұсқаулығы](https://support.apple.com/en-us/102445)
+[GitHub-тағы Zyl шығарылымы](https://github.com/andqaz/Zyl/releases/tag/v1.1.0) · [Apple нұсқаулығы](https://support.apple.com/en-us/102445)
 
 ### Install and open Zyl for the first time on macOS 27
 
@@ -74,7 +74,7 @@
    can now launch Zyl normally. This exception applies only to Zyl. Gatekeeper
    stays enabled.
 
-[Zyl release on GitHub](https://github.com/andqaz/Zyl/releases/tag/v1.0.6-desktop.5) · [Apple’s guide](https://support.apple.com/en-us/102445)
+[Zyl release on GitHub](https://github.com/andqaz/Zyl/releases/tag/v1.1.0) · [Apple’s guide](https://support.apple.com/en-us/102445)
 
 ## Сравнение ZIP в Windows
 
@@ -113,11 +113,11 @@ SanDisk Extreme 55DD с NTFS. Порядок программ менялся в 
 
 ## Приложение для Windows
 
-[Скачать установщик Zyl 1.0.6 для Windows x64](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.5/Zyl-1.0.6-Setup-x64.exe)
-· [Изменения версии](https://github.com/andqaz/Zyl/releases/tag/v1.0.6) ·
+[Скачать установщик Zyl 1.1.0 для Windows x64](https://github.com/andqaz/Zyl/releases/download/v1.1.0/Zyl-1.1.0-Setup-x64.exe)
+· [Изменения версии](https://github.com/andqaz/Zyl/releases/tag/v1.1.0) ·
 [Примеры команд zyl.exe](readme.txt)
 
-Установите 1.0.6 поверх опубликованной 1.0.3 вручную. Проверка обновлений появилась после выпуска 1.0.3.
+Установите 1.1.0 поверх опубликованной 1.0.3 вручную. Проверка обновлений появилась после выпуска 1.0.3.
 
 Zyl проверяет стабильные релизы GitHub при запуске главного окна раз в сутки.
 Для ручной проверки выберите «О программе» → «Проверить обновления». После
