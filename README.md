@@ -9,13 +9,13 @@
 создания и распаковки из Проводника сразу запускают компактное окно Win32.
 [Замеры запуска и памяти](bench/progress-window.md).
 
-## Скачать Zyl 1.0.6 desktop.4 (предварительная сборка)
+## Скачать Zyl 1.0.6 desktop.5 (предварительная сборка)
 
 | Система | Пакет |
 |---|---|
-| Windows x64 | [Установщик exe](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.4/Zyl-1.0.6-Setup-x64.exe) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.4/Zyl-1.0.6-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.4/Zyl-1.0.6-macOS-amd64.dmg) |
-| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.4/Zyl-1.0.6-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.4/Zyl-1.0.6-linux-arm64.deb) |
+| Windows x64 | [Установщик exe](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.5/Zyl-1.0.6-Setup-x64.exe) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.5/Zyl-1.0.6-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.5/Zyl-1.0.6-macOS-amd64.dmg) |
+| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.5/Zyl-1.0.6-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.5/Zyl-1.0.6-linux-arm64.deb) |
 
 Общее ядро находится в `cmd/zyl` и `internal`. Нативные интерфейсы —
 в `windows/Desktop` (Win32), `unix/macos` (AppKit) и `unix/linux` (GTK 3).
@@ -59,7 +59,7 @@ SanDisk Extreme 55DD с NTFS. Порядок программ менялся в 
 
 ## Приложение для Windows
 
-[Скачать установщик Zyl 1.0.6 для Windows x64](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.4/Zyl-1.0.6-Setup-x64.exe)
+[Скачать установщик Zyl 1.0.6 для Windows x64](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.5/Zyl-1.0.6-Setup-x64.exe)
 · [Изменения версии](https://github.com/andqaz/Zyl/releases/tag/v1.0.6) ·
 [Примеры команд zyl.exe](readme.txt)
 
