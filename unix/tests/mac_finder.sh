@@ -12,11 +12,21 @@ for format in zip 7z; do
     open -W -n -a "$app" "$archive"
     cmp "$work/in/Отчёт №1.txt" "${archive%.*}/Отчёт №1.txt"
 done
+# Проверяем исходный пользовательский сценарий на закреплённом публичном выпуске.
+curl -fsSL --retry 3 https://github.com/noah-nuebling/mac-mouse-fix/releases/download/3.1.0/MacMouseFixApp.zip -o "$work/MacMouseFixApp.zip"
+(cd "$work" && echo 'afee98a91e86b287cc28c652fddefeeb02e17573af0e666d1ffa542f1025308f  MacMouseFixApp.zip' | shasum -a 256 -c -)
+open -W -n -a "$app" "$work/MacMouseFixApp.zip"
+framework="$work/Mac Mouse Fix.app/Contents/Frameworks/Sparkle.framework"
+[[ "$(readlink "$framework/Resources")" == Versions/Current/Resources ]]
+[[ -d "$framework/Resources" && -x "$framework/Sparkle" ]]
+codesign --verify --deep --strict "$work/Mac Mouse Fix.app"
 # В CI приложение помещено в изолированный каталог вне /Applications.
 register=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 "$register" -f "$app"
 /System/Library/CoreServices/pbs -update
 clang -fobjc-arc -framework AppKit unix/tests/mac_services.m -o "$work/service-test"
+open -a "$app"
+sleep 1
 cp "$work/Мои документы (zip).zip" "$work/service.zip"
 for i in {1..15}; do
     if "$work/service-test" "$work/service.zip"; then break; fi
@@ -26,6 +36,10 @@ for i in {1..100}; do
     [[ -f "$work/service/Отчёт №1.txt" ]] && break
     sleep .1
 done
+if [[ ! -f "$work/service/Отчёт №1.txt" ]]; then
+    /System/Library/CoreServices/pbs -dump_pboard | grep -i -C5 zyl || true
+    exit 1
+fi
 cmp "$work/in/Отчёт №1.txt" "$work/service/Отчёт №1.txt"
 cp "$work/Мои документы (zip).zip" "$work/readonly/check.zip"
 hdiutil create -fs HFS+ -format UDZO -volname ZylFixture -srcfolder "$work/readonly" "$work/readonly.dmg"

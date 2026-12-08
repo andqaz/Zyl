@@ -51,6 +51,18 @@
     [self packFiles:files target:target];
 }
 
+- (void)zylView:(NSPasteboard *)p userData:(NSString *)data error:(NSString **)error {
+    [self zylFiles:p userData:@"view" error:error];
+}
+
+- (void)zylPack:(NSPasteboard *)p userData:(NSString *)data error:(NSString **)error {
+    [self zylFiles:p userData:@"pack" error:error];
+}
+
+- (void)zylExtract:(NSPasteboard *)p userData:(NSString *)data error:(NSString **)error {
+    [self zylFiles:p userData:@"extract" error:error];
+}
+
 - (void)zylFiles:(NSPasteboard *)pasteboard userData:(NSString *)action error:(NSString **)error {
     NSArray *urls = [pasteboard readObjectsForClasses:@[ NSURL.class ]
                                               options:@{

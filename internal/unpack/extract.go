@@ -101,6 +101,9 @@ func ExtractProgressCodePage(path, dir string, workers int, progress func(int), 
 			return err
 		}
 	}
+	if err := restoreLinks(root, c.links); err != nil {
+		return err
+	}
 	// Устанавливаем времена каталогов после создания всех дочерних файлов.
 	for _, e := range c.directories {
 		// Путь проверен и локализован относительно каталога назначения.

@@ -131,7 +131,15 @@ func mergeExtract(stage, target string, selected bool, answers <-chan string, st
 			}
 			return err
 		}
-		if !e.Type().IsRegular() {
+		if e.Type()&fs.ModeSymlink != 0 {
+			link, err := os.Readlink(path)
+			if err != nil {
+				return err
+			}
+			if !fs.ValidPath(link) || link == "." || strings.ContainsAny(link, "\\:\x00") {
+				return fmt.Errorf("unsupported link target: %s", rel)
+			}
+		} else if !e.Type().IsRegular() {
 			return fmt.Errorf("unsupported entry: %s", rel)
 		}
 		if err = publish.MoveAt(path, parent, out); err == nil {

@@ -39,7 +39,9 @@ else
     mkdir -p "$fixture/volume" "$fixture/Applications"
     hdiutil attach -readonly -nobrowse -mountpoint "$fixture/volume" "${images[0]}"
     [[ "$(readlink "$fixture/volume/Applications")" == /Applications ]]
-    app="$fixture/Applications/Zyl.app"
+    app="$HOME/Applications/Zyl.app"
+    mkdir -p "$HOME/Applications"
+    [[ ! -e "$app" ]]
     ditto "$fixture/volume/Zyl.app" "$app"
     hdiutil detach "$fixture/volume"
     codesign --verify --deep --strict "$app"

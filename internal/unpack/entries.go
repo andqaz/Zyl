@@ -8,6 +8,7 @@ import (
 	"io"
 	"io/fs"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 	"zyl/internal/zipname"
@@ -41,6 +42,7 @@ type catalog struct {
 	groups [][]entry
 	// Папки обрабатываем отдельно, чтобы восстановить их время после записи детей.
 	directories []entry
+	links       []entry
 	// Файл архива остаётся открытым, пока записи могут запросить новые потоки.
 	closer io.Closer
 }
@@ -80,6 +82,10 @@ func openCatalog(path string, cp uint) (*catalog, error) {
 				f.CompressedSize64 <= 8<<20 && f.UncompressedSize64 >= 32<<10 && f.UncompressedSize64 <= 8<<20 {
 				configureInflate(f, &e)
 			}
+			if runtime.GOOS != "windows" && e.mode&fs.ModeSymlink != 0 {
+				c.links = append(c.links, e)
+				continue
+			}
 			if e.mode.IsDir() {
 				c.directories = append(c.directories, e)
 			} else {
@@ -103,6 +109,10 @@ func openCatalog(path string, cp uint) (*catalog, error) {
 		for order, f := range z.File {
 			// Контрольная сумма относится к несжатому содержимому записи.
 			e := entry{name: f.Name, mode: f.Mode(), size: f.UncompressedSize, modified: f.Modified, open: f.Open, crc: f.CRC32, checkCRC: true, order: order}
+			if runtime.GOOS != "windows" && e.mode&fs.ModeSymlink != 0 {
+				c.links = append(c.links, e)
+				continue
+			}
 			if e.mode.IsDir() {
 				c.directories = append(c.directories, e)
 				continue

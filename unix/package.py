@@ -190,9 +190,10 @@ def main():
             "NSServices": [
                 {
                     "NSMenuItem": {"default": label},
-                    "NSMessage": "zylFiles",
+                    "NSMessage": "zyl" + action.capitalize(),
                     "NSPortName": "Zyl",
                     "NSRequiredContext": {},
+                    "NSSendTypes": ["public.file-url", "NSFilenamesPboardType"],
                     "NSSendFileTypes": ["public.item"]
                     if action == "pack"
                     else ["public.zip-archive", "org.7-zip.7-zip-archive"],
