@@ -28,17 +28,19 @@ static gboolean verify_queue(gpointer unused) {
         exit(2);
     const char *cancelMode = g_getenv("ZYL_TEST_CANCEL");
     if (cancelMode && window) {
-        static gboolean started;
-        if (!started) {
-            const char *source = g_getenv("ZYL_TEST_ARCHIVE");
-            g_autofree char *out =
-                g_strconcat(source, !strcmp(cancelMode, "pack") ? ".out.zip" : ".out", NULL);
+        static gboolean shown;
+        const char *source = g_getenv("ZYL_TEST_ARCHIVE");
+        g_autofree char *out =
+            g_strconcat(source, !strcmp(cancelMode, "pack") ? ".out.zip" : ".out", NULL);
+        if (!shown) {
             show_quick(cancelMode, !strcmp(cancelMode, "pack") ? out : source);
-            start(cancelMode, source, out);
-            started = TRUE;
+            shown = TRUE;
         }
+        // Дожидаемся раскладки до запуска задания: на быстром диске операция
+        // может завершиться, пока оконный менеджер меняет размер окна.
         if (gtk_widget_get_allocated_width(window) > 600)
             return G_SOURCE_CONTINUE;
+        start(cancelMode, source, out);
         gtk_container_check_resize(GTK_CONTAINER(window));
         int x, y;
         if (!gtk_widget_get_mapped(quickCancel) || !gtk_widget_get_sensitive(quickCancel) ||
