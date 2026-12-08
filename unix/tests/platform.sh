@@ -32,12 +32,16 @@ if [[ "$(uname)" == Linux ]]; then
 else
     app="$(find build/unix-release -name Zyl.app -type d | head -1)"
     python3 unix/tests/jobs.py "$app/Contents/MacOS/zyl"
+    bash unix/tests/mac_update.sh "$app" "$fixture"
     cp -R "$app" "$fixture/Smoke.app"
     clang -O1 -fobjc-arc -framework AppKit -framework UniformTypeIdentifiers unix/tests/mac_viewer.m unix/task.c unix/queue.c unix/editor.c -o "$fixture/Smoke.app/Contents/MacOS/ZylViewer"
     codesign --force --sign - "$fixture/Smoke.app"
     make_encrypted_gui_archives "$PWD/$app/Contents/MacOS/7zz"
     for archive in "$fixture"/ui.*; do "$fixture/Smoke.app/Contents/MacOS/ZylViewer" "$archive"; done
     open -a "$PWD/$app" "$fixture/check.zip"
-    sleep 2
-    pgrep -x ZylViewer >/dev/null
+    for i in {1..100}; do
+        if [[ -f "$fixture/Құжаттар/Отчёт.txt" ]]; then break; fi
+        sleep .1
+    done
+    [[ "$(cat "$fixture/Құжаттар/Отчёт.txt")" == Zyl ]]
 fi

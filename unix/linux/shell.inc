@@ -10,7 +10,7 @@ static gboolean is_archive(const char *file){
 static void next_archive(void){
  if(g_queue_is_empty(&shellArchives))return;
  g_autofree char *file=g_queue_pop_head(&shellArchives),*target=g_strdup(file);
- char *ext=strrchr(target,'.');if(ext)*ext=0;start("extract",file,target);
+ char *ext=strrchr(target,'.');if(ext)*ext=0;show_quick("extract",file);start("extract",file,target);
 }
 static void handle_paths(char **paths,int count,const char *action){
  if(job.pid||!count)return;
@@ -23,6 +23,7 @@ static void handle_paths(char **paths,int count,const char *action){
  g_autofree char *name=g_path_get_basename(count==1?paths[0]:dir);
  g_autofree char *base=g_build_filename(dir,name,NULL),*target=NULL;
  for(int i=1;;i++){g_free(target);target=i==1?g_strdup_printf("%s.%s",base,g_getenv("ZYL_FORMAT")):g_strdup_printf("%s (%d).%s",base,i,g_getenv("ZYL_FORMAT"));if(!g_file_test(target,G_FILE_TEST_EXISTS))break;}
+ show_quick("pack",target);
  if(count==1){start("pack",paths[0],target);return;}
  int err=0;for(int i=0;i<count&&!err;i++){g_autofree char *leaf=g_path_get_basename(paths[i]);err=zyl_enqueue(&packFiles,"add",leaf,paths[i]);}
  if(!err)err=zyl_manifest(&packFiles);if(err){message(g_strerror(err));return;}

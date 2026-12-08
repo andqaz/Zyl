@@ -32,7 +32,7 @@
   NSArray *_catalog;NSString *_folder;NSSearchField *_search;NSTextField *_pathLabel;NSPopUpButton *_encoding;
   NSString *_language,*_updateFile,*_updateTag,*_updateDigest;BOOL _silentUpdate;
   BOOL _closeAfterSave;
-  BOOL _closing, _cancelled;
+  BOOL _closing, _cancelled,_quick;NSProgressIndicator *_quickBar;
 }
 
 - (NSString *)word:(NSString *)key {
@@ -306,6 +306,7 @@
 - (void)tick:(NSTimer *)timer {
   BOOL catalog = [_mode isEqual:@"catalog"];
   int done = zyl_poll(&_job, !catalog);
+  if(_quick){_quickBar.indeterminate=_job.percent<0;if(_job.percent<0)[_quickBar startAnimation:nil];else _quickBar.doubleValue=_job.percent;}
   if(_job.conflict[0])[self askConflict];
   if (_job.percent >= 0) {
     _progress.indeterminate = NO;
@@ -362,7 +363,7 @@
     [self refreshQueue];
   }
   if(_cancelled||error)[_shellArchives removeAllObjects];else if([_mode isEqual:@"extract"]&&!_closing)[self nextArchive];zyl_clear(&_packFiles);
-  if (_closing) {
+  if (_closing || (_quick && !_job.pid && (!error||_cancelled))) {
     [NSApp terminate:nil];
     return;
   }
@@ -417,6 +418,7 @@
 - (void)applicationWillTerminate:(NSNotification*)note {zyl_free_copies(&_copies);zyl_clear(&_queue);zyl_clear(&_selection);}
 #include "update.inc"
 #include "navigation.inc"
+#include "quick.inc"
 #include "shell.inc"
 #include "extraction.inc"
 #include "batch.inc"

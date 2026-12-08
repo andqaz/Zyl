@@ -77,7 +77,10 @@ func chooseUpdate(r unixRelease) (releaseAsset, error) {
 	return releaseAsset{}, fmt.Errorf("release package unavailable for %s/%s", runtime.GOOS, runtime.GOARCH)
 }
 func updateWorker(args []string) error {
-	client := http.Client{Timeout: 90 * time.Second}
+	return fetchUpdate(&http.Client{Timeout: 90 * time.Second}, args)
+}
+
+func fetchUpdate(client *http.Client, args []string) error {
 	r, err := client.Get("https://api.github.com/repos/andqaz/Zyl/releases/latest")
 	if err != nil {
 		return err

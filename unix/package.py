@@ -47,6 +47,8 @@ def main():
     shutil.copy2(ROOT / "internal/zipname/chardet-LICENSE.txt", licenses)
     icon = ROOT / "windows/Zyl.Desktop/Assets/Zyl.png"
     shutil.copy2(icon, resources)
+    for asset in ["Zip.png","SevenZip.png"]:
+        shutil.copy2(icon.parent/asset,resources)
     if system=="darwin":
         os.environ.setdefault("MACOSX_DEPLOYMENT_TARGET","13.0")
     native=ROOT/"build"/"unix-codecs"/(system+"-"+arch)

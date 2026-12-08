@@ -2,7 +2,7 @@
 // локальные пути без интерпретации оболочкой. Отмена очищает очередь архивов.
 - (void)nextArchive{
  if(!_shellArchives.count)return;NSString *path=_shellArchives.firstObject;[_shellArchives removeObjectAtIndex:0];
- [self run:@"extract" source:path target:path.stringByDeletingPathExtension];
+ [self showQuick:@"extract" path:path];[self run:@"extract" source:path target:path.stringByDeletingPathExtension];
 }
 - (void)handleFiles:(NSArray<NSURL*>*)files action:(NSString*)action{
  if(_job.pid||!files.count)return;
@@ -15,6 +15,7 @@
  NSString *target=nil;for(int i=1;;i++){NSString *leaf=i==1?name:[NSString stringWithFormat:@"%@ (%d)",name,i];
  target=[[parent.path stringByAppendingPathComponent:leaf] stringByAppendingPathExtension:@(getenv("ZYL_FORMAT"))];
  if(![NSFileManager.defaultManager fileExistsAtPath:target])break;}
+ [self showQuick:@"pack" path:target];
  if(files.count==1){[self run:@"pack" source:first.path target:target];return;}
  zyl_clear(&_packFiles);int err=0;for(NSURL *f in files){err=zyl_enqueue(&_packFiles,"add",f.lastPathComponent.UTF8String,f.path.fileSystemRepresentation);if(err)break;}
  if(!err)err=zyl_manifest(&_packFiles);if(err){[self showError:@(strerror(err))];return;}

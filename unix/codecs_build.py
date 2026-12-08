@@ -1,5 +1,6 @@
 """Собирает кодеки из тех же ревизий и патчей, что использует сборка Windows."""
 import os
+import sys
 import shutil
 import subprocess
 import tempfile
@@ -37,8 +38,9 @@ def build_codecs(output):
         checkout(seven,"ip7z/7zip",SEVENZIP)
         subprocess.run(["git","apply",ROOT/"native/lzma2/encoder.patch"],cwd=seven,check=True)
         subprocess.run(["git","apply","--unidiff-zero",ROOT/"native/zip/stream-descriptor.patch"],cwd=seven,check=True)
+        subprocess.run(["git","apply",ROOT/"native/zip/posix-codepages.patch"],cwd=seven,check=True)
         bundle=seven/"CPP/7zip/Bundles/Alone2"
-        subprocess.run(["make","-f","makefile.gcc",f"-j{min(os.cpu_count() or 2,8)}"],cwd=bundle,check=True)
+        subprocess.run(["make","-f","makefile.gcc",f"-j{min(os.cpu_count() or 2,8)}",*(["MY_LIBS=-liconv"] if sys.platform=="darwin" else [])],cwd=bundle,check=True)
         shutil.copy2(next(bundle.rglob("7zz")),output)
         for name in ("License.txt","copying.txt"):
             shutil.copy2(seven/"DOC"/name,output/("7zip-"+name))

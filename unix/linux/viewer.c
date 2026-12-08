@@ -49,11 +49,13 @@ static gboolean silentUpdate;
 #include "navigation.inc"
 #include "settings.inc"
 #include "update.inc"
+#include "quick.inc"
 #include "shell.inc"
 
 static gboolean tick(gpointer unused) {
   gboolean catalog = !strcmp(operation, "catalog");
   int done = zyl_poll(&job, !catalog);
+  if(compact){if(job.percent<0)gtk_progress_bar_pulse(GTK_PROGRESS_BAR(quickBar));else{char text[96];zyl_progress_text(&job,text,sizeof(text));gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(quickBar),job.percent/100.);gtk_progress_bar_set_text(GTK_PROGRESS_BAR(quickBar),text);}}
   if(job.conflict[0])ask_conflict();
   if (job.percent >= 0) {
     gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress),
@@ -105,7 +107,7 @@ static gboolean tick(gpointer unused) {
   if(cancelled||!ok)g_queue_clear_full(&shellArchives,g_free);else if(!strcmp(operation,"extract")&&!closing)next_archive();
   zyl_clear(&packFiles);
   sync_queue();
-  if (closing)
+  if (closing || (compact && !job.pid && (ok||cancelled)))
     gtk_widget_destroy(window);
   else if(ok && !cancelled && (checked||downloaded))show_update(releaseInfo,downloaded);
   else if (!ok && !cancelled && !(checked&&silentUpdate)) {
@@ -326,7 +328,7 @@ static void activate(GtkApplication *app, gpointer unused) {
   gtk_widget_set_sensitive(extract, FALSE);
   gtk_header_bar_pack_end(GTK_HEADER_BAR(bar), extract);
   GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-  gtk_container_add(GTK_CONTAINER(window), box);
+  pages=gtk_stack_new();quickPage=make_quick();gtk_stack_add_named(GTK_STACK(pages),box,"viewer");gtk_stack_add_named(GTK_STACK(pages),quickPage,"progress");gtk_stack_set_hhomogeneous(GTK_STACK(pages),FALSE);gtk_stack_set_vhomogeneous(GTK_STACK(pages),FALSE);gtk_container_add(GTK_CONTAINER(window),pages);
   model = gtk_list_store_new(4, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING,G_TYPE_STRING);
   list = gtk_tree_view_new_with_model(GTK_TREE_MODEL(model));
   gtk_tree_selection_set_mode(gtk_tree_view_get_selection(GTK_TREE_VIEW(list)),

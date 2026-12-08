@@ -1,0 +1,66 @@
+--- a/CPP/7zip/Archive/Zip/ZipItem.cpp
++++ b/CPP/7zip/Archive/Zip/ZipItem.cpp
+@@ -14,6 +14,52 @@
+ #include "../Common/ItemNameUtils.h"
+ 
+ #include "ZipItem.h"
++
++#ifndef _WIN32
++#include <iconv.h>
++// POSIX 7-Zip treats multibyte input as UTF-8 by default. An explicitly
++// selected ZIP code page only applies after the ZIP Unicode metadata checks.
++static bool DecodeZipPage(const AString &raw, UINT page, UString &result)
++{
++  const char *encoding;
++  switch (page)
++  {
++    case 437: encoding = "CP437"; break;
++    case 850: encoding = "CP850"; break;
++    case 852: encoding = "CP852"; break;
++    case 866: encoding = "CP866"; break;
++    case 1250: encoding = "CP1250"; break;
++    case 1251: encoding = "CP1251"; break;
++    case 1252: encoding = "CP1252"; break;
++    case 1253: encoding = "CP1253"; break;
++    case 1254: encoding = "CP1254"; break;
++    case 1255: encoding = "CP1255"; break;
++    case 1256: encoding = "CP1256"; break;
++    case 932: encoding = "SHIFT_JIS"; break;
++    case 936: encoding = "GBK"; break;
++    case 949: encoding = "EUC-KR"; break;
++    case 950: encoding = "BIG5"; break;
++    case 20866: encoding = "KOI8-R"; break;
++    case 28595: encoding = "ISO-8859-5"; break;
++    case 28592: encoding = "ISO-8859-2"; break;
++    default: return false;
++  }
++  iconv_t codec = iconv_open("UTF-8", encoding);
++  if (codec == (iconv_t)-1)
++    return false;
++  // ZIP limits names and comments to 65535 bytes.
++  size_t inputLeft = raw.Len(), outputLeft = inputLeft * 4;
++  AString utf8;
++  char *start = utf8.GetBuf((unsigned)outputLeft), *output = start;
++  char *input = const_cast<char *>(raw.Ptr());
++  const bool ok = iconv(codec, &input, &inputLeft, &output, &outputLeft) != (size_t)-1;
++  iconv_close(codec);
++  utf8.ReleaseBuf_SetEnd((unsigned)(output - start));
++  if (ok)
++    ConvertUTF8ToUnicode(utf8, result);
++  return ok;
++}
++#endif
+ 
+ namespace NArchive {
+ namespace NZip {
+@@ -458,6 +504,10 @@
+     return;
+   }
+   
++#ifndef _WIN32
++  if (useSpecifiedCodePage && DecodeZipPage(s, codePage, res))
++    return;
++#endif
+   MultiByteToUnicodeString2(res, s, useSpecifiedCodePage ? codePage : GetCodePage());
+ }
+ 
