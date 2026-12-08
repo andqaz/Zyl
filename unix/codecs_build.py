@@ -1,8 +1,9 @@
 """Собирает кодеки из тех же ревизий и патчей, что использует сборка Windows."""
+
 import os
-import sys
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -14,8 +15,14 @@ SEVENZIP = "d3296e39e1f1f92c7b41c0c3848e65640428d42d"
 def checkout(root, repo, revision):
     """Получает точную ревизию upstream в пустой временный каталог."""
     subprocess.run(["git", "init", "-q", root], check=True)
-    subprocess.run(["git", "fetch", "-q", "--depth=1", f"https://github.com/{repo}.git", revision], cwd=root, check=True)
-    subprocess.run(["git", "checkout", "--detach", "-q", revision], cwd=root, check=True)
+    subprocess.run(
+        ["git", "fetch", "-q", "--depth=1", f"https://github.com/{repo}.git", revision],
+        cwd=root,
+        check=True,
+    )
+    subprocess.run(
+        ["git", "checkout", "--detach", "-q", revision], cwd=root, check=True
+    )
 
 
 def build_codecs(output):
@@ -27,21 +34,61 @@ def build_codecs(output):
         source = Path(temp)
         lib = source / "lib"
         checkout(lib, "ebiggers/libdeflate", DEFLATE)
-        subprocess.run(["git","apply",ROOT/"native/deflate/segment.patch"],cwd=lib,check=True)
-        obj=source/"obj"
-        subprocess.run(["cmake","-S",lib,"-B",obj,"-DCMAKE_BUILD_TYPE=Release","-DCMAKE_POSITION_INDEPENDENT_CODE=ON","-DLIBDEFLATE_BUILD_SHARED_LIB=OFF","-DLIBDEFLATE_BUILD_GZIP=OFF"],check=True)
-        subprocess.run(["cmake","--build",obj,"--parallel"],check=True)
-        shutil.copy2(next(obj.rglob("libdeflate.a")),output)
-        shutil.copy2(lib/"libdeflate.h",output)
-        shutil.copy2(lib/"COPYING",output/"libdeflate-COPYING.txt")
-        seven=source/"seven"
-        checkout(seven,"ip7z/7zip",SEVENZIP)
-        subprocess.run(["git","apply",ROOT/"native/lzma2/encoder.patch"],cwd=seven,check=True)
-        subprocess.run(["git","apply","--unidiff-zero",ROOT/"native/zip/stream-descriptor.patch"],cwd=seven,check=True)
-        subprocess.run(["git","apply",ROOT/"native/zip/posix-codepages.patch"],cwd=seven,check=True)
-        bundle=seven/"CPP/7zip/Bundles/Alone2"
-        subprocess.run(["make","-f","makefile.gcc",f"-j{min(os.cpu_count() or 2,8)}",*(["MY_LIBS=-liconv"] if sys.platform=="darwin" else [])],cwd=bundle,check=True)
-        shutil.copy2(next(bundle.rglob("7zz")),output)
-        for name in ("License.txt","copying.txt"):
-            shutil.copy2(seven/"DOC"/name,output/("7zip-"+name))
-    (output/"ready").touch()
+        subprocess.run(
+            ["git", "apply", ROOT / "native/deflate/segment.patch"], cwd=lib, check=True
+        )
+        obj = source / "obj"
+        subprocess.run(
+            [
+                "cmake",
+                "-S",
+                lib,
+                "-B",
+                obj,
+                "-DCMAKE_BUILD_TYPE=Release",
+                "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                "-DLIBDEFLATE_BUILD_SHARED_LIB=OFF",
+                "-DLIBDEFLATE_BUILD_GZIP=OFF",
+            ],
+            check=True,
+        )
+        subprocess.run(["cmake", "--build", obj, "--parallel"], check=True)
+        shutil.copy2(next(obj.rglob("libdeflate.a")), output)
+        shutil.copy2(lib / "libdeflate.h", output)
+        shutil.copy2(lib / "COPYING", output / "libdeflate-COPYING.txt")
+        seven = source / "seven"
+        checkout(seven, "ip7z/7zip", SEVENZIP)
+        subprocess.run(
+            ["git", "apply", ROOT / "native/lzma2/encoder.patch"], cwd=seven, check=True
+        )
+        subprocess.run(
+            [
+                "git",
+                "apply",
+                "--unidiff-zero",
+                ROOT / "native/zip/stream-descriptor.patch",
+            ],
+            cwd=seven,
+            check=True,
+        )
+        subprocess.run(
+            ["git", "apply", ROOT / "native/zip/posix-codepages.patch"],
+            cwd=seven,
+            check=True,
+        )
+        bundle = seven / "CPP/7zip/Bundles/Alone2"
+        subprocess.run(
+            [
+                "make",
+                "-f",
+                "makefile.gcc",
+                f"-j{min(os.cpu_count() or 2, 8)}",
+                *(["MY_LIBS=-liconv"] if sys.platform == "darwin" else []),
+            ],
+            cwd=bundle,
+            check=True,
+        )
+        shutil.copy2(next(bundle.rglob("7zz")), output)
+        for name in ("License.txt", "copying.txt"):
+            shutil.copy2(seven / "DOC" / name, output / ("7zip-" + name))
+    (output / "ready").touch()

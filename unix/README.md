@@ -17,7 +17,7 @@ operation cancels the job and cleans up its staging directory.
 
 ## Build and test
 
-Use the Go toolchain specified in go.mod and Python 3. macOS builds require
+Use the Go toolchain specified in go.mod, Git, Make, CMake and Python 3. macOS builds require
 the macOS SDK and clang. On Ubuntu install build-essential, pkg-config,
 libgtk-3-dev, libjson-glib-dev and dpkg-dev. From the repository root run:
 
@@ -26,11 +26,25 @@ go test ./cmd/... ./internal/...
 python3 unix/package.py
 ```
 
-Packages are written to `build/unix-release`. The packaging script fetches a
-pinned 7zz distribution and verifies its SHA-256 before adding it to the app.
-The test suite checks packing, catalog listing, extracting one member, full
-extraction, integrity testing, cancellation and destination collisions.
-It includes ZIP and 7z fixtures with Unicode paths and passwords.
+Packages are written to `build/unix-release`. The package builds libdeflate and
+7-Zip at pinned Git commits with the Zyl Deflate, LZMA2 and ZIP descriptor
+patches. The POSIX decoder also honors legacy ZIP code pages. The optimized
+Deflate encoder is statically linked and tested before packaging.
 
-The CI integration command is `bash unix/tests/platform.sh`. On Linux it
-installs the generated .deb and uses Xvfb and xdotool to check the window.
+## Archive window
+
+Enable **Batch mode**, drag in files or folders and queue additions, deletions,
+replacements and renames. **Save (N)** verifies the candidate and replaces the
+original once. Cancellation retains pending operations. Solid 7z archives may
+require recompression. Double-click a file to edit a working copy, or select
+multiple items and use **Extract selected**. Folder navigation, search, code
+pages, collision handling, preferences and file-manager integration are
+described in the bundled [English](help/en.html), [Russian](help/ru.html)
+and [Kazakh](help/kk.html) guides.
+
+Run `bash unix/tests/platform.sh` on a target OS after packaging. It tests the
+installed CLI, native UI, encrypted batch saving and cancellation, all three
+collision choices, legacy names and ZIP64. macOS additionally exercises a
+bundle upgrade in a disposable directory. Finder Services and Nautilus are the
+supported file-manager integrations. Installing a Linux update uses the system
+authorization agent and apt.

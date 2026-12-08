@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zyl Help</title><link rel="stylesheet" href="help.css"></head><body><main>
+<nav><a href="ru.html">Русский</a> · <a href="kk.html">Қазақша</a> · <a href="en.html">English</a></nav>
+<h1>Zyl Help</h1>
+<h2>Open and extract</h2>
+<p>Choose Open to browse a ZIP or 7z archive. Double-click a folder to enter it or search within the current folder. When Zyl is the default handler, double-click an archive in the file manager to extract beside it.</p>
+<h2>Edit an archive</h2>
+<p>Turn on Batch mode. Add or drop files, then select entries to delete, replace or rename. Review the pending changes and choose Save (N) to write the archive. Cancel during saving to keep the original and retry the queue.</p>
+<h2>Edit a document</h2>
+<p>Double-click a file to open a private working copy. Save it in its editor, return to Zyl and queue the edited file.</p>
+<h2>Extract a selection</h2>
+<p>Select multiple files or folders. Choose Extract selected from the context menu or drag them to your file manager. Existing files can be replaced, skipped or kept alongside numbered copies. Apply to all reuses the decision.</p>
+<h2>Passwords and names</h2>
+<p>Enter the password when creating or opening an encrypted archive. The ZIP encoding control shows the detected encoding and lets you change it before extraction.</p>
+<h2>Preferences and integration</h2>
+<p>Choose the archive format, compression level, thread counts, root folder, collision policy, appearance and language in Settings. Use Zyl services in Finder or context commands in Nautilus. The default app command associates ZIP and 7z with Zyl using the operating system.</p>
+<h2>Updates</h2>
+<p>Check for updates in the application menu. If you approve, Zyl verifies the downloaded package against its SHA-256 digest. Linux may ask for authorization to install it.</p>
+<h2>Command line</h2>
+<p>On Linux, run zyl. On macOS, the command is Zyl.app/Contents/MacOS/zyl.</p>
+<pre><code>zyl pack -level 5 -- Documents Documents.zip
+zyl catalog -- Documents.zip
+zyl extract -smart -progress -- Documents.zip Output</code></pre>
+</main></body></html>

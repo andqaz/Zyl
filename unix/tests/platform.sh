@@ -14,6 +14,7 @@ make_encrypted_gui_archives() {
 if [[ "$(uname)" == Linux ]]; then
     sudo apt-get install -y ./build/unix-release/*.deb
     python3 unix/tests/jobs.py /usr/lib/zyl/zyl
+    xvfb-run -a /usr/bin/python3 unix/tests/nautilus_actions.py
     xvfb-run -a bash -ec '
       /usr/lib/zyl/Zyl "$1" &
       pid=$!

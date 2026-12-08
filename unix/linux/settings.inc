@@ -4,57 +4,143 @@
 static GKeyFile *prefs;
 static char *prefsFile;
 static const char *language;
-static void load_settings(void){
- prefs=g_key_file_new();prefsFile=g_build_filename(g_get_user_config_dir(),"zyl","desktop.ini",NULL);
- g_key_file_load_from_file(prefs,prefsFile,G_KEY_FILE_NONE,NULL);
- for(size_t i=0;i<ZYL_PREF_COUNT;i++){const ZylPreference *p=&preferences[i];
- g_autofree char *v=g_key_file_get_string(prefs,"Desktop",p->env,NULL);const char *value=p->values[0];
- for(int j=0;v&&p->values[j];j++)if(!strcmp(v,p->values[j]))value=p->values[j];
- g_setenv(p->env,value,TRUE);}
+
+static void load_settings(void) {
+    prefs = g_key_file_new();
+    prefsFile = g_build_filename(g_get_user_config_dir(), "zyl", "desktop.ini", NULL);
+    g_key_file_load_from_file(prefs, prefsFile, G_KEY_FILE_NONE, NULL);
+    for (size_t i = 0; i < ZYL_PREF_COUNT; i++) {
+        const ZylPreference *p = &preferences[i];
+        g_autofree char *v = g_key_file_get_string(prefs, "Desktop", p->env, NULL);
+        const char *value = p->values[0];
+        for (int j = 0; v && p->values[j]; j++)
+            if (!strcmp(v, p->values[j]))
+                value = p->values[j];
+        g_setenv(p->env, value, TRUE);
+    }
 }
-static void theme(void){
- GtkSettings *settings=gtk_settings_get_default();const char *v=g_getenv("ZYL_THEME");
- if(!strcmp(v,"System"))gtk_settings_reset_property(settings,"gtk-application-prefer-dark-theme");
- else g_object_set(settings,"gtk-application-prefer-dark-theme",!strcmp(v,"Dark"),NULL);
+
+static void theme(void) {
+    GtkSettings *settings = gtk_settings_get_default();
+    const char *v = g_getenv("ZYL_THEME");
+    if (!strcmp(v, "System"))
+        gtk_settings_reset_property(settings, "gtk-application-prefer-dark-theme");
+    else
+        g_object_set(settings, "gtk-application-prefer-dark-theme", !strcmp(v, "Dark"), NULL);
 }
-static void settings_dialog(void){
- GtkWidget *d=gtk_dialog_new_with_buttons(tr("Settings"),GTK_WINDOW(window),GTK_DIALOG_MODAL,tr("Cancel"),GTK_RESPONSE_CANCEL,"OK",GTK_RESPONSE_OK,NULL);
- GtkWidget *grid=gtk_grid_new(),*fields[ZYL_PREF_COUNT];gtk_container_set_border_width(GTK_CONTAINER(grid),14);
- gtk_grid_set_row_spacing(GTK_GRID(grid),6);gtk_grid_set_column_spacing(GTK_GRID(grid),14);
- gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(d))),grid);
- for(size_t i=0;i<ZYL_PREF_COUNT;i++){const ZylPreference *p=&preferences[i];fields[i]=gtk_combo_box_text_new();
- gtk_grid_attach(GTK_GRID(grid),gtk_label_new(tr(p->label)),0,i,1,1);gtk_grid_attach(GTK_GRID(grid),fields[i],1,i,1,1);
- for(int j=0;p->values[j];j++)gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(fields[i]),p->values[j],!strcmp(p->values[j],"0")?tr("AutoEncoding"):tr(p->values[j]));
- gtk_combo_box_set_active_id(GTK_COMBO_BOX(fields[i]),g_getenv(p->env));}
- gtk_grid_attach(GTK_GRID(grid),gtk_label_new(tr("LanguageRestart")),0,ZYL_PREF_COUNT,2,1);
- gtk_widget_show_all(grid);
- if(gtk_dialog_run(GTK_DIALOG(d))==GTK_RESPONSE_OK){
- for(size_t i=0;i<ZYL_PREF_COUNT;i++){const char *v=gtk_combo_box_get_active_id(GTK_COMBO_BOX(fields[i]));
- g_setenv(preferences[i].env,v,TRUE);g_key_file_set_string(prefs,"Desktop",preferences[i].env,v);}
- g_autofree char *dir=g_path_get_dirname(prefsFile);GError *err=NULL;
- if(g_mkdir_with_parents(dir,0700)||!g_key_file_save_to_file(prefs,prefsFile,&err))message(err?err->message:g_strerror(errno));g_clear_error(&err);
- theme();if(archive)start("catalog",archive,NULL);}
- gtk_widget_destroy(d);
+
+static void settings_dialog(void) {
+    GtkWidget *d =
+        gtk_dialog_new_with_buttons(tr("Settings"), GTK_WINDOW(window), GTK_DIALOG_MODAL, tr("Cancel"),
+                                    GTK_RESPONSE_CANCEL, "OK", GTK_RESPONSE_OK, NULL);
+    GtkWidget *grid = gtk_grid_new(), *fields[ZYL_PREF_COUNT];
+    gtk_container_set_border_width(GTK_CONTAINER(grid), 14);
+    gtk_grid_set_row_spacing(GTK_GRID(grid), 6);
+    gtk_grid_set_column_spacing(GTK_GRID(grid), 14);
+    gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(d))), grid);
+    for (size_t i = 0; i < ZYL_PREF_COUNT; i++) {
+        const ZylPreference *p = &preferences[i];
+        fields[i] = gtk_combo_box_text_new();
+        gtk_grid_attach(GTK_GRID(grid), gtk_label_new(tr(p->label)), 0, i, 1, 1);
+        gtk_grid_attach(GTK_GRID(grid), fields[i], 1, i, 1, 1);
+        for (int j = 0; p->values[j]; j++)
+            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(fields[i]), p->values[j],
+                                      !strcmp(p->values[j], "0") ? tr("AutoEncoding") : tr(p->values[j]));
+        gtk_combo_box_set_active_id(GTK_COMBO_BOX(fields[i]), g_getenv(p->env));
+    }
+    gtk_grid_attach(GTK_GRID(grid), gtk_label_new(tr("LanguageRestart")), 0, ZYL_PREF_COUNT, 2, 1);
+    gtk_widget_show_all(grid);
+    if (gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_OK) {
+        for (size_t i = 0; i < ZYL_PREF_COUNT; i++) {
+            const char *v = gtk_combo_box_get_active_id(GTK_COMBO_BOX(fields[i]));
+            g_setenv(preferences[i].env, v, TRUE);
+            g_key_file_set_string(prefs, "Desktop", preferences[i].env, v);
+        }
+        g_autofree char *dir = g_path_get_dirname(prefsFile);
+        GError *err = NULL;
+        if (g_mkdir_with_parents(dir, 0700) || !g_key_file_save_to_file(prefs, prefsFile, &err))
+            message(err ? err->message : g_strerror(errno));
+        g_clear_error(&err);
+        theme();
+        if (archive)
+            start("catalog", archive, NULL);
+    }
+    gtk_widget_destroy(d);
 }
-static void utility(GtkMenuItem *item,gpointer data){
- const char *key=data;
- if(!strcmp(key,"CheckUpdates")){if(!job.pid&&!queue.count){silentUpdate=FALSE;start("update-info","-",NULL);}return;}
- if(!strcmp(key,"AssociateArchives")){GDesktopAppInfo *app=g_desktop_app_info_new("io.github.andqaz.Zyl.desktop");if(!app){message(tr("Error"));return;}
- GError *err=NULL;if(!g_app_info_set_as_default_for_type(G_APP_INFO(app),"application/zip",&err)||!g_app_info_set_as_default_for_type(G_APP_INFO(app),"application/x-7z-compressed",&err)){message(err->message);g_error_free(err);}g_object_unref(app);return;}
- if(!strcmp(key,"Settings")){if(!job.pid && !queue.count)settings_dialog();return;}
- if(!strcmp(key,"HelpGuide")){g_autofree char *file=g_strdup_printf("%s/Help/%s.html",home,language);
- g_autofree char *uri=g_filename_to_uri(file,NULL,NULL);GError *e=NULL;if(!gtk_show_uri_on_window(GTK_WINDOW(window),uri,GDK_CURRENT_TIME,&e)){message(e->message);g_error_free(e);}return;}
- if(!strcmp(key,"About")){gtk_show_about_dialog(GTK_WINDOW(window),"program-name","Zyl","version","1.0.6","copyright","Copyright © 2026 Andrey Komarov","license-type",GTK_LICENSE_MIT_X11,"website","https://github.com/andqaz/Zyl",NULL);return;}
- if(!archive)return;GStatBuf st;if(g_stat(archive,&st)){message(g_strerror(errno));return;}
- g_autofree char *size=g_format_size(st.st_size);
- GtkWidget *d=gtk_message_dialog_new(GTK_WINDOW(window),GTK_DIALOG_MODAL,GTK_MESSAGE_INFO,GTK_BUTTONS_CLOSE,"%s",archive);
- gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d),"%s · %d",size,gtk_tree_model_iter_n_children(GTK_TREE_MODEL(model),NULL));
- gtk_dialog_run(GTK_DIALOG(d));gtk_widget_destroy(d);
+
+static void utility(GtkMenuItem *item, gpointer data) {
+    const char *key = data;
+    if (!strcmp(key, "CheckUpdates")) {
+        if (!job.pid && !queue.count) {
+            silentUpdate = FALSE;
+            start("update-info", "-", NULL);
+        }
+        return;
+    }
+    if (!strcmp(key, "AssociateArchives")) {
+        GDesktopAppInfo *app = g_desktop_app_info_new("io.github.andqaz.Zyl.desktop");
+        if (!app) {
+            message(tr("Error"));
+            return;
+        }
+        GError *err = NULL;
+        if (!g_app_info_set_as_default_for_type(G_APP_INFO(app), "application/zip", &err) ||
+            !g_app_info_set_as_default_for_type(G_APP_INFO(app), "application/x-7z-compressed", &err)) {
+            message(err->message);
+            g_error_free(err);
+        }
+        g_object_unref(app);
+        return;
+    }
+    if (!strcmp(key, "Settings")) {
+        if (!job.pid && !queue.count)
+            settings_dialog();
+        return;
+    }
+    if (!strcmp(key, "HelpGuide")) {
+        g_autofree char *file = g_strdup_printf("%s/Help/%s.html", home, language);
+        g_autofree char *uri = g_filename_to_uri(file, NULL, NULL);
+        GError *e = NULL;
+        if (!gtk_show_uri_on_window(GTK_WINDOW(window), uri, GDK_CURRENT_TIME, &e)) {
+            message(e->message);
+            g_error_free(e);
+        }
+        return;
+    }
+    if (!strcmp(key, "About")) {
+        gtk_show_about_dialog(GTK_WINDOW(window), "program-name", "Zyl", "version", "1.0.6", "copyright",
+                              "Copyright © 2026 Andrey Komarov", "license-type", GTK_LICENSE_MIT_X11,
+                              "website", "https://github.com/andqaz/Zyl", NULL);
+        return;
+    }
+    if (!archive)
+        return;
+    GStatBuf st;
+    if (g_stat(archive, &st)) {
+        message(g_strerror(errno));
+        return;
+    }
+    g_autofree char *size = g_format_size(st.st_size);
+    GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(window), GTK_DIALOG_MODAL, GTK_MESSAGE_INFO,
+                                          GTK_BUTTONS_CLOSE, "%s", archive);
+    gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s · %d", size,
+                                             gtk_tree_model_iter_n_children(GTK_TREE_MODEL(model), NULL));
+    gtk_dialog_run(GTK_DIALOG(d));
+    gtk_widget_destroy(d);
 }
-static void utility_menu(void){
- GtkWidget *b=gtk_menu_button_new(),*m=gtk_menu_new();
- gtk_button_set_image(GTK_BUTTON(b),gtk_image_new_from_icon_name("open-menu-symbolic",GTK_ICON_SIZE_BUTTON));
- const char *keys[]={"Settings","Properties","HelpGuide","About","CheckUpdates","AssociateArchives"};
- for(int i=0;i<6;i++){GtkWidget *item=gtk_menu_item_new_with_label(tr(keys[i]));g_signal_connect(item,"activate",G_CALLBACK(utility),(gpointer)keys[i]);gtk_menu_shell_append(GTK_MENU_SHELL(m),item);}
- gtk_widget_show_all(m);gtk_menu_button_set_popup(GTK_MENU_BUTTON(b),m);gtk_header_bar_pack_end(GTK_HEADER_BAR(bar),b);
+
+static void utility_menu(void) {
+    GtkWidget *b = gtk_menu_button_new(), *m = gtk_menu_new();
+    gtk_button_set_image(GTK_BUTTON(b),
+                         gtk_image_new_from_icon_name("open-menu-symbolic", GTK_ICON_SIZE_BUTTON));
+    const char *keys[] = {"Settings", "Properties",   "HelpGuide",
+                          "About",    "CheckUpdates", "AssociateArchives"};
+    for (int i = 0; i < 6; i++) {
+        GtkWidget *item = gtk_menu_item_new_with_label(tr(keys[i]));
+        g_signal_connect(item, "activate", G_CALLBACK(utility), (gpointer)keys[i]);
+        gtk_menu_shell_append(GTK_MENU_SHELL(m), item);
+    }
+    gtk_widget_show_all(m);
+    gtk_menu_button_set_popup(GTK_MENU_BUTTON(b), m);
+    gtk_header_bar_pack_end(GTK_HEADER_BAR(bar), b);
 }

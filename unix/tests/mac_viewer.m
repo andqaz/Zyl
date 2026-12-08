@@ -9,16 +9,22 @@
 @end
 
 @implementation SmokeViewer
+
 // Тест открывает документ после ввода пароля. AppKit также может доставить
 // аргумент запуска отдельным событием Finder до applicationDidFinishLaunching.
-- (BOOL)application:(NSApplication *)app openFile:(NSString *)path { return YES; }
-- (void)application:(NSApplication *)app openFiles:(NSArray<NSString *> *)paths {[app replyToOpenOrPrint:NSApplicationDelegateReplySuccess];}
+- (BOOL)application:(NSApplication *)app openFile:(NSString *)path {
+    return YES;
+}
+
+- (void)application:(NSApplication *)app openFiles:(NSArray<NSString *> *)paths {
+    [app replyToOpenOrPrint:NSApplicationDelegateReplySuccess];
+}
 
 - (void)applicationDidFinishLaunching:(NSNotification *)note {
     [super applicationDidFinishLaunching:note];
-    [(NSSecureTextField*)[self valueForKey:@"password"] setStringValue:@"fixture"];
+    [(NSSecureTextField *)[self valueForKey:@"password"] setStringValue:@"fixture"];
     [self run:@"catalog" source:self.fixture target:nil];
-    __block int stage=0;
+    __block int stage = 0;
     NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:18];
     [NSTimer
         scheduledTimerWithTimeInterval:.1
@@ -31,17 +37,35 @@
                                                  objectValueForTableColumn:table.tableColumns.firstObject
                                                                        row:0]
                                            : nil;
-                                   if([entry isEqual:@"Құжаттар"]){[self openFolder:@"Құжаттар"];return;}
-                                   if(stage==1 && [entry isEqual:@"Отчёт.txt"] && [(NSButton*)[self valueForKey:@"cancel"] isHidden]){stage=2;[self saveQueue:nil];return;}
-                                   if(stage==0 && [entry isEqual:@"Отчёт.txt"]){
-                                      stage=1;[(NSButton*)[self valueForKey:@"batchToggle"] setState:NSControlStateValueOn];[self queueOp:@"rename" name:@"Құжаттар/Отчёт.txt" target:@"Құжаттар/Жаңа.txt"];[self saveQueue:nil];[self cancel:nil];return;
+                                   if ([entry isEqual:@"Құжаттар"]) {
+                                       [self openFolder:@"Құжаттар"];
+                                       return;
+                                   }
+                                   if (stage == 1 && [entry isEqual:@"Отчёт.txt"] &&
+                                       [(NSButton *)[self valueForKey:@"cancel"] isHidden]) {
+                                       stage = 2;
+                                       [self saveQueue:nil];
+                                       return;
+                                   }
+                                   if (stage == 0 && [entry isEqual:@"Отчёт.txt"]) {
+                                       stage = 1;
+                                       [(NSButton *)[self valueForKey:@"batchToggle"]
+                                           setState:NSControlStateValueOn];
+                                       [self queueOp:@"rename"
+                                                name:@"Құжаттар/Отчёт.txt"
+                                              target:@"Құжаттар/Жаңа.txt"];
+                                       [self saveQueue:nil];
+                                       [self cancel:nil];
+                                       return;
                                    }
                                    if ([entry isEqual:@"Жаңа.txt"]) {
                                        NSLog(@"AppKit rendered %@", entry);
                                        exit(EXIT_SUCCESS);
                                    }
                                    if (deadline.timeIntervalSinceNow <= 0) {
-                                       NSLog(@"catalog=%@ folder=%@ progress=%d", [self valueForKey:@"catalog"],[self valueForKey:@"folder"],stage);
+                                       NSLog(@"catalog=%@ folder=%@ progress=%d",
+                                             [self valueForKey:@"catalog"], [self valueForKey:@"folder"],
+                                             stage);
                                        NSLog(@"AppKit check failed: rows=%ld entry=%@ status=%@ bundle=%@",
                                              (long)table.numberOfRows, entry,
                                              [[self valueForKey:@"status"] stringValue],
@@ -50,10 +74,12 @@
                                    }
                                  }];
 }
+
 - (void)showError:(NSString *)detail {
     NSLog(@"AppKit operation failed: %@", detail);
     exit(EXIT_FAILURE);
 }
+
 @end
 
 int main(int argc, char **argv) {

@@ -35,7 +35,7 @@ func desktopJob(args []string) error {
 		return fmt.Errorf("desktop-job: missing input")
 	}
 	mode, source := args[0], args[1]
-	arity := map[string]int{"pack-list": 3, "selection": 4,"export":4, "update-info": 2, "update-download": 3, "batch": 3, "catalog": 2, "test": 2, "pack": 3, "extract": 3, "save-entry": 4}
+	arity := map[string]int{"pack-list": 3, "selection": 4, "export": 4, "update-info": 2, "update-download": 3, "batch": 3, "catalog": 2, "test": 2, "pack": 3, "extract": 3, "save-entry": 4}
 	if arity[mode] != len(args) {
 		return fmt.Errorf("desktop-job: invalid arguments")
 	}
@@ -109,7 +109,7 @@ func desktopJob(args []string) error {
 	if err != nil {
 		return err
 	}
-	if mode == "selection" || mode=="export" {
+	if mode == "selection" || mode == "export" {
 		exe, err = sevenzip.Decoder()
 		if err != nil {
 			return err
@@ -218,8 +218,12 @@ func desktopJob(args []string) error {
 	case "pack", "pack-list", "update-download":
 		return publish.Move(candidate, args[2])
 	case "export":
-        dir,err:=exportPrefix(args[3]);if err!=nil{return err};return publish.Move(filepath.Join(candidate,dir),args[2])
-    case "selection", "extract":
+		dir, err := exportPrefix(args[3])
+		if err != nil {
+			return err
+		}
+		return publish.Move(filepath.Join(candidate, dir), args[2])
+	case "selection", "extract":
 		return mergeExtract(candidate, args[2], mode == "selection", answers, stopped)
 	}
 	return nil

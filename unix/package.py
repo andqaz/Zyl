@@ -3,7 +3,6 @@ GTK и AppKit берутся из системного SDK. Пароли и ар
 """
 
 import argparse
-from codecs_build import build_codecs
 import os
 import platform
 import plistlib
@@ -11,8 +10,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from codecs_build import build_codecs
+
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = "1.0.6"
+
+
 def run(*cmd, **kwargs):
     subprocess.run(cmd, cwd=ROOT, check=True, **kwargs)
 
@@ -42,26 +45,33 @@ def main():
         shutil.copy2(
             ROOT / f"windows/Zyl.Desktop/Languages/{lang}.json", resources / "Languages"
         )
-    shutil.copytree(ROOT / "docs/help", resources / "Help",dirs_exist_ok=True)
+    shutil.copytree(ROOT / "unix/help", resources / "Help", dirs_exist_ok=True)
+    shutil.copy2(ROOT / "docs/help/help.css", resources / "Help")
     shutil.copy2(ROOT / "LICENSE", licenses / "Zyl-MIT.txt")
     shutil.copy2(ROOT / "internal/zipname/chardet-LICENSE.txt", licenses)
     icon = ROOT / "windows/Zyl.Desktop/Assets/Zyl.png"
     shutil.copy2(icon, resources)
-    for asset in ["Zip.png","SevenZip.png"]:
-        shutil.copy2(icon.parent/asset,resources)
-    if system=="darwin":
-        os.environ.setdefault("MACOSX_DEPLOYMENT_TARGET","13.0")
-    native=ROOT/"build"/"unix-codecs"/(system+"-"+arch)
+    for asset in ["Zip.png", "SevenZip.png"]:
+        shutil.copy2(icon.parent / asset, resources)
+    if system == "darwin":
+        os.environ.setdefault("MACOSX_DEPLOYMENT_TARGET", "13.0")
+    native = ROOT / "build" / "unix-codecs" / (system + "-" + arch)
     build_codecs(native)
-    shutil.copy2(native/"7zz",bin_dir)
+    shutil.copy2(native / "7zz", bin_dir)
     for license in native.glob("*.txt"):
-        shutil.copy2(license,licenses)
-    build_env={**os.environ,"CGO_ENABLED":"1","CGO_CFLAGS":"-I"+str(native),"CGO_LDFLAGS":str(native/"libdeflate.a")}
-    run("go","test","-tags","zyl_native","./internal/fastzip",env=build_env)
+        shutil.copy2(license, licenses)
+    build_env = {
+        **os.environ,
+        "CGO_ENABLED": "1",
+        "CGO_CFLAGS": "-I" + str(native),
+        "CGO_LDFLAGS": str(native / "libdeflate.a"),
+    }
+    run("go", "test", "-tags", "zyl_native", "./internal/fastzip", env=build_env)
     run(
         "go",
         "build",
-        "-tags","zyl_native",
+        "-tags",
+        "zyl_native",
         "-trimpath",
         "-ldflags",
         "-s -w",
@@ -72,7 +82,15 @@ def main():
     )
     if system == "linux":
         flags = subprocess.check_output(
-            ["pkg-config", "--cflags", "--libs", "gtk+-3.0", "json-glib-1.0","gio-unix-2.0"], text=True
+            [
+                "pkg-config",
+                "--cflags",
+                "--libs",
+                "gtk+-3.0",
+                "json-glib-1.0",
+                "gio-unix-2.0",
+            ],
+            text=True,
         ).split()
         run(
             "cc",
@@ -100,10 +118,13 @@ def main():
             ROOT / "unix/linux/io.github.andqaz.Zyl.desktop",
             package / "usr/share/applications",
         )
-        shutil.copy2(ROOT/"unix/linux/zyl_nautilus.py",package/"usr/share/nautilus-python/extensions")
+        shutil.copy2(
+            ROOT / "unix/linux/zyl_nautilus.py",
+            package / "usr/share/nautilus-python/extensions",
+        )
         shutil.copy2(icon, package / "usr/share/icons/hicolor/256x256/apps/zyl.png")
         (package / "DEBIAN/control").write_text(
-            f"Package: zyl\nVersion: {RELEASE}\nArchitecture: {arch}\nMaintainer: Zyl project <andqaz@users.noreply.github.com>\nDepends: libgtk-3-0, libjson-glib-1.0-0, libglib2.0-0\nRecommends: python3-nautilus\nDescription: Native GTK archive viewer for ZIP and 7z\n"
+            f"Package: zyl\nVersion: {RELEASE}\nArchitecture: {arch}\nMaintainer: Zyl project <andqaz@users.noreply.github.com>\nDepends: libgtk-3-0, libjson-glib-1.0-0, libglib2.0-0\nRecommends: python3-nautilus, pkexec\nDescription: Native GTK archive viewer for ZIP and 7z\n"
         )
         run(
             "dpkg-deb",
@@ -119,7 +140,9 @@ def main():
             "-fobjc-arc",
             "-mmacosx-version-min=13",
             "-framework",
-            "AppKit","-framework","UniformTypeIdentifiers",
+            "AppKit",
+            "-framework",
+            "UniformTypeIdentifiers",
             "unix/macos/viewer.m",
             "unix/task.c",
             "unix/queue.c",
@@ -160,7 +183,20 @@ def main():
             "CFBundleDevelopmentRegion": "en",
             "CFBundleLocalizations": ["en", "ru", "kk"],
             "NSHighResolutionCapable": True,
-            "NSServices":[{"NSMenuItem":{"default":label},"NSMessage":"zylFiles","NSPortName":"Zyl","NSSendTypes":["public.file-url"],"NSUserData":action} for action,label in [("view","View in Zyl"),("pack","Compress with Zyl"),("extract","Extract with Zyl")]],
+            "NSServices": [
+                {
+                    "NSMenuItem": {"default": label},
+                    "NSMessage": "zylFiles",
+                    "NSPortName": "Zyl",
+                    "NSSendTypes": ["public.file-url"],
+                    "NSUserData": action,
+                }
+                for action, label in [
+                    ("view", "View in Zyl"),
+                    ("pack", "Compress with Zyl"),
+                    ("extract", "Extract with Zyl"),
+                ]
+            ],
             "CFBundleDocumentTypes": [
                 {
                     "CFBundleTypeName": "ZIP / 7z",

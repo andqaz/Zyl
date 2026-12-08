@@ -1,4 +1,5 @@
 """Проверка транзакций через протокол нативных окон, включая отмену после начала работы."""
+
 import hashlib
 import json
 import os
@@ -21,11 +22,11 @@ def check_batch(core, run):
         replacement.write_bytes(b"updated")
         manifest = root / "plan.json"
         changes = [
-            dict(op="add", name="қосу.txt", target=str(replacement)),
-            dict(op="replace", name="замена.txt", target=str(replacement)),
-            dict(op="rename", name="старое.txt", target="новое.txt"),
-            dict(op="rename", name="Каталог", target="Папка"),
-            dict(op="delete", name="удалить.txt"),
+            {"op": "add", "name": "қосу.txt", "target": str(replacement)},
+            {"op": "replace", "name": "замена.txt", "target": str(replacement)},
+            {"op": "rename", "name": "старое.txt", "target": "новое.txt"},
+            {"op": "rename", "name": "Каталог", "target": "Папка"},
+            {"op": "delete", "name": "удалить.txt"},
         ]
         # Enough real encrypted data to cancel while verification is still running.
         (source / "large").write_bytes(os.urandom(5 << 20))
@@ -37,8 +38,11 @@ def check_batch(core, run):
             original = hashlib.sha256(archive.read_bytes()).digest()
             run("batch", archive, manifest, password="wrong", success=False)
             assert hashlib.sha256(archive.read_bytes()).digest() == original
-            with subprocess.Popen([core, "desktop-job", "batch", archive, manifest],
-                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE) as job:
+            with subprocess.Popen(
+                [core, "desktop-job", "batch", archive, manifest],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+            ) as job:
                 job.stdin.write((password + "\n").encode())
                 job.stdin.flush()
                 for line in job.stdout:
@@ -51,17 +55,39 @@ def check_batch(core, run):
             assert not list(root.glob(".zyl-job-*"))
             assert hashlib.sha256(archive.read_bytes()).digest() == original
             log = run("batch", archive, manifest, password=password)
-            percentages = [int(s.split()[1]) for s in log.splitlines() if s.startswith(b"PROGRESS ")]
+            percentages = [
+                int(s.split()[1])
+                for s in log.splitlines()
+                if s.startswith(b"PROGRESS ")
+            ]
             assert percentages == sorted(percentages) and percentages[-1] == 100
             assert any(0 < value < 100 for value in percentages)
             run("test", archive, password=password)
             rows = json.loads(run("catalog", archive, password=password))
             names = {r["Name"].rstrip("/") for r in rows}
-            assert {"Папка/Бала.txt","новое.txt","нетронутый.txt","қосу.txt","замена.txt"} <= names
-            assert not {"Каталог/Бала.txt","старое.txt","удалить.txt"} & names
-            for i, (name, expected) in enumerate([("қосу.txt",b"updated"),("замена.txt",b"updated"),("Папка/Бала.txt",b"folder"),("новое.txt","старое.txt".encode())]):
+            assert {
+                "Папка/Бала.txt",
+                "новое.txt",
+                "нетронутый.txt",
+                "қосу.txt",
+                "замена.txt",
+            } <= names
+            assert not {"Каталог/Бала.txt", "старое.txt", "удалить.txt"} & names
+            for i, (name, expected) in enumerate(
+                [
+                    ("қосу.txt", b"updated"),
+                    ("замена.txt", b"updated"),
+                    ("Папка/Бала.txt", b"folder"),
+                    ("новое.txt", "старое.txt".encode()),
+                ]
+            ):
                 target = root / f"read-{fmt}-{i}"
-                run("save-entry", archive, target, name, password="wrong", success=False)
+                run(
+                    "save-entry", archive, target, name, password="wrong", success=False
+                )
                 run("save-entry", archive, target, name, password=password)
                 assert target.read_bytes() == expected
-            print(f"{fmt}: encrypted batch, progress, cancel, original hash and contents verified",flush=True)
+            print(
+                f"{fmt}: encrypted batch, progress, cancel, original hash and contents verified",
+                flush=True,
+            )

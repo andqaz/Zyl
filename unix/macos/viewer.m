@@ -1,441 +1,531 @@
 // Интерфейс архиватора на AppKit. Панели Finder и системная панель инструментов
 // используют оформление текущей macOS. Кодек работает в отдельном процессе.
-#import "../queue.h"
 #import "../editor.h"
-#include <unistd.h>
 #import "../preferences.h"
+#import "../queue.h"
 #import "../task.h"
 #import <Cocoa/Cocoa.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #include <errno.h>
+#include <unistd.h>
 
-@interface Viewer
-    : NSObject <NSApplicationDelegate, NSWindowDelegate, NSTableViewDataSource,
-                NSTableViewDelegate, NSToolbarDelegate>
+#include "drop.inc"
+@interface Viewer : NSObject <NSApplicationDelegate, NSWindowDelegate, NSTableViewDataSource,
+                              NSTableViewDelegate, NSToolbarDelegate>
 @end
 
 @implementation Viewer {
-  NSWindow *_window;
-  NSTableView *_list;
-  NSSecureTextField *_password;
-  NSTextField *_status;
-  NSProgressIndicator *_progress;
-  NSButton *_cancel,*_batchToggle;BOOL _scheduledSave;
-  NSDictionary *_words;
-  NSArray<NSDictionary *> *_rows;
-  NSString *_archive, *_pending, *_mode,*_lastTarget,*_lastMember;
-  ZylTask _job;struct stat _stamp;
-  ZylQueue _queue,_selection,_packFiles;
- NSMutableArray<NSString*> *_shellArchives;NSMutableArray *_promises;NSURL *_promiseDir;
-  ZylCopy *_copies,*_editing;
-  NSMenu *_editMenu;NSMutableArray<NSURL*> *_earlyURLs;
-  NSArray *_catalog;NSString *_folder;NSSearchField *_search;NSTextField *_pathLabel;NSPopUpButton *_encoding;
-  NSString *_language,*_updateFile,*_updateTag,*_updateDigest;BOOL _silentUpdate;
-  BOOL _closeAfterSave;
-  BOOL _closing, _cancelled,_quick;NSProgressIndicator *_quickBar;
+    NSWindow *_window;
+    ZylTable *_list;
+    NSSecureTextField *_password;
+    NSTextField *_status;
+    NSProgressIndicator *_progress;
+    NSButton *_cancel, *_batchToggle;
+    BOOL _scheduledSave;
+    NSDictionary *_words;
+    NSArray<NSDictionary *> *_rows;
+    NSString *_archive, *_pending, *_mode, *_lastTarget, *_lastMember;
+    ZylTask _job;
+    struct stat _stamp;
+    ZylQueue _queue, _selection, _packFiles;
+    NSMutableArray<NSString *> *_shellArchives;
+    NSMutableArray *_promises;
+    NSURL *_promiseDir;
+    ZylCopy *_copies, *_editing;
+    NSMenu *_editMenu;
+    NSMutableArray<NSURL *> *_earlyURLs;
+    NSArray *_catalog;
+    NSString *_folder;
+    NSSearchField *_search;
+    NSTextField *_pathLabel;
+    NSPopUpButton *_encoding;
+    NSString *_language, *_updateFile, *_updateTag, *_updateDigest;
+    BOOL _silentUpdate;
+    BOOL _closeAfterSave;
+    BOOL _closing, _cancelled, _quick;
+    NSProgressIndicator *_quickBar;
 }
 
 - (NSString *)word:(NSString *)key {
-  return _words[key] ?: key;
+    return _words[key] ?: key;
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)note {
-  NSBundle *bundle = NSBundle.mainBundle;
-  NSString *locale =
-      [NSBundle preferredLocalizationsFromArray:@[ @"en", @"kk", @"ru" ]]
-              .firstObject
-          ?: @"en";
-  [self loadPreferences];
-  if(strcmp(getenv("ZYL_LANGUAGE"),"System"))locale=@(getenv("ZYL_LANGUAGE"));_language=locale;
-  NSURL *url = [bundle URLForResource:locale
-                        withExtension:@"json"
-                         subdirectory:@"Languages"];
-  NSData *data = [NSData dataWithContentsOfURL:url];
-  if (data)
-    _words = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
-  NSMenu *menu = [NSMenu new], *appMenu = [NSMenu new];
-  NSMenuItem *root = [menu addItemWithTitle:@"Zyl"
-                                     action:nil
-                              keyEquivalent:@""];
-  root.submenu = appMenu;
-  [self installUtilities:appMenu];
-  [appMenu addItemWithTitle:[self word:@"Close"]
-                     action:@selector(terminate:)
-              keyEquivalent:@"q"];
-  [self installEditMenu:menu];
-  NSApp.mainMenu = menu;
-  _window = [[NSWindow alloc]
-      initWithContentRect:NSMakeRect(0, 0, 750, 465)
-                styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable |
-                          NSWindowStyleMaskResizable |
-                          NSWindowStyleMaskMiniaturizable
-                  backing:NSBackingStoreBuffered
-                    defer:NO];
-  _window.title = @"Zyl";
-  _window.minSize = NSMakeSize(540, 300);
-  _window.delegate = self;
-  NSToolbar *tools = [[NSToolbar alloc] initWithIdentifier:@"Archive"];
-  tools.delegate = self;
-  tools.displayMode = NSToolbarDisplayModeIconAndLabel;
-  _window.toolbar = tools;
-  _window.toolbarStyle = NSWindowToolbarStyleUnified;
-  _list = [NSTableView new];
-  _list.allowsMultipleSelection = YES;
-  _list.menu=[_editMenu copy];
-  [_list registerForDraggedTypes:@[NSPasteboardTypeFileURL]];NSApp.servicesProvider=self;
-  [_list setDraggingSourceOperationMask:NSDragOperationCopy forLocal:NO];
-  _list.target = self;
-  _list.doubleAction = @selector(saveEntry:);
-  _list.dataSource = self;
-  _list.delegate = self;
-  _list.usesAlternatingRowBackgroundColors = YES;
-  for (NSString *key in @[ @"Name", @"Size" ]) {
-    NSTableColumn *col = [[NSTableColumn alloc] initWithIdentifier:key];
-    col.title = [self word:key];
-    col.width = [key isEqual:@"Name"] ? 520 : 110;
-    [_list addTableColumn:col];
-  }
-  NSScrollView *scroll = [NSScrollView new];
-  scroll.hasVerticalScroller = YES;
-  scroll.documentView = _list;
-  _password = [NSSecureTextField new];
-  _password.placeholderString = [self word:@"OptionalPassword"];
-  _status = [NSTextField labelWithString:[self word:@"Choose"]];
-  _status.lineBreakMode = NSLineBreakByTruncatingMiddle;
-  _progress = [NSProgressIndicator new];
-  _progress.minValue = 0;
-  _progress.maxValue = 100;
-  _cancel = [NSButton buttonWithTitle:[self word:@"Cancel"]
-                               target:self
-                               action:@selector(cancel:)];
-  NSStackView *footer = [NSStackView
-      stackViewWithViews:@[ _password, _status, _progress, _cancel ]];
-  footer.spacing = 10;
-  NSView *body = _window.contentView;
-  NSStackView *nav=[self navigation];
-  for (NSView *view in @[ scroll, footer,nav ]) {
-    view.translatesAutoresizingMaskIntoConstraints = NO;
-    [body addSubview:view];
-  }
-  [NSLayoutConstraint activateConstraints:@[
-    [nav.topAnchor constraintEqualToAnchor:body.topAnchor constant:5],[nav.leadingAnchor constraintEqualToAnchor:body.leadingAnchor constant:8],[nav.trailingAnchor constraintEqualToAnchor:body.trailingAnchor constant:-8],[scroll.topAnchor constraintEqualToAnchor:nav.bottomAnchor constant:5],
-    [scroll.leadingAnchor constraintEqualToAnchor:body.leadingAnchor],
-    [scroll.trailingAnchor constraintEqualToAnchor:body.trailingAnchor],
-    [scroll.bottomAnchor constraintEqualToAnchor:footer.topAnchor constant:-8],
-    [footer.leadingAnchor constraintEqualToAnchor:body.leadingAnchor
-                                         constant:12],
-    [footer.trailingAnchor constraintLessThanOrEqualToAnchor:body.trailingAnchor
-                                                    constant:-12],
-    [footer.bottomAnchor constraintEqualToAnchor:body.bottomAnchor constant:-8],
-    [_password.widthAnchor constraintEqualToConstant:165],
-    [_progress.widthAnchor constraintEqualToConstant:110]
-  ]];
-  _progress.hidden = YES;
-  _cancel.hidden = YES;
-  [_window center];
-  [_window makeKeyAndOrderFront:nil];
-  [NSApp activateIgnoringOtherApps:YES];[self performSelector:@selector(dailyUpdate) withObject:nil afterDelay:3];
-  if (_earlyURLs.count){[self handleFiles:_earlyURLs action:@"extract"];_earlyURLs=nil;}
+    NSBundle *bundle = NSBundle.mainBundle;
+    NSString *locale =
+        [NSBundle preferredLocalizationsFromArray:@[ @"en", @"kk", @"ru" ]].firstObject ?: @"en";
+    [self loadPreferences];
+    if (strcmp(getenv("ZYL_LANGUAGE"), "System"))
+        locale = @(getenv("ZYL_LANGUAGE"));
+    _language = locale;
+    NSURL *url = [bundle URLForResource:locale withExtension:@"json" subdirectory:@"Languages"];
+    NSData *data = [NSData dataWithContentsOfURL:url];
+    if (data)
+        _words = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+    NSMenu *menu = [NSMenu new], *appMenu = [NSMenu new];
+    NSMenuItem *root = [menu addItemWithTitle:@"Zyl" action:nil keyEquivalent:@""];
+    root.submenu = appMenu;
+    [self installUtilities:appMenu];
+    [appMenu addItemWithTitle:[self word:@"Close"] action:@selector(terminate:) keyEquivalent:@"q"];
+    [self installEditMenu:menu];
+    NSApp.mainMenu = menu;
+    _window =
+        [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 750, 465)
+                                    styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable |
+                                              NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable
+                                      backing:NSBackingStoreBuffered
+                                        defer:NO];
+    _window.title = @"Zyl";
+    _window.minSize = NSMakeSize(540, 300);
+    _window.delegate = self;
+    NSToolbar *tools = [[NSToolbar alloc] initWithIdentifier:@"Archive"];
+    tools.delegate = self;
+    tools.displayMode = NSToolbarDisplayModeIconAndLabel;
+    _window.toolbar = tools;
+    _window.toolbarStyle = NSWindowToolbarStyleUnified;
+    _list = [ZylTable new];
+    _list.welcome = [self word:@"DropArchive"];
+    _list.leftText = [self word:@"DropExtract"];
+    _list.rightText = [self word:@"DropPack"];
+    _list.allowsMultipleSelection = YES;
+    _list.menu = [_editMenu copy];
+    [_list registerForDraggedTypes:@[ NSPasteboardTypeFileURL ]];
+    NSApp.servicesProvider = self;
+    [_list setDraggingSourceOperationMask:NSDragOperationCopy forLocal:NO];
+    _list.target = self;
+    _list.doubleAction = @selector(saveEntry:);
+    _list.dataSource = self;
+    _list.delegate = self;
+    _list.usesAlternatingRowBackgroundColors = YES;
+    for (NSString *key in @[ @"Name", @"Size" ]) {
+        NSTableColumn *col = [[NSTableColumn alloc] initWithIdentifier:key];
+        col.title = [self word:key];
+        col.width = [key isEqual:@"Name"] ? 520 : 110;
+        [_list addTableColumn:col];
+    }
+    NSScrollView *scroll = [NSScrollView new];
+    scroll.hasVerticalScroller = YES;
+    scroll.documentView = _list;
+    _password = [NSSecureTextField new];
+    _password.placeholderString = [self word:@"OptionalPassword"];
+    _status = [NSTextField labelWithString:[self word:@"Choose"]];
+    _status.lineBreakMode = NSLineBreakByTruncatingMiddle;
+    _progress = [NSProgressIndicator new];
+    _progress.minValue = 0;
+    _progress.maxValue = 100;
+    _cancel = [NSButton buttonWithTitle:[self word:@"Cancel"] target:self action:@selector(cancel:)];
+    NSStackView *footer = [NSStackView stackViewWithViews:@[ _password, _status, _progress, _cancel ]];
+    footer.spacing = 10;
+    NSView *body = _window.contentView;
+    NSStackView *nav = [self navigation];
+    for (NSView *view in @[ scroll, footer, nav ]) {
+        view.translatesAutoresizingMaskIntoConstraints = NO;
+        [body addSubview:view];
+    }
+    [NSLayoutConstraint activateConstraints:@[
+        [nav.topAnchor constraintEqualToAnchor:body.topAnchor constant:5],
+        [nav.leadingAnchor constraintEqualToAnchor:body.leadingAnchor constant:8],
+        [nav.trailingAnchor constraintEqualToAnchor:body.trailingAnchor constant:-8],
+        [scroll.topAnchor constraintEqualToAnchor:nav.bottomAnchor constant:5],
+        [scroll.leadingAnchor constraintEqualToAnchor:body.leadingAnchor],
+        [scroll.trailingAnchor constraintEqualToAnchor:body.trailingAnchor],
+        [scroll.bottomAnchor constraintEqualToAnchor:footer.topAnchor constant:-8],
+        [footer.leadingAnchor constraintEqualToAnchor:body.leadingAnchor constant:12],
+        [footer.trailingAnchor constraintLessThanOrEqualToAnchor:body.trailingAnchor constant:-12],
+        [footer.bottomAnchor constraintEqualToAnchor:body.bottomAnchor constant:-8],
+        [_password.widthAnchor constraintEqualToConstant:165],
+        [_progress.widthAnchor constraintEqualToConstant:110]
+    ]];
+    _progress.hidden = YES;
+    _cancel.hidden = YES;
+    [_window center];
+    [_window makeKeyAndOrderFront:nil];
+    [NSApp activateIgnoringOtherApps:YES];
+    [self performSelector:@selector(dailyUpdate) withObject:nil afterDelay:3];
+    if (_earlyURLs.count) {
+        [self handleFiles:_earlyURLs action:@"extract"];
+        _earlyURLs = nil;
+    }
 }
 
 - (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar {
-  return @[
-    @"Open", @"Create", NSToolbarFlexibleSpaceItemIdentifier, @"TestArchive",
-    @"Extract", @"ToolSave", @"ToolAdd", @"ToolDelete"
-  ];
+    return @[
+        @"Open", @"Create", NSToolbarFlexibleSpaceItemIdentifier, @"TestArchive", @"Extract", @"ToolSave",
+        @"ToolAdd", @"ToolDelete"
+    ];
 }
+
 - (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar {
-  return [self toolbarAllowedItemIdentifiers:toolbar];
+    return [self toolbarAllowedItemIdentifiers:toolbar];
 }
+
 - (NSToolbarItem *)toolbar:(NSToolbar *)toolbar
         itemForItemIdentifier:(NSString *)key
     willBeInsertedIntoToolbar:(BOOL)flag {
-  NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:key];
-  item.label = [self word:key];
-  item.target = self;
-  NSDictionary *icons = @{
-    @"ToolSave" : @"square.and.arrow.down",
-    @"ToolAdd":@"plus.square",@"ToolDelete":@"trash",
-    @"Open" : @"folder",
-    @"Create" : @"plus",
-    @"Extract" : @"arrow.down.to.line",
-    @"TestArchive" : @"checkmark.circle"
-  };
-  item.image = [NSImage imageWithSystemSymbolName:icons[key]
-                         accessibilityDescription:item.label];
-  item.action = [key isEqual:@"ToolAdd"] || [key isEqual:@"ToolDelete"] ? @selector(toolbarEdit:) : [key isEqual:@"ToolSave"]      ? @selector(saveQueue:)
-                : [key isEqual:@"Open"]        ? @selector(open:)
-                : [key isEqual:@"Create"]      ? @selector(create:)
-                : [key isEqual:@"TestArchive"] ? @selector(testArchive:)
-                                               : @selector(extract:);
-  return item;
+    NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:key];
+    item.label = [self word:key];
+    item.target = self;
+    NSDictionary *icons = @{
+        @"ToolSave" : @"square.and.arrow.down",
+        @"ToolAdd" : @"plus.square",
+        @"ToolDelete" : @"trash",
+        @"Open" : @"folder",
+        @"Create" : @"plus",
+        @"Extract" : @"arrow.down.to.line",
+        @"TestArchive" : @"checkmark.circle"
+    };
+    item.image = [NSImage imageWithSystemSymbolName:icons[key] accessibilityDescription:item.label];
+    item.action = [key isEqual:@"ToolAdd"] || [key isEqual:@"ToolDelete"] ? @selector(toolbarEdit:)
+                  : [key isEqual:@"ToolSave"]                             ? @selector(saveQueue:)
+                  : [key isEqual:@"Open"]                                 ? @selector(open:)
+                  : [key isEqual:@"Create"]                               ? @selector(create:)
+                  : [key isEqual:@"TestArchive"]                          ? @selector(testArchive:)
+                                                                          : @selector(extract:);
+    return item;
 }
+
 - (BOOL)validateToolbarItem:(NSToolbarItem *)item {
-  if ([item.itemIdentifier isEqual:@"ToolSave"])
-    return !_job.pid && _queue.count;
-  if ([item.itemIdentifier isEqual:@"Open"] && _queue.count)
-    return NO;
-  return !_job.pid &&
-         (_archive != nil ||
-          [@[ @"Open", @"Create" ] containsObject:item.itemIdentifier]);
+    if ([item.itemIdentifier isEqual:@"ToolSave"])
+        return !_job.pid && _queue.count;
+    if ([item.itemIdentifier isEqual:@"Open"] && _queue.count)
+        return NO;
+    return !_job.pid && (_archive != nil || [@[ @"Open", @"Create" ] containsObject:item.itemIdentifier]);
 }
+
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)tableView {
-  return _rows.count;
+    return _rows.count;
 }
-- (id)tableView:(NSTableView *)table
-    objectValueForTableColumn:(NSTableColumn *)column
-                          row:(NSInteger)row {
-  NSDictionary *entry = _rows[row];
-  if ([column.identifier isEqual:@"Name"])
-    return entry[@"Leaf"];
-  return [entry[@"Directory"] boolValue]
-             ? @""
-             : [NSByteCountFormatter
-                   stringFromByteCount:[entry[@"Size"] longLongValue]
-                            countStyle:NSByteCountFormatterCountStyleFile];
+
+- (id)tableView:(NSTableView *)table objectValueForTableColumn:(NSTableColumn *)column row:(NSInteger)row {
+    NSDictionary *entry = _rows[row];
+    if ([column.identifier isEqual:@"Name"])
+        return entry[@"Leaf"];
+    return [entry[@"Directory"] boolValue]
+               ? @""
+               : [NSByteCountFormatter stringFromByteCount:[entry[@"Size"] longLongValue]
+                                                countStyle:NSByteCountFormatterCountStyleFile];
 }
+
 - (void)open:(id)sender {
-  NSOpenPanel *panel = [NSOpenPanel openPanel];
-  panel.allowedFileTypes = @[ @"zip", @"7z" ];
-  [panel beginSheetModalForWindow:_window
-                completionHandler:^(NSModalResponse answer) {
-                  if (answer == NSModalResponseOK)
-                    [self run:@"catalog" source:panel.URL.path target:nil];
-                }];
+    NSOpenPanel *panel = [NSOpenPanel openPanel];
+    panel.allowedFileTypes = @[ @"zip", @"7z" ];
+    [panel beginSheetModalForWindow:_window
+                  completionHandler:^(NSModalResponse answer) {
+                    if (answer == NSModalResponseOK)
+                        [self run:@"catalog" source:panel.URL.path target:nil];
+                  }];
 }
+
 - (void)create:(id)sender {
-  NSOpenPanel *input = [NSOpenPanel openPanel];
-  input.canChooseDirectories = YES;
-  input.canChooseFiles = YES;
-  [input beginSheetModalForWindow:_window
-                completionHandler:^(NSModalResponse answer) {
-                  if (answer != NSModalResponseOK)
-                    return;
-                  NSString *source = input.URL.path;
-                  NSSavePanel *output = [NSSavePanel savePanel];
-                  output.nameFieldStringValue = [source.lastPathComponent
-                      stringByAppendingPathExtension:@(getenv("ZYL_FORMAT"))];
-                  output.directoryURL =
-                      input.URL.URLByDeletingLastPathComponent;
-                  [output beginSheetModalForWindow:self->_window
-                                 completionHandler:^(NSModalResponse choice) {
-                                   if (choice == NSModalResponseOK)
-                                     [self run:@"pack"
-                                         source:source
-                                         target:output.URL.path];
-                                 }];
-                }];
+    NSOpenPanel *input = [NSOpenPanel openPanel];
+    input.canChooseDirectories = YES;
+    input.canChooseFiles = YES;
+    [input beginSheetModalForWindow:_window
+                  completionHandler:^(NSModalResponse answer) {
+                    if (answer != NSModalResponseOK)
+                        return;
+                    NSString *source = input.URL.path;
+                    NSSavePanel *output = [NSSavePanel savePanel];
+                    output.nameFieldStringValue =
+                        [source.lastPathComponent stringByAppendingPathExtension:@(getenv("ZYL_FORMAT"))];
+                    output.directoryURL = input.URL.URLByDeletingLastPathComponent;
+                    [output beginSheetModalForWindow:self->_window
+                                   completionHandler:^(NSModalResponse choice) {
+                                     if (choice == NSModalResponseOK)
+                                         [self run:@"pack" source:source target:output.URL.path];
+                                   }];
+                  }];
 }
+
 - (void)extract:(id)sender {
-  NSOpenPanel *panel = [NSOpenPanel openPanel];
-  panel.canChooseDirectories = YES;
-  panel.canChooseFiles = NO;
-  [panel beginSheetModalForWindow:_window
-                completionHandler:^(NSModalResponse choice) {
-                  if (choice == NSModalResponseOK)
-                    [self run:@"extract"
-                        source:self->_archive
-                        target:[panel.URL.path
-                                   stringByAppendingPathComponent:
-                                       self->_archive.lastPathComponent
-                                           .stringByDeletingPathExtension]];
-                }];
+    NSOpenPanel *panel = [NSOpenPanel openPanel];
+    panel.canChooseDirectories = YES;
+    panel.canChooseFiles = NO;
+    [panel beginSheetModalForWindow:_window
+                  completionHandler:^(NSModalResponse choice) {
+                    if (choice == NSModalResponseOK)
+                        [self run:@"extract"
+                            source:self->_archive
+                            target:[panel.URL.path
+                                       stringByAppendingPathComponent:self->_archive.lastPathComponent
+                                                                          .stringByDeletingPathExtension]];
+                  }];
 }
+
 - (void)showError:(NSString *)detail {
-  NSAlert *alert = [NSAlert new];
-  alert.messageText = [self word:@"Error"];
-  alert.informativeText = detail ?: @"";
-  [alert beginSheetModalForWindow:_window completionHandler:nil];
+    NSAlert *alert = [NSAlert new];
+    alert.messageText = [self word:@"Error"];
+    alert.informativeText = detail ?: @"";
+    [alert beginSheetModalForWindow:_window completionHandler:nil];
 }
+
 - (void)testArchive:(id)sender {
-  if (_archive)
-    [self run:@"test" source:_archive target:nil];
+    if (_archive)
+        [self run:@"test" source:_archive target:nil];
 }
 
 - (void)saveEntry:(id)sender {
-  NSInteger row = _list.clickedRow;
-  if(!_job.pid && row>=0 && [_rows[row][@"Directory"] boolValue]){[self openFolder:_rows[row][@"Name"]];return;}
-  if (_job.pid || row < 0)
-    return;
-  NSString *member = _rows[row][@"Name"];
-  _editing=zyl_working_copy(&_copies,_archive.fileSystemRepresentation,member.UTF8String);
-  if(!_editing){[self showError:@(strerror(errno))];return;}
-  if(!access(_editing->path,F_OK)){[NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:@(_editing->path)]];return;}
-  [self run:@"save-entry" source:_archive target:@(_editing->path) member:member];
+    NSInteger row = _list.clickedRow;
+    if (!_job.pid && row >= 0 && [_rows[row][@"Directory"] boolValue]) {
+        [self openFolder:_rows[row][@"Name"]];
+        return;
+    }
+    if (_job.pid || row < 0)
+        return;
+    NSString *member = _rows[row][@"Name"];
+    _editing = zyl_working_copy(&_copies, _archive.fileSystemRepresentation, member.UTF8String);
+    if (!_editing) {
+        [self showError:@(strerror(errno))];
+        return;
+    }
+    if (!access(_editing->path, F_OK)) {
+        [NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:@(_editing->path)]];
+        return;
+    }
+    [self run:@"save-entry" source:_archive target:@(_editing->path) member:member];
 }
 
-- (void)run:(NSString *)mode
-     source:(NSString *)source
-     target:(NSString *)target {
-  [self run:mode source:source target:target member:nil];
+- (void)run:(NSString *)mode source:(NSString *)source target:(NSString *)target {
+    [self run:mode source:source target:target member:nil];
 }
-- (void)run:(NSString *)mode
-     source:(NSString *)source
-     target:(NSString *)target
-     member:(NSString *)member {
-  if (_job.pid)
-    return;
-  NSString *core =
-      [NSBundle.mainBundle.executablePath.stringByDeletingLastPathComponent
-          stringByAppendingPathComponent:@"zyl"];
-  int error = zyl_start(&_job, core.fileSystemRepresentation, mode.UTF8String,
-                        source.fileSystemRepresentation,
-                        target ? target.fileSystemRepresentation : NULL,
-                        member ? member.UTF8String : NULL,
-                        _password.stringValue.UTF8String);
-  if (error) {
-    [self showError:[NSString stringWithUTF8String:strerror(error)]];
-    return;
-  }
-  _lastTarget=[target copy];_lastMember=[member copy];
-  _pending = [source copy];
-  _mode = mode;
-  _cancelled = NO;
-  _password.enabled = NO;
-  _cancel.hidden = NO;
-  _progress.hidden = NO;
-  _progress.indeterminate = YES;
-  [_progress startAnimation:nil];
-  _status.stringValue = [self word:@"Busy"];
-  [_window.toolbar validateVisibleItems];
-  [NSTimer scheduledTimerWithTimeInterval:0.08
-                                   target:self
-                                 selector:@selector(tick:)
-                                 userInfo:nil
-                                  repeats:YES];
-}
-- (void)tick:(NSTimer *)timer {
-  BOOL catalog = [_mode isEqual:@"catalog"];
-  int done = zyl_poll(&_job, !catalog);
-  if(_quick){_quickBar.indeterminate=_job.percent<0;if(_job.percent<0)[_quickBar startAnimation:nil];else _quickBar.doubleValue=_job.percent;}
-  if(_job.conflict[0])[self askConflict];
-  if (_job.percent >= 0) {
-    _progress.indeterminate = NO;
-    _progress.doubleValue = _job.percent;
-    char text[96];zyl_progress_text(&_job,text,sizeof(text));_status.stringValue=@(text);
-  }
-  if (!done)
-    return;
-  [timer invalidate];
-  NSString *error = nil;
-  if (_job.status != 0) {
-    char *detail = zyl_text(_job.errors, 65536);
-    error =
-        detail ? [NSString stringWithUTF8String:detail] : [self word:@"Error"];
-    free(detail);
-  } else if (catalog && !_cancelled) {
-    char *raw = zyl_text(_job.output, SIZE_MAX - 1);
-    NSArray *entries =
-        raw ? [NSJSONSerialization
-                  JSONObjectWithData:[NSData dataWithBytes:raw
-                                                    length:strlen(raw)]
-                             options:0
-                               error:nil]
-            : nil;
-    free(raw);
-    if ([entries isKindOfClass:NSArray.class]) {
-      if(![_archive isEqual:_pending])_folder=@"";_catalog=entries;
-      _archive = _pending;stat(_archive.fileSystemRepresentation,&_stamp);
-      _window.title = _archive.lastPathComponent;[self renderFolder];[self updateEncoding];
-      [_list reloadData];
-    } else
-      error = [self word:@"Error"];
-  }
-  if([_mode isEqual:@"save-entry"] && !error && !_cancelled && _editing){zyl_record_copy(_editing);[NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:@(_editing->path)]];}
-  BOOL checked=[_mode isEqual:@"update-info"],downloaded=[_mode isEqual:@"update-download"];NSString *releaseInfo=nil;
-  if(checked && !error){char *text=zyl_text(_job.output,512);if(text){releaseInfo=@(text);free(text);}}
-  zyl_dispose(&_job);if(!error||_cancelled)zyl_clear(&_selection);
-  [_progress stopAnimation:nil];
-  _progress.hidden = YES;
-  _cancel.hidden = YES;
-  _password.enabled = YES;
-  _status.stringValue = (_cancelled || error) ? @"" : [self word:@"Done"];
-  [_window.toolbar validateVisibleItems];
-  if ([_mode isEqual:@"batch"]) {
-    if (!error) {
-      for(ZylCopy *c=_copies;c;c=c->next)for(size_t i=0;i<_queue.count;i++)if(!strcmp(c->path,_queue.edits[i].target))zyl_record_copy(c);
-      zyl_clear(&_queue);
-      if (_closeAfterSave)
-        _closing = YES;
-      else
-        [self run:@"catalog" source:_archive target:nil];
+
+- (void)run:(NSString *)mode source:(NSString *)source target:(NSString *)target member:(NSString *)member {
+    if (_job.pid)
+        return;
+    NSString *core = [NSBundle.mainBundle.executablePath.stringByDeletingLastPathComponent
+        stringByAppendingPathComponent:@"zyl"];
+    int error = zyl_start(&_job, core.fileSystemRepresentation, mode.UTF8String,
+                          source.fileSystemRepresentation, target ? target.fileSystemRepresentation : NULL,
+                          member ? member.UTF8String : NULL, _password.stringValue.UTF8String);
+    if (error) {
+        [self showError:[NSString stringWithUTF8String:strerror(error)]];
+        return;
     }
-    _closeAfterSave = NO;
-    [self refreshQueue];
-  }
-  if(_cancelled||error)[_shellArchives removeAllObjects];else if([_mode isEqual:@"extract"]&&!_closing)[self nextArchive];zyl_clear(&_packFiles);
-  if([_mode isEqual:@"export"] && _promises.count){[self finishPromise:(error||_cancelled)?[NSError errorWithDomain:NSCocoaErrorDomain code:NSUserCancelledError userInfo:nil]:nil];}
-  if (_closing || (_quick && !_job.pid && (!error||_cancelled))) {
-    [NSApp terminate:nil];
-    return;
-  }
-  if(!error && !_cancelled && checked)[self updateInfo:releaseInfo];
-  if(!error && !_cancelled && downloaded)[self installUpdate];
-  if (error && !_cancelled && !(checked && _silentUpdate)){
-    NSString *lower=error.lowercaseString;
-    if([lower containsString:@"password"]||[lower containsString:@"encrypted"]||[lower containsString:@"checksum"]){
-      NSAlert *a=[NSAlert new];a.messageText=[self word:@"PasswordHint"];NSSecureTextField *field=[[NSSecureTextField alloc]initWithFrame:NSMakeRect(0,0,300,24)];a.accessoryView=field;
-      [a addButtonWithTitle:@"OK"];[a addButtonWithTitle:[self word:@"Cancel"]];
-      [a beginSheetModalForWindow:_window completionHandler:^(NSModalResponse choice){if(choice==NSAlertFirstButtonReturn){self->_password.stringValue=field.stringValue;[self run:self->_mode source:self->_pending target:self->_lastTarget member:self->_lastMember];}}];
-    }else [self showError:error];
-  }
+    _lastTarget = [target copy];
+    _lastMember = [member copy];
+    _pending = [source copy];
+    _mode = mode;
+    _cancelled = NO;
+    _password.enabled = NO;
+    _cancel.hidden = NO;
+    _progress.hidden = NO;
+    _progress.indeterminate = YES;
+    [_progress startAnimation:nil];
+    _status.stringValue = [self word:@"Busy"];
+    [_window.toolbar validateVisibleItems];
+    [NSTimer scheduledTimerWithTimeInterval:0.08
+                                     target:self
+                                   selector:@selector(tick:)
+                                   userInfo:nil
+                                    repeats:YES];
 }
+
+- (void)tick:(NSTimer *)timer {
+    BOOL catalog = [_mode isEqual:@"catalog"];
+    int done = zyl_poll(&_job, !catalog);
+    if (_quick) {
+        _quickBar.indeterminate = _job.percent < 0;
+        if (_job.percent < 0)
+            [_quickBar startAnimation:nil];
+        else
+            _quickBar.doubleValue = _job.percent;
+    }
+    if (_job.conflict[0])
+        [self askConflict];
+    if (_job.percent >= 0) {
+        _progress.indeterminate = NO;
+        _progress.doubleValue = _job.percent;
+        char text[96];
+        zyl_progress_text(&_job, text, sizeof(text));
+        _status.stringValue = @(text);
+    }
+    if (!done)
+        return;
+    [timer invalidate];
+    NSString *error = nil;
+    if (_job.status != 0) {
+        char *detail = zyl_text(_job.errors, 65536);
+        error = detail ? [NSString stringWithUTF8String:detail] : [self word:@"Error"];
+        free(detail);
+    } else if (catalog && !_cancelled) {
+        char *raw = zyl_text(_job.output, SIZE_MAX - 1);
+        NSArray *entries = raw ? [NSJSONSerialization JSONObjectWithData:[NSData dataWithBytes:raw
+                                                                                        length:strlen(raw)]
+                                                                 options:0
+                                                                   error:nil]
+                               : nil;
+        free(raw);
+        if ([entries isKindOfClass:NSArray.class]) {
+            if (![_archive isEqual:_pending])
+                _folder = @"";
+            _catalog = entries;
+            _list.documentOpen = YES;
+            _archive = _pending;
+            stat(_archive.fileSystemRepresentation, &_stamp);
+            _window.title = _archive.lastPathComponent;
+            [self renderFolder];
+            [self updateEncoding];
+            [_list reloadData];
+        } else
+            error = [self word:@"Error"];
+    }
+    if ([_mode isEqual:@"save-entry"] && !error && !_cancelled && _editing) {
+        zyl_record_copy(_editing);
+        [NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:@(_editing->path)]];
+    }
+    BOOL checked = [_mode isEqual:@"update-info"], downloaded = [_mode isEqual:@"update-download"];
+    NSString *releaseInfo = nil;
+    if (checked && !error) {
+        char *text = zyl_text(_job.output, 512);
+        if (text) {
+            releaseInfo = @(text);
+            free(text);
+        }
+    }
+    zyl_dispose(&_job);
+    if (!error || _cancelled)
+        zyl_clear(&_selection);
+    [_progress stopAnimation:nil];
+    _progress.hidden = YES;
+    _cancel.hidden = YES;
+    _password.enabled = YES;
+    _status.stringValue = (_cancelled || error) ? @"" : [self word:@"Done"];
+    [_window.toolbar validateVisibleItems];
+    if ([_mode isEqual:@"batch"]) {
+        if (!error) {
+            for (ZylCopy *c = _copies; c; c = c->next)
+                for (size_t i = 0; i < _queue.count; i++)
+                    if (!strcmp(c->path, _queue.edits[i].target))
+                        zyl_record_copy(c);
+            zyl_clear(&_queue);
+            if (_closeAfterSave)
+                _closing = YES;
+            else
+                [self run:@"catalog" source:_archive target:nil];
+        }
+        _closeAfterSave = NO;
+        [self refreshQueue];
+    }
+    if (_cancelled || error)
+        [_shellArchives removeAllObjects];
+    else if ([_mode isEqual:@"extract"] && !_closing)
+        [self nextArchive];
+    zyl_clear(&_packFiles);
+    if ([_mode isEqual:@"export"] && _promises.count) {
+        [self finishPromise:(error || _cancelled) ? [NSError errorWithDomain:NSCocoaErrorDomain
+                                                                        code:NSUserCancelledError
+                                                                    userInfo:nil]
+                                                  : nil];
+    }
+    if (_closing || (_quick && !_job.pid && (!error || _cancelled))) {
+        [NSApp terminate:nil];
+        return;
+    }
+    if (!error && !_cancelled && checked)
+        [self updateInfo:releaseInfo];
+    if (!error && !_cancelled && downloaded)
+        [self installUpdate];
+    if (error && !_cancelled && !(checked && _silentUpdate)) {
+        NSString *lower = error.lowercaseString;
+        if ([lower containsString:@"password"] || [lower containsString:@"encrypted"] ||
+            [lower containsString:@"checksum"]) {
+            NSAlert *a = [NSAlert new];
+            a.messageText = [self word:@"PasswordHint"];
+            NSSecureTextField *field = [[NSSecureTextField alloc] initWithFrame:NSMakeRect(0, 0, 300, 24)];
+            a.accessoryView = field;
+            [a addButtonWithTitle:@"OK"];
+            [a addButtonWithTitle:[self word:@"Cancel"]];
+            [a beginSheetModalForWindow:_window
+                      completionHandler:^(NSModalResponse choice) {
+                        if (choice == NSAlertFirstButtonReturn) {
+                            self->_password.stringValue = field.stringValue;
+                            [self run:self->_mode
+                                source:self->_pending
+                                target:self->_lastTarget
+                                member:self->_lastMember];
+                        }
+                      }];
+        } else
+            [self showError:error];
+    }
+}
+
 - (void)cancel:(id)sender {
-  _cancelled = YES;
-  zyl_cancel(&_job);
+    _cancelled = YES;
+    zyl_cancel(&_job);
 }
+
 - (BOOL)windowShouldClose:(NSWindow *)sender {
-  if (![self confirmQueueClose])
+    if (![self confirmQueueClose])
+        return NO;
+    if (!_job.pid)
+        return YES;
+    _closing = YES;
+    [self cancel:nil];
     return NO;
-  if (!_job.pid)
-    return YES;
-  _closing = YES;
-  [self cancel:nil];
-  return NO;
 }
-- (NSApplicationTerminateReply)applicationShouldTerminate:
-    (NSApplication *)sender {
-  if (![self confirmQueueClose])
+
+- (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)sender {
+    if (![self confirmQueueClose])
+        return NSTerminateCancel;
+    if (!_job.pid)
+        return NSTerminateNow;
+    _closing = YES;
+    [self cancel:nil];
     return NSTerminateCancel;
-  if (!_job.pid)
-    return NSTerminateNow;
-  _closing = YES;
-  [self cancel:nil];
-  return NSTerminateCancel;
 }
-- (BOOL)applicationShouldTerminateAfterLastWindowClosed:
-    (NSApplication *)sender {
-  return YES;
+
+- (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)sender {
+    return YES;
 }
-- (void)application:(NSApplication*)app openFiles:(NSArray<NSString*>*)paths {
-  NSMutableArray *urls=[NSMutableArray array];for(NSString *path in paths)[urls addObject:[NSURL fileURLWithPath:path]];
-  if(!_window){if(!_earlyURLs)_earlyURLs=[NSMutableArray array];[_earlyURLs addObjectsFromArray:urls];}
-  else if(_job.pid || _queue.count){[app replyToOpenOrPrint:NSApplicationDelegateReplyFailure];return;}
-  else [self handleFiles:urls action:@"extract"];
-  [app replyToOpenOrPrint:NSApplicationDelegateReplySuccess];
+
+- (void)application:(NSApplication *)app openFiles:(NSArray<NSString *> *)paths {
+    NSMutableArray *urls = [NSMutableArray array];
+    for (NSString *path in paths)
+        [urls addObject:[NSURL fileURLWithPath:path]];
+    if (!_window) {
+        if (!_earlyURLs)
+            _earlyURLs = [NSMutableArray array];
+        [_earlyURLs addObjectsFromArray:urls];
+    } else if (_job.pid || _queue.count) {
+        [app replyToOpenOrPrint:NSApplicationDelegateReplyFailure];
+        return;
+    } else
+        [self handleFiles:urls action:@"extract"];
+    [app replyToOpenOrPrint:NSApplicationDelegateReplySuccess];
 }
-- (BOOL)application:(NSApplication*)app openFile:(NSString*)path{
- if(_job.pid || _queue.count)return NO;[self application:app openFiles:@[path]];return YES;
+
+- (BOOL)application:(NSApplication *)app openFile:(NSString *)path {
+    if (_job.pid || _queue.count)
+        return NO;
+    [self application:app openFiles:@[ path ]];
+    return YES;
 }
-- (void)applicationWillTerminate:(NSNotification*)note {zyl_free_copies(&_copies);zyl_clear(&_queue);zyl_clear(&_selection);}
-#include "update.inc"
+
+- (void)applicationWillTerminate:(NSNotification *)note {
+    zyl_free_copies(&_copies);
+    zyl_clear(&_queue);
+    zyl_clear(&_selection);
+}
+
+#include "batch.inc"
+#include "export.inc"
+#include "extraction.inc"
 #include "navigation.inc"
 #include "quick.inc"
-#include "export.inc"
-#include "shell.inc"
-#include "extraction.inc"
-#include "batch.inc"
 #include "settings.inc"
+#include "shell.inc"
+#include "update.inc"
 @end
 
 int main(void) {
-  @autoreleasepool {
-    NSApplication *app = NSApplication.sharedApplication;
-    __attribute__((objc_precise_lifetime)) Viewer *viewer = [Viewer new];
-    app.delegate = viewer;
-    [app setActivationPolicy:NSApplicationActivationPolicyRegular];
-    [app run];
-    (void)viewer;
-  }
-  return 0;
+    @autoreleasepool {
+        NSApplication *app = NSApplication.sharedApplication;
+        __attribute__((objc_precise_lifetime)) Viewer *viewer = [Viewer new];
+        app.delegate = viewer;
+        [app setActivationPolicy:NSApplicationActivationPolicyRegular];
+        [app run];
+        (void)viewer;
+    }
+    return 0;
 }

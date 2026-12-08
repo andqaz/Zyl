@@ -1,4 +1,5 @@
 """Adds optional Zyl commands to Nautilus. The .deb owns this file and removes it on uninstall."""
+
 import configparser
 import os
 import subprocess
@@ -26,19 +27,21 @@ class ZylActions(GObject.GObject, Nautilus.MenuProvider):
             "kk": ["Zyl арқылы қарау", "Zyl арқылы шығару", "Zyl арқылы сығу"],
             "en": ["View in Zyl", "Extract with Zyl", "Compress with Zyl"],
         }.get(lang, ["View in Zyl", "Extract with Zyl", "Compress with Zyl"])
-        archives = all(not f.is_directory() and p.lower().endswith((".zip", ".7z"))
-                       for f, p in zip(files, paths))
+        archives = all(
+            not f.is_directory() and p.lower().endswith((".zip", ".7z"))
+            for f, p in zip(files, paths)
+        )
         choices = [2]
         if archives:
             choices = ([0] if len(paths) == 1 else []) + [1, 2]
         result = []
         for i in choices:
             action = ["view", "extract", "pack"][i]
-            item = Nautilus.MenuItem(name="Zyl::"+action, label=labels[i], icon="zyl")
+            item = Nautilus.MenuItem(name="Zyl::" + action, label=labels[i], icon="zyl")
             item.connect("activate", self._launch, action, paths)
             result.append(item)
         return result
 
     @staticmethod
     def _launch(item, action, paths):
-        subprocess.Popen(["/usr/lib/zyl/Zyl", "--"+action, *paths], close_fds=True)
+        subprocess.Popen(["/usr/lib/zyl/Zyl", "--" + action, *paths], close_fds=True)

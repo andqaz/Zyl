@@ -1,0 +1,65 @@
+"""Exercises the installed Nautilus menu provider, its switch and real file-manager commands."""
+
+import os
+import sys
+import tempfile
+import time
+import zipfile
+from pathlib import Path
+
+import gi
+
+gi.require_version("Nautilus", "4.0")
+from gi.repository import Gio
+
+sys.path.insert(0, "/usr/share/nautilus-python/extensions")
+from zyl_nautilus import ZylActions
+
+
+class Selection:
+    """A local FileInfo selection backed by a real GFile."""
+
+    def __init__(self, path):
+        self.path = path
+
+    def get_location(self):
+        return Gio.File.new_for_path(str(self.path))
+
+    def is_directory(self):
+        return self.path.is_dir()
+
+
+def wait_for(check):
+    for _ in range(150):
+        if check():
+            return
+        time.sleep(0.1)
+    raise AssertionError("file-manager operation did not finish")
+
+
+with tempfile.TemporaryDirectory() as work:
+    root = Path(work)
+    os.environ["XDG_CONFIG_HOME"] = str(root / "config")
+    settings = root / "config/zyl/desktop.ini"
+    settings.parent.mkdir(parents=True)
+    settings.write_text("[Desktop]\nZYL_MENU=Disabled\n")
+    src = root / "document.txt"
+    src.write_text("Zyl")
+    provider = ZylActions()
+    assert not provider.get_file_items([Selection(src)])
+    settings.write_text("[Desktop]\nZYL_MENU=Enabled\n")
+    actions = provider.get_file_items([Selection(src)])
+    assert len(actions) == 1
+    actions[0].emit("activate")
+    archive = root / "document.txt.zip"
+    wait_for(archive.is_file)
+    with zipfile.ZipFile(archive) as z:
+        assert z.read("document.txt") == b"Zyl"
+    archive = archive.rename(root / "packed.zip")
+    src.unlink()
+    actions = provider.get_file_items([Selection(archive)])
+    assert len(actions) == 3
+    actions[1].emit("activate")
+    out = root / "packed/document.txt"
+    wait_for(out.is_file)
+    assert out.read_bytes() == b"Zyl"

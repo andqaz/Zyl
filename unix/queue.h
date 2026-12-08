@@ -2,18 +2,20 @@
 // пользователем, а закрытый файл плана существует только во время сохранения.
 #pragma once
 #include <stddef.h>
+
 typedef struct {
-  char *op, *name, *target;
+    char *op, *name, *target;
 } ZylEdit;
+
 typedef struct {
-  ZylEdit *edits;
-  size_t count;
-  char *manifest;
+    ZylEdit *edits;
+    size_t count;
+    char *manifest;
 } ZylQueue;
+
 // Добавляет независимую операцию, возвращает errno при конфликте или нехватке
 // памяти.
-int zyl_enqueue(ZylQueue *q, const char *op, const char *name,
-                const char *target);
+int zyl_enqueue(ZylQueue *q, const char *op, const char *name, const char *target);
 // Снимает последнюю операцию; clear освобождает также файл плана.
 void zyl_undo(ZylQueue *q);
 void zyl_clear(ZylQueue *q);
