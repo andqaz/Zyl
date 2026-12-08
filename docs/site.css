@@ -19,3 +19,9 @@ h2 { line-height:1.2 }
 pre { padding:1rem; border:1px solid var(--line); border-radius:.4rem; overflow:auto }
 footer { border-top:1px solid var(--line); padding:1.2rem 0 }
 @media(max-width:750px){.hero,.features{grid-template-columns:1fr;gap:1.5rem}.features article p{margin-bottom:0}}
+
+#download { scroll-margin-top:1rem; padding:1rem 0 2rem }
+.platforms { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); border-block:1px solid var(--line); gap:1.5rem; padding:.5rem 0 1.5rem }
+.platforms h3 { margin-bottom:.5rem }
+.platforms a { display:block; width:fit-content; padding:.35rem 0 }
+#download > p { font-size:.92rem; margin:1rem 0 0 }

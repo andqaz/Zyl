@@ -3,7 +3,7 @@ name: Unix desktop
 on:
   workflow_dispatch:
   push:
-    branches: [desktop/macos-linux]
+    branches: [main]
     paths: [".github/workflows/unix-desktop.yml", "unix/**", "cmd/**", "internal/**", "go.*"]
 permissions:
   contents: read

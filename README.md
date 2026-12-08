@@ -9,10 +9,18 @@
 создания и распаковки из Проводника сразу запускают компактное окно Win32.
 [Замеры запуска и памяти](bench/progress-window.md).
 
-## macOS и Linux
+## Скачать Zyl 1.0.6
 
-В ветке порта доступны нативные приложения AppKit и GTK 3 для x64 и ARM64.
-[Сборка, установка и проверка](unix/README.md).
+| Система | Пакет |
+|---|---|
+| Windows x64 | [Установщик exe](https://github.com/andqaz/Zyl/releases/download/v1.0.6/Zyl-1.0.6-Setup-x64.exe) |
+| macOS | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.0.6/Zyl-1.0.6-macOS-arm64.zip) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.0.6/Zyl-1.0.6-macOS-amd64.zip) |
+| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.0.6/Zyl-1.0.6-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.0.6/Zyl-1.0.6-linux-arm64.deb) |
+
+Общее ядро находится в `cmd/zyl` и `internal`. Нативные интерфейсы —
+в `windows/Desktop` (Win32), `unix/macos` (AppKit) и `unix/linux` (GTK 3).
+Приложения для Mac используют подпись ad hoc. Нотариализация Apple пока
+не выполнена. [Сборка и проверка macOS и Linux](unix/README.md).
 
 ## Сравнение ZIP в Windows
 
