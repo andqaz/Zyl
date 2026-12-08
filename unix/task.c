@@ -98,9 +98,10 @@ static void scan_progress(ZylTask *t) {
 int zyl_poll(ZylTask *t, int progress) {
     int status = 0;
     pid_t ended = waitpid(t->pid, &status, WNOHANG);
+    int interrupted = ended < 0 && errno == EINTR;
     if (progress)
         scan_progress(t);
-    if (ended == 0 || (ended < 0 && errno == EINTR))
+    if (ended == 0 || interrupted)
         return 0;
     t->status = ended > 0 && WIFEXITED(status) ? WEXITSTATUS(status) : 1;
     t->pid = 0;

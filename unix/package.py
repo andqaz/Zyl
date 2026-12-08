@@ -179,27 +179,27 @@ def main():
             + struct.pack(">I", len(png) + 8)
             + png
         )
-        info = dict(
-            CFBundleIdentifier="io.github.andqaz.Zyl",
-            CFBundleName="Zyl",
-            CFBundleExecutable="ZylViewer",
-            CFBundlePackageType="APPL",
-            CFBundleVersion=RELEASE,
-            CFBundleShortVersionString=RELEASE,
-            CFBundleIconFile="Zyl.icns",
-            LSMinimumSystemVersion="13.0",
-            CFBundleDevelopmentRegion="en",
-            CFBundleLocalizations=["en", "ru", "kk"],
-            NSHighResolutionCapable=True,
-            CFBundleDocumentTypes=[
-                dict(
-                    CFBundleTypeName="ZIP / 7z",
-                    CFBundleTypeRole="Viewer",
-                    LSHandlerRank="Alternate",
-                    CFBundleTypeExtensions=["zip", "7z"],
-                )
+        info = {
+            "CFBundleIdentifier": "io.github.andqaz.Zyl",
+            "CFBundleName": "Zyl",
+            "CFBundleExecutable": "ZylViewer",
+            "CFBundlePackageType": "APPL",
+            "CFBundleVersion": RELEASE,
+            "CFBundleShortVersionString": RELEASE,
+            "CFBundleIconFile": "Zyl.icns",
+            "LSMinimumSystemVersion": "13.0",
+            "CFBundleDevelopmentRegion": "en",
+            "CFBundleLocalizations": ["en", "ru", "kk"],
+            "NSHighResolutionCapable": True,
+            "CFBundleDocumentTypes": [
+                {
+                    "CFBundleTypeName": "ZIP / 7z",
+                    "CFBundleTypeRole": "Viewer",
+                    "LSHandlerRank": "Alternate",
+                    "CFBundleTypeExtensions": ["zip", "7z"],
+                }
             ],
-        )
+        }
         (package / "Contents/Info.plist").write_bytes(plistlib.dumps(info))
         for binary in ["7zz", "zyl", "ZylViewer"]:
             run("codesign", "--force", "--sign", "-", bin_dir / binary)
