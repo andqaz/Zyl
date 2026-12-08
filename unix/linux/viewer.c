@@ -92,6 +92,7 @@ static gboolean tick(gpointer unused) {
         if (ok) {
             g_free(archive);
             archive = g_strdup(pending);
+            gtk_widget_hide(welcomePanel);
             gtk_widget_queue_draw(dropOverlay);
             stat(archive, &archiveStamp);
             g_autofree char *name = g_path_get_basename(archive);
@@ -386,6 +387,7 @@ static gboolean shortcuts(GtkWidget *w, GdkEventKey *e, gpointer unused) {
 }
 
 #include "toolbar.inc"
+#include "welcome.inc"
 
 static void activate(GtkApplication *app, gpointer unused) {
     if (window) {
@@ -401,7 +403,7 @@ static void activate(GtkApplication *app, gpointer unused) {
     gtk_header_bar_set_title(GTK_HEADER_BAR(bar), "Zyl");
     gtk_window_set_titlebar(GTK_WINDOW(window), bar);
     openButton = action("document-open-symbolic", "Open", G_CALLBACK(open_archive));
-    welcomeIcon = gdk_pixbuf_new_from_file_at_scale(icon, 64, 64, TRUE, NULL);
+
     utility_menu();
     theme();
     newButton = gtk_menu_button_new();
@@ -475,6 +477,8 @@ static void activate(GtkApplication *app, gpointer unused) {
     GtkWidget *overlay = gtk_overlay_new();
     dropOverlay = gtk_drawing_area_new();
     gtk_container_add(GTK_CONTAINER(overlay), scroll);
+    welcomePanel = welcome_panel(icon);
+    gtk_overlay_add_overlay(GTK_OVERLAY(overlay), welcomePanel);
     gtk_overlay_add_overlay(GTK_OVERLAY(overlay), dropOverlay);
     gtk_overlay_set_overlay_pass_through(GTK_OVERLAY(overlay), dropOverlay, TRUE);
     g_signal_connect(dropOverlay, "draw", G_CALLBACK(draw_drop), NULL);

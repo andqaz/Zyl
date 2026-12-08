@@ -33,23 +33,31 @@ static void settings_dialog(void) {
     GtkWidget *d =
         gtk_dialog_new_with_buttons(tr("Settings"), GTK_WINDOW(window), GTK_DIALOG_MODAL, tr("Cancel"),
                                     GTK_RESPONSE_CANCEL, "OK", GTK_RESPONSE_OK, NULL);
-    GtkWidget *grid = gtk_grid_new(), *fields[ZYL_PREF_COUNT];
-    gtk_container_set_border_width(GTK_CONTAINER(grid), 14);
-    gtk_grid_set_row_spacing(GTK_GRID(grid), 6);
-    gtk_grid_set_column_spacing(GTK_GRID(grid), 14);
-    gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(d))), grid);
+    GtkWidget *tabs = gtk_notebook_new(), *pages[PreferenceGroupCount], *fields[ZYL_PREF_COUNT];
+    int row[PreferenceGroupCount] = {0};
+    gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(d))), tabs);
+    for (int g = 0; g < PreferenceGroupCount; ++g) {
+        pages[g] = gtk_grid_new();
+        gtk_container_set_border_width(GTK_CONTAINER(pages[g]), 14);
+        gtk_grid_set_row_spacing(GTK_GRID(pages[g]), 6);
+        gtk_grid_set_column_spacing(GTK_GRID(pages[g]), 14);
+        gtk_notebook_append_page(GTK_NOTEBOOK(tabs), pages[g], gtk_label_new(tr(groupLabels[g])));
+    }
     for (size_t i = 0; i < ZYL_PREF_COUNT; i++) {
         const ZylPreference *p = &preferences[i];
+        GtkWidget *grid = pages[p->group];
+        int line = row[p->group]++;
         fields[i] = gtk_combo_box_text_new();
-        gtk_grid_attach(GTK_GRID(grid), gtk_label_new(tr(p->label)), 0, i, 1, 1);
-        gtk_grid_attach(GTK_GRID(grid), fields[i], 1, i, 1, 1);
+        gtk_grid_attach(GTK_GRID(grid), gtk_label_new(tr(p->label)), 0, line, 1, 1);
+        gtk_grid_attach(GTK_GRID(grid), fields[i], 1, line, 1, 1);
         for (int j = 0; p->values[j]; j++)
             gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(fields[i]), p->values[j],
                                       !strcmp(p->values[j], "0") ? tr("AutoEncoding") : tr(p->values[j]));
         gtk_combo_box_set_active_id(GTK_COMBO_BOX(fields[i]), g_getenv(p->env));
     }
-    gtk_grid_attach(GTK_GRID(grid), gtk_label_new(tr("LanguageRestart")), 0, ZYL_PREF_COUNT, 2, 1);
-    gtk_widget_show_all(grid);
+    gtk_grid_attach(GTK_GRID(pages[Appearance]), gtk_label_new(tr("LanguageRestart")), 0, row[Appearance],
+                    2, 1);
+    gtk_widget_show_all(tabs);
     if (gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_OK) {
         for (size_t i = 0; i < ZYL_PREF_COUNT; i++) {
             const char *v = gtk_combo_box_get_active_id(GTK_COMBO_BOX(fields[i]));

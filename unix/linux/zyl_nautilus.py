@@ -37,6 +37,8 @@ class ZylActions(GObject.GObject, Nautilus.MenuProvider):
         result = []
         for i in choices:
             action = ["view", "extract", "pack"][i]
+            if prefs.get("Desktop", "ZYL_MENU_" + action.upper(), fallback="Enabled") != "Enabled":
+                continue
             item = Nautilus.MenuItem(name="Zyl::" + action, label=labels[i], icon="zyl")
             item.connect("activate", self._launch, action, paths)
             result.append(item)

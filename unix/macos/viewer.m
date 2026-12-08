@@ -84,8 +84,6 @@
     _window.toolbar = tools;
     _window.toolbarStyle = NSWindowToolbarStyleUnified;
     _list = [ZylTable new];
-    _list.heading = [self word:@"Choose"];
-    _list.welcome = [self word:@"DropArchive"];
     _list.leftText = [self word:@"DropExtract"];
     _list.rightText = [self word:@"DropPack"];
     _list.allowsMultipleSelection = YES;
@@ -97,7 +95,7 @@
     _list.doubleAction = @selector(saveEntry:);
     _list.dataSource = self;
     _list.delegate = self;
-    _list.usesAlternatingRowBackgroundColors = YES;
+    _list.usesAlternatingRowBackgroundColors = NO;
     for (NSString *key in @[ @"Name", @"EntryType", @"Size" ]) {
         NSTableColumn *col = [[NSTableColumn alloc] initWithIdentifier:key];
         col.title = [self word:key];
@@ -129,6 +127,11 @@
         view.translatesAutoresizingMaskIntoConstraints = NO;
         [body addSubview:view];
     }
+    NSView *welcome = [self welcomePanel];
+    _list.welcomePanel = welcome;
+    [body addSubview:welcome];
+    [welcome.centerXAnchor constraintEqualToAnchor:scroll.centerXAnchor].active = YES;
+    [welcome.centerYAnchor constraintEqualToAnchor:scroll.centerYAnchor].active = YES;
     [NSLayoutConstraint activateConstraints:@[
         [nav.topAnchor constraintEqualToAnchor:body.topAnchor constant:5],
         [nav.leadingAnchor constraintEqualToAnchor:body.leadingAnchor constant:8],
@@ -154,6 +157,8 @@
         _earlyURLs = nil;
     }
 }
+
+#include "welcome.inc"
 
 - (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar {
     return @[
@@ -262,6 +267,8 @@
 }
 
 - (void)open:(id)sender {
+    if (_job.pid || _queue.count)
+        return;
     NSOpenPanel *panel = [NSOpenPanel openPanel];
     panel.allowedFileTypes = @[ @"zip", @"7z" ];
     [panel beginSheetModalForWindow:_window
@@ -272,6 +279,8 @@
 }
 
 - (void)create:(id)sender {
+    if (_job.pid)
+        return;
     NSOpenPanel *input = [NSOpenPanel openPanel];
     input.canChooseDirectories = YES;
     input.allowsMultipleSelection = YES;

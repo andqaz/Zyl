@@ -112,6 +112,7 @@ static void received(GtkWidget *w, GdkDragContext *ctx, gint x, gint y, GtkSelec
     }
     dropRequested = FALSE;
     overDrop = FALSE;
+    gtk_widget_set_visible(welcomePanel, !archive);
     if (files->len)
         handle_paths((char **)files->pdata, files->len,
                      archive                                                 ? "add"

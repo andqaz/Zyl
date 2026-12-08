@@ -58,6 +58,9 @@ with tempfile.TemporaryDirectory() as work:
     archive = archive.rename(root / "packed.zip")
     src.unlink()
     actions = provider.get_file_items([Selection(archive)])
+    settings.write_text("[Desktop]\nZYL_MENU_PACK=Disabled\nZYL_MENU_VIEW=Disabled\n")
+    assert len(provider.get_file_items([Selection(archive)])) == 1
+    assert not provider.get_file_items([Selection(root)])
     assert len(actions) == 3
     actions[1].emit("activate")
     out = root / "packed/document.txt"

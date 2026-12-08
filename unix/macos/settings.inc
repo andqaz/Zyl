@@ -10,8 +10,14 @@
                 v = p->values[j];
         setenv(p->env, v, 1);
     }
-    for (NSString *title in @[ @"View in Zyl", @"Compress with Zyl", @"Extract with Zyl" ])
-        NSSetShowsServicesMenuItem(title, !strcmp(getenv("ZYL_MENU"), "Enabled"));
+    NSDictionary *services = @{
+        @"View in Zyl" : @"ZYL_MENU_VIEW",
+        @"Compress with Zyl" : @"ZYL_MENU_PACK",
+        @"Extract with Zyl" : @"ZYL_MENU_EXTRACT"
+    };
+    for (NSString *title in services)
+        NSSetShowsServicesMenuItem(title, !strcmp(getenv("ZYL_MENU"), "Enabled") &&
+                                              !strcmp(getenv([services[title] UTF8String]), "Enabled"));
     NSString *theme = @(getenv("ZYL_THEME"));
     NSApp.appearance =
         [theme isEqual:@"System"]
@@ -89,7 +95,9 @@
     NSAlert *a = [NSAlert new];
     a.messageText = [self word:@"Settings"];
     a.informativeText = [self word:@"LanguageRestart"];
-    NSMutableArray *rows = [NSMutableArray array], *fields = [NSMutableArray array];
+    NSMutableArray *pages = [NSMutableArray array], *fields = [NSMutableArray array];
+    for (int g = 0; g < PreferenceGroupCount; ++g)
+        [pages addObject:[NSMutableArray array]];
     for (size_t i = 0; i < ZYL_PREF_COUNT; i++) {
         const ZylPreference *p = &preferences[i];
         NSPopUpButton *field = [NSPopUpButton new];
@@ -101,11 +109,25 @@
                 [field selectItem:field.lastItem];
         }
         [fields addObject:field];
-        [rows addObject:@[ [NSTextField labelWithString:[self word:@(p->label)]], field ]];
+        [pages[p->group] addObject:@[ [NSTextField labelWithString:[self word:@(p->label)]], field ]];
     }
-    NSGridView *grid = [NSGridView gridViewWithViews:rows];
-    grid.frame = NSMakeRect(0, 0, 340, 260);
-    a.accessoryView = grid;
+    NSTabView *tabs = [[NSTabView alloc] initWithFrame:NSMakeRect(0, 0, 510, 210)];
+    for (int g = 0; g < PreferenceGroupCount; ++g) {
+        NSTabViewItem *tab = [[NSTabViewItem alloc] initWithIdentifier:@(g)];
+        tab.label = [self word:@(groupLabels[g])];
+        NSGridView *grid = [NSGridView gridViewWithViews:pages[g]];
+        grid.rowSpacing = 8;
+        grid.translatesAutoresizingMaskIntoConstraints = NO;
+        NSView *page = [NSView new];
+        [page addSubview:grid];
+        [NSLayoutConstraint activateConstraints:@[
+            [grid.leadingAnchor constraintEqualToAnchor:page.leadingAnchor constant:12],
+            [grid.topAnchor constraintEqualToAnchor:page.topAnchor constant:12]
+        ]];
+        tab.view = page;
+        [tabs addTabViewItem:tab];
+    }
+    a.accessoryView = tabs;
     [a addButtonWithTitle:@"OK"];
     [a addButtonWithTitle:[self word:@"Cancel"]];
     [a beginSheetModalForWindow:_window
