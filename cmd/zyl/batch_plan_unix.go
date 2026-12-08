@@ -11,6 +11,7 @@ import (
 	"io/fs"
 	"os"
 	"path"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -121,6 +122,50 @@ func planBatch(archive, manifest, password string) (batchPlan, error) {
 			info, err := os.Stat(e.Target)
 			if err != nil {
 				return p, err
+			}
+			if info.IsDir() && e.Op == "add" {
+				real, err := filepath.EvalSymlinks(e.Target)
+				if err != nil {
+					return p, err
+				}
+				original, err := filepath.EvalSymlinks(archive)
+				if err != nil {
+					return p, err
+				}
+				if rel, _ := filepath.Rel(real, original); filepath.IsLocal(rel) {
+					return p, fmt.Errorf("input includes archive: %s", e.Target)
+				}
+				err = filepath.WalkDir(real, func(file string, d fs.DirEntry, err error) error {
+					if err != nil {
+						return err
+					}
+					rel, err := filepath.Rel(real, file)
+					if err != nil {
+						return err
+					}
+					name := path.Join(e.Name, filepath.ToSlash(rel))
+					if !batchName(name) {
+						return fmt.Errorf("invalid entry: %s", name)
+					}
+					row := memberInfo{Name: name, Directory: d.IsDir()}
+					if !d.IsDir() {
+						if !d.Type().IsRegular() {
+							return fmt.Errorf("unsupported entry: %s", file)
+						}
+						info, err := d.Info()
+						if err != nil {
+							return err
+						}
+						row.Size = uint64(info.Size())
+						row.Encrypted = password != ""
+					}
+					p.expected[name] = row
+					return nil
+				})
+				if err != nil {
+					return p, err
+				}
+				continue
 			}
 			if !info.Mode().IsRegular() {
 				return p, fmt.Errorf("not a regular file: %q", e.Target)

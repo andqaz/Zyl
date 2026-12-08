@@ -8,10 +8,10 @@
   root.submenu = edits;_editMenu=edits;
   NSArray *labels = @[
     @"AddFiles", @"RemoveEntries", @"ReplaceEntry", @"RenameEntry",
-    @"ReviewChanges", @"UndoEdit", @"ToolSave",@"ExtractSelected"
+    @"ReviewChanges", @"UndoEdit", @"ToolSave",@"ExtractSelected",@"QueueEdit"
   ];
   NSArray *commands = @[
-    @"add", @"delete", @"replace", @"rename", @"review", @"undo", @"save",@"selected"
+    @"add", @"delete", @"replace", @"rename", @"review", @"undo", @"save",@"selected",@"edited"
   ];
   for (NSUInteger i = 0; i < labels.count; i++) {
     NSMenuItem *item = [edits addItemWithTitle:[self word:labels[i]]
@@ -70,6 +70,7 @@
 }
 - (void)editAction:(NSMenuItem *)sender {
   NSString *op = sender.representedObject;
+ if([op isEqual:@"edited"]){if(_editing && !strcmp(_editing->archive,_archive.fileSystemRepresentation))[self queueOp:@"replace" name:@(_editing->member) target:@(_editing->path)];return;}
  if([op isEqual:@"selected"]){[self extractSelection];return;}
   if ([op isEqual:@"save"]) {
     [self saveQueue:nil];
@@ -147,7 +148,7 @@
   }
   NSOpenPanel *panel = [NSOpenPanel openPanel];
   BOOL add = [op isEqual:@"add"];
-  panel.allowsMultipleSelection = add;
+  panel.allowsMultipleSelection = add;panel.canChooseDirectories=add;
   NSString *folder = row >= 0 && [_rows[row][@"Directory"] boolValue]
                          ? name
                          : name.stringByDeletingLastPathComponent;

@@ -1,6 +1,7 @@
 // Главное окно GTK 3. Диалоги принадлежат главному окну, а архивный процесс
 // опрашивается главным циклом GLib и не блокирует перерисовку.
 #include "../queue.h"
+#include "../editor.h"
 #include "../task.h"
 #include <errno.h>
 #include <gtk/gtk.h>
@@ -17,6 +18,8 @@ static JsonParser *translations;
 static char *home, *core, *archive, *pending, *operation;
 static gboolean closing, cancelled;
 static ZylTask job;
+static ZylCopy *copies,*editing;
+static void launch_copy(void){g_autofree char *uri=g_filename_to_uri(editing->path,NULL,NULL);GError *err=NULL;if(!gtk_show_uri_on_window(GTK_WINDOW(window),uri,GDK_CURRENT_TIME,&err)){g_warning("%s",err->message);g_error_free(err);}}
 
 static const char *tr(const char *key) {
   JsonObject *words = json_node_get_object(json_parser_get_root(translations));
@@ -60,7 +63,10 @@ static void start_member(const char *,const char *,const char *,const char *);
 static void extract_selection(void);
 #include "batch.inc"
 #include "extraction.inc"
+static gboolean silentUpdate;
 #include "settings.inc"
+#include "update.inc"
+#include "shell.inc"
 
 static gboolean tick(gpointer unused) {
   gboolean catalog = !strcmp(operation, "catalog");
@@ -88,6 +94,8 @@ static gboolean tick(gpointer unused) {
       gtk_window_set_title(GTK_WINDOW(window), name);
     }
   }
+  gboolean checked=!strcmp(operation,"update-info"),downloaded=!strcmp(operation,"update-download");
+  char *releaseInfo=ok && checked?zyl_text(job.output,512):NULL;
   char *details = ok ? NULL : zyl_text(job.errors, 65536);
   zyl_dispose(&job);
   zyl_clear(&selectionPlan);
@@ -98,6 +106,7 @@ static gboolean tick(gpointer unused) {
   gtk_widget_set_sensitive(extract, archive != NULL);
   gtk_widget_hide(progress);
   gtk_widget_hide(cancel);
+  if(ok && !cancelled && !strcmp(operation,"save-entry") && editing)launch_copy();
   gtk_label_set_text(GTK_LABEL(status), ok && !cancelled ? tr("Done") : "");
   if (!strcmp(operation, "batch")) {
     if (ok) {
@@ -109,12 +118,15 @@ static gboolean tick(gpointer unused) {
     }
     closeAfterSave = FALSE;
   }
+  if(cancelled||!ok)g_queue_clear_full(&shellArchives,g_free);else if(!strcmp(operation,"extract")&&!closing)next_archive();
+  zyl_clear(&packFiles);
   sync_queue();
   if (closing)
     gtk_widget_destroy(window);
-  else if (!ok && !cancelled)
+  else if(ok && !cancelled && (checked||downloaded))show_update(releaseInfo,downloaded);
+  else if (!ok && !cancelled && !(checked&&silentUpdate))
     message(details && *details ? details : tr("Error"));
-  free(details);
+  free(releaseInfo);free(details);
   return G_SOURCE_REMOVE;
 }
 
@@ -225,11 +237,10 @@ static void save_entry(GtkTreeView *view, GtkTreePath *path,
   gtk_tree_model_get(GTK_TREE_MODEL(model), &iter, 1, &member, 2, &size, -1);
   if (!size)
     return;
-  g_autofree char *name = g_path_get_basename(member);
-  g_autofree char *target =
-      choose(GTK_FILE_CHOOSER_ACTION_SAVE, tr("ExtractSelected"), name, FALSE);
-  if (target)
-    start_member("save-entry", archive, target, member);
+  editing=zyl_working_copy(&copies,archive,member);
+  if(!editing){message(g_strerror(errno));return;}
+  if(!access(editing->path,F_OK)){launch_copy();return;}
+  start_member("save-entry",archive,editing->path,member);
 }
 
 static void stop(GtkWidget *button, gpointer unused) {
@@ -339,6 +350,7 @@ static void activate(GtkApplication *app, gpointer unused) {
   gtk_tree_view_insert_column_with_attributes(
       GTK_TREE_VIEW(list), -1, tr("Size"), gtk_cell_renderer_text_new(), "text",
       2, NULL);
+  GtkTargetEntry targets[]={{"text/uri-list",0,0}};gtk_drag_dest_set(list,GTK_DEST_DEFAULT_ALL,targets,1,GDK_ACTION_COPY);g_signal_connect(list,"drag-data-received",G_CALLBACK(received),NULL);
   g_signal_connect(list,"button-press-event",G_CALLBACK(context_menu),NULL);
   g_signal_connect(list, "row-activated", G_CALLBACK(save_entry), NULL);
   gtk_tree_view_set_search_column(GTK_TREE_VIEW(list), 1);
@@ -362,17 +374,15 @@ static void activate(GtkApplication *app, gpointer unused) {
   g_signal_connect(window, "delete-event", G_CALLBACK(close_window), NULL);
   gtk_widget_show_all(window);
   gtk_widget_hide(progress);
-  gtk_widget_hide(cancel);
+  gtk_widget_hide(cancel);g_timeout_add_seconds(3,daily_update,NULL);
 }
 
 static void opened(GtkApplication *app, GFile **files, gint count,
                    const gchar *hint, gpointer unused) {
   activate(app, NULL);
-  if (count && !job.pid && !queue.count) {
-    g_autofree char *path = g_file_get_path(files[0]);
-    if (path)
-      start("catalog", path, NULL);
-  }
+  if(count && !job.pid){GPtrArray *paths=g_ptr_array_new_with_free_func(g_free);
+    for(int i=0;i<count;i++){char *path=g_file_get_path(files[i]);if(path)g_ptr_array_add(paths,path);}
+    handle_paths((char**)paths->pdata,paths->len,shellAction?shellAction:"view");g_ptr_array_free(paths,TRUE);}
 }
 
 int main(int argc, char **argv) {
@@ -393,11 +403,13 @@ int main(int argc, char **argv) {
   translations = json_parser_new();
   if (!json_parser_load_from_file(translations, file, NULL))
     return 1;
+  if(argc>1 && (!strcmp(argv[1],"--extract")||!strcmp(argv[1],"--pack")||!strcmp(argv[1],"--view"))){shellAction=argv[1]+2;memmove(argv+1,argv+2,(argc-1)*sizeof(char*));argc--;}
   GtkApplication *app =
-      gtk_application_new("io.github.andqaz.Zyl", G_APPLICATION_HANDLES_OPEN);
+      gtk_application_new("io.github.andqaz.Zyl", G_APPLICATION_HANDLES_OPEN | G_APPLICATION_NON_UNIQUE);
   g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
   g_signal_connect(app, "open", G_CALLBACK(opened), NULL);
   int code = g_application_run(G_APPLICATION(app), argc, argv);
+  zyl_clear(&queue);zyl_clear(&selectionPlan);zyl_free_copies(&copies);
   g_object_unref(app);
   return code;
 }

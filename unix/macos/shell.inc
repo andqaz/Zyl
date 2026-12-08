@@ -1,0 +1,35 @@
+// Finder Services и перетаскивание передают URL файлов, а ядро получает
+// локальные пути без интерпретации оболочкой. Отмена очищает очередь архивов.
+- (void)nextArchive{
+ if(!_shellArchives.count)return;NSString *path=_shellArchives.firstObject;[_shellArchives removeObjectAtIndex:0];
+ [self run:@"extract" source:path target:path.stringByDeletingPathExtension];
+}
+- (void)handleFiles:(NSArray<NSURL*>*)files action:(NSString*)action{
+ if(_job.pid||!files.count)return;
+ if([action isEqual:@"view"]){if(!_queue.count)[self run:@"catalog" source:files.firstObject.path target:nil];return;}
+ if([action isEqual:@"add"]){for(NSURL *f in files)[self queueOp:@"add" name:f.lastPathComponent target:f.path];return;}
+ if([action isEqual:@"extract"]){_shellArchives=[NSMutableArray array];for(NSURL *f in files){
+ if(![@[@"zip",@"7z"] containsObject:f.pathExtension.lowercaseString]){[_shellArchives removeAllObjects];[self showError:[self word:@"Invalid"]];return;}[_shellArchives addObject:f.path];}[self nextArchive];return;}
+ NSURL *first=files.firstObject,*parent=first.URLByDeletingLastPathComponent;
+ NSString *name=files.count==1?first.lastPathComponent:parent.lastPathComponent;
+ NSString *target=nil;for(int i=1;;i++){NSString *leaf=i==1?name:[NSString stringWithFormat:@"%@ (%d)",name,i];
+ target=[[parent.path stringByAppendingPathComponent:leaf] stringByAppendingPathExtension:@(getenv("ZYL_FORMAT"))];
+ if(![NSFileManager.defaultManager fileExistsAtPath:target])break;}
+ if(files.count==1){[self run:@"pack" source:first.path target:target];return;}
+ zyl_clear(&_packFiles);int err=0;for(NSURL *f in files){err=zyl_enqueue(&_packFiles,"add",f.lastPathComponent.UTF8String,f.path.fileSystemRepresentation);if(err)break;}
+ if(!err)err=zyl_manifest(&_packFiles);if(err){[self showError:@(strerror(err))];return;}
+ [self run:@"pack-list" source:@(_packFiles.manifest) target:target];
+}
+- (void)zylFiles:(NSPasteboard*)pasteboard userData:(NSString*)action error:(NSString**)error{
+ NSArray *urls=[pasteboard readObjectsForClasses:@[NSURL.class] options:@{NSPasteboardURLReadingFileURLsOnlyKey:@YES}];
+ if(_job.pid||!urls.count){if(error)*error=[self word:@"Busy"];return;}[self handleFiles:urls action:action];[_window makeKeyAndOrderFront:nil];
+}
+- (NSDragOperation)tableView:(NSTableView*)table validateDrop:(id<NSDraggingInfo>)info proposedRow:(NSInteger)row proposedDropOperation:(NSTableViewDropOperation)operation{
+ return _job.pid?NSDragOperationNone:NSDragOperationCopy;
+}
+- (BOOL)tableView:(NSTableView*)table acceptDrop:(id<NSDraggingInfo>)info row:(NSInteger)row dropOperation:(NSTableViewDropOperation)operation{
+ NSArray<NSURL*> *urls=[info.draggingPasteboard readObjectsForClasses:@[NSURL.class] options:@{NSPasteboardURLReadingFileURLsOnlyKey:@YES}];
+ BOOL archives=urls.count>0;for(NSURL *f in urls)archives&=[@[@"zip",@"7z"] containsObject:f.pathExtension.lowercaseString];
+ NSPoint pos=[table convertPoint:info.draggingLocation fromView:nil];
+ [self handleFiles:urls action:_archive?@"add":(archives && pos.x<NSWidth(table.bounds)/2?@"extract":@"pack")];return urls.count>0;
+}

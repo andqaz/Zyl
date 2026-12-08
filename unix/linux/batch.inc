@@ -31,6 +31,7 @@ static void save_queue(GtkWidget *b, gpointer unused) {
 }
 static void edit_action(GtkWidget *b, gpointer key) {
   const char *op = key;
+  if(!strcmp(op,"edited")){if(editing && archive && !strcmp(editing->archive,archive) && !access(editing->path,F_OK))enqueue_edit("replace",editing->member,editing->path);return;}
   if(!strcmp(op,"selected")){extract_selection();return;}
   if (!strcmp(op, "undo")) {
     zyl_undo(&queue);

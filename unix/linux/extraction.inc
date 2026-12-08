@@ -28,9 +28,9 @@ static gboolean context_menu(GtkWidget *view,GdkEventButton *event,gpointer unus
  GtkTreePath *path=NULL;if(gtk_tree_view_get_path_at_pos(GTK_TREE_VIEW(list),event->x,event->y,&path,NULL,NULL,NULL)){
  GtkTreeSelection *sel=gtk_tree_view_get_selection(GTK_TREE_VIEW(list));if(!gtk_tree_selection_path_is_selected(sel,path)){
  gtk_tree_selection_unselect_all(sel);gtk_tree_selection_select_path(sel,path);}gtk_tree_path_free(path);}
- GtkWidget *menu=gtk_menu_new();const char *keys[]={"ExtractSelected","ToolAdd","ToolDelete","ReplaceEntry","RenameEntry","ReviewChanges"};
- const char *ops[]={"selected","add","delete","replace","rename","review"};
- for(int i=0;i<6;i++){GtkWidget *item=gtk_menu_item_new_with_label(tr(keys[i]));
+ GtkWidget *menu=gtk_menu_new();const char *keys[]={"ExtractSelected","ToolAdd","ToolDelete","ReplaceEntry","RenameEntry","ReviewChanges","QueueEdit"};
+ const char *ops[]={"selected","add","delete","replace","rename","review","edited"};
+ for(int i=0;i<7;i++){GtkWidget *item=gtk_menu_item_new_with_label(tr(keys[i]));
  g_signal_connect(item,"activate",G_CALLBACK(edit_action),(gpointer)ops[i]);gtk_menu_shell_append(GTK_MENU_SHELL(menu),item);}
  g_signal_connect_swapped(menu,"selection-done",G_CALLBACK(gtk_widget_destroy),menu);gtk_widget_show_all(menu);
  gtk_menu_popup_at_pointer(GTK_MENU(menu),(GdkEvent*)event);return TRUE;

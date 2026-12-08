@@ -151,5 +151,6 @@
   "System": "System",
   "PackThreads": "Compression threads",
   "ExtractThreads": "Extraction threads",
-  "LanguageRestart": "Language changes take effect on the next launch."
+  "LanguageRestart": "Language changes take effect on the next launch.",
+  "DownloadInstall": "Download and install the update?"
 }

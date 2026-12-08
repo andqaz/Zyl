@@ -117,7 +117,12 @@ func buildBatch(source, candidate, manifest string) error {
 			if err = os.MkdirAll(filepath.Dir(dst), 0700); err != nil {
 				return err
 			}
-			if err = copyBatchFile(e.Target, dst); err != nil {
+			if plan.expected[e.Name].Directory {
+				err = os.CopyFS(dst, os.DirFS(e.Target))
+			} else {
+				err = copyBatchFile(e.Target, dst)
+			}
+			if err != nil {
 				return err
 			}
 			inputs = true

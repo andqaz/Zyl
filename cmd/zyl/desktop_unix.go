@@ -19,6 +19,15 @@ import (
 )
 
 func desktopJob(args []string) error {
+	if len(args) > 0 && args[0] == "install-mac" {
+		return installMacUpdate(args[1:])
+	}
+	if len(args) > 0 && args[0] == "fetch-release" {
+		return updateWorker(args[1:])
+	}
+	if len(args) == 3 && args[0] == "build-multi" {
+		return packSelection(args[1], args[2])
+	}
 	if len(args) == 4 && args[0] == "build-batch" {
 		return buildBatch(args[1], args[2], args[3])
 	}
@@ -26,7 +35,7 @@ func desktopJob(args []string) error {
 		return fmt.Errorf("desktop-job: missing input")
 	}
 	mode, source := args[0], args[1]
-	arity := map[string]int{"selection": 4, "batch": 3, "catalog": 2, "test": 2, "pack": 3, "extract": 3, "save-entry": 4}
+	arity := map[string]int{"pack-list": 3, "selection": 4, "update-info": 2, "update-download": 3, "batch": 3, "catalog": 2, "test": 2, "pack": 3, "extract": 3, "save-entry": 4}
 	if arity[mode] != len(args) {
 		return fmt.Errorf("desktop-job: invalid arguments")
 	}
@@ -123,7 +132,20 @@ func desktopJob(args []string) error {
 		}
 		command = []string{"t", "-bsp1", "-bso0", "--", source}
 	}
+	if mode == "pack-list" {
+		candidate += filepath.Ext(args[2])
+		command = []string{"desktop-job", "build-multi", source, candidate}
+	}
+	if mode == "update-info" {
+		command = []string{"desktop-job", "fetch-release"}
+	}
+	if mode == "update-download" {
+		command = []string{"desktop-job", "fetch-release", source, candidate}
+	}
 	child := exec.Command(exe, command...)
+	if mode == "pack-list" && secret != "" {
+		child.Env = append(os.Environ(), "ZYL_MULTI_ENCRYPT=1")
+	}
 	child.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	child.Stdout, child.Stderr = os.Stdout, os.Stderr
 	child.Stdin = strings.NewReader(secret + "\n" + secret + "\n")
@@ -199,7 +221,7 @@ func desktopJob(args []string) error {
 			return err
 		}
 		return publish.Move(candidate, args[2])
-	case "pack":
+	case "pack", "pack-list", "update-download":
 		return publish.Move(candidate, args[2])
 	case "selection", "extract":
 		return mergeExtract(candidate, args[2], mode == "selection", answers, stopped)

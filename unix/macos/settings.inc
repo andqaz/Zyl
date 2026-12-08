@@ -7,12 +7,13 @@
  NSString *theme=@(getenv("ZYL_THEME"));NSApp.appearance=[theme isEqual:@"System"]?nil:[NSAppearance appearanceNamed:[theme isEqual:@"Dark"]?NSAppearanceNameDarkAqua:NSAppearanceNameAqua];
 }
 - (void)installUtilities:(NSMenu *)m{
- NSArray *keys=@[@"About",@"Settings",@"Properties",@"HelpGuide"];
+ NSArray *keys=@[@"About",@"Settings",@"Properties",@"HelpGuide",@"CheckUpdates"];
  for(NSString *key in keys){NSMenuItem *i=[m addItemWithTitle:[self word:key] action:@selector(utility:) keyEquivalent:[key isEqual:@"Settings"]?@",":@""];
  i.representedObject=key;i.target=self;}
 }
 - (void)utility:(NSMenuItem *)item{
  NSString *key=item.representedObject;
+ if([key isEqual:@"CheckUpdates"]){if(!_job.pid&&!_queue.count){_silentUpdate=NO;[self run:@"update-info" source:@"-" target:nil];}return;}
  if([key isEqual:@"HelpGuide"]){NSURL *url=[NSBundle.mainBundle URLForResource:_language withExtension:@"html" subdirectory:@"Help"];if(url)[NSWorkspace.sharedWorkspace openURL:url];return;}
  if([key isEqual:@"About"]){[NSApp orderFrontStandardAboutPanelWithOptions:@{NSAboutPanelOptionApplicationName:@"Zyl",@"Copyright":@"Copyright © 2026 Andrey Komarov · MIT"}];return;}
  if([key isEqual:@"Properties"]){if(!_archive)return;

@@ -1,6 +1,8 @@
 // Интерфейс архиватора на AppKit. Панели Finder и системная панель инструментов
 // используют оформление текущей macOS. Кодек работает в отдельном процессе.
 #import "../queue.h"
+#import "../editor.h"
+#include <unistd.h>
 #import "../preferences.h"
 #import "../task.h"
 #import <Cocoa/Cocoa.h>
@@ -22,9 +24,11 @@
   NSArray<NSDictionary *> *_rows;
   NSString *_archive, *_pending, *_mode, *_earlyFile;
   ZylTask _job;
-  ZylQueue _queue,_selection;
+  ZylQueue _queue,_selection,_packFiles;
+ NSMutableArray<NSString*> *_shellArchives;
+  ZylCopy *_copies,*_editing;
   NSMenu *_editMenu;
-  NSString *_language;
+  NSString *_language,*_updateFile,*_updateTag,*_updateDigest;BOOL _silentUpdate;
   BOOL _closeAfterSave;
   BOOL _closing, _cancelled;
 }
@@ -76,6 +80,7 @@
   _list = [NSTableView new];
   _list.allowsMultipleSelection = YES;
   _list.menu=[_editMenu copy];
+  [_list registerForDraggedTypes:@[NSPasteboardTypeFileURL]];NSApp.servicesProvider=self;
   _list.target = self;
   _list.doubleAction = @selector(saveEntry:);
   _list.dataSource = self;
@@ -125,7 +130,7 @@
   _cancel.hidden = YES;
   [_window center];
   [_window makeKeyAndOrderFront:nil];
-  [NSApp activateIgnoringOtherApps:YES];
+  [NSApp activateIgnoringOtherApps:YES];[self performSelector:@selector(dailyUpdate) withObject:nil afterDelay:3];
   if (_earlyFile)
     [self run:@"catalog" source:_earlyFile target:nil];
 }
@@ -248,16 +253,10 @@
   if (_job.pid || row < 0 || [_rows[row][@"Directory"] boolValue])
     return;
   NSString *member = _rows[row][@"Name"];
-  NSSavePanel *panel = [NSSavePanel savePanel];
-  panel.nameFieldStringValue = member.lastPathComponent;
-  [panel beginSheetModalForWindow:_window
-                completionHandler:^(NSModalResponse result) {
-                  if (result == NSModalResponseOK)
-                    [self run:@"save-entry"
-                        source:self->_archive
-                        target:panel.URL.path
-                        member:member];
-                }];
+  _editing=zyl_working_copy(&_copies,_archive.fileSystemRepresentation,member.UTF8String);
+  if(!_editing){[self showError:@(strerror(errno))];return;}
+  if(!access(_editing->path,F_OK)){[NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:@(_editing->path)]];return;}
+  [self run:@"save-entry" source:_archive target:@(_editing->path) member:member];
 }
 
 - (void)run:(NSString *)mode
@@ -335,6 +334,9 @@
     } else
       error = [self word:@"Error"];
   }
+  if([_mode isEqual:@"save-entry"] && !error && !_cancelled && _editing)[NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:@(_editing->path)]];
+  BOOL checked=[_mode isEqual:@"update-info"],downloaded=[_mode isEqual:@"update-download"];NSString *releaseInfo=nil;
+  if(checked && !error){char *text=zyl_text(_job.output,512);if(text){releaseInfo=@(text);free(text);}}
   zyl_dispose(&_job);zyl_clear(&_selection);
   [_progress stopAnimation:nil];
   _progress.hidden = YES;
@@ -353,11 +355,14 @@
     _closeAfterSave = NO;
     [self refreshQueue];
   }
+  if(_cancelled||error)[_shellArchives removeAllObjects];else if([_mode isEqual:@"extract"]&&!_closing)[self nextArchive];zyl_clear(&_packFiles);
   if (_closing) {
     [NSApp terminate:nil];
     return;
   }
-  if (error && !_cancelled)
+  if(!error && !_cancelled && checked)[self updateInfo:releaseInfo];
+  if(!error && !_cancelled && downloaded)[self installUpdate];
+  if (error && !_cancelled && !(checked && _silentUpdate))
     [self showError:error];
 }
 - (void)cancel:(id)sender {
@@ -397,6 +402,9 @@
   [self run:@"catalog" source:filename target:nil];
   return YES;
 }
+- (void)applicationWillTerminate:(NSNotification*)note {zyl_free_copies(&_copies);zyl_clear(&_queue);zyl_clear(&_selection);}
+#include "update.inc"
+#include "shell.inc"
 #include "extraction.inc"
 #include "batch.inc"
 #include "settings.inc"

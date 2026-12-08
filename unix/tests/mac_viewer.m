@@ -12,6 +12,7 @@
 - (void)applicationDidFinishLaunching:(NSNotification *)note {
     [super applicationDidFinishLaunching:note];
     [self application:NSApp openFile:self.fixture];
+    __block BOOL saving=NO;
     NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:18];
     [NSTimer
         scheduledTimerWithTimeInterval:.1
@@ -24,7 +25,10 @@
                                                  objectValueForTableColumn:table.tableColumns.firstObject
                                                                        row:0]
                                            : nil;
-                                   if ([entry isEqual:@"Құжаттар/Отчёт.txt"]) {
+                                   if(!saving && [entry isEqual:@"Құжаттар/Отчёт.txt"]){
+                                      saving=YES;[self queueOp:@"rename" name:entry target:@"Құжаттар/Жаңа.txt"];[self saveQueue:nil];return;
+                                   }
+                                   if ([entry isEqual:@"Құжаттар/Жаңа.txt"]) {
                                        NSLog(@"AppKit rendered %@", entry);
                                        exit(EXIT_SUCCESS);
                                    }

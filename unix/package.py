@@ -118,6 +118,7 @@ def main():
             "unix/linux/viewer.c",
             "unix/task.c",
             "unix/queue.c",
+            "unix/editor.c",
             "-o",
             bin_dir / "Zyl",
             *flags,
@@ -158,6 +159,7 @@ def main():
             "unix/macos/viewer.m",
             "unix/task.c",
             "unix/queue.c",
+            "unix/editor.c",
             "-o",
             bin_dir / "ZylViewer",
         )
@@ -194,10 +196,11 @@ def main():
             "CFBundleDevelopmentRegion": "en",
             "CFBundleLocalizations": ["en", "ru", "kk"],
             "NSHighResolutionCapable": True,
+            "NSServices":[{"NSMenuItem":{"default":label},"NSMessage":"zylFiles","NSPortName":"Zyl","NSSendTypes":["public.file-url"],"NSUserData":action} for action,label in [("view","View in Zyl"),("pack","Compress with Zyl"),("extract","Extract with Zyl")]],
             "CFBundleDocumentTypes": [
                 {
                     "CFBundleTypeName": "ZIP / 7z",
-                    "CFBundleTypeRole": "Viewer",
+                    "CFBundleTypeRole": "Editor",
                     "LSHandlerRank": "Alternate",
                     "CFBundleTypeExtensions": ["zip", "7z"],
                 }

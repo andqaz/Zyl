@@ -38,6 +38,7 @@ static void settings_dialog(void){
 }
 static void utility(GtkMenuItem *item,gpointer data){
  const char *key=data;
+ if(!strcmp(key,"CheckUpdates")){if(!job.pid&&!queue.count){silentUpdate=FALSE;start("update-info","-",NULL);}return;}
  if(!strcmp(key,"Settings")){if(!job.pid && !queue.count)settings_dialog();return;}
  if(!strcmp(key,"HelpGuide")){g_autofree char *file=g_strdup_printf("%s/Help/%s.html",home,language);
  g_autofree char *uri=g_filename_to_uri(file,NULL,NULL);GError *e=NULL;if(!gtk_show_uri_on_window(GTK_WINDOW(window),uri,GDK_CURRENT_TIME,&e)){message(e->message);g_error_free(e);}return;}
@@ -51,7 +52,7 @@ static void utility(GtkMenuItem *item,gpointer data){
 static void utility_menu(void){
  GtkWidget *b=gtk_menu_button_new(),*m=gtk_menu_new();
  gtk_button_set_image(GTK_BUTTON(b),gtk_image_new_from_icon_name("open-menu-symbolic",GTK_ICON_SIZE_BUTTON));
- const char *keys[]={"Settings","Properties","HelpGuide","About"};
- for(int i=0;i<4;i++){GtkWidget *item=gtk_menu_item_new_with_label(tr(keys[i]));g_signal_connect(item,"activate",G_CALLBACK(utility),(gpointer)keys[i]);gtk_menu_shell_append(GTK_MENU_SHELL(m),item);}
+ const char *keys[]={"Settings","Properties","HelpGuide","About","CheckUpdates"};
+ for(int i=0;i<5;i++){GtkWidget *item=gtk_menu_item_new_with_label(tr(keys[i]));g_signal_connect(item,"activate",G_CALLBACK(utility),(gpointer)keys[i]);gtk_menu_shell_append(GTK_MENU_SHELL(m),item);}
  gtk_widget_show_all(m);gtk_menu_button_set_popup(GTK_MENU_BUTTON(b),m);gtk_header_bar_pack_end(GTK_HEADER_BAR(bar),b);
 }
