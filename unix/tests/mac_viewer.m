@@ -11,7 +11,7 @@
 @implementation SmokeViewer
 - (void)applicationDidFinishLaunching:(NSNotification *)note {
     [super applicationDidFinishLaunching:note];
-    [self application:NSApp openFile:self.fixture];
+    [self handleFiles:@[[NSURL fileURLWithPath:self.fixture]] action:@"view"];
     __block BOOL saving=NO;
     NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:18];
     [NSTimer
@@ -25,10 +25,11 @@
                                                  objectValueForTableColumn:table.tableColumns.firstObject
                                                                        row:0]
                                            : nil;
-                                   if(!saving && [entry isEqual:@"Құжаттар/Отчёт.txt"]){
-                                      saving=YES;[self queueOp:@"rename" name:entry target:@"Құжаттар/Жаңа.txt"];[self saveQueue:nil];return;
+                                   if([entry isEqual:@"Құжаттар"]){[self openFolder:@"Құжаттар"];return;}
+                                   if(!saving && [entry isEqual:@"Отчёт.txt"]){
+                                      saving=YES;[self queueOp:@"rename" name:@"Құжаттар/Отчёт.txt" target:@"Құжаттар/Жаңа.txt"];[self saveQueue:nil];return;
                                    }
-                                   if ([entry isEqual:@"Құжаттар/Жаңа.txt"]) {
+                                   if ([entry isEqual:@"Жаңа.txt"]) {
                                        NSLog(@"AppKit rendered %@", entry);
                                        exit(EXIT_SUCCESS);
                                    }

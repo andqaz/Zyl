@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/unix-desktop.yml", "unix/**", "cmd/**", "internal/**", "go.*"]
+    paths: [".github/workflows/unix-desktop.yml", "unix/**", "native/**", "windows/Zyl.Desktop/Languages/**", "cmd/**", "internal/**", "go.*"]
 permissions:
   contents: read
 jobs:
@@ -24,6 +24,10 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y libgtk-3-dev libjson-glib-dev xvfb xdotool
       - run: go test ./cmd/... ./internal/...
+      - uses: actions/cache@v4
+        with:
+          path: build/unix-codecs
+          key: native-1-${{ matrix.os }}-${{ hashFiles('unix/codecs_build.py', 'native/**/*.patch') }}
       - run: python3 unix/package.py
       - name: Check CLI, operations and GUI
         run: bash unix/tests/platform.sh

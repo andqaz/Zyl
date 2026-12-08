@@ -151,7 +151,7 @@
   panel.allowsMultipleSelection = add;panel.canChooseDirectories=add;
   NSString *folder = row >= 0 && [_rows[row][@"Directory"] boolValue]
                          ? name
-                         : name.stringByDeletingLastPathComponent;
+                         : (name?name.stringByDeletingLastPathComponent:_folder);
   [panel beginSheetModalForWindow:_window
                 completionHandler:^(NSModalResponse answer) {
                   if (answer != NSModalResponseOK)

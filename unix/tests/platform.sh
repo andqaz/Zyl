@@ -17,7 +17,7 @@ if [[ "$(uname)" == Linux ]]; then
       done
       exit 1
     ' _ "$fixture/check.zip"
-    cc -O1 unix/tests/gtk_viewer.c unix/task.c unix/queue.c unix/editor.c -o "$fixture/gtk-check" $(pkg-config --cflags --libs gtk+-3.0 json-glib-1.0)
+    cc -O1 unix/tests/gtk_viewer.c unix/task.c unix/queue.c unix/editor.c -o "$fixture/gtk-check" $(pkg-config --cflags --libs gtk+-3.0 json-glib-1.0 gio-unix-2.0)
     ln -s /usr/lib/zyl/Languages "$fixture/Languages"
     ln -s /usr/lib/zyl/zyl "$fixture/zyl"
     xvfb-run -a "$fixture/gtk-check" "$fixture/check.zip"
@@ -25,7 +25,7 @@ else
     app="$(find build/unix-release -name Zyl.app -type d | head -1)"
     python3 unix/tests/jobs.py "$app/Contents/MacOS/zyl"
     cp -R "$app" "$fixture/Smoke.app"
-    clang -O1 -fobjc-arc -framework AppKit unix/tests/mac_viewer.m unix/task.c unix/queue.c unix/editor.c -o "$fixture/Smoke.app/Contents/MacOS/ZylViewer"
+    clang -O1 -fobjc-arc -framework AppKit -framework UniformTypeIdentifiers unix/tests/mac_viewer.m unix/task.c unix/queue.c unix/editor.c -o "$fixture/Smoke.app/Contents/MacOS/ZylViewer"
     codesign --force --sign - "$fixture/Smoke.app"
     "$fixture/Smoke.app/Contents/MacOS/ZylViewer" "$fixture/check.zip"
     open -a "$PWD/$app" "$fixture/check.zip"

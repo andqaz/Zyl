@@ -152,5 +152,9 @@
   "PackThreads": "Сығу ағындары",
   "ExtractThreads": "Шығару ағындары",
   "LanguageRestart": "Тіл келесі іске қосқанда өзгереді.",
-  "DownloadInstall": "Жаңартуды жүктеп, орнату керек пе?"
+  "DownloadInstall": "Жаңартуды жүктеп, орнату керек пе?",
+  "ShellMenu": "Файл менеджерінің мәзірі",
+  "Enabled": "Қосулы",
+  "Disabled": "Өшірулі",
+  "AssociateArchives": "ZIP және 7z файлдарын Zyl арқылы ашу"
 }

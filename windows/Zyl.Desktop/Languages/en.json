@@ -152,5 +152,9 @@
   "PackThreads": "Compression threads",
   "ExtractThreads": "Extraction threads",
   "LanguageRestart": "Language changes take effect on the next launch.",
-  "DownloadInstall": "Download and install the update?"
+  "DownloadInstall": "Download and install the update?",
+  "ShellMenu": "File manager menu",
+  "Enabled": "Enabled",
+  "Disabled": "Disabled",
+  "AssociateArchives": "Use Zyl for ZIP and 7z"
 }

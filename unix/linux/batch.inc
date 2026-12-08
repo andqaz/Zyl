@@ -85,7 +85,7 @@ static void edit_action(GtkWidget *b, gpointer key) {
     }
   } else if (!strcmp(op, "add")) {
     g_autofree char *dest =
-        name ? (size ? g_path_get_dirname(name) : g_strdup(name)) : NULL;
+        name ? (size ? g_path_get_dirname(name) : g_strdup(name)) : g_strdup(currentFolder);
     GtkFileChooserNative *picker =
         gtk_file_chooser_native_new(tr("AddFiles"), GTK_WINDOW(window),
                                     GTK_FILE_CHOOSER_ACTION_OPEN, NULL, NULL);

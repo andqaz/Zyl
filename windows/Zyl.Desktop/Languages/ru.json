@@ -152,5 +152,9 @@
   "PackThreads": "Потоки упаковки",
   "ExtractThreads": "Потоки распаковки",
   "LanguageRestart": "Язык изменится при следующем запуске.",
-  "DownloadInstall": "Скачать и установить обновление?"
+  "DownloadInstall": "Скачать и установить обновление?",
+  "ShellMenu": "Меню файлового менеджера",
+  "Enabled": "Включено",
+  "Disabled": "Отключено",
+  "AssociateArchives": "Открывать ZIP и 7z с помощью Zyl"
 }

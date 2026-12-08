@@ -15,7 +15,7 @@ static void next_archive(void){
 static void handle_paths(char **paths,int count,const char *action){
  if(job.pid||!count)return;
  if(!strcmp(action,"view")){if(!queue.count)start("catalog",paths[0],NULL);return;}
- if(!strcmp(action,"add")){for(int i=0;i<count;i++){g_autofree char *leaf=g_path_get_basename(paths[i]);enqueue_edit("add",leaf,paths[i]);}return;}
+ if(!strcmp(action,"add")){for(int i=0;i<count;i++){g_autofree char *leaf=g_path_get_basename(paths[i]);g_autofree char *member=currentFolder&&*currentFolder?g_build_filename(currentFolder,leaf,NULL):g_strdup(leaf);enqueue_edit("add",member,paths[i]);}return;}
  if(!strcmp(action,"extract")){
  for(int i=0;i<count;i++){if(!is_archive(paths[i])){message(tr("Invalid"));return;}}
  for(int i=0;i<count;i++)g_queue_push_tail(&shellArchives,g_strdup(paths[i]));next_archive();return;}

@@ -6,6 +6,7 @@
 #include <errno.h>
 #include <gtk/gtk.h>
 #include <glib/gstdio.h>
+#include <gio/gdesktopappinfo.h>
 #include <json-glib/json-glib.h>
 #include <stdlib.h>
 #include <string.h>
@@ -15,6 +16,7 @@ static GtkWidget *window, *bar, *cancel, *password, *progress, *status,
     *extract, *verify, *openButton, *newButton;
 static GtkListStore *model;
 static JsonParser *translations;
+static char *currentFolder;
 static char *home, *core, *archive, *pending, *operation;
 static gboolean closing, cancelled;
 static ZylTask job;
@@ -36,27 +38,6 @@ static void message(const char *detail) {
   gtk_widget_destroy(dialog);
 }
 
-static gboolean populate(const char *json) {
-  g_autoptr(JsonParser) parser = json_parser_new();
-  if (!json || !json_parser_load_from_data(parser, json, -1, NULL) ||
-      !JSON_NODE_HOLDS_ARRAY(json_parser_get_root(parser)))
-    return FALSE;
-  JsonArray *rows = json_node_get_array(json_parser_get_root(parser));
-  gtk_list_store_clear(model);
-  for (guint i = 0; i < json_array_get_length(rows); i++) {
-    JsonObject *row = json_array_get_object_element(rows, i);
-    gboolean dir = json_object_get_boolean_member(row, "Directory");
-    g_autofree char *size =
-        dir ? NULL : g_format_size(json_object_get_int_member(row, "Size"));
-    GtkTreeIter iter;
-    gtk_list_store_append(model, &iter);
-    gtk_list_store_set(model, &iter, 0,
-                       dir ? "folder-symbolic" : "text-x-generic-symbolic", 1,
-                       json_object_get_string_member(row, "Name"), 2, size, -1);
-  }
-  return TRUE;
-}
-
 static void start(const char *, const char *, const char *);
 static char *choose(GtkFileChooserAction, const char *, const char *, gboolean);
 static void start_member(const char *,const char *,const char *,const char *);
@@ -64,6 +45,7 @@ static void extract_selection(void);
 #include "batch.inc"
 #include "extraction.inc"
 static gboolean silentUpdate;
+#include "navigation.inc"
 #include "settings.inc"
 #include "update.inc"
 #include "shell.inc"
@@ -235,8 +217,7 @@ static void save_entry(GtkTreeView *view, GtkTreePath *path,
     return;
   g_autofree char *member = NULL, *size = NULL;
   gtk_tree_model_get(GTK_TREE_MODEL(model), &iter, 1, &member, 2, &size, -1);
-  if (!size)
-    return;
+  if (!size){open_folder(member);return;}
   editing=zyl_working_copy(&copies,archive,member);
   if(!editing){message(g_strerror(errno));return;}
   if(!access(editing->path,F_OK)){launch_copy();return;}
@@ -332,11 +313,12 @@ static void activate(GtkApplication *app, gpointer unused) {
   gtk_header_bar_pack_end(GTK_HEADER_BAR(bar), extract);
   GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
   gtk_container_add(GTK_CONTAINER(window), box);
-  model = gtk_list_store_new(3, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING);
+  model = gtk_list_store_new(4, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING,G_TYPE_STRING);
   list = gtk_tree_view_new_with_model(GTK_TREE_MODEL(model));
   gtk_tree_selection_set_mode(gtk_tree_view_get_selection(GTK_TREE_VIEW(list)),
                               GTK_SELECTION_MULTIPLE);
   gtk_box_pack_start(GTK_BOX(box), batch_bar(), FALSE, FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(box),navigation(),FALSE,FALSE,0);
   GtkTreeViewColumn *names = gtk_tree_view_column_new();
   gtk_tree_view_column_set_title(names, tr("Name"));
   gtk_tree_view_column_set_expand(names, TRUE);
@@ -345,7 +327,7 @@ static void activate(GtkApplication *app, gpointer unused) {
   gtk_tree_view_column_pack_start(names, image, FALSE);
   gtk_tree_view_column_add_attribute(names, image, "icon-name", 0);
   gtk_tree_view_column_pack_start(names, name, TRUE);
-  gtk_tree_view_column_add_attribute(names, name, "text", 1);
+  gtk_tree_view_column_add_attribute(names, name, "text", 3);
   gtk_tree_view_append_column(GTK_TREE_VIEW(list), names);
   gtk_tree_view_insert_column_with_attributes(
       GTK_TREE_VIEW(list), -1, tr("Size"), gtk_cell_renderer_text_new(), "text",

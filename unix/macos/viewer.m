@@ -6,6 +6,7 @@
 #import "../preferences.h"
 #import "../task.h"
 #import <Cocoa/Cocoa.h>
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #include <errno.h>
 
 @interface Viewer
@@ -28,6 +29,7 @@
  NSMutableArray<NSString*> *_shellArchives;
   ZylCopy *_copies,*_editing;
   NSMenu *_editMenu;
+  NSArray *_catalog;NSString *_folder;NSSearchField *_search;NSTextField *_pathLabel;NSPopUpButton *_encoding;
   NSString *_language,*_updateFile,*_updateTag,*_updateDigest;BOOL _silentUpdate;
   BOOL _closeAfterSave;
   BOOL _closing, _cancelled;
@@ -109,12 +111,13 @@
       stackViewWithViews:@[ _password, _status, _progress, _cancel ]];
   footer.spacing = 10;
   NSView *body = _window.contentView;
-  for (NSView *view in @[ scroll, footer ]) {
+  NSStackView *nav=[self navigation];
+  for (NSView *view in @[ scroll, footer,nav ]) {
     view.translatesAutoresizingMaskIntoConstraints = NO;
     [body addSubview:view];
   }
   [NSLayoutConstraint activateConstraints:@[
-    [scroll.topAnchor constraintEqualToAnchor:body.topAnchor],
+    [nav.topAnchor constraintEqualToAnchor:body.topAnchor constant:5],[nav.leadingAnchor constraintEqualToAnchor:body.leadingAnchor constant:8],[nav.trailingAnchor constraintEqualToAnchor:body.trailingAnchor constant:-8],[scroll.topAnchor constraintEqualToAnchor:nav.bottomAnchor constant:5],
     [scroll.leadingAnchor constraintEqualToAnchor:body.leadingAnchor],
     [scroll.trailingAnchor constraintEqualToAnchor:body.trailingAnchor],
     [scroll.bottomAnchor constraintEqualToAnchor:footer.topAnchor constant:-8],
@@ -131,8 +134,7 @@
   [_window center];
   [_window makeKeyAndOrderFront:nil];
   [NSApp activateIgnoringOtherApps:YES];[self performSelector:@selector(dailyUpdate) withObject:nil afterDelay:3];
-  if (_earlyFile)
-    [self run:@"catalog" source:_earlyFile target:nil];
+  if (_earlyFile)[self handleFiles:@[[NSURL fileURLWithPath:_earlyFile]] action:@"extract"];
 }
 
 - (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar {
@@ -183,7 +185,7 @@
                           row:(NSInteger)row {
   NSDictionary *entry = _rows[row];
   if ([column.identifier isEqual:@"Name"])
-    return entry[@"Name"];
+    return entry[@"Leaf"];
   return [entry[@"Directory"] boolValue]
              ? @""
              : [NSByteCountFormatter
@@ -250,7 +252,8 @@
 
 - (void)saveEntry:(id)sender {
   NSInteger row = _list.clickedRow;
-  if (_job.pid || row < 0 || [_rows[row][@"Directory"] boolValue])
+  if(!_job.pid && row>=0 && [_rows[row][@"Directory"] boolValue]){[self openFolder:_rows[row][@"Name"]];return;}
+  if (_job.pid || row < 0)
     return;
   NSString *member = _rows[row][@"Name"];
   _editing=zyl_working_copy(&_copies,_archive.fileSystemRepresentation,member.UTF8String);
@@ -327,9 +330,9 @@
             : nil;
     free(raw);
     if ([entries isKindOfClass:NSArray.class]) {
-      _rows = entries;
+      if(![_archive isEqual:_pending])_folder=@"";_catalog=entries;
       _archive = _pending;
-      _window.title = _archive.lastPathComponent;
+      _window.title = _archive.lastPathComponent;[self renderFolder];[self updateEncoding];
       [_list reloadData];
     } else
       error = [self word:@"Error"];
@@ -399,11 +402,12 @@
   }
   if (_job.pid || _queue.count)
     return NO;
-  [self run:@"catalog" source:filename target:nil];
+  [self handleFiles:@[[NSURL fileURLWithPath:filename]] action:@"extract"];
   return YES;
 }
 - (void)applicationWillTerminate:(NSNotification*)note {zyl_free_copies(&_copies);zyl_clear(&_queue);zyl_clear(&_selection);}
 #include "update.inc"
+#include "navigation.inc"
 #include "shell.inc"
 #include "extraction.inc"
 #include "batch.inc"

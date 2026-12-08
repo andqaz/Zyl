@@ -1,4 +1,4 @@
-//go:build !windows
+//go:build !windows && ((!darwin && !linux) || !cgo || !zyl_native)
 
 // Использует переносимый кодировщик Deflate на платформах без нативного модуля Zyl.
 package fastzip

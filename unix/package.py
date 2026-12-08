@@ -3,67 +3,18 @@ GTK и AppKit берутся из системного SDK. Пароли и ар
 """
 
 import argparse
-import hashlib
+from codecs_build import build_codecs
 import os
 import platform
 import plistlib
 import shutil
 import subprocess
-import tarfile
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = "1.0.6"
-CODECS = {
-    ("linux", "amd64"): (
-        "linux-x64",
-        "2b539cf067b2ad48e1baa5093dbaa8818b73542d1222a0ffde9dc5f2922ea62e",
-    ),
-    ("linux", "arm64"): (
-        "linux-arm64",
-        "edcc408aacce77da5223728f2eceb5e9f6dc713b8a9df934ad21e2a7f7560627",
-    ),
-    ("darwin", "amd64"): (
-        "mac-x64",
-        "3af68b124052da7fc2a246c96b0bea6a68bfee389baa788f4cead1a133445586",
-    ),
-    ("darwin", "arm64"): (
-        "mac",
-        "b6f17920b4240940461dac8ef4009891881ac44d2a5ead625ede2ec8472185dd",
-    ),
-}
-
-
 def run(*cmd, **kwargs):
     subprocess.run(cmd, cwd=ROOT, check=True, **kwargs)
-
-
-def codec(system, arch, dest, licenses, work):
-    suffix, digest = CODECS[system, arch]
-    name = f"7z2606-{suffix}.tar.xz"
-    archive = work / name
-    if not archive.exists():
-        urllib.request.urlretrieve(
-            "https://github.com/ip7z/7zip/releases/download/26.06/" + name, archive
-        )
-    if hashlib.sha256(archive.read_bytes()).hexdigest() != digest:
-        raise ValueError("7-Zip checksum: " + name)
-    with tarfile.open(archive) as source:
-        for member in source:
-            filename = Path(member.name).name
-            if not member.isfile():
-                continue
-            if filename == "7zz":
-                out = dest / "7zz"
-            elif filename.lower() in {"license.txt", "copying.txt"}:
-                out = licenses / ("7zip-" + filename)
-            else:
-                continue
-            out.write_bytes(source.extractfile(member).read())
-    (dest / "7zz").chmod(0o755)
-    if not list(licenses.glob("7zip-*")):
-        raise ValueError("Missing codec license")
 
 
 def main():
@@ -96,21 +47,30 @@ def main():
     shutil.copy2(ROOT / "internal/zipname/chardet-LICENSE.txt", licenses)
     icon = ROOT / "windows/Zyl.Desktop/Assets/Zyl.png"
     shutil.copy2(icon, resources)
-    codec(system, arch, bin_dir, licenses, work)
+    if system=="darwin":
+        os.environ.setdefault("MACOSX_DEPLOYMENT_TARGET","13.0")
+    native=ROOT/"build"/"unix-codecs"/(system+"-"+arch)
+    build_codecs(native)
+    shutil.copy2(native/"7zz",bin_dir)
+    for license in native.glob("*.txt"):
+        shutil.copy2(license,licenses)
+    build_env={**os.environ,"CGO_ENABLED":"1","CGO_CFLAGS":"-I"+str(native),"CGO_LDFLAGS":str(native/"libdeflate.a")}
+    run("go","test","-tags","zyl_native","./internal/fastzip",env=build_env)
     run(
         "go",
         "build",
+        "-tags","zyl_native",
         "-trimpath",
         "-ldflags",
         "-s -w",
         "-o",
         bin_dir / "zyl",
         "./cmd/zyl",
-        env={**os.environ, "CGO_ENABLED": "0"},
+        env=build_env,
     )
     if system == "linux":
         flags = subprocess.check_output(
-            ["pkg-config", "--cflags", "--libs", "gtk+-3.0", "json-glib-1.0"], text=True
+            ["pkg-config", "--cflags", "--libs", "gtk+-3.0", "json-glib-1.0","gio-unix-2.0"], text=True
         ).split()
         run(
             "cc",
@@ -126,6 +86,7 @@ def main():
         for name in [
             "usr/bin",
             "usr/share/applications",
+            "usr/share/nautilus-python/extensions",
             "usr/share/icons/hicolor/256x256/apps",
             "DEBIAN",
         ]:
@@ -137,9 +98,10 @@ def main():
             ROOT / "unix/linux/io.github.andqaz.Zyl.desktop",
             package / "usr/share/applications",
         )
+        shutil.copy2(ROOT/"unix/linux/zyl_nautilus.py",package/"usr/share/nautilus-python/extensions")
         shutil.copy2(icon, package / "usr/share/icons/hicolor/256x256/apps/zyl.png")
         (package / "DEBIAN/control").write_text(
-            f"Package: zyl\nVersion: {RELEASE}\nArchitecture: {arch}\nMaintainer: Zyl project <andqaz@users.noreply.github.com>\nDepends: libgtk-3-0, libjson-glib-1.0-0, libglib2.0-0\nDescription: Native GTK archive viewer for ZIP and 7z\n"
+            f"Package: zyl\nVersion: {RELEASE}\nArchitecture: {arch}\nMaintainer: Zyl project <andqaz@users.noreply.github.com>\nDepends: libgtk-3-0, libjson-glib-1.0-0, libglib2.0-0\nRecommends: python3-nautilus\nDescription: Native GTK archive viewer for ZIP and 7z\n"
         )
         run(
             "dpkg-deb",
@@ -155,7 +117,7 @@ def main():
             "-fobjc-arc",
             "-mmacosx-version-min=13",
             "-framework",
-            "AppKit",
+            "AppKit","-framework","UniformTypeIdentifiers",
             "unix/macos/viewer.m",
             "unix/task.c",
             "unix/queue.c",

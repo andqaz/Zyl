@@ -1,0 +1,50 @@
+// Строит список непосредственных потомков, включая неявные каталоги ZIP.
+// Исходные пути хранятся отдельно от подписи и остаются ключами операций.
+static JsonArray *allRows;
+
+static GtkWidget *searchField,*pathLabel,*encoding;
+static gboolean changingEncoding;
+static void render_folder(void){
+ gtk_list_store_clear(model);if(!allRows)return;
+ const char *folder=currentFolder?currentFolder:"";
+ g_autofree char *prefix=*folder?g_strconcat(folder,"/",NULL):g_strdup("");
+ const char *query=gtk_entry_get_text(GTK_ENTRY(searchField));g_autofree char *needle=g_utf8_casefold(query,-1);
+ GHashTable *seen=g_hash_table_new_full(g_str_hash,g_str_equal,g_free,NULL);
+ for(guint i=0;i<json_array_get_length(allRows);i++){JsonObject *row=json_array_get_object_element(allRows,i);
+ const char *full=json_object_get_string_member(row,"Name");if(!g_str_has_prefix(full,prefix))continue;
+ const char *rest=full+strlen(prefix);if(!*rest)continue;const char *slash=strchr(rest,'/');
+ g_autofree char *leaf=slash?g_strndup(rest,slash-rest):g_strdup(rest);g_autofree char *fold=g_utf8_casefold(leaf,-1);
+ if(!*leaf||!strstr(fold,needle)||g_hash_table_contains(seen,leaf))continue;g_hash_table_add(seen,g_strdup(leaf));
+ gboolean dir=slash || json_object_get_boolean_member(row,"Directory");
+ g_autofree char *member=g_strconcat(prefix,leaf,NULL),*size=dir?NULL:g_format_size(json_object_get_int_member(row,"Size"));
+ GtkTreeIter it;gtk_list_store_append(model,&it);gtk_list_store_set(model,&it,0,dir?"folder-symbolic":"text-x-generic-symbolic",1,member,2,size,3,leaf,-1);}
+ g_hash_table_destroy(seen);gtk_label_set_text(GTK_LABEL(pathLabel),*folder?folder:"/");
+}
+static void open_folder(const char *name){g_free(currentFolder);currentFolder=g_strdup(name);gtk_entry_set_text(GTK_ENTRY(searchField),"");render_folder();}
+static void go_up(GtkWidget *b,gpointer unused){if(currentFolder&&*currentFolder){g_autofree char *parent=g_path_get_dirname(currentFolder);open_folder(strcmp(parent,".")?parent:"");}}
+static gboolean populate(const char *json){
+ g_autoptr(JsonParser) parser=json_parser_new();if(!json||!json_parser_load_from_data(parser,json,-1,NULL)||!JSON_NODE_HOLDS_ARRAY(json_parser_get_root(parser)))return FALSE;
+ if(allRows)json_array_unref(allRows);allRows=json_array_ref(json_node_get_array(json_parser_get_root(parser)));
+ if(!archive||g_strcmp0(archive,pending))open_folder("");else render_folder();
+ changingEncoding=TRUE;gtk_combo_box_text_remove_all(GTK_COMBO_BOX_TEXT(encoding));
+ const char *detected=NULL;if(json_array_get_length(allRows)){JsonObject *first=json_array_get_object_element(allRows,0);if(json_object_has_member(first,"AutoEncoding"))detected=json_object_get_string_member(first,"AutoEncoding");}
+ g_autofree char *automatic=detected?g_strdup_printf("%s (%s)",tr("AutoEncoding"),detected):g_strdup(tr("AutoEncoding"));
+ gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(encoding),"0",automatic);
+ const char *pages[]={"866","1251","437","850","852","1252","932","936","949","950",NULL};
+ for(int i=0;pages[i];i++){g_autofree char *label=g_strconcat("CP",pages[i],NULL);gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(encoding),pages[i],label);}
+ gtk_combo_box_set_active_id(GTK_COMBO_BOX(encoding),g_getenv("ZYL_ENCODING"));changingEncoding=FALSE;
+ g_autofree char *lower=g_ascii_strdown(pending,-1);gtk_widget_set_visible(encoding,g_str_has_suffix(lower,".zip"));return TRUE;
+}
+static void encoding_changed(GtkComboBox *b,gpointer unused){if(changingEncoding||job.pid||!archive)return;
+ const char *v=gtk_combo_box_get_active_id(b);if(!v)return;
+ if(queue.count){changingEncoding=TRUE;gtk_combo_box_set_active_id(b,g_getenv("ZYL_ENCODING"));changingEncoding=FALSE;message(tr("SaveBeforeEncoding"));return;}
+ g_setenv("ZYL_ENCODING",v,TRUE);start("catalog",archive,NULL);}
+static void search_changed(GtkWidget *b,gpointer unused){render_folder();}
+static GtkWidget *navigation(void){
+ GtkWidget *box=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,5),*up=gtk_button_new_from_icon_name("go-up-symbolic",GTK_ICON_SIZE_BUTTON);
+ g_signal_connect(up,"clicked",G_CALLBACK(go_up),NULL);gtk_box_pack_start(GTK_BOX(box),up,FALSE,FALSE,0);
+ pathLabel=gtk_label_new("/");gtk_label_set_ellipsize(GTK_LABEL(pathLabel),PANGO_ELLIPSIZE_MIDDLE);
+ gtk_box_pack_start(GTK_BOX(box),pathLabel,TRUE,TRUE,0);searchField=gtk_search_entry_new();gtk_entry_set_placeholder_text(GTK_ENTRY(searchField),tr("Search"));
+ g_signal_connect(searchField,"search-changed",G_CALLBACK(search_changed),NULL);gtk_box_pack_end(GTK_BOX(box),searchField,FALSE,FALSE,0);
+ encoding=gtk_combo_box_text_new();gtk_widget_set_no_show_all(encoding,TRUE);g_signal_connect(encoding,"changed",G_CALLBACK(encoding_changed),NULL);gtk_box_pack_end(GTK_BOX(box),encoding,FALSE,FALSE,0);return box;
+}

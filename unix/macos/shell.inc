@@ -7,7 +7,7 @@
 - (void)handleFiles:(NSArray<NSURL*>*)files action:(NSString*)action{
  if(_job.pid||!files.count)return;
  if([action isEqual:@"view"]){if(!_queue.count)[self run:@"catalog" source:files.firstObject.path target:nil];return;}
- if([action isEqual:@"add"]){for(NSURL *f in files)[self queueOp:@"add" name:f.lastPathComponent target:f.path];return;}
+ if([action isEqual:@"add"]){for(NSURL *f in files)[self queueOp:@"add" name:[(_folder?:@"") stringByAppendingPathComponent:f.lastPathComponent] target:f.path];return;}
  if([action isEqual:@"extract"]){_shellArchives=[NSMutableArray array];for(NSURL *f in files){
  if(![@[@"zip",@"7z"] containsObject:f.pathExtension.lowercaseString]){[_shellArchives removeAllObjects];[self showError:[self word:@"Invalid"]];return;}[_shellArchives addObject:f.path];}[self nextArchive];return;}
  NSURL *first=files.firstObject,*parent=first.URLByDeletingLastPathComponent;
