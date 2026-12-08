@@ -1,6 +1,26 @@
 Zyl 1.0.6 — Руководство пользователя
 Быстрый архиватор ZIP и 7z для Windows.
 
+Установка и первый запуск Zyl в macOS 27
+1. Скачайте DMG из официального выпуска Zyl. Для Mac с чипом Apple серии M
+   выберите arm64, для Mac с процессором Intel — amd64. Тип процессора указан
+   в меню  → «Об этом Mac».
+2. Откройте DMG в Finder и перетащите Zyl в папку «Программы». Когда
+   копирование закончится, извлеките образ и дважды нажмите Zyl в папке
+   «Программы».
+3. Если macOS сообщает, что Apple не удалось проверить Zyl, закройте
+   предупреждение кнопкой «Готово». Откройте  → «Системные настройки» →
+   «Конфиденциальность и безопасность». В разделе безопасности найдите
+   сообщение именно о Zyl и нажмите «Всё равно открыть» (Open Anyway).
+4. Подтвердите действие паролем или Touch ID, если потребуется, и нажмите
+   «Открыть». В дальнейшем запускайте Zyl обычным способом. Разрешение
+   действует только для Zyl, защита Gatekeeper остаётся включённой.
+
+Выпуск Zyl на GitHub
+https://github.com/andqaz/Zyl/releases/tag/v1.0.6-desktop.5
+Инструкция Apple
+https://support.apple.com/ru-ru/102445
+
 Работа с архивами
 Откройте Zyl из меню «Пуск». Перетащите файлы в область создания архива или
 выберите «Открыть архив» для просмотра. При перетаскивании архивов слева
@@ -59,6 +79,26 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 
 Zyl 1.0.6 — Пайдаланушы нұсқаулығы
 Windows жүйесіне арналған жылдам ZIP және 7z архиваторы.
+
+macOS 27 жүйесіне Zyl орнату және алғаш рет ашу
+1. DMG файлын Zyl жобасының GitHub-тағы ресми шығарылымынан жүктеңіз. Apple M
+   сериялы чипі бар Mac үшін arm64, Intel процессоры бар Mac үшін amd64
+   нұсқасын таңдаңыз. Чип түрін  → About This Mac мәзірінен көре аласыз.
+2. Finder ішінде DMG файлын ашып, Zyl қолданбасын Applications қалтасына
+   сүйреп апарыңыз. Көшіру аяқталғанда диск бейнесін шығарып, Applications
+   қалтасындағы Zyl белгішесін екі рет басыңыз.
+3. Егер macOS жүйесі Apple компаниясы Zyl қолданбасын тексере алмағанын
+   хабарласа, Done түймесімен ескертуді жабыңыз.  → System Settings → Privacy
+   & Security бөліміне өтіңіз. Қауіпсіздік бөліміндегі Zyl туралы хабардың
+   жанынан Open Anyway түймесін басыңыз.
+4. Сұралса, құпиясөз немесе Touch ID арқылы растаңыз да, Open түймесін
+   басыңыз. Келесі жолы Zyl қолданбасын әдеттегідей аша аласыз. Рұқсат тек Zyl
+   үшін беріледі, Gatekeeper қорғанысы қосулы қалады.
+
+GitHub-тағы Zyl шығарылымы
+https://github.com/andqaz/Zyl/releases/tag/v1.0.6-desktop.5
+Apple нұсқаулығы
+https://support.apple.com/en-us/102445
 
 Архивпен жұмыс
 Zyl қолданбасын «Бастау» мәзірінен іске қосыңыз. Архив жасау үшін файлдарды
@@ -119,6 +159,24 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 
 Zyl 1.0.6 — User guide
 Fast ZIP and 7z archiver for Windows.
+
+Install and open Zyl for the first time on macOS 27
+1. Download the DMG from the official Zyl release. Choose arm64 for an Apple
+   M-series chip or amd64 for an Intel processor. To check your Mac, open the
+   Apple menu  and choose About This Mac.
+2. Open the DMG in Finder and drag Zyl into Applications. Once copying
+   finishes, eject the disk image and double-click Zyl in Applications.
+3. If macOS says Apple could not verify Zyl, dismiss the alert with Done. Open
+   Apple menu  → System Settings → Privacy & Security. In the Security
+   section, find the message naming Zyl and click Open Anyway.
+4. Confirm with your password or Touch ID if prompted, then click Open. You
+   can now launch Zyl normally. This exception applies only to Zyl. Gatekeeper
+   stays enabled.
+
+Zyl release on GitHub
+https://github.com/andqaz/Zyl/releases/tag/v1.0.6-desktop.5
+Apple’s guide
+https://support.apple.com/en-us/102445
 
 Working with archives
 Launch Zyl from Start. Drop files onto the creation area to make an archive,
