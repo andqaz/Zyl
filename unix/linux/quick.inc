@@ -16,6 +16,12 @@ static GtkWidget *make_quick(void) {
     quickIcon = gtk_image_new();
     quickTitle = gtk_label_new("");
     quickName = gtk_label_new("");
+    gtk_label_set_xalign(GTK_LABEL(quickTitle), 0);
+    gtk_label_set_xalign(GTK_LABEL(quickName), 0);
+    PangoAttrList *style = pango_attr_list_new();
+    pango_attr_list_insert(style, pango_attr_weight_new(PANGO_WEIGHT_BOLD));
+    gtk_label_set_attributes(GTK_LABEL(quickTitle), style);
+    pango_attr_list_unref(style);
     gtk_label_set_ellipsize(GTK_LABEL(quickName), PANGO_ELLIPSIZE_MIDDLE);
     gtk_box_pack_start(GTK_BOX(top), quickIcon, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(top), labels, TRUE, TRUE, 0);
@@ -54,5 +60,7 @@ static void show_quick(const char *mode, const char *file) {
         g_object_unref(pix);
     }
     gtk_widget_show_all(quickPage);
+    gtk_window_set_default_size(GTK_WINDOW(window), 420, 168);
     gtk_window_resize(GTK_WINDOW(window), 420, 168);
+    gtk_widget_grab_focus(quickCancel);
 }

@@ -52,7 +52,7 @@ if [[ "$(uname)" == Linux ]]; then
       exit 1
     ' _ "$fixture/check.zip"
     cc -O1 unix/tests/gtk_viewer.c unix/task.c unix/queue.c unix/editor.c -o "$fixture/gtk-check" $(pkg-config --cflags --libs gtk+-3.0 json-glib-1.0 gio-unix-2.0)
-    ln -s /usr/lib/zyl/Zyl.png "$fixture/Zyl.png"
+    for icon in Zyl Zip SevenZip; do ln -s "/usr/lib/zyl/$icon.png" "$fixture/$icon.png"; done
     ln -s /usr/lib/zyl/Languages "$fixture/Languages"
     ln -s /usr/lib/zyl/zyl "$fixture/zyl"
     check_cancel xvfb-run -a "$fixture/gtk-check"

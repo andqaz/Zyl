@@ -68,6 +68,16 @@
                                               options:@{
                                                   NSPasteboardURLReadingFileURLsOnlyKey : @YES
                                               }];
+    if (!urls.count) {
+        id legacy = [pasteboard propertyListForType:NSFilenamesPboardType];
+        NSMutableArray *files = [NSMutableArray array];
+        if ([legacy isKindOfClass:NSArray.class]) {
+            for (id path in legacy)
+                if ([path isKindOfClass:NSString.class] && [path isAbsolutePath])
+                    [files addObject:[NSURL fileURLWithPath:path]];
+        }
+        urls = files;
+    }
     if (_job.pid || !urls.count) {
         if (error)
             *error = [self word:@"Busy"];

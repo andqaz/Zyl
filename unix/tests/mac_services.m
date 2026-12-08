@@ -10,6 +10,7 @@ int main(int argc, const char *argv[]) {
         NSURL *file = [NSURL fileURLWithPath:@(argv[1])];
         [board writeObjects:@[file]];
         BOOL accepted = NSPerformService(@"Extract with Zyl", board);
+        if (!accepted) NSLog(@"AppKit could not invoke Extract with Zyl");
         [board releaseGlobally];
         return accepted ? 0 : 1;
     }

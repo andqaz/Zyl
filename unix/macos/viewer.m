@@ -93,6 +93,7 @@
     _list.menu = [_editMenu copy];
     [_list registerForDraggedTypes:@[ NSPasteboardTypeFileURL ]];
     NSApp.servicesProvider = self;
+    NSRegisterServicesProvider(self, @"Zyl");
     NSUpdateDynamicServices();
     [_list setDraggingSourceOperationMask:NSDragOperationCopy forLocal:NO];
     _list.target = self;

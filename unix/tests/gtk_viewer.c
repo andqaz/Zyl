@@ -37,6 +37,8 @@ static gboolean verify_queue(gpointer unused) {
             start(cancelMode, source, out);
             started = TRUE;
         }
+        if (gtk_widget_get_allocated_width(window) > 600)
+            return G_SOURCE_CONTINUE;
         gtk_container_check_resize(GTK_CONTAINER(window));
         int x, y;
         if (!gtk_widget_get_mapped(quickCancel) || !gtk_widget_get_sensitive(quickCancel) ||
