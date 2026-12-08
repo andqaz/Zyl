@@ -7,6 +7,7 @@ import (
 	"io"
 	"path"
 	"strings"
+	"zyl/internal/zipname"
 )
 
 // Add переносит исходные записи в output без перекодирования и параллельно упаковывает новые файлы из dir.
@@ -17,6 +18,7 @@ func Add(archive, dir string, output io.Writer, workers int) error {
 		return err
 	}
 	defer r.Close()
+	cp := zipname.Detect(r.File)
 	// Центральный каталог будет дописан при закрытии ZIP-писателя.
 	z := zip.NewWriter(output)
 	// Исходный комментарий является частью метаданных и должен уместиться в новом ZIP.
@@ -30,7 +32,11 @@ func Add(archive, dir string, output io.Writer, workers int) error {
 			return fmt.Errorf("добавление в зашифрованный ZIP не поддерживается")
 		}
 		// Завершающий слеш исключается при поиске родительских папок.
-		name := strings.TrimSuffix(f.Name, "/")
+		decoded, err := zipname.NameWithCodePage(&f.FileHeader, cp)
+		if err != nil {
+			return err
+		}
+		name := strings.TrimSuffix(decoded, "/")
 		names[name] = f.Mode().IsDir()
 		// ZIP может содержать ребёнка без явной записи родительской папки.
 		for parent := path.Dir(name); parent != "." && parent != "/"; parent = path.Dir(parent) {
@@ -40,7 +46,7 @@ func Add(archive, dir string, output io.Writer, workers int) error {
 			}
 		}
 		// Сжатые байты старой записи копируются без повторного кодирования.
-		if err := z.Copy(f); err != nil {
+		if err := copyRawEntry(z, f); err != nil {
 			return err
 		}
 	}

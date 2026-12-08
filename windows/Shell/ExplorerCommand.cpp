@@ -74,7 +74,7 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         return SHStrDupW(result == ERROR_SUCCESS ? label
                          : Extract               ? L"Extract with Zyl"
                          : browse                ? L"View in Zyl"
-                                                 : L"Create archive in Zyl",
+                                                 : L"Compress with Zyl",
                          title);
     }
 

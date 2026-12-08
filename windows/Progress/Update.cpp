@@ -1,17 +1,7 @@
 // Формирует новую версию рядом с архивом и атомарно публикует её после сверки каталога.
-#include "UpdateInputs.h"
+#include "BatchUpdate.h"
 #include <fstream>
 #include <thread>
-struct Record
-{
-    // Размер используется для сравнения с ожидаемым снимком.
-    uintmax_t size = 0;
-    // Папка и признаки шифрования сохраняются при разборе каталога.
-    bool folder = false, encrypted = false;
-    // Шестнадцатеричное представление суммы из листинга 7-Zip.
-    std::string crc;
-};
-using CatalogMap = std::map<std::wstring, Record>;
 struct Stage
 {
     // Путь удерживается до завершения обработки текущего объекта.
@@ -35,7 +25,9 @@ static ChildResult Run(HWND w, const Operation &op, const std::vector<std::wstri
 {
     // Рабочий ввод для текущего этапа обновления архива.
     auto input = op.password.empty() ? L"" : op.password + L"\n" + op.password + L"\n" + op.password;
-    return RunCore(w, op.job.value, op.cancel.value, op.options.home / L"7z.exe", args, input, cwd, observer);
+    auto command = args;
+    if (op.codePage) command.insert(command.begin()+1, L"-mcp="+std::to_wstring(op.codePage));
+    return RunCore(w, op.job.value, op.cancel.value, op.options.home / L"7z.exe", command, input, cwd, observer);
 }
 
 static CatalogMap Catalog(HWND w, Operation &op, const fs::path &archive)
@@ -123,7 +115,8 @@ void UpdateArchive(HWND w, Operation &op)
     auto cancelled = [&] { return WaitForSingleObject(op.cancel.value, 0) == WAIT_OBJECT_0; };
     try
     {
-        if (op.selected.empty())
+        const bool batch = op.change == Operation::Change::Batch;
+        if (op.selected.empty() && op.batch.empty())
             throw std::runtime_error("Empty selection");
         // Одно имя блокировки используется для всех способов изменения архива.
         auto lock = op.source.wstring() + L".zyl-save.lock";
@@ -136,6 +129,8 @@ void UpdateArchive(HWND w, Operation &op)
         // Снимок времени изменения сигнализирует о сторонней записи.
         auto stamp = fs::last_write_time(op.source);
         // Каталог до изменения служит основой для проверки результата.
+        if (batch && (op.archiveSize != size || op.archiveStamp != stamp))
+            throw std::runtime_error(Utf8(op.options.text(L"UpdateLocked")));
         auto before = Catalog(w, op, op.source);
         if (cancelled())
             return;
@@ -192,7 +187,10 @@ void UpdateArchive(HWND w, Operation &op)
         UpdateInputs inputs;
         // Модель ожидаемого каталога вычисляется до запуска кодировщика.
         auto expected = before;
-        if (add)
+        const bool edits = !batch || std::any_of(op.batch.begin(), op.batch.end(), [](const auto &c){return c.renameTo.empty();});
+        if (batch) {
+            if (edits) PlanBatch(op, input, workers, protectedArchive, expected, inputs, names);
+        } else if (add)
         {
             inputs = PlanInputs(op);
             for (auto &[name, item] : inputs)
@@ -260,39 +258,56 @@ void UpdateArchive(HWND w, Operation &op)
         }
         if (cancelled())
             return;
-        ListFile(list, names);
-        // Кодировщику передаются только нужные ключи для текущей операции.
-        std::vector<std::wstring> args = {add ? L"a" : L"d",
-                                          L"-spd",
-                                          L"-ssc",
-                                          L"-scsUTF-8",
-                                          L"-sccUTF-8",
-                                          L"-bso0",
-                                          L"-bsp1",
-                                          L"-u-",
-                                          add ? L"-up1q1r2x2y2z2w2!" + candidate.wstring()
-                                              : L"-u!" + candidate.wstring(),
-                                          L"-mmt=" + std::to_wstring(workers),
-                                          L"-i@" + list.wstring()};
-        if (add)
-            args.push_back(L"-mx=" + std::to_wstring(1 + 4 * op.options.level));
-        if (add && !_wcsicmp(op.source.extension().c_str(), L".zip"))
-            args.push_back(L"-mcu=on");
-        if (protectedArchive)
-        {
-            args.push_back(L"-p");
-            if (!_wcsicmp(op.source.extension().c_str(), L".7z"))
-                args.push_back(L"-mhe=on");
-            else if (add)
-                args.push_back(L"-mem=AES256");
+        auto renames = PlanRenames(op, expected);
+        auto intermediate = edits && !renames.empty() ? stage.path / (L"edited" + op.source.extension().wstring()) : candidate;
+        if (edits) {
+            ListFile(list, names);
+            // Кодировщику передаются только нужные ключи для текущей операции.
+            std::vector<std::wstring> args = {batch ? L"u" : add ? L"a" : L"d",
+                                              L"-spd",
+                                              L"-ssc",
+                                              L"-scsUTF-8",
+                                              L"-sccUTF-8",
+                                              L"-bso0",
+                                              L"-bsp1",
+                                              L"-u-",
+                                              batch ? L"-up1q0r2x2y2z2w2!" + intermediate.wstring() : add ? L"-up1q1r2x2y2z2w2!" + intermediate.wstring()
+                                                  : L"-u!" + intermediate.wstring(),
+                                              L"-mmt=" + std::to_wstring(workers),
+                                              L"-i@" + list.wstring()};
+            if (batch || add)
+                args.push_back(L"-mx=" + std::to_wstring(1 + 4 * op.options.level));
+            if ((batch || add) && !_wcsicmp(op.source.extension().c_str(), L".zip"))
+                args.push_back(L"-mcu=on");
+            if (protectedArchive)
+            {
+                args.push_back(L"-p");
+                if (!_wcsicmp(op.source.extension().c_str(), L".7z"))
+                    args.push_back(L"-mhe=on");
+                else if (batch || add)
+                    args.push_back(L"-mem=AES256");
+            }
+            args.insert(args.end(), {L"--", op.source.wstring()});
+            // Результат дочернего кодировщика включает выходной код и диагностику.
+            auto r = Run(w, op, args, input);
+            if (cancelled())
+                return;
+            if (r.code)
+                throw std::runtime_error(Utf8(Error(r)));
         }
-        args.insert(args.end(), {L"--", op.source.wstring()});
-        // Результат дочернего кодировщика включает выходной код и диагностику.
-        auto r = Run(w, op, args, input);
-        if (cancelled())
-            return;
-        if (r.code)
-            throw std::runtime_error(Utf8(Error(r)));
+        if (!renames.empty()) {
+            std::vector<std::wstring> args{L"rn", L"-spd", L"-ssc", L"-sccUTF-8", L"-bsp1", L"-u-", L"-u!" + candidate.wstring()};
+            if (protectedArchive) {
+                args.push_back(L"-p");
+                if (!_wcsicmp(op.source.extension().c_str(), L".7z")) args.push_back(L"-mhe=on");
+            }
+            if (!_wcsicmp(op.source.extension().c_str(), L".zip")) args.push_back(L"-mcu=on");
+            args.insert(args.end(), {L"--", edits ? intermediate.wstring() : op.source.wstring()});
+            args.insert(args.end(), renames.begin(), renames.end());
+            auto result = Run(w, op, args, input);
+            if (cancelled()) return;
+            if (result.code) throw std::runtime_error(Utf8(Error(result)));
+        }
         // Фактический каталог кандидата сверяется с ожидаемым.
         auto actual = Catalog(w, op, candidate);
         if (cancelled())

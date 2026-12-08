@@ -8,10 +8,11 @@ Push-Location $repo
 try {
  if(!(Test-Path build/zyl-7zr.exe) -or (Get-Item native/lzma2/encoder.patch).LastWriteTimeUtc -gt (Get-Item build/zyl-7zr.exe).LastWriteTimeUtc){python native/lzma2/build.py;if($LASTEXITCODE){throw "LZMA2 build"}}
  if(!(Test-Path build/zyl-deflate.dll) -or (Get-Item native/deflate/segment.patch).LastWriteTimeUtc -gt (Get-Item build/zyl-deflate.dll).LastWriteTimeUtc){python native/deflate/build.py;if($LASTEXITCODE){throw "Deflate build"}}
+ if(!(Test-Path build/zyl-7z.dll) -or (Get-Item native/zip/stream-descriptor.patch).LastWriteTimeUtc -gt (Get-Item build/zyl-7z.dll).LastWriteTimeUtc){& "$repo/native/zip/build.ps1"}
  & $Go build -trimpath -ldflags "-s -w" -o "$output/zyl.exe" ./cmd/zyl
  if($LASTEXITCODE){throw "Go build"}
  & "$repo/windows/Progress/build.ps1" -Destination $output.FullName
- $sources=@((Get-ChildItem "$PSScriptRoot/*.cpp").FullName)+@("$repo/windows/Progress/Options.cpp","$repo/windows/Progress/Password.cpp","$repo/windows/Progress/Window.cpp","$repo/windows/Progress/Operation.cpp","$repo/windows/Progress/ExtractMerge.cpp","$repo/windows/Progress/ConflictDialog.cpp","$repo/windows/Progress/Worker.cpp","$repo/windows/Progress/Update.cpp","$repo/windows/Progress/UpdateInputs.cpp")
+ $sources=@((Get-ChildItem "$PSScriptRoot/*.cpp").FullName)+@("$repo/windows/Progress/Options.cpp","$repo/windows/Progress/Password.cpp","$repo/windows/Progress/Window.cpp","$repo/windows/Progress/Operation.cpp","$repo/windows/Progress/ExtractMerge.cpp","$repo/windows/Progress/ConflictDialog.cpp","$repo/windows/Progress/Worker.cpp","$repo/windows/Progress/Update.cpp","$repo/windows/Progress/UpdateInputs.cpp","$repo/windows/Progress/BatchUpdate.cpp")
  Push-Location $PSScriptRoot
  try {rc.exe /nologo "/fo$objects/desktop.res" Desktop.rc;if($LASTEXITCODE){throw "Resources"}}finally{Pop-Location}
  Push-Location $objects
@@ -21,11 +22,14 @@ try {
  if($LASTEXITCODE){throw "Shell extension build"}
  Copy-Item "$objects/Zyl.Shell.dll" $output -Force
  }finally{Pop-Location}
+ Copy-Item internal/zipname/chardet-LICENSE.txt $output -Force
  Copy-Item readme.txt $output -Force
  Copy-Item docs/help $output -Recurse -Force
  Copy-Item LICENSE "$output/LICENSE.txt" -Force
  Copy-Item build/zyl-7zr.exe,build/zyl-deflate.dll,build/libdeflate-COPYING.txt,build/7zip-*.txt $output -Force
- Copy-Item "$SevenZip/7z.exe","$SevenZip/7z.dll" $output -Force
+ Copy-Item "$SevenZip/7z.exe" $output -Force
+ Copy-Item build/zyl-7z.dll "$output/7z.dll" -Force
+ Copy-Item native/zip/stream-descriptor.patch "$output/7zip-Zyl-ZIP64-patch.txt" -Force
  Copy-Item "$SevenZip/License.txt" "$output/7zip-codecs-License.txt" -Force
  foreach($dir in 'Assets','Languages'){Copy-Item "windows/Zyl.Desktop/$dir" $output.FullName -Recurse -Force}
  $identity=New-Item -ItemType Directory -Force "$output/Identity/Assets"

@@ -10,6 +10,7 @@ struct Entry
     uint64_t size;
     // Признаки из каталога архива определяют доступные действия для строки.
     bool folder, encrypted;
+    unsigned codePage{};
 };
 struct Session
 {
@@ -17,24 +18,45 @@ struct Session
     fs::path archive, work, file;
     // Имя открытой записи и пароль, которым её можно прочитать повторно.
     std::wstring member, password;
+    std::wstring autoEncoding;
     // Время изменения архива при открытии записи. Проверяется повторно перед заменой.
     fs::file_time_type stamp;
     // Размер архива в тот же момент. Вместе со временем помогает заметить постороннее изменение.
     uintmax_t size{};
     // При сохранении защищённой записи нужен кодировщик с поддержкой шифрования.
     bool encrypted{};
+    unsigned codePage{};
 };
 
-std::vector<Entry> Catalog(const Options &, const fs::path &, const std::wstring &);
+std::vector<Entry> Catalog(const Options &, const fs::path &, const std::wstring &, unsigned codePage = 0, std::wstring *autoEncoding = nullptr);
+
+/// Формирует подпись выбора кодировки текущего архива.
+std::wstring EncodingCaption(unsigned, const std::wstring &, const Options &);
+/// Показывает список кодировок; отмена сохраняет прежний выбор.
+unsigned PickEncoding(HWND, unsigned, const std::wstring &, const Options &);
+/// Возвращает проверенное имя без пути либо пустую строку при отмене.
+std::wstring PickMemberName(HWND, const Options &, const std::wstring &);
 
 void PrepareEntry(HWND, const Options &, Session &, const Entry &);
 
 void SaveEntry(HWND, const Options &, Session &);
 
+/// Сравнивает рабочую копию с оригиналом перед закрытием просмотрщика.
+bool EntryModified(const Session &);
+
 void Release(Session &);
 
 /// Показывает модальное окно со сведениями о версии Zyl, лицензии и ссылкой на GitHub.
 void ShowAbout(HWND owner, const Options &options);
+
+/// Заполняет вкладки текущего диалога локализованными названиями.
+void InitSettingsPages(HWND, const Options &);
+/// Показывает поля выбранной вкладки, сохраняя введённые на других страницах значения.
+void SelectSettingsPage(HWND);
+/// Рисует подпись и индикатор активной вкладки в теме диалога.
+void DrawSettingsTab(HWND, const DRAWITEMSTRUCT &);
+/// Обновляет локализованные подписи только у зарегистрированных команд Проводника.
+void RefreshExplorerLabels(const Options &);
 
 void Settings(HWND, Options &);
 

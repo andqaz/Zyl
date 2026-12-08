@@ -9,7 +9,18 @@ static constexpr struct
     // Кодовая точка в системном шрифте значков.
     wchar_t glyph;
 } commands[] = {{ID_OPEN, 0xe838}, {ID_PACK, 0xe710}, {ID_ADD, 0xe8b7},  {ID_DELETE, 0xe74d},     {ID_EXTRACT, 0xe896},
-                {ID_TEST, 0xe73e}, {ID_FILE, 0xe890}, {ID_SAVE, 0xe74e}, {ID_PROPERTIES, 0xe946}, {ID_PREF, 0xe713}};
+                {ID_TEST, 0xe73e}, {ID_FILE, 0xe890}, {ID_SAVE, 0xe74e}, {ID_PROPERTIES, 0xe90f}, {ID_PREF, 0xe713}, {ID_HELP, 0xe897}, {ID_ABOUT, 0xe946}};
+
+static int SeparatorBefore(int id)
+{
+    switch (id) {
+    case ID_EXTRACT: return ID_SEP1;
+    case ID_SAVE: return ID_SEP2;
+    case ID_PROPERTIES: return ID_SEP3;
+    case ID_HELP: return ID_SEP4;
+    default: return 0;
+    }
+}
 
 wchar_t ArchiveGlyph(UINT id)
 {
@@ -30,12 +41,14 @@ void LayoutArchive(HWND w)
     int dpi = GetDpiForWindow(w);
     // Размеры макета заданы при 96 DPI и переводятся в пиксели здесь.
     auto px = [&](int n) { return MulDiv(n, dpi, 96); };
-    // Все координаты относятся к клиентской области просмотрщика.
+    // Дочерние окна получают новые границы без копирования старых пикселей.
+    // Весь кадр инвалидируем после пересчёта колонок, включая рамку поля поиска.
     auto move = [&](int id, int x, int y, int width, int height) {
-        MoveWindow(GetDlgItem(w, id), x, y, width, height, TRUE);
+        SetWindowPos(GetDlgItem(w, id), nullptr, x, y, width, height,
+                     SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOREDRAW | SWP_NOCOPYBITS);
     };
     // Доступная ширина учитывает поля панели с обеих сторон.
-    int margin = px(14), width = r.right - 2 * margin;
+    int margin = px(8), width = r.right - 2 * margin;
     // Число команд должно совпадать с длиной таблицы значков.
     constexpr int count = sizeof(commands) / sizeof(commands[0]);
     // Снимок оформления даёт подписи для текущего языка.
@@ -47,7 +60,18 @@ void LayoutArchive(HWND w)
     // Контекст, полученный у окна, нужно вернуть через ReleaseDC.
     HDC dc = GetDC(w);
     // Прежний объект понадобится восстановить, прежде чем освободить заменивший его ресурс.
-    auto old = SelectObject(dc, (HFONT)SendMessageW(w, WM_GETFONT, 0, 0));
+    auto labelFont = (HFONT)GetPropW(w, L"ZylToolLabel");
+    if (!labelFont || (INT_PTR)GetPropW(w, L"ZylLabelDpi") != dpi) {
+        auto replacement = CreateFontW(-MulDiv(8, dpi, 72), 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET,
+                                       0, 0, CLEARTYPE_QUALITY, 0, L"Segoe UI");
+        for (auto command : commands)
+            SendDlgItemMessageW(w, command.id, WM_SETFONT, (WPARAM)replacement, FALSE);
+        DeleteObject(labelFont);
+        labelFont = replacement;
+        SetPropW(w, L"ZylToolLabel", labelFont);
+        SetPropW(w, L"ZylLabelDpi", (HANDLE)(INT_PTR)dpi);
+    }
+    auto old = SelectObject(dc, labelFont);
     // Индекс связывает команду с измеренной шириной кнопки.
     for (int i = 0; i < count; ++i)
     {
@@ -60,14 +84,20 @@ void LayoutArchive(HWND w)
         // Измеренная ширина учитывает перевод и фактический шрифт.
         SIZE extent{};
         GetTextExtentPoint32W(dc, label.c_str(), (int)label.size(), &extent);
-        sizes[i] = std::max(px(60), int(extent.cx) + px(16));
+        sizes[i] = std::max(px(45), int(extent.cx) + px(10)) + (SeparatorBefore(id) ? px(9) : 0);
         total += sizes[i];
     }
     SelectObject(dc, old);
     ReleaseDC(w, dc);
-    // При переполнении оставляем место под кнопку дополнительных действий.
-    const int moreWidth = px(60);
-    // Остальные команды сохраняют порядок в меню переполнения.
+    // Сначала убираем свободные поля у самых широких подписей. Так последние группы
+    // остаются видимыми и в узком окне, а короткие подписи сохраняют свою ширину.
+    while (total > width) {
+        auto widest = std::max_element(sizes, sizes + count);
+        if (*widest <= px(34)) break;
+        --*widest;
+        --total;
+    }
+    const int moreWidth = px(40);
     int shown = count;
     if (total > width)
         while (shown && total + moreWidth > width)
@@ -77,10 +107,18 @@ void LayoutArchive(HWND w)
     // Индекс связывает команду с измеренной шириной кнопки.
     for (int i = 0; i < count; ++i)
     {
+        int gap = 0;
+        if (auto separator = SeparatorBefore(commands[i].id)) {
+            ShowWindow(GetDlgItem(w, separator), i < shown ? SW_SHOWNA : SW_HIDE);
+            if (i < shown) {
+                move(separator, x + px(4), px(12), std::max(1, px(2)), px(38));
+                gap = px(9);
+            }
+        }
         ShowWindow(GetDlgItem(w, commands[i].id), i < shown ? SW_SHOWNA : SW_HIDE);
         if (i < shown)
         {
-            move(commands[i].id, x, px(5), sizes[i], px(53));
+            move(commands[i].id, x + gap, px(5), sizes[i] - gap, px(53));
             x += sizes[i];
         }
     }
@@ -88,7 +126,10 @@ void LayoutArchive(HWND w)
     ShowWindow(GetDlgItem(w, ID_MORE), shown < count ? SW_SHOWNA : SW_HIDE);
     move(ID_MORE, x, px(5), moreWidth, px(53));
     move(ID_UP, margin, px(65), px(31), px(27));
-    move(ID_PATH, margin + px(40), px(69), width - px(255), px(22));
+    const int encodingWidth = IsWindowVisible(GetDlgItem(w, ID_ENCODING)) ? px(189) : 0;
+    if (encodingWidth) move(ID_ENCODING, r.right-margin-px(350)-encodingWidth, px(65), encodingWidth-px(5), px(27));
+    move(ID_PATH, margin + px(40), px(69), std::max(0, width - px(395) - encodingWidth), px(22));
+    move(ID_BATCH, r.right - margin - px(350), px(65), px(140), px(27));
     move(ID_SEARCH, r.right - margin - px(205), px(65), px(205), px(27));
     // Эта координата разделяет таблицу и строку состояния.
     int statusTop = r.bottom - px(28);
@@ -105,6 +146,7 @@ void LayoutArchive(HWND w)
     ListView_SetColumnWidth(list, 0, std::max(1L, content.right - px(270)));
     ListView_SetColumnWidth(list, 1, px(172));
     ListView_SetColumnWidth(list, 2, px(98));
+    RedrawWindow(w, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN);
 }
 
 void ShowMoreTools(HWND w)
@@ -113,13 +155,17 @@ void ShowMoreTools(HWND w)
     HMENU menu = CreatePopupMenu();
     if (!menu)
         return;
+    bool previous = false;
     for (auto command : commands)
     {
         // В меню нужны команды, кнопки которых скрыты из-за нехватки места.
         HWND button = GetDlgItem(w, command.id);
-        if (!IsWindowVisible(button))
+        if (!IsWindowVisible(button)) {
+            if (previous && SeparatorBefore(command.id)) AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+            previous = true;
             AppendMenuW(menu, MF_STRING | (IsWindowEnabled(button) ? MF_ENABLED : MF_GRAYED), command.id,
                         WindowText(button).c_str());
+        }
     }
     // Экранные координаты задают точку открытия всплывающего меню.
     RECT rect{};
@@ -182,7 +228,7 @@ bool DrawArchiveTool(HWND w, NMCUSTOMDRAW &d)
     icon.top += px(3);
     icon.bottom = icon.top + px(28);
     DrawTextW(dc, &glyph, 1, &icon, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-    SelectObject(dc, old);
+    SelectObject(dc, GetPropW(w, L"ZylToolLabel"));
     // Область подписи отделена от области значка.
     RECT label = r;
     label.top += px(31);

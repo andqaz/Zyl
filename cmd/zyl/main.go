@@ -13,6 +13,7 @@ import (
 	"zyl/internal/fastzip"
 	"zyl/internal/publish"
 	"zyl/internal/sevenzip"
+	"zyl/internal/zipname"
 )
 
 func main() {
@@ -25,7 +26,7 @@ func main() {
 
 func run(args []string) error {
 	if len(args) == 1 && args[0] == "--version" {
-		fmt.Println("Zyl 1.0.3")
+		fmt.Println("Zyl 1.0.5")
 		return nil
 	}
 	if len(args) == 0 {
@@ -34,8 +35,16 @@ func run(args []string) error {
 	if args[0] == "extract" {
 		return extractCommand(args[1:])
 	}
-	if args[0] == "catalog" && len(args) == 2 {
-		return writeCatalog(args[1])
+	if args[0] == "catalog" {
+		flags := flag.NewFlagSet("catalog", flag.ContinueOnError)
+		cp := flags.Uint("cp", 0, "кодовая страница ZIP")
+		if err := flags.Parse(args[1:]); err != nil {
+			return err
+		}
+		if flags.NArg() != 1 {
+			return fmt.Errorf("zyl catalog [-cp N] АРХИВ")
+		}
+		return writeCatalog(flags.Arg(0), *cp)
 	}
 	if args[0] == "add" {
 		return addCommand(args[1:])
@@ -124,7 +133,7 @@ func run(args []string) error {
 		}
 	}
 	if read {
-		options = []string{"x", "-so", "-spd", "-bso0", "-bsp0"}
+		options = []string{"x", "-so", "-spd", "-ssc", "-bso0", "-bsp0"}
 	}
 	if *cp != 0 {
 		options = append(options, "-mcp="+strconv.FormatUint(uint64(*cp), 10))
@@ -144,6 +153,15 @@ func run(args []string) error {
 			return fmt.Errorf("неподдерживаемое имя элемента")
 		}
 		options = append(options, member)
+	}
+	if read && *cp == 0 && strings.EqualFold(filepath.Ext(archive), ".zip") {
+		page, err := zipname.DetectFile(archive)
+		if err != nil {
+			return err
+		}
+		if page != 0 {
+			options = append([]string{options[0], "-mcp=" + strconv.Itoa(int(page))}, options[1:]...)
+		}
 	}
 	return sevenzip.ReadArchive(archive, options...)
 }

@@ -139,6 +139,7 @@ void Execute(HWND window, Operation &op)
             {
                 candidate = stage / stem;
                 args = {L"extract", L"-smart", L"-progress", L"-j", std::to_wstring(op.options.extractThreads)};
+                if (op.codePage) args.insert(args.end(), {L"-cp", std::to_wstring(op.codePage)});
                 if (!op.options.smart)
                     args.push_back(L"-wrap");
                 if (!op.password.empty())

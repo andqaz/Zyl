@@ -54,11 +54,16 @@ void ShowArchiveMenu(HWND window, POINT at, const Options &options)
     {
         append(ID_FILE, L"OpenItem", selected == 1);
         append(ID_EXTRACT_SELECTED, L"ExtractSelected", IsWindowEnabled(GetDlgItem(window, ID_ADD)));
-        append(ID_SAVE, L"Save", selected == 1 && IsWindowEnabled(GetDlgItem(window, ID_SAVE)));
+        if (IsDlgButtonChecked(window, ID_BATCH) == BST_CHECKED) {
+            append(ID_REPLACE_ENTRY, L"ReplaceEntry", selected == 1 && IsWindowEnabled(GetDlgItem(window, ID_BATCH)));
+            append(ID_QUEUE_EDIT, L"QueueEdit", selected == 1 && IsWindowEnabled(GetDlgItem(window, ID_BATCH)));
+        } else append(ID_SAVE, L"Save", selected == 1 && IsWindowEnabled(GetDlgItem(window, ID_SAVE)));
+        append(ID_RENAME, L"RenameEntry", selected == 1 && IsWindowEnabled(GetDlgItem(window, ID_ADD)));
         append(ID_DELETE, L"RemoveEntries", IsWindowEnabled(GetDlgItem(window, ID_DELETE)));
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     }
     append(ID_ADD, L"AddFiles", IsWindowEnabled(GetDlgItem(window, ID_ADD)));
+    if (IsDlgButtonChecked(window, ID_BATCH) == BST_CHECKED) append(ID_REVIEW, L"ReviewChanges", IsWindowEnabled(GetDlgItem(window, ID_SAVE)));
     append(ID_SELECT_ALL, L"SelectAll", ListView_GetItemCount(list) > 0);
     if (!selected)
         append(ID_TEST, L"TestArchive", true);

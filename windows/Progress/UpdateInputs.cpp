@@ -35,7 +35,8 @@ std::wstring MemberPath(std::wstring name)
     return name;
 }
 
-UpdateInputs PlanInputs(const Operation &op, const fs::path &excluded)
+static UpdateInputs CollectInputs(const Operation &op, const fs::path &excluded, const std::vector<std::wstring> &paths,
+                                  const std::wstring &folder, const std::wstring &target)
 {
     // План связывает внутреннее имя с проверенным источником.
     UpdateInputs inputs;
@@ -59,7 +60,7 @@ UpdateInputs PlanInputs(const Operation &op, const fs::path &excluded)
         if (!ok)
             throw std::runtime_error("Duplicate: " + Utf8(member));
     };
-    for (auto &value : op.selected)
+    for (auto &value : paths)
     {
         // Нормализованный путь устраняет неоднозначность относительных компонентов.
         fs::path src = fs::absolute(value).lexically_normal();
@@ -73,13 +74,23 @@ UpdateInputs PlanInputs(const Operation &op, const fs::path &excluded)
                 throw std::runtime_error("Archive is inside the input directory");
         }
         // Имя проверяется по правилам пути внутри архива до обращения к файловой системе.
-        auto prefix = (op.folder.empty() ? L"" : MemberPath(op.folder) + L"/") + src.filename().wstring();
+        auto prefix = target.empty() ? (folder.empty() ? L"" : MemberPath(folder) + L"/") + src.filename().wstring() : MemberPath(target);
         insert(src, prefix);
         if (fs::is_directory(src))
             for (auto &child : fs::recursive_directory_iterator(src))
                 insert(child.path(), prefix + L"/" + child.path().lexically_relative(src).generic_wstring());
     }
     return inputs;
+}
+
+UpdateInputs PlanInputs(const Operation &op, const fs::path &excluded)
+{
+    return CollectInputs(op, excluded, op.selected, op.folder, {});
+}
+
+UpdateInputs BatchInputs(const Operation &op, const PendingChange &change)
+{
+    return CollectInputs(op, op.source, {change.source.wstring()}, {}, change.member);
 }
 
 static DWORD CALLBACK CopyProgress(LARGE_INTEGER, LARGE_INTEGER, LARGE_INTEGER, LARGE_INTEGER, DWORD, DWORD, HANDLE,

@@ -1,5 +1,5 @@
 ; Устанавливает нативную сборку для текущего пользователя. Регистрацией оболочки управляет Zyl.Desktop.
-#define Version "1.0.3"
+#define Version "1.0.5"
 [Setup]
 AppId=AndreyKomarov.Zyl
 AppName=Zyl
@@ -15,6 +15,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 WizardStyle=modern
 ChangesAssociations=yes
+CloseApplications=no
 SetupIconFile=..\Zyl.Desktop\Assets\Zyl.ico
 UninstallDisplayIcon={app}\Zyl.Desktop.exe
 OutputDir=..\..\build\installer
@@ -41,7 +42,8 @@ Name: menu; Description: "{cm:Menu}"
 
 [Files]
 Source: "..\..\build\Zyl.Native\*.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\..\build\Zyl.Native\*.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\build\Zyl.Native\*.dll"; Excludes: "Zyl.Shell.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\build\Zyl.Native\Zyl.Shell.dll"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: StageShell
 Source: "..\..\build\Zyl.Native\*.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\build\Zyl.Native\Assets\*"; DestDir: "{app}\Assets"; Flags: ignoreversion
 Source: "..\..\build\Zyl.Native\Languages\*.json"; DestDir: "{app}\Languages"; Flags: ignoreversion
@@ -55,6 +57,7 @@ Name: "{userprograms}\Zyl"; Filename: "{app}\Zyl.Desktop.exe"
 Filename: "ms-settings:defaultapps"; Description: "{cm:Defaults}"; Flags: shellexec postinstall unchecked skipifsilent; Tasks: zip or seven
 
 [UninstallDelete]
+Type: files; Name: "{app}\Zyl.Shell.dll.*.previous"
 ; При регистрации внешнего пакета Windows создаёт этот каталог рядом с манифестом.
 Type: filesandordirs; Name: "{app}\Identity\microsoft.system.package.metadata"
 Type: dirifempty; Name: "{app}\Identity"
@@ -63,9 +66,53 @@ Type: files; Name: "{localappdata}\Zyl\language"
 Type: files; Name: "{localappdata}\Zyl\preferences.json"
 Type: files; Name: "{localappdata}\Zyl\last-error.log"
 Type: filesandordirs; Name: "{localappdata}\Zyl\Working"
+Type: filesandordirs; Name: "{localappdata}\Zyl\Updates"
 Type: dirifempty; Name: "{localappdata}\Zyl"
 
 [Code]
+var
+  PreviousShell: String;
+  InstallCompleted: Boolean;
+  KeepIntegration: Boolean;
+
+procedure StageShell;
+var
+  Current, Candidate: String;
+  Index: Integer;
+  Old: TFindRec;
+begin
+  if FindFirst(ExpandConstant('{app}\Zyl.Shell.dll.*.previous'), Old) then begin
+    try
+      repeat
+        DeleteFile(ExpandConstant('{app}\') + Old.Name);
+      until not FindNext(Old);
+    finally
+      FindClose(Old);
+    end;
+  end;
+  Current := ExpandConstant('{app}\Zyl.Shell.dll');
+  if not FileExists(Current) then Exit;
+  { Проводник может удерживать модуль до выхода пользователя. Его старый экземпляр
+    продолжает работать, а следующая активация COM получает новую библиотеку. }
+  Index := 0;
+  repeat
+    Index := Index + 1;
+    Candidate := Current + '.' + IntToStr(Index) + '.previous';
+  until not FileExists(Candidate);
+  if RenameFile(Current, Candidate) then PreviousShell := Candidate;
+end;
+
+procedure DeinitializeSetup;
+var
+  Current: String;
+begin
+  if PreviousShell = '' then Exit;
+  Current := ExpandConstant('{app}\Zyl.Shell.dll');
+  if not InstallCompleted then begin
+    if not FileExists(Current) then RenameFile(PreviousShell, Current);
+  end else DeleteFile(PreviousShell);
+end;
+
 function TaskFlag(Name: String): String;
 begin
   if WizardIsTaskSelected(Name) then Result := '1' else Result := '0';
@@ -84,7 +131,12 @@ end;
 
 procedure CurStepChanged(Step: TSetupStep);
 begin
-  if Step = ssPostInstall then
+  if Step = ssInstall then
+    KeepIntegration := (ExpandConstant('{param:ZYLUPDATE|0}') = '1') and
+                       FileExists(ExpandConstant('{app}\unins000.exe'));
+  if Step = ssDone then InstallCompleted := True;
+  if (Step = ssPostInstall) and KeepIntegration then ApplyIntegration('labels');
+  if (Step = ssPostInstall) and not KeepIntegration then
     ApplyIntegration(TaskFlag('zip') + ' ' + TaskFlag('seven') + ' ' + TaskFlag('menu'));
 end;
 

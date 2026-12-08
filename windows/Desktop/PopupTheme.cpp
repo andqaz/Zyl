@@ -55,7 +55,7 @@ UINT TrackArchivePopup(HWND owner, HMENU menu, POINT position)
         auto &row = rows[i];
         // MENUITEMINFO связывает системный пункт с его оформлением.
         MENUITEMINFOW item{sizeof(item)};
-        item.fMask = MIIM_FTYPE | MIIM_ID | MIIM_STRING;
+        item.fMask = MIIM_FTYPE | MIIM_ID | MIIM_STRING | MIIM_STATE;
         if (!GetMenuItemInfoW(menu, i, TRUE, &item))
             continue;
         row.label.resize(item.cch + 1);
@@ -66,7 +66,7 @@ UINT TrackArchivePopup(HWND owner, HMENU menu, POINT position)
         row.label.resize(item.cch);
         row.accessible = {MSAA_MENU_SIG, item.cch, row.label.data()};
         row.separator = (item.fType & MFT_SEPARATOR) != 0;
-        row.icon = ArchiveGlyph(item.wID);
+        row.icon = item.fState & MFS_CHECKED ? 0xe73e : ArchiveGlyph(item.wID);
         row.iconFont = icons;
         item.fMask = MIIM_FTYPE | MIIM_DATA;
         item.fType |= MFT_OWNERDRAW;

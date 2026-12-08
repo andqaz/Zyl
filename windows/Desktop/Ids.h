@@ -4,6 +4,7 @@
 #define ID_ICON_7Z 105
 #define ID_MAIN 201
 #define ID_SETTINGS 202
+#define ID_SETTINGS_TABS 356
 #define ID_CREATE 203
 #define ID_ABOUT_DIALOG 204
 #define ID_ABOUT_ICON 420
@@ -12,6 +13,7 @@
 #define ID_ABOUT_VERSION 423
 #define ID_ABOUT_LICENSE 424
 #define ID_ABOUT_GITHUB 425
+#define ID_CHECK_UPDATE 426
 #define ID_OPEN 301
 #define ID_PACK 302
 #define ID_EXTRACT 303
@@ -53,3 +55,18 @@
 #define ID_EXTRACT_SELECTED 344
 #define ID_CONFLICT_POLICY 345
 #define ID_DROP_ZONES 346
+
+#define ID_BATCH 347
+#define ID_REPLACE_ENTRY 348
+#define ID_HELP 349
+#define ID_REVIEW 350
+#define ID_QUEUE_EDIT 351
+#define ID_SEP1 352
+#define ID_SEP2 353
+#define ID_SEP3 354
+#define ID_SEP4 355
+
+#define ID_ENCODING 357
+#define ID_RENAME 358
+#define ID_RENAME_DIALOG 205
+#define ID_NEW_NAME 359

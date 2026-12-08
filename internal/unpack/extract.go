@@ -20,6 +20,11 @@ func Extract(path, dir string, workers int) error {
 
 // ExtractProgress распаковывает архив и при наличии наблюдателя сообщает процент записанных данных.
 func ExtractProgress(path, dir string, workers int, progress func(int)) error {
+	return ExtractProgressCodePage(path, dir, workers, progress, 0)
+}
+
+// ExtractProgressCodePage использует выбранную кодировку старых имён ZIP. Ноль включает распознавание.
+func ExtractProgressCodePage(path, dir string, workers int, progress func(int), cp uint) error {
 	if workers < 0 || workers > 8 {
 		return fmt.Errorf("допустимо 0–8 работников")
 	}
@@ -27,7 +32,7 @@ func ExtractProgress(path, dir string, workers int, progress func(int)) error {
 		workers = min(8, runtime.GOMAXPROCS(0))
 	}
 	// Открытый каталог содержит план очередей и владельца файлового дескриптора.
-	c, err := openCatalog(path)
+	c, err := openCatalog(path, cp)
 	if err != nil {
 		return err
 	}

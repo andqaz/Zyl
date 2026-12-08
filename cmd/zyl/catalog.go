@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"zyl/internal/zipname"
 )
 
 type memberInfo struct {
@@ -20,10 +21,12 @@ type memberInfo struct {
 	// Даёт интерфейсу отличить папку от пустого файла.
 	Directory bool
 	// Определяет необходимость запроса пароля при чтении.
-	Encrypted bool
+	Encrypted    bool
+	CodePage     uint   `json:",omitempty"`
+	AutoEncoding string `json:",omitempty"`
 }
 
-func writeCatalog(path string) error {
+func writeCatalog(path string, cp uint) error {
 	// Пустой каталог сериализуется как массив, который ожидает просмотрщик.
 	entries := []memberInfo{}
 	switch strings.ToLower(filepath.Ext(path)) {
@@ -34,8 +37,19 @@ func writeCatalog(path string) error {
 			return err
 		}
 		defer z.Close()
+		detected := zipname.Detect(z.File)
+		if cp == 0 {
+			cp = detected
+		}
 		for _, f := range z.File {
-			entries = append(entries, memberInfo{f.Name, f.UncompressedSize64, f.Mode().IsDir(), f.Flags&1 != 0})
+			name, err := zipname.NameWithCodePage(&f.FileHeader, cp)
+			if err != nil {
+				return err
+			}
+			entries = append(entries, memberInfo{name, f.UncompressedSize64, f.Mode().IsDir(), f.Flags&1 != 0, cp, ""})
+		}
+		if len(entries) > 0 {
+			entries[0].AutoEncoding = zipname.DetectionLabel(z.File, detected)
 		}
 	case ".7z":
 		// Ввод пароля ограничен по длине и остаётся вне командной строки.
@@ -50,7 +64,7 @@ func writeCatalog(path string) error {
 		}
 		defer z.Close()
 		for _, f := range z.File {
-			entries = append(entries, memberInfo{f.Name, f.UncompressedSize, f.Mode().IsDir(), false})
+			entries = append(entries, memberInfo{f.Name, f.UncompressedSize, f.Mode().IsDir(), false, 0, ""})
 		}
 	default:
 		return fmt.Errorf("ZIP / 7z")

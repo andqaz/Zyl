@@ -1,6 +1,6 @@
 // Настройки Проводника сохраняются в том же профиле, который читает окно прогресса.
 #include "Desktop.h"
-#include <dwmapi.h>
+#include <commctrl.h>
 #include <fstream>
 #include <winrt/Windows.Data.Json.h>
 #include <shellapi.h>
@@ -64,14 +64,11 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             o = reinterpret_cast<Options *>(lp);
             SetWindowLongPtrW(w, DWLP_USER, lp);
             SetWindowTextW(w, o->text(L"Settings").c_str());
-            for (auto [id, key] : {std::pair{401, L"PackDefaults"},
-                                   {402, L"Format"},
+            for (auto [id, key] : {std::pair{402, L"Format"},
                                    {403, L"Level"},
                                    {404, L"Workers"},
-                                   {405, L"ExtractDefaults"},
                                    {411, L"FileConflict"},
                                    {406, L"Workers"},
-                                   {407, L"Appearance"},
                                    {408, L"Theme"},
                                    {410, L"ExplorerMenu"},
                                    {ID_MENU_BROWSE, L"BrowseVerb"},
@@ -107,28 +104,17 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             CheckDlgButton(w, ID_SMART, o->smart ? BST_CHECKED : BST_UNCHECKED);
             items(ID_LANG, {L"Русский", L"Қазақша", L"English"}, o->language == "ru" ? 0 : o->language == "kk" ? 1 : 2);
             items(ID_THEME, {o->text(L"SystemTheme"), o->text(L"Light"), o->text(L"Dark")}, o->theme);
-            // За основу заголовков берём текущий системный шрифт диалога.
-            auto font = (HFONT)SendMessageW(w, WM_GETFONT, 0, 0);
-            // Меняется начертание, сохраняя семейство и исходные метрики.
-            LOGFONTW lf{};
-            if (GetObjectW(font, sizeof(lf), &lf))
-            {
-                lf.lfWeight = FW_SEMIBOLD;
-                // Шрифт заголовка должен жить всё время использования контролами.
-                if (auto heading = CreateFontIndirectW(&lf))
-                {
-                    SetPropW(w, L"ZylHeading", heading);
-                    for (int id : {401, 405, 407, 410})
-                        SendDlgItemMessageW(w, id, WM_SETFONT, (WPARAM)heading, TRUE);
-                }
-            }
+            InitSettingsPages(w, *o);
             ApplyTheme(w, *o);
             return TRUE;
         }
-        if (msg == WM_NCDESTROY)
-        {
-            DeleteObject(RemovePropW(w, L"ZylHeading"));
-            return FALSE;
+        if (msg == WM_NOTIFY && ((NMHDR *)lp)->idFrom == ID_SETTINGS_TABS && ((NMHDR *)lp)->code == TCN_SELCHANGE) {
+            SelectSettingsPage(w);
+            return TRUE;
+        }
+        if (msg == WM_DRAWITEM && wp == ID_SETTINGS_TABS) {
+            DrawSettingsTab(w, *reinterpret_cast<DRAWITEMSTRUCT *>(lp));
+            return TRUE;
         }
         if (o && (msg == WM_SETTINGCHANGE || msg == WM_DWMCOLORIZATIONCOLORCHANGED ||
                   (msg == WM_COMMAND && LOWORD(wp) == ID_THEME && HIWORD(wp) == CBN_SELCHANGE)))
@@ -190,6 +176,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 const char *languages[] = {"ru", "kk", "en"};
                 Write(o->profile / L"language", languages[SendDlgItemMessageW(w, ID_LANG, CB_GETCURSEL, 0, 0)]);
                 *o = LoadOptions();
+                if (o->language != previous.language) RefreshExplorerLabels(*o);
             }
             if (id == IDOK || id == IDCANCEL)
             {

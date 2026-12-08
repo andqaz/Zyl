@@ -1,5 +1,7 @@
 // Навигация по виртуальным папкам архива. Системный ListView запрашивает строки по мере отображения.
 #include "ArchiveDrop.h"
+#include "UpdateWorkflow.h"
+#include "PendingChanges.h"
 #include "ArchiveExport.h"
 #include "ArchiveTools.h"
 #include "Desktop.h"
@@ -21,6 +23,9 @@ struct Browser
 {
     // Тема, переводы и настройки действий для этого окна.
     Options o;
+    UpdateWorkflow updates;
+    bool batchMode = false;
+    std::vector<PendingChange> pending;
     // Архив, каталог которого сейчас показан в списке.
     Session session;
     // Отдельная рабочая копия для каждого документа, открытого во внешнем редакторе.
@@ -54,6 +59,10 @@ struct Browser
     Handle exportLock;
     // Отложенное закрытие после завершения текущего задания.
     bool closing = false;
+    // При закрытии во время уже начатого сохранения отдельно проверяем открытые документы.
+    bool reviewAfterSave = false;
+    bool closeAfterSave = false;
+    bool closeApproved = false;
     // Защита от повторного запуска команды, пока просмотрщик занят.
     bool busy = false;
 };
@@ -80,14 +89,14 @@ static Session *SelectedEdit(HWND w, Browser &b)
     return it == b.edits.end() ? nullptr : &it->second;
 }
 
-static void CloseEdits(HWND w, Browser &b)
+static void CloseEdits(HWND w, Browser &b, bool notify = true)
 {
     for (auto &[key, edit] : b.edits)
     {
         // Путь для текущего действия сохраняется до обновления представления.
         auto path = edit.file;
         Release(edit);
-        if (!path.empty() && fs::exists(path))
+        if (notify && !path.empty() && fs::exists(path))
         {
             // Сообщение показывает пользователю путь к изменённой копии.
             auto message = b.o.text(L"Changes");
@@ -208,6 +217,9 @@ static void Render(HWND w, Browser &b, bool filterOnly = false)
                            {ID_EXTRACT, L"ToolExtract"},
                            {ID_TEST, L"ToolTest"}})
         SetDlgItemTextW(w, id, b.o.text(key).c_str());
+    if (b.batchMode)
+        SetDlgItemTextW(w, ID_SAVE, (b.o.text(L"ToolSave") + L" (" + std::to_wstring(b.pending.size()) + L")").c_str());
+    EnableWindow(GetDlgItem(w, ID_BATCH), !b.change);
     // Заголовок принадлежит самому ListView и живёт вместе с ним.
     auto header = ListView_GetHeader(list);
     // Индекс относится к текущему порядку элементов в представлении.
@@ -239,6 +251,9 @@ static void Render(HWND w, Browser &b, bool filterOnly = false)
     if (!filterOnly)
     {
         Welcome(w, b.session.archive.empty(), b.o);
+        bool zip = !_wcsicmp(b.session.archive.extension().c_str(), L".zip");
+        ShowWindow(GetDlgItem(w, ID_ENCODING), zip ? SW_SHOWNA : SW_HIDE);
+        if (zip) SetDlgItemTextW(w, ID_ENCODING, EncodingCaption(b.session.codePage, b.session.autoEncoding, b.o).c_str());
         if (!b.session.archive.empty())
             LayoutArchive(w);
     }
@@ -246,7 +261,7 @@ static void Render(HWND w, Browser &b, bool filterOnly = false)
     EnableWindow(GetDlgItem(w, ID_EXTRACT), !b.session.archive.empty());
     EnableWindow(GetDlgItem(w, ID_ADD), !b.change);
     EnableWindow(GetDlgItem(w, ID_DELETE), !b.change && ListView_GetSelectedCount(list) > 0);
-    EnableWindow(GetDlgItem(w, ID_SAVE), !b.change && SelectedEdit(w, b) != nullptr);
+    EnableWindow(GetDlgItem(w, ID_SAVE), !b.change && (b.batchMode ? !b.pending.empty() : SelectedEdit(w, b) != nullptr));
     EnableWindow(GetDlgItem(w, ID_FILE), ListView_GetNextItem(list, -1, LVNI_SELECTED) >= 0);
 }
 
@@ -256,6 +271,8 @@ static void Labels(HWND w, Browser &b)
                            {ID_PACK, L"Create"},
                            {ID_PREF, L"Settings"},
                            {ID_ABOUT, L"About"},
+                           {ID_HELP, L"HelpGuide"},
+                           {ID_BATCH, L"BatchMode"},
                            {ID_EXTRACT, L"Extract"},
                            {ID_FILE, L"OpenFile"},
                            {ID_SAVE, L"Save"}})
@@ -314,7 +331,7 @@ static bool Ask(HWND w, Browser &b, std::wstring &password)
     return true;
 }
 
-static void Load(HWND w, Browser &b, fs::path path, bool refresh = false)
+static void Load(HWND w, Browser &b, fs::path path, bool refresh = false, int page = -1)
 {
     if (path.empty())
         return;
@@ -322,6 +339,7 @@ static void Load(HWND w, Browser &b, fs::path path, bool refresh = false)
     Session next;
     if (refresh)
         next.password = b.session.password;
+    next.codePage = page >= 0 ? unsigned(page) : refresh ? b.session.codePage : 0;
     next.archive = fs::absolute(path);
     next.size = fs::file_size(next.archive);
     next.stamp = fs::last_write_time(next.archive);
@@ -333,7 +351,7 @@ static void Load(HWND w, Browser &b, fs::path path, bool refresh = false)
             auto task = std::async(std::launch::async, [&] {
                 winrt::init_apartment();
                 // Каталог становится доступным после окончания чтения.
-                auto entries = Catalog(b.o, next.archive, next.password);
+                auto entries = Catalog(b.o, next.archive, next.password, next.codePage, &next.autoEncoding);
                 if (next.password.empty() && !_wcsicmp(next.archive.extension().c_str(), L".7z"))
                 {
                     // Проверка признаков шифрования использует параметры открываемого архива.
@@ -365,8 +383,35 @@ static void Load(HWND w, Browser &b, fs::path path, bool refresh = false)
             }
             // Каталог становится доступным после окончания чтения.
             auto entries = task.get();
-            if (!refresh)
+            if (!refresh) {
+                if (!DiscardChanges(w, b.pending, b.o)) return;
+                b.pending.clear();
                 CloseEdits(w, b);
+            }
+            if (page >= 0) {
+                // Папки и рабочие копии индексировались прежними именами.
+                std::wstring folder;
+                if (!b.folder.empty() && next.stamp == b.session.stamp && next.size == b.session.size &&
+                    entries.size() == b.entries.size()) {
+                    // Центральный каталог сохраняет порядок записей при смене кодировки.
+                    const auto depth = std::count(b.folder.begin(), b.folder.end(), L'/');
+                    for (size_t i = 0; i < entries.size(); ++i) {
+                        if (!fs::path(b.entries[i].name).generic_wstring().starts_with(b.folder)) continue;
+                        auto current = fs::path(entries[i].name).generic_wstring();
+                        size_t end = 0;
+                        for (int level = 0; level < depth; ++level) {
+                            end = current.find(L'/', end);
+                            if (end == current.npos) break;
+                            ++end;
+                        }
+                        if (end != current.npos) folder = current.substr(0, end);
+                        break;
+                    }
+                }
+                CloseEdits(w, b);
+                b.folder = std::move(folder);
+                SetDlgItemTextW(w, ID_SEARCH, L"");
+            }
             b.session = std::move(next);
             b.entries = std::move(entries);
             break;
@@ -417,6 +462,7 @@ static void Activate(HWND w, Browser &b)
             {
                 // Сеанс связывает исходную запись и файл внешнего редактора.
                 Session edit = b.session;
+                edit.codePage = e.codePage;
                 PrepareEntry(w, b.o, edit, e);
                 it = b.edits.emplace(e.name, std::move(edit)).first;
             }
@@ -445,6 +491,7 @@ static void Activate(HWND w, Browser &b)
 
 static void BeginOperation(HWND w, Browser &b, const std::shared_ptr<Operation> &op)
 {
+    if (op->source == b.session.archive) op->codePage = b.entries.empty() ? b.session.codePage : b.entries.front().codePage;
     InitJob(*op);
     // Результат модального прогресса возвращается просмотрщику через future.
     std::packaged_task<int()> show([op] {
@@ -458,9 +505,49 @@ static void BeginOperation(HWND w, Browser &b, const std::shared_ptr<Operation> 
     b.progressThread = std::thread(std::move(show));
     b.change = op;
     SetTimer(w, 2, 100, nullptr);
+    EnableWindow(GetDlgItem(w, ID_BATCH), FALSE);
     EnableWindow(GetDlgItem(w, ID_ADD), FALSE);
     EnableWindow(GetDlgItem(w, ID_DELETE), FALSE);
     EnableWindow(GetDlgItem(w, ID_SAVE), FALSE);
+}
+
+static void SavePending(HWND w, Browser &b, std::vector<PendingChange> changes)
+{
+    auto op = std::make_shared<Operation>();
+    op->source = b.session.archive;
+    op->archiveStamp = b.session.stamp;
+    op->archiveSize = b.session.size;
+    op->options = b.o;
+    op->password = b.session.password;
+    op->change = Operation::Change::Batch;
+    op->batch = std::move(changes);
+    BeginOperation(w, b, op);
+}
+
+// Явная замена или удаление папки имеет приоритет над копией из внешнего редактора.
+static bool ConfirmClose(HWND w, Browser &b)
+{
+    auto changes = b.pending;
+    bool stale = false;
+    for (const auto &[name, edit] : b.edits) {
+        if (!EntryModified(edit)) continue;
+        auto member = fs::path(name).generic_wstring();
+        bool covered = std::any_of(changes.begin(), changes.end(), [&](const PendingChange &item) {
+            return item.member == member || member.starts_with(item.member + L"/");
+        });
+        if (covered) continue;
+        changes.push_back({member, edit.file, true});
+        stale |= edit.size != b.session.size || edit.stamp != b.session.stamp;
+    }
+    if (changes.empty()) return true;
+    int choice = MessageBoxW(w, b.o.text(L"SaveOnClose").c_str(), b.session.archive.filename().c_str(),
+                             MB_YESNOCANCEL | MB_ICONQUESTION);
+    if (choice == IDNO) return true;
+    if (choice != IDYES) return false;
+    if (stale) throw std::runtime_error(Utf8(b.o.text(L"UpdateLocked")));
+    SavePending(w, b, std::move(changes));
+    b.closeAfterSave = true;
+    return false;
 }
 
 static void BeginChange(HWND w, Browser &b, Operation::Change kind, std::vector<std::wstring> items,
@@ -468,6 +555,26 @@ static void BeginChange(HWND w, Browser &b, Operation::Change kind, std::vector<
 {
     if (b.change || items.empty() || b.session.archive.empty())
         return;
+    if (b.batchMode) {
+        auto updated = b.pending;
+        for (const auto &item : items) {
+            if (kind == Operation::Change::Delete)
+                QueueChange(updated, {item, {}, false}, b.o);
+            else {
+                auto member = folder + fs::path(item).filename().wstring();
+                auto existing = std::find_if(b.entries.begin(), b.entries.end(), [&](const Entry &e) {
+                    return !e.folder && e.name == member;
+                });
+                bool replace = existing != b.entries.end();
+                if (replace && MessageBoxW(w, (b.o.text(L"ConflictReplace") + L": " + member + L"?").c_str(),
+                                            L"Zyl", MB_YESNO | MB_DEFBUTTON2) != IDYES) return;
+                QueueChange(updated, {member, item, replace}, b.o);
+            }
+        }
+        b.pending = std::move(updated);
+        Render(w, b);
+        return;
+    }
     // Состояние задания содержит снимок параметров и источник.
     auto op = std::make_shared<Operation>();
     op->source = b.session.archive;
@@ -562,6 +669,15 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             ListView_SetExtendedListViewStyle(GetDlgItem(w, ID_LIST), LVS_EX_DOUBLEBUFFER | LVS_EX_FULLROWSELECT);
             SendMessageW(w, WM_SETICON, ICON_SMALL,
                          (LPARAM)LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(103)));
+            HWND tip = CreateWindowExW(WS_EX_TOPMOST, TOOLTIPS_CLASSW, nullptr, WS_POPUP | TTS_ALWAYSTIP |
+                                       TTS_NOPREFIX, 0, 0, 0, 0, w, nullptr, GetModuleHandleW(nullptr), nullptr);
+            TOOLINFOW tool{sizeof(tool)};
+            tool.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
+            tool.hwnd = w;
+            tool.uId = reinterpret_cast<UINT_PTR>(GetDlgItem(w, ID_BATCH));
+            tool.lpszText = LPSTR_TEXTCALLBACKW;
+            SendMessageW(tip, TTM_SETMAXTIPWIDTH, 0, MulDiv(330, GetDpiForWindow(w), 96));
+            SendMessageW(tip, TTM_ADDTOOLW, 0, reinterpret_cast<LPARAM>(&tool));
             InitArchiveStatus(GetDlgItem(w, ID_STATUS));
             InitArchiveList(GetDlgItem(w, ID_LIST));
             RegisterArchiveDrop(
@@ -603,11 +719,30 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             Labels(w, *b);
             Layout(w);
             Render(w, *b);
+            if (b->initial.empty()) SetTimer(w, 4, 1500, nullptr);
             PostMessageW(w, WM_APP, 0, 0);
             return TRUE;
         }
         if (!b)
             return FALSE;
+        if (msg == WM_TIMER && wp == 4 && !b->busy && !b->change && !b->closing && IsWindowEnabled(w)) {
+            KillTimer(w, 4);
+            if (!b->updates.lookup.valid()) b->updates.StartAutomatic(b->o);
+            if (b->updates.lookup.valid()) {
+                b->busy = true;
+                b->updates.Check(w, b->o, false);
+                b->busy = false;
+                if (b->updates.lookup.valid()) SetTimer(w, 4, 500, nullptr);
+            }
+            return TRUE;
+        }
+        if (msg == WM_DRAWITEM && wp >= ID_SEP1 && wp <= ID_SEP4) {
+            const auto &item = *reinterpret_cast<DRAWITEMSTRUCT *>(lp);
+            SetDCBrushColor(item.hDC, GetPropW(w, L"ZylHC") ? GetSysColor(COLOR_WINDOWTEXT) :
+                                      IsDark(b->o) ? RGB(105,106,109) : RGB(158,160,164));
+            FillRect(item.hDC, &item.rcItem, (HBRUSH)GetStockObject(DC_BRUSH));
+            return TRUE;
+        }
         if (msg == WM_DRAWITEM && wp == ID_DROP_ZONES)
         {
             PaintDropZones(w, *(DRAWITEMSTRUCT *)lp, b->o, b->dropZone, b->dropArchives);
@@ -622,7 +757,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         }
         if (msg == WM_SIZE)
         {
-            Layout(w);
+            if (wp != SIZE_MINIMIZED) Layout(w);
 
             return TRUE;
         }
@@ -649,6 +784,11 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         {
             // Заголовок уведомления сообщает, какой контрол его отправил.
             auto *hdr = (NMHDR *)lp;
+            if (hdr->code == TTN_GETDISPINFOW && hdr->idFrom == (UINT_PTR)GetDlgItem(w, ID_BATCH)) {
+                auto tip = reinterpret_cast<NMTTDISPINFOW *>(lp);
+                tip->lpszText = b->o.strings.at(L"BatchHint").data();
+                return TRUE;
+            }
             if (hdr->idFrom != ID_LIST)
                 return FALSE;
             if (hdr->code == LVN_BEGINDRAG && !b->busy && !b->change && !b->exporting)
@@ -760,7 +900,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             {
                 UpdateSelectionCount(w, b->o);
                 EnableWindow(GetDlgItem(w, ID_DELETE), !b->change && ListView_GetSelectedCount(hdr->hwndFrom) > 0);
-                EnableWindow(GetDlgItem(w, ID_SAVE), !b->change && SelectedEdit(w, *b) != nullptr);
+                EnableWindow(GetDlgItem(w, ID_SAVE), !b->change && (b->batchMode ? !b->pending.empty() : SelectedEdit(w, *b) != nullptr));
                 EnableWindow(GetDlgItem(w, ID_FILE), ListView_GetNextItem(hdr->hwndFrom, -1, LVNI_SELECTED) >= 0);
             }
             if (hdr->code == NM_DBLCLK || hdr->code == NM_RETURN)
@@ -812,7 +952,17 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             // Код фонового задания определяет, нужно ли перечитать архив.
             int result = b->changed.get();
             b->busy = true;
-            if (!result && !b->closing && op->source == b->session.archive)
+            if (op->change == Operation::Change::Batch) {
+                const bool saved = !op->published.empty();
+                if (saved) b->pending.clear();
+                if (b->closeAfterSave) {
+                    b->closeAfterSave = false;
+                    b->closeApproved = saved && !b->reviewAfterSave;
+                    b->closing = saved;
+                    b->reviewAfterSave = false;
+                }
+            }
+            if (!result && (!b->closing || !b->closeApproved) && op->source == b->session.archive)
             {
                 b->session.password = op->password;
                 if (op->extractSelection)
@@ -842,6 +992,11 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             }
             if (b->change)
             {
+                if (b->change->change == Operation::Change::Batch) {
+                    if (!b->closeAfterSave) b->reviewAfterSave = true;
+                    b->closeAfterSave = true;
+                    return TRUE;
+                }
                 b->closing = true;
                 SetEvent(b->change->cancel.value);
                 TerminateJobObject(b->change->job.value, ERROR_CANCELLED);
@@ -856,7 +1011,12 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 }
                 return TRUE;
             }
-            CloseEdits(w, *b);
+            b->closing = false;
+            b->busy = true;
+            const bool close = b->closeApproved || ConfirmClose(w, *b);
+            b->busy = false;
+            if (!close) return TRUE;
+            CloseEdits(w, *b, false);
             DestroyWindow(w);
             return TRUE;
         }
@@ -864,6 +1024,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         {
             RevokeDragDrop(w);
             DeleteObject(RemovePropW(w, L"ZylToolFont"));
+            DeleteObject(RemovePropW(w, L"ZylToolLabel"));
             DeleteObject((HFONT)SendDlgItemMessageW(w, ID_WELCOME, WM_GETFONT, 0, 0));
             PostQuitMessage(0);
             return TRUE;
@@ -877,6 +1038,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             switch (LOWORD(wp))
             {
             case ID_OPEN:
+                if (b->change) break;
                 Load(w, *b, Pick(w, false, true));
                 break;
             case ID_PACK:
@@ -884,6 +1046,39 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 break;
             case ID_MORE:
                 ShowMoreTools(w);
+                break;
+            case ID_BATCH:
+                if (b->change || (b->batchMode && !DiscardChanges(w, b->pending, b->o))) {
+                    CheckDlgButton(w, ID_BATCH, b->batchMode ? BST_CHECKED : BST_UNCHECKED);
+                    break;
+                }
+                b->batchMode = IsDlgButtonChecked(w, ID_BATCH) == BST_CHECKED;
+                b->pending.clear();
+                Render(w, *b);
+                break;
+            case ID_REVIEW:
+                ReviewChanges(w, b->pending, b->o);
+                break;
+            case ID_QUEUE_EDIT:
+            case ID_REPLACE_ENTRY: {
+                int i = ListView_GetNextItem(GetDlgItem(w, ID_LIST), -1, LVNI_SELECTED);
+                if (!b->batchMode || b->change || i < 0 || b->visible.at(i).folder) break;
+                auto edit = SelectedEdit(w, *b);
+                auto file = LOWORD(wp) == ID_REPLACE_ENTRY ? Pick(w, false, false) : edit ? edit->file : fs::path{};
+                if (!file.empty()) {
+                    QueueChange(b->pending, {b->visible[i].name, file, true}, b->o);
+                    Render(w, *b);
+                }
+                break;
+            }
+            case ID_HELP: {
+                auto path = b->o.home / L"help" / (Wide(b->o.language) + L".html");
+                ShellExecuteW(w, L"open", path.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+                break;
+            }
+            case ID_CHECK_UPDATE:
+                KillTimer(w, 4);
+                b->updates.Check(w, b->o, true);
                 break;
             case ID_ABOUT:
                 ShowAbout(w, b->o);
@@ -919,6 +1114,32 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                     BeginOperation(w, *b, PlanSelection(b->o, b->session, b->entries, b->folder, names, destination));
                 break;
             }
+            case ID_ENCODING: {
+                if (b->change || b->exporting || _wcsicmp(b->session.archive.extension().c_str(), L".zip")) break;
+                auto page = PickEncoding(w, b->session.codePage, b->session.autoEncoding, b->o);
+                if (page == b->session.codePage) break;
+                if (!b->pending.empty() || std::any_of(b->edits.begin(), b->edits.end(),
+                        [](const auto &edit) { return EntryModified(edit.second); })) {
+                    MessageBoxW(w, b->o.text(L"SaveBeforeEncoding").c_str(), L"Zyl", MB_ICONINFORMATION);
+                    break;
+                }
+                Load(w, *b, b->session.archive, true, page);
+                break;
+            }
+            case ID_RENAME: {
+                if (b->change || b->exporting) break;
+                auto names = SelectedNames(w, *b);
+                if (names.size() != 1) break;
+                auto from = fs::path(names.front());
+                auto leaf = PickMemberName(w, b->o, from.filename().wstring());
+                if (leaf.empty() || leaf == from.filename().wstring()) break;
+                PendingChange rename{from.generic_wstring(), {}, false, (from.parent_path()/leaf).generic_wstring()};
+                if (b->batchMode) {
+                    QueueChange(b->pending, std::move(rename), b->o);
+                    Render(w, *b);
+                } else SavePending(w, *b, {std::move(rename)});
+                break;
+            }
             case ID_DELETE:
                 if (!b->change)
                     RemoveSelected(w, *b);
@@ -927,16 +1148,35 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 StartProgress(w, b->o, L"test", b->session.archive, {}, b->session.password);
                 break;
             case ID_EXTRACT:
-                StartProgress(w, b->o, L"extract", b->session.archive);
+                if (!b->change) {
+                    auto op = std::make_shared<Operation>();
+                    op->source = b->session.archive;
+                    op->password = b->session.password;
+                    op->options = b->o;
+                    BeginOperation(w, *b, op);
+                }
                 break;
             case ID_FILE:
                 Activate(w, *b);
                 break;
             case ID_SAVE:
+                if (b->batchMode) {
+                    if (b->change || b->pending.empty()) break;
+                    SavePending(w, *b, b->pending);
+                    break;
+                }
                 // Сеанс связывает исходную запись и файл внешнего редактора.
                 if (auto edit = SelectedEdit(w, *b);
                     edit && MessageBoxW(w, b->o.text(L"Confirm").c_str(), L"Zyl", MB_YESNO | MB_ICONQUESTION) == IDYES)
+                {
+                    auto previousStamp = edit->stamp;
+                    auto previousSize = edit->size;
                     SaveEntry(w, b->o, *edit);
+                    if (previousStamp != edit->stamp || previousSize != edit->size) {
+                        b->session.stamp = edit->stamp;
+                        b->session.size = edit->size;
+                    }
+                }
                 break;
             case ID_UP:
                 if (!b->folder.empty())
@@ -979,7 +1219,7 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR, int show)
         winrt::init_apartment(winrt::apartment_type::single_threaded);
         // Системные классы контролов регистрируются до создания окна.
         INITCOMMONCONTROLSEX cc{sizeof(cc),
-                                ICC_LINK_CLASS | ICC_LISTVIEW_CLASSES | ICC_BAR_CLASSES | ICC_STANDARD_CLASSES};
+                                ICC_TAB_CLASSES | ICC_LINK_CLASS | ICC_LISTVIEW_CLASSES | ICC_BAR_CLASSES | ICC_STANDARD_CLASSES};
         InitCommonControlsEx(&cc);
         winrt::check_hresult(OleInitialize(nullptr));
         // Время жизни OLE привязано к потоку главного окна.
@@ -1000,6 +1240,10 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR, int show)
         // Копии строк можно использовать после освобождения массива оболочки.
         std::vector<std::wstring> args(raw, raw + count);
         LocalFree(raw);
+        if (count == 3 && args[1] == L"--integration" && args[2] == L"labels") {
+            RefreshExplorerLabels(b.o);
+            return 0;
+        }
         if (count == 5 && args[1] == L"--integration") {
             try {
                 RegisterTypes(b.o, args[2]==L"1", args[3]==L"1");
@@ -1041,6 +1285,8 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR, int show)
                 SetDlgItemTextW(w, ID_SEARCH, L"");
                 SetFocus(GetDlgItem(w, ID_LIST));
             }
+            else if (msg.message == WM_KEYDOWN && msg.wParam == VK_F2 && GetFocus() == GetDlgItem(w, ID_LIST))
+                PostMessageW(w, WM_COMMAND, ID_RENAME, 0);
             else if (msg.message == WM_KEYDOWN && msg.wParam == VK_DELETE && GetFocus() == GetDlgItem(w, ID_LIST))
             {
                 PostMessageW(w, WM_COMMAND, ID_DELETE, 0);
@@ -1058,6 +1304,7 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR, int show)
                 TranslateMessage(&msg);
                 DispatchMessageW(&msg);
             }
+        if (b.updates.ready) InstallRelease(*b.updates.ready);
         return 0;
     }
     catch (const winrt::hresult_error &e)

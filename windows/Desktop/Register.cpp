@@ -115,3 +115,28 @@ void ApplyExplorerMenu(const Options &o)
     }
     SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
 }
+
+void RefreshExplorerLabels(const Options &o)
+{
+    // Открываем только существующие ключи: отключённые пользователем команды не появятся при обновлении.
+    const std::wstring base = L"Software\\Classes\\";
+    auto update = [&](const std::wstring &path, const wchar_t *label) {
+        HKEY key{};
+        LONG rc = RegOpenKeyExW(HKEY_CURRENT_USER, (base + path).c_str(), 0, KEY_SET_VALUE, &key);
+        if (rc == ERROR_FILE_NOT_FOUND || rc == ERROR_PATH_NOT_FOUND) return;
+        if (rc) throw std::system_error(rc, std::system_category());
+        auto text = o.text(label);
+        rc = RegSetValueExW(key, nullptr, 0, REG_SZ, reinterpret_cast<const BYTE *>(text.c_str()),
+                            DWORD((text.size() + 1) * sizeof(wchar_t)));
+        RegCloseKey(key);
+        if (rc) throw std::system_error(rc, std::system_category());
+    };
+    for (auto ext : {L".zip", L".7z"}) {
+        auto prefix = std::wstring(L"SystemFileAssociations\\") + ext + L"\\shell\\Zyl.";
+        update(prefix + L"Browse", L"BrowseVerb");
+        update(prefix + L"Extract", L"ExtractVerb");
+    }
+    for (auto kind : {L"*", L"Directory"})
+        update(std::wstring(kind) + L"\\shell\\Zyl.Create", L"CreateVerb");
+    SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
+}

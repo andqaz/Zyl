@@ -84,13 +84,26 @@ int wmain(int n, wchar_t **v)
         }
         InitJob(op);
         op.change = std::wstring(v[2]) == L"add" ? Operation::Change::Add : Operation::Change::Delete;
+        if (std::wstring(v[2]).starts_with(L"batch"))
+        {
+            if ((n - 5) % 3) return 2;
+            op.change = Operation::Change::Batch;
+            op.archiveStamp = fs::last_write_time(op.source);
+            op.archiveSize = fs::file_size(op.source);
+            op.selected.clear();
+            for (int i = 5; i < n; i += 3) {
+                std::wstring mode = v[i];
+                if (mode == L"rename") { op.batch.push_back({v[i+1], {}, false, v[i+2]}); continue; }
+                op.batch.push_back({v[i+1], mode == L"delete" ? fs::path{} : fs::path(v[i+2]), mode == L"replace"});
+            }
+        }
         // Этот режим проверяет прерывание выполняющегося задания.
-        bool cancel = std::wstring(v[2]) == L"cancel";
+        bool cancel = std::wstring(v[2]) == L"cancel" || std::wstring(v[2]) == L"batch-cancel";
         // Отмена посылается из другого потока.
         std::thread stopper;
         if (cancel)
         {
-            op.change = Operation::Change::Add;
+            if (op.change != Operation::Change::Batch) op.change = Operation::Change::Add;
             stopper = std::thread([&] {
                 Sleep(180);
                 SetEvent(op.cancel.value);

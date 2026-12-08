@@ -1,14 +1,46 @@
-Zyl 1.0.3 — Руководство пользователя
+Zyl 1.0.5 — Руководство пользователя
 Быстрый архиватор ZIP и 7z для Windows.
 
 Работа с архивами
-Откройте Zyl из меню «Пуск». Перетащите файлы в область создания архива или выберите «Открыть архив» для просмотра. При перетаскивании архивов слева появляется область распаковки. В окне просмотра доступны добавление, удаление и проверка архива. Для выборочной распаковки выделите элементы с Ctrl или Shift и выберите «Извлечь выбранное…» в контекстном меню.
+Откройте Zyl из меню «Пуск». Перетащите файлы в область создания архива или
+выберите «Открыть архив» для просмотра. При перетаскивании архивов слева
+появляется область распаковки. В окне просмотра доступны добавление, удаление
+и проверка архива. Для выборочной распаковки выделите элементы с Ctrl или
+Shift и выберите «Извлечь выбранное…» в контекстном меню.
+Включите «Пакетный режим», чтобы добавить, заменить и удалить несколько
+элементов за одно сохранение. Число на кнопке «Сохранить» показывает
+количество действий в очереди. При закрытии окна можно сохранить изменения,
+отказаться от них или вернуться к работе.
 
 Проводник и настройки
-При установке отдельно выберите ZIP, 7z и команды меню Проводника. Чтобы распаковывать архивы двойным щелчком, назначьте Zyl приложением по умолчанию в параметрах Windows. Основное меню Windows 11 требует режима разработчика. В остальных случаях используйте расширенное меню. В настройках Zyl можно изменить язык, тему и действие при совпадении имён файлов. Справка открывается клавишей F1 в главном окне. Удаление доступно через список установленных приложений Windows.
+При установке отдельно выберите ZIP, 7z и команды меню Проводника. Чтобы
+распаковывать архивы двойным щелчком, назначьте Zyl приложением по умолчанию в
+параметрах Windows. Основное меню Windows 11 требует режима разработчика. В
+остальных случаях используйте расширенное меню. В настройках Zyl можно
+изменить язык, тему и действие при совпадении имён файлов. Справка открывается
+клавишей F1 в главном окне. Удаление доступно через список установленных
+приложений Windows.
+
+Zyl проверяет стабильные релизы GitHub при запуске главного окна раз в сутки.
+Для ручной проверки выберите «О программе» → «Проверить обновления». После
+вашего согласия Zyl скачает установщик, проверит SHA-256 и запустит установку
+при закрытии окна. Мастер обновляет установленную копию Windows.
+
+Для старых ZIP режим «Авто» определяет кодировку по именам файлов.
+В окне ZIP выберите «Кодировка», если старые имена отображаются неверно. Выбор
+действует для этого окна при просмотре и распаковке. Чтобы переименовать файл
+или папку, выделите один элемент и нажмите F2. В пакетном режиме подтвердите
+изменения кнопкой «Сохранить».
 
 Командная строка
-Примеры для cmd.exe. Задайте путь к программе первой командой, затем выберите нужный пример. Исходная папка должна существовать. Для результата укажите новое имя вне неё. pack создаёт архив, extract распаковывает, list выводит список, read пишет байты элемента в stdout, add добавляет каталог в новую копию архива, replace заменяет элемент в новой копии ZIP. Уровни сжатия — 1, 5 и 9. Для ZIP параметр -j задаёт число работников (0 автоматически, до 8). -password запрашивает пароль, -native выбирает внешний декодер, -cp задаёт кодовую страницу имён старого ZIP.
+Примеры для cmd.exe. Задайте путь к программе первой командой, затем выберите
+нужный пример. Исходная папка должна существовать. Для результата укажите
+новое имя вне неё. pack создаёт архив, extract распаковывает, list выводит
+список, read пишет байты элемента в stdout, add добавляет каталог в новую
+копию архива, replace заменяет элемент в новой копии ZIP. Уровни сжатия — 1, 5
+и 9. Для ZIP параметр -j задаёт число работников (0 автоматически, до 8).
+-password запрашивает пароль, -native выбирает внешний декодер, -cp задаёт
+кодовую страницу имён старого ZIP.
 
 set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 "%ZYL%" --version
@@ -20,21 +52,55 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 "%ZYL%" list -cp 866 "C:\Data\legacy.zip"
 "%ZYL%" read "C:\Data\photos.zip" "photo.jpg" > "C:\Data\copy.jpg"
 "%ZYL%" add "C:\Data\photos.zip" "C:\Data\More" "C:\Data\updated.zip"
-"%ZYL%" replace "C:\Data\photos.zip" "photo.jpg" "C:\Data\new.jpg" "C:\Data\edited.zip"
+"%ZYL%" replace "C:\Data\photos.zip" "photo.jpg" "C:\Data\new.jpg" ^
+  "C:\Data\edited.zip"
 
 ------------------------------
 
-Zyl 1.0.3 — Пайдаланушы нұсқаулығы
+Zyl 1.0.5 — Пайдаланушы нұсқаулығы
 Windows жүйесіне арналған жылдам ZIP және 7z архиваторы.
 
 Архивпен жұмыс
-Zyl қолданбасын «Бастау» мәзірінен іске қосыңыз. Архив жасау үшін файлдарды жасау аймағына сүйреңіз. Архивті қарау үшін ашу пәрменін таңдаңыз. Архивтерді сүйрегенде сол жақта оларды шығару аймағы пайда болады. Қарау терезесінде файл қосуға, элементтерді жоюға және архивтің тұтастығын тексеруге болады. Қажетті элементтерді Ctrl немесе Shift арқылы белгілеп, контекстік мәзірден таңдалғандарын шығару пәрменін таңдаңыз.
+Zyl қолданбасын «Бастау» мәзірінен іске қосыңыз. Архив жасау үшін файлдарды
+жасау аймағына сүйреңіз. Архивті қарау үшін ашу пәрменін таңдаңыз. Архивтерді
+сүйрегенде сол жақта оларды шығару аймағы пайда болады. Қарау терезесінде файл
+қосуға, элементтерді жоюға және архивтің тұтастығын тексеруге болады. Қажетті
+элементтерді Ctrl немесе Shift арқылы белгілеп, контекстік мәзірден
+таңдалғандарын шығару пәрменін таңдаңыз.
+Бір рет сақтап, бірнеше элементті қосу, ауыстыру және жою үшін «Топтық режим»
+тармағын қосыңыз. «Сақтау» түймесіндегі сан кезектегі әрекеттер санын
+көрсетеді. Терезені жапқанда өзгерістерді сақтауға, олардан бас тартуға немесе
+жұмысқа оралуға болады.
 
 Жетектеуші және баптаулар
-Орнату кезінде ZIP, 7z және Жетектеуші мәзірінің пәрмендерін бөлек таңдаңыз. Екі рет шертіп шығару үшін Windows параметрлерінде Zyl қолданбасын әдепкі бағдарлама ретінде белгілеңіз. Windows 11 негізгі мәзірі үшін әзірлеуші режимі қажет. Басқа жағдайда кеңейтілген мәзірді пайдаланыңыз. Zyl баптауларында тілді, тақырыпты және аттас файлдарды өңдеу тәртібін өзгертуге болады. Негізгі терезеде F1 пернесі анықтаманы ашады. Бағдарламаны Windows жүйесіндегі орнатылған қолданбалар тізімінен жоюға болады.
+Орнату кезінде ZIP, 7z және Жетектеуші мәзірінің пәрмендерін бөлек таңдаңыз.
+Екі рет шертіп шығару үшін Windows параметрлерінде Zyl қолданбасын әдепкі
+бағдарлама ретінде белгілеңіз. Windows 11 негізгі мәзірі үшін әзірлеуші режимі
+қажет. Басқа жағдайда кеңейтілген мәзірді пайдаланыңыз. Zyl баптауларында
+тілді, тақырыпты және аттас файлдарды өңдеу тәртібін өзгертуге болады. Негізгі
+терезеде F1 пернесі анықтаманы ашады. Бағдарламаны Windows жүйесіндегі
+орнатылған қолданбалар тізімінен жоюға болады.
+
+Zyl негізгі терезе ашылғанда GitHub-тағы тұрақты шығарылымдарды тәулігіне бір
+рет тексереді. Қолмен тексеру үшін бағдарлама туралы терезеде «Жаңартуларды
+тексеру» түймесін басыңыз. Келісім берсеңіз, Zyl орнатушыны жүктеп, SHA-256
+мәнін тексереді және терезе жабылғанда Windows нұсқасын жаңартады.
+
+Ескі ZIP архивтерінде «Авто» режимі кодтауды файл атаулары бойынша анықтайды.
+ZIP терезесінде ескі атаулар қате көрінсе, «Кодтау» мәзірін ашыңыз. Таңдау осы
+терезеде архивті қарауға және шығаруға қолданылады. Файлдың немесе қалтаның
+атауын өзгерту үшін оны таңдап, F2 пернесін басыңыз. Топтық режимде «Сақтау»
+түймесін басыңыз.
 
 Пәрмен жолы
-Мысалдар cmd.exe үшін берілген. Алдымен бағдарлама жолын орнатыңыз, содан кейін қажетті пәрменді таңдаңыз. Кіріс бумасы бар болуы керек. Нәтижеге сол бумадан тыс жаңа атау беріңіз. pack архив жасайды, extract шығарады, list тізімді көрсетеді, read файл байттарын stdout ағынына жазады, add буманы архивтің жаңа көшірмесіне қосады, replace жаңа ZIP көшірмесіндегі файлды ауыстырады. Сығу деңгейлері — 1, 5 және 9. ZIP үшін -j ағындар санын береді (0 автоматты, ең көбі 8). -password құпиясөзді сұратады, -native сыртқы декодерді қолданады, -cp ескі ZIP атауларының кодтық бетін таңдайды.
+Мысалдар cmd.exe үшін берілген. Алдымен бағдарлама жолын орнатыңыз, содан
+кейін қажетті пәрменді таңдаңыз. Кіріс бумасы бар болуы керек. Нәтижеге сол
+бумадан тыс жаңа атау беріңіз. pack архив жасайды, extract шығарады, list
+тізімді көрсетеді, read файл байттарын stdout ағынына жазады, add буманы
+архивтің жаңа көшірмесіне қосады, replace жаңа ZIP көшірмесіндегі файлды
+ауыстырады. Сығу деңгейлері — 1, 5 және 9. ZIP үшін -j ағындар санын береді (0
+автоматты, ең көбі 8). -password құпиясөзді сұратады, -native сыртқы декодерді
+қолданады, -cp ескі ZIP атауларының кодтық бетін таңдайды.
 
 set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 "%ZYL%" --version
@@ -46,21 +112,51 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 "%ZYL%" list -cp 866 "C:\Data\legacy.zip"
 "%ZYL%" read "C:\Data\photos.zip" "photo.jpg" > "C:\Data\copy.jpg"
 "%ZYL%" add "C:\Data\photos.zip" "C:\Data\More" "C:\Data\updated.zip"
-"%ZYL%" replace "C:\Data\photos.zip" "photo.jpg" "C:\Data\new.jpg" "C:\Data\edited.zip"
+"%ZYL%" replace "C:\Data\photos.zip" "photo.jpg" "C:\Data\new.jpg" ^
+  "C:\Data\edited.zip"
 
 ------------------------------
 
-Zyl 1.0.3 — User guide
+Zyl 1.0.5 — User guide
 Fast ZIP and 7z archiver for Windows.
 
 Working with archives
-Launch Zyl from Start. Drop files onto the creation area to make an archive, or choose Open archive to browse one. Dragging archives also reveals an extraction area on the left. Use the toolbar to add files, remove entries or test integrity. Select entries with Ctrl or Shift and choose Extract selected from the context menu to extract just those entries.
+Launch Zyl from Start. Drop files onto the creation area to make an archive,
+or choose Open archive to browse one. Dragging archives also reveals an
+extraction area on the left. Use the toolbar to add files, remove entries or
+test integrity. Select entries with Ctrl or Shift and choose Extract selected
+from the context menu to extract just those entries.
+Turn on Batch mode to add, replace and delete entries in one save. The number
+on the Save button shows how many changes are queued. When closing the window,
+you can save the archive, discard changes or return to editing.
 
 Explorer and preferences
-Choose ZIP, 7z and Explorer commands separately during setup. Select Zyl in Windows Default apps to extract by double-clicking. The Windows 11 primary menu requires Developer Mode. Otherwise use the extended menu. Change language, theme and file conflict handling in Zyl settings. Press F1 in the main window for help. Remove Zyl through Windows Installed apps.
+Choose ZIP, 7z and Explorer commands separately during setup. Select Zyl in
+Windows Default apps to extract by double-clicking. The Windows 11 primary
+menu requires Developer Mode. Otherwise use the extended menu. Change
+language, theme and file conflict handling in Zyl settings. Press F1 in the
+main window for help. Remove Zyl through Windows Installed apps.
+
+When the main window opens, Zyl checks GitHub for stable releases once a day.
+To check manually, choose About and then Check for updates. With your
+approval, Zyl downloads the installer, verifies its SHA-256 and updates the
+installed Windows copy when the window closes.
+
+For older ZIP archives, Auto detects the encoding from the file names.
+In a ZIP window, use Encoding if older names display incorrectly. The
+selection applies to browsing and extraction in that window. Select one file
+or folder and press F2 to rename it. In batch mode, choose Save to commit the
+change.
 
 Command line
-These examples use cmd.exe. Set the executable path first, then choose the command you need. Use an existing input folder and a new output name outside it. pack creates an archive, extract unpacks it, list shows entries, read writes file bytes to stdout, add adds a folder to a new archive copy, and replace replaces an entry in a new ZIP copy. Compression levels are 1, 5 and 9. For ZIP, -j selects the worker count (0 for automatic, up to 8). -password prompts for a password, -native selects the external decoder, and -cp specifies the code page for legacy ZIP names.
+These examples use cmd.exe. Set the executable path first, then choose the
+command you need. Use an existing input folder and a new output name outside
+it. pack creates an archive, extract unpacks it, list shows entries, read
+writes file bytes to stdout, add adds a folder to a new archive copy, and
+replace replaces an entry in a new ZIP copy. Compression levels are 1, 5 and
+9. For ZIP, -j selects the worker count (0 for automatic, up to 8). -password
+prompts for a password, -native selects the external decoder, and -cp
+specifies the code page for legacy ZIP names.
 
 set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 "%ZYL%" --version
@@ -72,8 +168,9 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 "%ZYL%" list -cp 866 "C:\Data\legacy.zip"
 "%ZYL%" read "C:\Data\photos.zip" "photo.jpg" > "C:\Data\copy.jpg"
 "%ZYL%" add "C:\Data\photos.zip" "C:\Data\More" "C:\Data\updated.zip"
-"%ZYL%" replace "C:\Data\photos.zip" "photo.jpg" "C:\Data\new.jpg" "C:\Data\edited.zip"
+"%ZYL%" replace "C:\Data\photos.zip" "photo.jpg" "C:\Data\new.jpg" ^
+  "C:\Data\edited.zip"
 
 Copyright (C) 2026, Andrey Komarov. MIT.
-Source and codec patches: https://github.com/andqaz/Zyl/tree/v1.0.3
+Source and codec patches: https://github.com/andqaz/Zyl/tree/v1.0.5
 See LICENSE.txt, 7zip-*.txt and libdeflate-COPYING.txt.

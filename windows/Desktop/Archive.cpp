@@ -19,17 +19,19 @@ struct Scratch
     }
 };
 
-std::vector<Entry> Catalog(const Options &o, const fs::path &archive, const std::wstring &pass)
+std::vector<Entry> Catalog(const Options &o, const fs::path &archive, const std::wstring &pass, unsigned codePage, std::wstring *autoEncoding)
 {
     // Каталог принадлежит этому вызову до явной передачи сеансу.
     Scratch scratch{Workspace(fs::temp_directory_path())};
     // JSON-каталог ядра отделён от диагностического потока.
     auto output = scratch.dir / L"catalog.json";
-    Command(o.home / L"zyl.exe", {L"catalog", archive}, o.home, pass, output);
+    Command(o.home / L"zyl.exe", {L"catalog", L"-cp", std::to_wstring(codePage), L"--", archive}, o.home, pass, output);
     // Массив JSON служит границей обмена с CLI.
     auto rows = JsonArray::Parse(Wide(ReadBytes(output)));
     // Ёмкость резервируется сразу по числу записей.
     std::vector<Entry> entries;
+    if (autoEncoding)
+        *autoEncoding = rows.Size() ? std::wstring(rows.GetObjectAt(0).GetNamedString(L"AutoEncoding", L"")) : L"";
     entries.reserve(rows.Size());
     for (auto row : rows)
     {
@@ -37,7 +39,7 @@ std::vector<Entry> Catalog(const Options &o, const fs::path &archive, const std:
         auto obj = row.GetObject();
         entries.push_back({std::wstring(obj.GetNamedString(L"Name")),
                            static_cast<uint64_t>(obj.GetNamedNumber(L"Size")), obj.GetNamedBoolean(L"Directory"),
-                           obj.GetNamedBoolean(L"Encrypted")});
+                           obj.GetNamedBoolean(L"Encrypted"), static_cast<unsigned>(obj.GetNamedNumber(L"CodePage", codePage))});
     }
     return entries;
 }
@@ -88,6 +90,11 @@ static bool Safe(const fs::path &path)
     return true;
 }
 
+bool EntryModified(const Session &s)
+{
+    return !s.file.empty() && fs::exists(s.file) && !Equal(s.file, s.work / L"original");
+}
+
 void Release(Session &s)
 {
     if (!s.work.empty() && fs::exists(s.file) && fs::exists(s.work / L"original") &&
@@ -125,7 +132,7 @@ void PrepareEntry(HWND w, const Options &o, Session &s, const Entry &e)
     auto stamp = fs::last_write_time(s.archive);
     // Размер служит дополнительным признаком изменения исходного архива.
     auto size = fs::file_size(s.archive);
-    Command(o.home / L"zyl.exe", {L"read", L"--", s.archive, e.name}, o.home, s.password, file);
+    Command(o.home / L"zyl.exe", {L"read", L"-cp", std::to_wstring(s.codePage), L"--", s.archive, e.name}, o.home, s.password, file);
     if (fs::file_size(file) != e.size)
         throw std::runtime_error("Size");
     fs::copy_file(file, scratch.dir / L"original");
@@ -177,12 +184,13 @@ void SaveEntry(HWND w, const Options &o, Session &s)
     auto log = scratch.dir / L"stdout";
     // Обычная и зашифрованная запись требуют разных путей обновления.
     bool zip = !_wcsicmp(s.archive.extension().c_str(), L".zip");
-    if (zip && !s.encrypted)
+    if (zip && !s.encrypted && !s.codePage)
         Command(o.home / L"zyl.exe", {L"replace", s.archive, s.member, copy, candidate}, staging, L"", log);
     else
     {
         // Ключи обновления направляют изменения в отдельный файл-кандидат.
         std::vector<std::wstring> args = {L"u", L"-spd", L"-mx=1", L"-u-", L"-up1q1r0x2y2z2w2!" + candidate.wstring()};
+        if (s.codePage) args.push_back(L"-mcp=" + std::to_wstring(s.codePage));
         if (!s.password.empty())
         {
             args.push_back(L"-p");
@@ -194,7 +202,7 @@ void SaveEntry(HWND w, const Options &o, Session &s)
     }
     // Читаем изменённую запись из готового архива и сравниваем с рабочей копией перед публикацией.
     auto verified = scratch.dir / L"verified";
-    Command(o.home / L"zyl.exe", {L"read", L"--", candidate, s.member}, staging, s.password, verified);
+    Command(o.home / L"zyl.exe", {L"read", L"-cp", std::to_wstring(s.codePage), L"--", candidate, s.member}, staging, s.password, verified);
     if (!Equal(copy, verified))
         throw std::runtime_error("Verification failed");
     // Имя блокировки общее для параллельных сохранений одного архива.

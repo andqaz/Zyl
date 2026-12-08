@@ -3,10 +3,20 @@
 #include "Worker.h"
 #include <atomic>
 #include <set>
+// Пустой source обозначает удаление; replace разрешает замену существующего файла.
+struct PendingChange
+{
+    std::wstring member;
+    fs::path source;
+    bool replace = false;
+    std::wstring renameTo;
+};
+
 struct Operation
 {
     // Снимок настроек на момент запуска задания.
     Options options;
+    unsigned codePage{};
     // test и create выбирают вид задания, verified отмечает результат проверки, needsPassword запрашивает ввод пароля.
     bool test = false, verified = false, create = false, needsPassword = false;
     // Путь входа, запрошенное назначение и фактическое имя после разрешения конфликтов.
@@ -18,8 +28,12 @@ struct Operation
     {
         None,
         Add,
-        Delete
+        Delete,
+        Batch
     } change = Change::None;
+    std::vector<PendingChange> batch;
+    uintmax_t archiveSize{};
+    fs::file_time_type archiveStamp{};
     // Папка внутри архива, в которую просмотрщик добавляет записи.
     std::wstring folder;
     // Список элементов операции. Интерпретация имён зависит от команды просмотрщика.

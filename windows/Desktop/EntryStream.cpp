@@ -57,10 +57,11 @@ class EntryStream final : public RuntimeClass<RuntimeClassFlags<ClassicCom>, ISt
         winrt::check_bool(
             SetInformationJobObject(job.value, JobObjectExtendedLimitInformation, &limits, sizeof(limits)));
         // Команда извлекает ровно одну запись в стандартный вывод.
+        auto cp = std::to_wstring(entry.codePage);
         std::wstring command =
-            L"\"" + core.wstring() + L"\" read -- \"" + archive.wstring() + L"\" \"" + entry.name + L"\"";
+            L"\"" + core.wstring() + L"\" read -cp " + cp + L" -- \"" + archive.wstring() + L"\" \"" + entry.name + L"\"";
         if (operation)
-            command = L"\"" + core.wstring() + L"\" x -so -bso0 -bsp0 -spd -ssc \"-i!" + entry.name + L"\" -- \"" +
+            command = L"\"" + core.wstring() + L"\" x " + (entry.codePage ? L"-mcp=" + cp : L"") + L" -so -bso0 -bsp0 -spd -ssc \"-i!" + entry.name + L"\" -- \"" +
                       archive.wstring() + L"\"";
         // После успешного запуска вызывающий код получает два отдельных дескриптора: процесса и первичного потока.
         PROCESS_INFORMATION pi{};

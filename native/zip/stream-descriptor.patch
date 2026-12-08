@@ -1,0 +1,21 @@
+diff --git a/CPP/7zip/Archive/Zip/ZipItem.h b/CPP/7zip/Archive/Zip/ZipItem.h
+--- a/CPP/7zip/Archive/Zip/ZipItem.h
++++ b/CPP/7zip/Archive/Zip/ZipItem.h
+@@ -228,1 +228,8 @@
+-  unsigned GetDescriptorSize() const { return LocalExtra.IsZip64 ? kDataDescriptorSize64 : kDataDescriptorSize32; }
++  unsigned GetDescriptorSize() const
++  {
++    // A streaming writer can learn the sizes after writing the local header.
++    // Either actual size exceeding UINT32_MAX requires a 64-bit descriptor.
++    return LocalExtra.IsZip64 || (Size >> 32) || (PackSize >> 32)
++        ? kDataDescriptorSize64
++        : kDataDescriptorSize32;
++  }
+diff --git a/CPP/7zip/Archive/Zip/ZipIn.cpp b/CPP/7zip/Archive/Zip/ZipIn.cpp
+--- a/CPP/7zip/Archive/Zip/ZipIn.cpp
++++ b/CPP/7zip/Archive/Zip/ZipIn.cpp
+@@ -1613,3 +1613,3 @@
+-  if (item.LocalExtra.IsZip64)
++  if (item.GetDescriptorSize() == kDataDescriptorSize64)
+   {
+     packSize = Get64(buf + 8);

@@ -8,9 +8,11 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"zyl/internal/publish"
 	"zyl/internal/sevenzip"
 	"zyl/internal/unpack"
+	"zyl/internal/zipname"
 )
 
 func extractCommand(args []string) error {
@@ -56,19 +58,26 @@ func extractCommand(args []string) error {
 		return err
 	}
 	defer os.RemoveAll(stage)
-	if !*native && *cp == 0 {
+	builtIn := !*native && (*cp == 0 || (strings.EqualFold(filepath.Ext(archive), ".zip") && zipname.Supported(*cp)))
+	if builtIn {
 		// Пустой обработчик исключает подсчёт прогресса для обычного CLI.
 		var notify func(int)
 		if *showProgress {
 			notify = func(v int) { fmt.Fprintln(os.Stdout, "PROGRESS", v) }
 		}
-		err = unpack.ExtractProgress(archive, stage, *workers, notify)
+		err = unpack.ExtractProgressCodePage(archive, stage, *workers, notify, *cp)
 	}
-	if *native || *cp != 0 || errors.Is(err, unpack.ErrNative) {
+	if !builtIn || errors.Is(err, unpack.ErrNative) {
 		// Нативный декодер получает целевой рабочий каталог и лимит потоков.
 		opts := []string{"x", "-y", "-aos", sevenzip.ThreadOption(*workers), "-o" + stage}
 		if *showProgress {
 			opts = append(opts, "-bsp1", "-bso0")
+		}
+		if *cp == 0 && strings.EqualFold(filepath.Ext(archive), ".zip") {
+			*cp, err = zipname.DetectFile(archive)
+			if err != nil {
+				return err
+			}
 		}
 		if *cp != 0 {
 			opts = append(opts, "-mcp="+strconv.FormatUint(uint64(*cp), 10))

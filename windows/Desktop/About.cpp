@@ -1,7 +1,7 @@
 // Отображает сведения о Zyl в нативном диалоге. Использует общий профиль оформления,
 // системный контрол ссылки и значок из ресурсов приложения.
 #include "../Progress/resource.h"
-#include "Desktop.h"
+#include "ReleaseUpdate.h"
 #include <commctrl.h>
 #include <dwmapi.h>
 #include <shellapi.h>
@@ -10,7 +10,7 @@
 namespace
 {
 // Версия, которую увидит пользователь при обращении в поддержку.
-constexpr wchar_t version[] = L"1.0.3";
+
 // Адрес одинаков для всех локализаций и для активации ссылки с клавиатуры.
 constexpr wchar_t github[] = L"https://github.com/andqaz/Zyl";
 
@@ -66,8 +66,9 @@ INT_PTR CALLBACK AboutProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         SetWindowLongPtrW(w, DWLP_USER, lp);
         SetWindowTextW(w, options->text(L"About").c_str());
         SetDlgItemTextW(w, ID_ABOUT_INFO, options->text(L"AboutInfo").c_str());
-        SetDlgItemTextW(w, ID_ABOUT_VERSION, (options->text(L"AboutVersion") + L" " + version).c_str());
+        SetDlgItemTextW(w, ID_ABOUT_VERSION, (options->text(L"AboutVersion") + L" " + ZylVersion).c_str());
         SetDlgItemTextW(w, ID_ABOUT_LICENSE, options->text(L"AboutLicense").c_str());
+        SetDlgItemTextW(w, ID_CHECK_UPDATE, options->text(L"CheckUpdates").c_str());
         ApplyTheme(w, *options);
         // Адрес помещаем и в разметку SysLink: так он доступен средствам автоматизации интерфейса.
         const auto links = std::wstring(L"<a href=\"") + ProjectPage(*options) + L"\">" +
@@ -122,6 +123,11 @@ INT_PTR CALLBACK AboutProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 MessageBoxW(w, url, options->text(L"Error").c_str(), MB_ICONERROR);
             return TRUE;
         }
+    }
+    if (msg == WM_COMMAND && LOWORD(wp) == ID_CHECK_UPDATE) {
+        PostMessageW(GetParent(w), WM_COMMAND, ID_CHECK_UPDATE, 0);
+        EndDialog(w, IDOK);
+        return TRUE;
     }
     if (msg == WM_CLOSE || (msg == WM_COMMAND && (LOWORD(wp) == IDOK || LOWORD(wp) == IDCANCEL)))
     {

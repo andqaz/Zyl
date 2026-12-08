@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"time"
+	"zyl/internal/zipname"
 )
 
 // Replace создаёт обновлённую копию совместимого ZIP. Исходный архив и заменяющий файл открываются только для чтения.
@@ -17,10 +18,15 @@ func Replace(source, name, replacement string, output io.Writer) error {
 		return err
 	}
 	defer src.Close()
+	cp := zipname.Detect(src.File)
 	// Меняется только однозначно найденная запись.
 	var selected *zip.File
 	for _, f := range src.File {
-		if f.Name == name {
+		decoded, err := zipname.NameWithCodePage(&f.FileHeader, cp)
+		if err != nil {
+			return err
+		}
+		if decoded == name {
 			if selected != nil {
 				return fmt.Errorf("неоднозначное имя: %q", name)
 			}
@@ -30,7 +36,7 @@ func Replace(source, name, replacement string, output io.Writer) error {
 	if selected == nil {
 		return fmt.Errorf("%s: %w", name, os.ErrNotExist)
 	}
-	if selected.Flags&1 != 0 || selected.NonUTF8 || !selected.Mode().IsRegular() {
+	if selected.Flags&1 != 0 || !selected.Mode().IsRegular() {
 		return fmt.Errorf("для замены требуется обычный незашифрованный файл с именем Unicode")
 	}
 	// Размер и тип берутся у новой версии файла.
@@ -49,13 +55,17 @@ func Replace(source, name, replacement string, output io.Writer) error {
 	for _, f := range src.File {
 		if f != selected {
 			// Сжатые байты старой записи копируются без повторного кодирования.
-			if err := z.Copy(f); err != nil {
+			if err := copyRawEntry(z, f); err != nil {
 				return err
 			}
 			continue
 		}
 		// Новый заголовок сохраняет имя и комментарий заменяемой записи.
-		h := &zip.FileHeader{Name: name, Comment: f.Comment, Flags: 0x800, UncompressedSize64: uint64(info.Size())}
+		comment, err := zipname.Comment(&f.FileHeader)
+		if err != nil {
+			return err
+		}
+		h := &zip.FileHeader{Name: name, Comment: comment, Flags: 0x800, UncompressedSize64: uint64(info.Size())}
 		h.SetMode(f.Mode())
 		h.Modified = time.Unix(info.ModTime().Unix(), 0)
 		// Обновлённый архив можно публиковать только после записи замены.

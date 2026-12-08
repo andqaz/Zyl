@@ -115,7 +115,8 @@ static INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         // Окно отображает состояние одного фонового задания.
         auto &op = v->op;
         // Заголовок выбирается по действию, которое можно отменить.
-        auto title = op.options.text(op.change == Operation::Change::Add      ? L"AddFiles"
+        auto title = op.options.text(op.change == Operation::Change::Batch ? L"SavingChanges"
+                                     : op.change == Operation::Change::Add      ? L"AddFiles"
                                      : op.change == Operation::Change::Delete ? L"RemoveEntries"
                                      : op.test                                ? L"TestArchive"
                                      : op.create                              ? L"NewArchive"
