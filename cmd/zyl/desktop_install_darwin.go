@@ -50,7 +50,7 @@ func installMacUpdate(args []string) error {
 		return err
 	}
 	defer os.RemoveAll(stage)
-	if err = exec.Command("/usr/bin/ditto", "-x", "-k", pkg, stage).Run(); err != nil {
+	if err = copyMacDiskImage(pkg, stage); err != nil {
 		return err
 	}
 	fresh := filepath.Join(stage, "Zyl.app")
@@ -66,4 +66,22 @@ func installMacUpdate(args []string) error {
 		return err
 	}
 	return unix.RenameatxNp(unix.AT_FDCWD, fresh, unix.AT_FDCWD, bundle, unix.RENAME_SWAP)
+}
+
+// Монтирует проверенный образ только для чтения и копирует приложение на том
+// назначения. Каталог монтирования удаляется только после отключения образа.
+func copyMacDiskImage(image, stage string) error {
+	mount, err := os.MkdirTemp("", "zyl-volume-")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(mount)
+	if out, err := exec.Command("/usr/bin/hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, image).CombinedOutput(); err != nil {
+		return fmt.Errorf("mount update: %w: %s", err, out)
+	}
+	copyErr := exec.Command("/usr/bin/ditto", filepath.Join(mount, "Zyl.app"), filepath.Join(stage, "Zyl.app")).Run()
+	if out, err := exec.Command("/usr/bin/hdiutil", "detach", mount).CombinedOutput(); err != nil {
+		return fmt.Errorf("detach update: %w: %s", err, out)
+	}
+	return copyErr
 }

@@ -8,6 +8,7 @@ import platform
 import plistlib
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 from codecs_build import build_codecs
@@ -211,14 +212,24 @@ def main():
             run("codesign", "--force", "--sign", "-", bin_dir / binary)
         run("codesign", "--force", "--sign", "-", package)
         run("codesign", "--verify", "--deep", "--strict", package)
-        run(
-            "ditto",
-            "-c",
-            "-k",
-            "--keepParent",
-            package,
-            output / f"Zyl-{RELEASE}-macOS-{arch}.zip",
-        )
+        with tempfile.TemporaryDirectory(dir=work) as folder:
+            contents = Path(folder)
+            run("ditto", package, contents / "Zyl.app")
+            (contents / "Applications").symlink_to("/Applications")
+            run(
+                "hdiutil",
+                "create",
+                "-ov",
+                "-fs",
+                "HFS+",
+                "-format",
+                "UDZO",
+                "-volname",
+                "Zyl",
+                "-srcfolder",
+                contents,
+                output / f"Zyl-{RELEASE}-macOS-{arch}.dmg",
+            )
     assert (
         subprocess.check_output(
             [bin_dir / "zyl", "--version"], text=True, timeout=8

@@ -14,7 +14,7 @@
 | Система | Пакет |
 |---|---|
 | Windows x64 | [Установщик exe](https://github.com/andqaz/Zyl/releases/download/v1.0.6/Zyl-1.0.6-Setup-x64.exe) |
-| macOS | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.0.6/Zyl-1.0.6-macOS-arm64.zip) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.0.6/Zyl-1.0.6-macOS-amd64.zip) |
+| macOS, DMG (предварительная сборка) | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.3/Zyl-1.0.6-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.0.6-desktop.3/Zyl-1.0.6-macOS-amd64.dmg) |
 | Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.0.6/Zyl-1.0.6-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.0.6/Zyl-1.0.6-linux-arm64.deb) |
 
 Общее ядро находится в `cmd/zyl` и `internal`. Нативные интерфейсы —

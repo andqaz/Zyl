@@ -33,18 +33,27 @@ if [[ "$(uname)" == Linux ]]; then
     make_encrypted_gui_archives /usr/lib/zyl/7zz
     for archive in "$fixture/ui.zip" "$fixture/ui.7z"; do xvfb-run -a "$fixture/gtk-check" "$archive"; done
 else
-    app="$(find build/unix-release -name Zyl.app -type d | head -1)"
+    images=(build/unix-release/*.dmg)
+    [[ ${#images[@]} == 1 ]]
+    hdiutil verify "${images[0]}"
+    mkdir -p "$fixture/volume" "$fixture/Applications"
+    hdiutil attach -readonly -nobrowse -mountpoint "$fixture/volume" "${images[0]}"
+    [[ "$(readlink "$fixture/volume/Applications")" == /Applications ]]
+    app="$fixture/Applications/Zyl.app"
+    ditto "$fixture/volume/Zyl.app" "$app"
+    hdiutil detach "$fixture/volume"
+    codesign --verify --deep --strict "$app"
     python3 unix/tests/jobs.py "$app/Contents/MacOS/zyl"
     bash unix/tests/mac_update.sh "$app" "$fixture"
     cp -R "$app" "$fixture/Smoke.app"
     clang -O1 -fobjc-arc -framework AppKit -framework UniformTypeIdentifiers unix/tests/mac_viewer.m unix/task.c unix/queue.c unix/editor.c -o "$fixture/Smoke.app/Contents/MacOS/ZylViewer"
     codesign --force --sign - "$fixture/Smoke.app"
-    make_encrypted_gui_archives "$PWD/$app/Contents/MacOS/7zz"
+    make_encrypted_gui_archives "$app/Contents/MacOS/7zz"
     for archive in "$fixture/ui.zip" "$fixture/ui.7z"; do "$fixture/Smoke.app/Contents/MacOS/ZylViewer" "$archive"; done
     for archive in "$fixture/ui.zip" "$fixture/ui.7z"; do
         "$app/Contents/MacOS/7zz" t -pfixture "$archive.export.zip" >/dev/null
     done
-    open -a "$PWD/$app" "$fixture/check.zip"
+    open -a "$app" "$fixture/check.zip"
     for i in {1..100}; do
         if [[ -f "$fixture/Құжаттар/Отчёт.txt" ]]; then break; fi
         sleep .1

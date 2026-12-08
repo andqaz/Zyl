@@ -44,7 +44,7 @@
                     [self showError:err.localizedDescription];
                     return;
                 }
-                self->_updateFile = [dir stringByAppendingPathComponent:@"Zyl.zip"];
+                self->_updateFile = [dir stringByAppendingPathComponent:@"Zyl.dmg"];
                 [self run:@"update-download" source:self->_updateTag target:self->_updateFile];
               }];
 }

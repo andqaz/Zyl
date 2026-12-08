@@ -55,7 +55,7 @@ func newerRelease(tag string) bool {
 func platformAsset(version string) string {
 	platform, ext := "linux", ".deb"
 	if runtime.GOOS == "darwin" {
-		platform, ext = "macOS", ".zip"
+		platform, ext = "macOS", ".dmg"
 	}
 	return "Zyl-" + version + "-" + platform + "-" + runtime.GOARCH + ext
 }
