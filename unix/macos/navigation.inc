@@ -34,14 +34,27 @@
             continue;
         [seen addObject:leaf];
         BOOL dir = [e[@"Directory"] boolValue] || [rest containsString:@"/"];
+        NSString *ext = leaf.pathExtension;
+        NSString *type = dir          ? [self word:@"Folder"]
+                         : ext.length ? ext.uppercaseString
+                                      : [self word:@"File"];
         [rows addObject:@{
+            @"EntryType" : type,
             @"Name" : [prefix stringByAppendingString:leaf],
             @"Directory" : @(dir),
             @"Size" : e[@"Size"],
             @"Leaf" : leaf
         }];
     }
-    _rows = rows;
+    NSSortDescriptor *foldersFirst = [NSSortDescriptor sortDescriptorWithKey:@"Directory" ascending:NO];
+    NSSortDescriptor *byName =
+        [NSSortDescriptor sortDescriptorWithKey:@"Leaf"
+                                      ascending:YES
+                                       selector:@selector(localizedStandardCompare:)];
+    NSMutableArray *order = [NSMutableArray arrayWithObject:foldersFirst];
+    [order addObjectsFromArray:_list.sortDescriptors];
+    [order addObject:byName];
+    _rows = [rows sortedArrayUsingDescriptors:order];
     [_list reloadData];
     _pathLabel.stringValue = _folder.length ? _folder : @"/";
     [self updateStatus];

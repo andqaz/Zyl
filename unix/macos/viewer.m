@@ -98,10 +98,16 @@
     _list.dataSource = self;
     _list.delegate = self;
     _list.usesAlternatingRowBackgroundColors = YES;
-    for (NSString *key in @[ @"Name", @"Size" ]) {
+    for (NSString *key in @[ @"Name", @"EntryType", @"Size" ]) {
         NSTableColumn *col = [[NSTableColumn alloc] initWithIdentifier:key];
         col.title = [self word:key];
-        col.width = [key isEqual:@"Name"] ? 520 : 110;
+        col.width = [key isEqual:@"Name"] ? 580 : 160;
+        NSString *field = [key isEqual:@"Name"] ? @"Leaf" : key;
+        col.sortDescriptorPrototype = [NSSortDescriptor
+            sortDescriptorWithKey:field
+                        ascending:YES
+                         selector:[key isEqual:@"Size"] ? @selector(compare:)
+                                                        : @selector(localizedStandardCompare:)];
         [_list addTableColumn:col];
     }
     NSScrollView *scroll = [NSScrollView new];
@@ -225,10 +231,34 @@
     NSDictionary *entry = _rows[row];
     if ([column.identifier isEqual:@"Name"])
         return entry[@"Leaf"];
+    if ([column.identifier isEqual:@"EntryType"])
+        return entry[@"EntryType"];
     return [entry[@"Directory"] boolValue]
                ? @""
                : [NSByteCountFormatter stringFromByteCount:[entry[@"Size"] longLongValue]
                                                 countStyle:NSByteCountFormatterCountStyleFile];
+}
+
+- (void)tableView:(NSTableView *)table
+    willDisplayCell:(NSCell *)cell
+     forTableColumn:(NSTableColumn *)column
+                row:(NSInteger)row {
+    if (![column.identifier isEqual:@"Name"])
+        return;
+    NSDictionary *entry = _rows[row];
+    NSString *symbol = [entry[@"Directory"] boolValue] ? @"folder" : @"doc";
+    NSTextAttachment *attachment = [NSTextAttachment new];
+    attachment.image = [NSImage imageWithSystemSymbolName:symbol accessibilityDescription:nil];
+    attachment.bounds = NSMakeRect(0, -2, 16, 15);
+    NSMutableAttributedString *label =
+        [[NSAttributedString attributedStringWithAttachment:attachment] mutableCopy];
+    [label appendAttributedString:[[NSAttributedString alloc]
+                                      initWithString:[@"  " stringByAppendingString:entry[@"Leaf"]]]];
+    cell.attributedStringValue = label;
+}
+
+- (void)tableView:(NSTableView *)table sortDescriptorsDidChange:(NSArray *)previous {
+    [self renderFolder];
 }
 
 - (void)open:(id)sender {

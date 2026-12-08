@@ -433,7 +433,8 @@ static void activate(GtkApplication *app, gpointer unused) {
     gtk_stack_set_hhomogeneous(GTK_STACK(pages), FALSE);
     gtk_stack_set_vhomogeneous(GTK_STACK(pages), FALSE);
     gtk_container_add(GTK_CONTAINER(window), pages);
-    model = gtk_list_store_new(4, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING);
+    model = gtk_list_store_new(6, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING,
+                               G_TYPE_INT64);
     list = gtk_tree_view_new_with_model(GTK_TREE_MODEL(model));
     gtk_tree_selection_set_mode(gtk_tree_view_get_selection(GTK_TREE_VIEW(list)), GTK_SELECTION_MULTIPLE);
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(list)), "changed",
@@ -450,8 +451,14 @@ static void activate(GtkApplication *app, gpointer unused) {
     gtk_tree_view_column_pack_start(names, name, TRUE);
     gtk_tree_view_column_add_attribute(names, name, "text", 3);
     gtk_tree_view_append_column(GTK_TREE_VIEW(list), names);
+    gtk_tree_view_column_set_sort_column_id(names, 3);
+    gtk_tree_view_insert_column_with_attributes(GTK_TREE_VIEW(list), -1, tr("EntryType"),
+                                                gtk_cell_renderer_text_new(), "text", 4, NULL);
+    gtk_tree_view_column_set_sort_column_id(gtk_tree_view_get_column(GTK_TREE_VIEW(list), 1), 4);
     gtk_tree_view_insert_column_with_attributes(GTK_TREE_VIEW(list), -1, tr("Size"),
                                                 gtk_cell_renderer_text_new(), "text", 2, NULL);
+    gtk_tree_view_column_set_sort_column_id(gtk_tree_view_get_column(GTK_TREE_VIEW(list), 2), 5);
+    gtk_tree_sortable_set_sort_column_id(GTK_TREE_SORTABLE(model), 3, GTK_SORT_ASCENDING);
     GtkTargetEntry targets[] = {{"text/uri-list", 0, 0}};
     gtk_drag_source_set(list, GDK_BUTTON1_MASK, targets, 1, GDK_ACTION_COPY);
     g_signal_connect(list, "drag-data-get", G_CALLBACK(export_files), NULL);

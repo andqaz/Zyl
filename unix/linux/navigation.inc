@@ -45,10 +45,16 @@ static void render_folder(void) {
         gboolean dir = slash || json_object_get_boolean_member(row, "Directory");
         g_autofree char *member = g_strconcat(prefix, leaf, NULL),
                         *size = dir ? NULL : g_format_size(json_object_get_int_member(row, "Size"));
+        const char *ext = strrchr(leaf, '.');
+        g_autofree char *type = !dir && ext && ext != leaf && ext[1] ? g_utf8_strup(ext + 1, -1) : NULL;
         GtkTreeIter it;
         gtk_list_store_append(model, &it);
         gtk_list_store_set(model, &it, 0, dir ? "folder-symbolic" : "text-x-generic-symbolic", 1, member, 2,
-                           size, 3, leaf, -1);
+                           size, 3, leaf, 4,
+                           dir    ? tr("Folder")
+                           : type ? type
+                                  : tr("File"),
+                           5, dir ? (gint64)-1 : json_object_get_int_member(row, "Size"), -1);
     }
     g_hash_table_destroy(seen);
     gtk_label_set_text(GTK_LABEL(pathLabel), *folder ? folder : "/");
