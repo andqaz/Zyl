@@ -32,6 +32,11 @@ func systemEngine() (string, error) {
 		}
 		candidates = append(candidates, filepath.Join(os.Getenv("ProgramFiles"), "7-Zip", "7z.exe"))
 	}
+	if runtime.GOOS != "windows" {
+		if exe, err := os.Executable(); err == nil {
+			candidates = append([]string{filepath.Join(filepath.Dir(exe), "7zz")}, candidates...)
+		}
+	}
 	for _, candidate := range candidates {
 		// Путь к обнаруженному системному кодировщику.
 		bin, err := exec.LookPath(candidate)

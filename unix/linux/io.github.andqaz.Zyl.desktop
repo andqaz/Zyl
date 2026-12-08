@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Zyl
+Comment=Create, view and extract ZIP and 7z archives
+Comment[ru]=Создание, просмотр и распаковка архивов ZIP и 7z
+Comment[kk]=ZIP және 7z архивтерін жасау, қарау және шығару
+Exec=/usr/lib/zyl/Zyl %f
+Icon=zyl
+Terminal=false
+Categories=Utility;Archiving;
+MimeType=application/zip;application/x-7z-compressed;
+StartupNotify=true

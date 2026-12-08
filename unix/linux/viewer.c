@@ -1,0 +1,196 @@
+// Главное окно GTK 3. Диалоги принадлежат главному окну, а архивный процесс
+// опрашивается главным циклом GLib и не блокирует перерисовку.
+#include <gtk/gtk.h>
+#include <json-glib/json-glib.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include "../task.h"
+
+static GtkWidget *window, *bar, *cancel, *password, *progress, *status, *extract;
+static GtkListStore *model;
+static JsonParser *translations;
+static char *home, *core, *archive, *pending, *operation;
+static gboolean closing, cancelled;
+static ZylTask job;
+
+static const char *tr(const char *key) {
+    JsonObject *words=json_node_get_object(json_parser_get_root(translations));
+    return json_object_has_member(words,key)?json_object_get_string_member(words,key):key;
+}
+
+static void message(const char *detail) {
+    GtkWidget *dialog=gtk_message_dialog_new(GTK_WINDOW(window),GTK_DIALOG_MODAL,GTK_MESSAGE_ERROR,
+                                              GTK_BUTTONS_CLOSE,"%s",detail);
+    gtk_dialog_run(GTK_DIALOG(dialog));gtk_widget_destroy(dialog);
+}
+
+static gboolean populate(const char *json) {
+    g_autoptr(JsonParser) parser=json_parser_new();
+    if(!json || !json_parser_load_from_data(parser,json,-1,NULL) ||
+       !JSON_NODE_HOLDS_ARRAY(json_parser_get_root(parser))) return FALSE;
+    JsonArray *rows=json_node_get_array(json_parser_get_root(parser));
+    gtk_list_store_clear(model);
+    for(guint i=0;i<json_array_get_length(rows);i++) {
+        JsonObject *row=json_array_get_object_element(rows,i);
+        gboolean dir=json_object_get_boolean_member(row,"Directory");
+        g_autofree char *size=dir?NULL:g_format_size(json_object_get_int_member(row,"Size"));
+        GtkTreeIter iter; gtk_list_store_append(model,&iter);
+        gtk_list_store_set(model,&iter,0,dir?"folder-symbolic":"text-x-generic-symbolic",
+                           1,json_object_get_string_member(row,"Name"),2,size,-1);
+    }
+    return TRUE;
+}
+
+static gboolean tick(gpointer unused) {
+    gboolean catalog=!strcmp(operation,"catalog");
+    int done=zyl_poll(&job,!catalog);
+    if(job.percent>=0) {
+        gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress),job.percent/100.);
+        g_autofree char *label=g_strdup_printf("%d %%",job.percent);
+        gtk_progress_bar_set_text(GTK_PROGRESS_BAR(progress),label);
+    } else gtk_progress_bar_pulse(GTK_PROGRESS_BAR(progress));
+    if(!done) return G_SOURCE_CONTINUE;
+    gboolean ok=job.status==0;
+    if(ok && catalog && !cancelled) {
+        char *json=zyl_text(job.output,G_MAXSIZE-1);
+        ok=populate(json); free(json);
+        if(ok) {
+            g_free(archive);archive=g_strdup(pending);
+            g_autofree char *name=g_path_get_basename(archive);
+            gtk_header_bar_set_subtitle(GTK_HEADER_BAR(bar),name);gtk_window_set_title(GTK_WINDOW(window),name);
+        }
+    }
+    char *details=ok?NULL:zyl_text(job.errors,65536);
+    zyl_dispose(&job);
+    gtk_widget_set_sensitive(bar,TRUE);gtk_widget_set_sensitive(password,TRUE);
+    gtk_widget_set_sensitive(extract,archive!=NULL);
+    gtk_widget_hide(progress);gtk_widget_hide(cancel);
+    gtk_label_set_text(GTK_LABEL(status),ok&&!cancelled?tr("Done"):"");
+    if(closing) gtk_widget_destroy(window);
+    else if(!ok&&!cancelled) message(details && *details?details:tr("Error"));
+    free(details);return G_SOURCE_REMOVE;
+}
+
+static void start(const char *mode,const char *source,const char *target) {
+    if(job.pid)return;
+    int err=zyl_start(&job,core,mode,source,target,gtk_entry_get_text(GTK_ENTRY(password)));
+    if(err){message(g_strerror(err));return;}
+    g_free(pending);pending=g_strdup(source);g_free(operation);operation=g_strdup(mode);
+    cancelled=FALSE;gtk_label_set_text(GTK_LABEL(status),tr("Busy"));
+    gtk_widget_set_sensitive(bar,FALSE);gtk_widget_set_sensitive(password,FALSE);
+    gtk_progress_bar_set_text(GTK_PROGRESS_BAR(progress),"");gtk_widget_show(progress);gtk_widget_show(cancel);
+    g_timeout_add(75,tick,NULL);
+}
+
+static char *choose(GtkFileChooserAction action,const char *title,const char *suggested,gboolean archives) {
+    GtkFileChooserNative *native=gtk_file_chooser_native_new(title,GTK_WINDOW(window),action,NULL,NULL);
+    GtkFileChooser *panel=GTK_FILE_CHOOSER(native);
+    if(suggested)gtk_file_chooser_set_current_name(panel,suggested);
+    if(archives){
+        GtkFileFilter *filter=gtk_file_filter_new();gtk_file_filter_set_name(filter,"ZIP / 7z");
+        gtk_file_filter_add_pattern(filter,"*.[zZ][iI][pP]");gtk_file_filter_add_pattern(filter,"*.7[zZ]");
+        gtk_file_chooser_add_filter(panel,filter);
+    }
+    char *path=gtk_native_dialog_run(GTK_NATIVE_DIALOG(native))==GTK_RESPONSE_ACCEPT?
+               gtk_file_chooser_get_filename(panel):NULL;
+    g_object_unref(native);return path;
+}
+
+static void open_archive(GtkWidget *button,gpointer unused) {
+    g_autofree char *path=choose(GTK_FILE_CHOOSER_ACTION_OPEN,tr("Open"),NULL,TRUE);
+    if(path)start("catalog",path,NULL);
+}
+
+static void create(GtkWidget *item,gpointer folder) {
+    g_autofree char *source=choose(folder?GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER:GTK_FILE_CHOOSER_ACTION_OPEN,
+                                    tr(folder?"PickFolder":"PickFile"),NULL,FALSE);
+    if(!source)return;
+    g_autofree char *name=g_path_get_basename(source);
+    g_autofree char *suggested=g_strconcat(name,".zip",NULL);
+    g_autofree char *target=choose(GTK_FILE_CHOOSER_ACTION_SAVE,tr("Create"),suggested,TRUE);
+    if(target)start("pack",source,target);
+}
+
+static void unpack(GtkWidget *button,gpointer unused) {
+    if(!archive)return;
+    g_autofree char *folder=choose(GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER,tr("Extract"),NULL,FALSE);
+    if(!folder)return;
+    g_autofree char *name=g_path_get_basename(archive);
+    char *dot=strrchr(name,'.');if(dot && dot!=name)*dot=0;
+    g_autofree char *target=g_build_filename(folder,name,NULL);start("extract",archive,target);
+}
+
+static void stop(GtkWidget *button,gpointer unused){cancelled=TRUE;zyl_cancel(&job);}
+
+static gboolean close_window(GtkWidget *widget,GdkEvent *event,gpointer unused){
+    if(!job.pid)return FALSE;
+    closing=TRUE;stop(NULL,NULL);return TRUE;
+}
+
+static GtkWidget *action(const char *icon,const char *key,GCallback callback) {
+    GtkWidget *button=gtk_button_new_from_icon_name(icon,GTK_ICON_SIZE_BUTTON);
+    gtk_widget_set_tooltip_text(button,tr(key));atk_object_set_name(gtk_widget_get_accessible(button),tr(key));
+    g_signal_connect(button,"clicked",callback,NULL);return button;
+}
+
+static void activate(GtkApplication *app,gpointer unused) {
+    if(window){gtk_window_present(GTK_WINDOW(window));return;}
+    window=gtk_application_window_new(app);
+    gtk_window_set_default_size(GTK_WINDOW(window),740,470);
+    g_autofree char *icon=g_build_filename(home,"Zyl.png",NULL);
+    gtk_window_set_icon_from_file(GTK_WINDOW(window),icon,NULL);
+    bar=gtk_header_bar_new();gtk_header_bar_set_show_close_button(GTK_HEADER_BAR(bar),TRUE);
+    gtk_header_bar_set_title(GTK_HEADER_BAR(bar),"Zyl");gtk_window_set_titlebar(GTK_WINDOW(window),bar);
+    gtk_header_bar_pack_start(GTK_HEADER_BAR(bar),action("document-open-symbolic","Open",G_CALLBACK(open_archive)));
+    GtkWidget *newButton=gtk_menu_button_new(), *menu=gtk_menu_new();
+    gtk_button_set_image(GTK_BUTTON(newButton),gtk_image_new_from_icon_name("list-add-symbolic",GTK_ICON_SIZE_BUTTON));
+    gtk_widget_set_tooltip_text(newButton,tr("Create"));atk_object_set_name(gtk_widget_get_accessible(newButton),tr("Create"));
+    for(int i=0;i<2;i++){GtkWidget *item=gtk_menu_item_new_with_label(tr(i?"PickFolder":"PickFile"));
+        g_signal_connect(item,"activate",G_CALLBACK(create),GINT_TO_POINTER(i));gtk_menu_shell_append(GTK_MENU_SHELL(menu),item);}
+    gtk_widget_show_all(menu);gtk_menu_button_set_popup(GTK_MENU_BUTTON(newButton),menu);
+    gtk_header_bar_pack_start(GTK_HEADER_BAR(bar),newButton);
+    extract=action("extract-archive-symbolic","Extract",G_CALLBACK(unpack));gtk_button_set_label(GTK_BUTTON(extract),tr("Extract"));
+    gtk_widget_set_sensitive(extract,FALSE);gtk_header_bar_pack_end(GTK_HEADER_BAR(bar),extract);
+    GtkWidget *box=gtk_box_new(GTK_ORIENTATION_VERTICAL,0);gtk_container_add(GTK_CONTAINER(window),box);
+    model=gtk_list_store_new(3,G_TYPE_STRING,G_TYPE_STRING,G_TYPE_STRING);
+    GtkWidget *list=gtk_tree_view_new_with_model(GTK_TREE_MODEL(model));
+    GtkTreeViewColumn *names=gtk_tree_view_column_new();gtk_tree_view_column_set_title(names,tr("Name"));
+    gtk_tree_view_column_set_expand(names,TRUE);
+    GtkCellRenderer *image=gtk_cell_renderer_pixbuf_new(),*name=gtk_cell_renderer_text_new();
+    gtk_tree_view_column_pack_start(names,image,FALSE);gtk_tree_view_column_add_attribute(names,image,"icon-name",0);
+    gtk_tree_view_column_pack_start(names,name,TRUE);gtk_tree_view_column_add_attribute(names,name,"text",1);
+    gtk_tree_view_append_column(GTK_TREE_VIEW(list),names);
+    gtk_tree_view_insert_column_with_attributes(GTK_TREE_VIEW(list),-1,tr("Size"),gtk_cell_renderer_text_new(),"text",2,NULL);
+    gtk_tree_view_set_search_column(GTK_TREE_VIEW(list),1);
+    GtkWidget *scroll=gtk_scrolled_window_new(NULL,NULL);gtk_container_add(GTK_CONTAINER(scroll),list);
+    gtk_box_pack_start(GTK_BOX(box),scroll,TRUE,TRUE,0);
+    GtkWidget *footer=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,8);gtk_container_set_border_width(GTK_CONTAINER(footer),8);
+    gtk_box_pack_end(GTK_BOX(box),footer,FALSE,FALSE,0);
+    password=gtk_entry_new();gtk_entry_set_visibility(GTK_ENTRY(password),FALSE);
+    gtk_entry_set_placeholder_text(GTK_ENTRY(password),tr("OptionalPassword"));
+    gtk_box_pack_start(GTK_BOX(footer),password,FALSE,FALSE,0);
+    status=gtk_label_new(tr("Choose"));gtk_box_pack_start(GTK_BOX(footer),status,TRUE,TRUE,0);
+    progress=gtk_progress_bar_new();gtk_progress_bar_set_show_text(GTK_PROGRESS_BAR(progress),TRUE);
+    gtk_box_pack_start(GTK_BOX(footer),progress,TRUE,TRUE,0);
+    cancel=action("process-stop-symbolic","Cancel",G_CALLBACK(stop));gtk_box_pack_end(GTK_BOX(footer),cancel,FALSE,FALSE,0);
+    g_signal_connect(window,"delete-event",G_CALLBACK(close_window),NULL);
+    gtk_widget_show_all(window);gtk_widget_hide(progress);gtk_widget_hide(cancel);
+}
+
+static void opened(GtkApplication *app,GFile **files,gint count,const gchar *hint,gpointer unused) {
+    activate(app,NULL);
+    if(count && !job.pid){g_autofree char *path=g_file_get_path(files[0]);if(path)start("catalog",path,NULL);}
+}
+
+int main(int argc,char **argv) {
+    g_autofree char *exe=g_file_read_link("/proc/self/exe",NULL);if(!exe)return 1;
+    home=g_path_get_dirname(exe);core=g_build_filename(home,"zyl",NULL);
+    const char *lang="en", *locale=g_get_language_names()[0];
+    if(g_str_has_prefix(locale,"ru"))lang="ru";else if(g_str_has_prefix(locale,"kk"))lang="kk";
+    g_autofree char *file=g_strdup_printf("%s/Languages/%s.json",home,lang);
+    translations=json_parser_new();if(!json_parser_load_from_file(translations,file,NULL))return 1;
+    GtkApplication *app=gtk_application_new("io.github.andqaz.Zyl",G_APPLICATION_HANDLES_OPEN);
+    g_signal_connect(app,"activate",G_CALLBACK(activate),NULL);g_signal_connect(app,"open",G_CALLBACK(opened),NULL);
+    int code=g_application_run(G_APPLICATION(app),argc,argv);g_object_unref(app);return code;
+}

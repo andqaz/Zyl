@@ -32,6 +32,9 @@ func run(args []string) error {
 	if len(args) == 0 {
 		return fmt.Errorf("zyl pack [-j N] [-password] ИСТОЧНИК АРХИВ | extract [-j N] [-native] АРХИВ НОВАЯ_ПАПКА | add [-j N] АРХИВ КАТАЛОГ НОВЫЙ_АРХИВ | list [-cp N] АРХИВ | read [-cp N] АРХИВ ФАЙЛ | replace ZIP ЭЛЕМЕНТ ФАЙЛ НОВЫЙ_ZIP")
 	}
+	if args[0] == "desktop-job" {
+		return desktopJob(args[1:])
+	}
 	if args[0] == "extract" {
 		return extractCommand(args[1:])
 	}
