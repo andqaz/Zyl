@@ -116,7 +116,7 @@ static void utility(GtkMenuItem *item, gpointer data) {
         return;
     }
     if (!strcmp(key, "About")) {
-        gtk_show_about_dialog(GTK_WINDOW(window), "program-name", "Zyl", "version", "1.1.0", "copyright",
+        gtk_show_about_dialog(GTK_WINDOW(window), "program-name", "Zyl", "version", "1.1.1", "copyright",
                               "Copyright © 2026 Andrey Komarov", "license-type", GTK_LICENSE_MIT_X11,
                               "website", "https://github.com/andqaz/Zyl", NULL);
         return;

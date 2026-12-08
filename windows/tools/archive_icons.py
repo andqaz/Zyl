@@ -88,4 +88,3 @@ def write_assets(name, label, palette):
 if __name__ == "__main__":
     write_assets("Zip", "ZIP", ("#164878", "#2176BE", "#D4ECFF"))
     write_assets("SevenZip", "7z", ("#432876", "#704BB9", "#E8DCFF"))
-    write_assets("Zyl", "Zyl", ("#06545B", "#087F87", "#BCF6EF"))

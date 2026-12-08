@@ -1,5 +1,5 @@
 ; Устанавливает нативную сборку для текущего пользователя. Регистрацией оболочки управляет Zyl.Desktop.
-#define Version "1.1.0"
+#define Version "1.1.1"
 [Setup]
 AppId=AndreyKomarov.Zyl
 AppName=Zyl

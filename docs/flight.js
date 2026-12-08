@@ -55,7 +55,7 @@
   function updatePackage(){
     const version=packages[$('package').selectedIndex][2];
     $('compatibility').textContent=flightCopy[lang].supported+' · '+version;
-    $('download').href='https://github.com/andqaz/Zyl/releases/download/v1.1.0/Zyl-1.1.0-'+$('package').value;
+    $('download').href='https://github.com/andqaz/Zyl/releases/download/v1.1.1/Zyl-1.1.1-'+$('package').value;
   }
   // Выпадающий список находится в верхнем слое браузера, а сцена использует
   // перспективу. Координаты поля снимаем в системе координат окна.

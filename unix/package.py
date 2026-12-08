@@ -14,7 +14,7 @@ from pathlib import Path
 from codecs_build import build_codecs
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = "1.1.0"
+RELEASE = "1.1.1"
 
 
 def run(*cmd, **kwargs):
@@ -108,7 +108,6 @@ def main():
             "usr/bin",
             "usr/share/applications",
             "usr/share/nautilus-python/extensions",
-            "usr/share/icons/hicolor/256x256/apps",
             "DEBIAN",
         ]:
             (package / name).mkdir(parents=True, exist_ok=True)
@@ -123,7 +122,10 @@ def main():
             ROOT / "unix/linux/zyl_nautilus.py",
             package / "usr/share/nautilus-python/extensions",
         )
-        shutil.copy2(icon, package / "usr/share/icons/hicolor/256x256/apps/zyl.png")
+        for size in (16, 24, 32, 48, 64, 128, 256, 512):
+            apps = package / f"usr/share/icons/hicolor/{size}x{size}/apps"
+            apps.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / f"unix/icons/zyl-{size}.png", apps / "zyl.png")
         (package / "DEBIAN/control").write_text(
             f"Package: zyl\nVersion: {RELEASE}\nArchitecture: {arch}\nMaintainer: Zyl project <andqaz@users.noreply.github.com>\nDepends: libgtk-3-0, libjson-glib-1.0-0, libglib2.0-0\nRecommends: python3-nautilus, pkexec\nDescription: Native GTK archive viewer for ZIP and 7z\n"
         )
@@ -151,33 +153,13 @@ def main():
             "-o",
             bin_dir / "ZylViewer",
         )
-        # Finder использует контейнер ICNS. Сохраняем исходное разрешение значка.
-        import struct
-
-        png = icon.read_bytes()
-        size = struct.unpack(">I", png[16:20])[0]
-        kind = {
-            16: b"icp4",
-            32: b"icp5",
-            64: b"icp6",
-            128: b"ic07",
-            256: b"ic08",
-            512: b"ic09",
-            1024: b"ic10",
-        }[size]
-        (resources / "Zyl.icns").write_bytes(
-            b"icns"
-            + struct.pack(">I", len(png) + 16)
-            + kind
-            + struct.pack(">I", len(png) + 8)
-            + png
-        )
+        shutil.copy2(ROOT / "unix/icons/Zyl.icns", resources)
         info = {
             "CFBundleIdentifier": "io.github.andqaz.Zyl",
             "CFBundleName": "Zyl",
             "CFBundleExecutable": "ZylViewer",
             "CFBundlePackageType": "APPL",
-            "CFBundleVersion": "11000",
+            "CFBundleVersion": "11001",
             "CFBundleShortVersionString": RELEASE,
             "CFBundleIconFile": "Zyl.icns",
             "LSMinimumSystemVersion": "13.0",
