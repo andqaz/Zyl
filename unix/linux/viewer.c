@@ -402,10 +402,10 @@ static void activate(GtkApplication *app, gpointer unused) {
     }
     window = gtk_application_window_new(app);
     gtk_window_set_default_size(GTK_WINDOW(window), 1020, 520);
+    g_autofree char *icon = g_build_filename(home, "Zyl.png", NULL);
     if (gtk_icon_theme_has_icon(gtk_icon_theme_get_default(), "zyl")) {
         gtk_window_set_default_icon_name("zyl");
     } else {
-        g_autofree char *icon = g_build_filename(home, "Zyl.png", NULL);
         gtk_window_set_icon_from_file(GTK_WINDOW(window), icon, NULL);
     }
     bar = gtk_header_bar_new();
