@@ -1,7 +1,7 @@
 // Рисует подсказку и зоны поверх нативной таблицы. Внутреннее перетаскивание
 // строк использует механизм файловых обещаний Finder.
 @interface ZylTable : NSTableView
-@property(nonatomic, copy) NSString *welcome, *leftText, *rightText;
+@property(nonatomic, copy) NSString *heading, *welcome, *leftText, *rightText;
 @property(nonatomic) BOOL dropActive, splitDrop, documentOpen;
 @property(nonatomic) CGFloat dropX;
 @end
@@ -43,6 +43,23 @@
             NSFontAttributeName : [NSFont systemFontOfSize:14 weight:NSFontWeightMedium],
             NSForegroundColorAttributeName : NSColor.labelColor
         };
+        if (!self.dropActive) {
+            NSImage *logo = NSApp.applicationIconImage;
+            [logo drawInRect:NSMakeRect(NSMidX(area) - 32, NSMidY(area) - 80, 64, 64)
+                      fromRect:NSZeroRect
+                     operation:NSCompositingOperationSourceOver
+                      fraction:1
+                respectFlipped:YES
+                         hints:nil];
+            NSDictionary *headingStyle = @{
+                NSFontAttributeName : [NSFont boldSystemFontOfSize:20],
+                NSForegroundColorAttributeName : NSColor.labelColor
+            };
+            NSSize titleSize = [self.heading sizeWithAttributes:headingStyle];
+            [self.heading drawAtPoint:NSMakePoint(NSMidX(area) - titleSize.width / 2, NSMidY(area) - 8)
+                       withAttributes:headingStyle];
+            area.origin.y += 36;
+        }
         NSSize s = [label sizeWithAttributes:attrs];
         [label drawAtPoint:NSMakePoint(NSMidX(area) - s.width / 2, NSMidY(area) - s.height / 2)
             withAttributes:attrs];

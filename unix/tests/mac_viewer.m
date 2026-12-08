@@ -10,6 +10,19 @@
 
 @implementation SmokeViewer
 
+- (void)capture:(NSString *)name {
+    NSWindow *window = [self valueForKey:@"window"];
+    NSView *frame = window.contentView.superview;
+    [window displayIfNeeded];
+    NSBitmapImageRep *bitmap = [frame bitmapImageRepForCachingDisplayInRect:frame.bounds];
+    [frame cacheDisplayInRect:frame.bounds toBitmapImageRep:bitmap];
+    NSData *png = [bitmap representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
+    NSString *file = [@"build/gui" stringByAppendingPathComponent:name];
+    if (![png writeToFile:file atomically:YES])
+        exit(5);
+}
+
+
 // Тест открывает документ после ввода пароля. AppKit также может доставить
 // аргумент запуска отдельным событием Finder до applicationDidFinishLaunching.
 - (BOOL)application:(NSApplication *)app openFile:(NSString *)path {
@@ -22,6 +35,7 @@
 
 - (void)applicationDidFinishLaunching:(NSNotification *)note {
     [super applicationDidFinishLaunching:note];
+    [self capture:@"welcome.png"];
     [(NSSecureTextField *)[self valueForKey:@"password"] setStringValue:@"fixture"];
     [self run:@"catalog" source:self.fixture target:nil];
     __block int stage = 0;
@@ -38,6 +52,7 @@
                                                                        row:0]
                                            : nil;
                                    if ([entry isEqual:@"Құжаттар"]) {
+                                       [self capture:@"archive.png"];
                                        [self openFolder:@"Құжаттар"];
                                        return;
                                    }

@@ -13,7 +13,7 @@
 #include <unistd.h>
 
 static GtkWidget *window, *bar, *cancel, *password, *progress, *status, *extract, *verify, *openButton,
-    *newButton;
+    *newButton, *addButton, *removeButton, *viewButton, *propertiesButton, *settingsButton;
 static GtkListStore *model;
 static JsonParser *translations;
 static char *currentFolder;
@@ -385,13 +385,15 @@ static gboolean shortcuts(GtkWidget *w, GdkEventKey *e, gpointer unused) {
     return FALSE;
 }
 
+#include "toolbar.inc"
+
 static void activate(GtkApplication *app, gpointer unused) {
     if (window) {
         gtk_window_present(GTK_WINDOW(window));
         return;
     }
     window = gtk_application_window_new(app);
-    gtk_window_set_default_size(GTK_WINDOW(window), 740, 470);
+    gtk_window_set_default_size(GTK_WINDOW(window), 1020, 520);
     g_autofree char *icon = g_build_filename(home, "Zyl.png", NULL);
     gtk_window_set_icon_from_file(GTK_WINDOW(window), icon, NULL);
     bar = gtk_header_bar_new();
@@ -399,7 +401,7 @@ static void activate(GtkApplication *app, gpointer unused) {
     gtk_header_bar_set_title(GTK_HEADER_BAR(bar), "Zyl");
     gtk_window_set_titlebar(GTK_WINDOW(window), bar);
     openButton = action("document-open-symbolic", "Open", G_CALLBACK(open_archive));
-    gtk_header_bar_pack_start(GTK_HEADER_BAR(bar), openButton);
+    welcomeIcon = gdk_pixbuf_new_from_file_at_scale(icon, 64, 64, TRUE, NULL);
     utility_menu();
     theme();
     newButton = gtk_menu_button_new();
@@ -415,14 +417,14 @@ static void activate(GtkApplication *app, gpointer unused) {
     }
     gtk_widget_show_all(menu);
     gtk_menu_button_set_popup(GTK_MENU_BUTTON(newButton), menu);
-    gtk_header_bar_pack_start(GTK_HEADER_BAR(bar), newButton);
+
     verify = action("emblem-ok-symbolic", "TestArchive", G_CALLBACK(test_archive));
     gtk_widget_set_sensitive(verify, FALSE);
-    gtk_header_bar_pack_end(GTK_HEADER_BAR(bar), verify);
+
     extract = action("extract-archive-symbolic", "Extract", G_CALLBACK(unpack));
     gtk_button_set_label(GTK_BUTTON(extract), tr("Extract"));
     gtk_widget_set_sensitive(extract, FALSE);
-    gtk_header_bar_pack_end(GTK_HEADER_BAR(bar), extract);
+
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     pages = gtk_stack_new();
     quickPage = make_quick();
@@ -436,6 +438,7 @@ static void activate(GtkApplication *app, gpointer unused) {
     gtk_tree_selection_set_mode(gtk_tree_view_get_selection(GTK_TREE_VIEW(list)), GTK_SELECTION_MULTIPLE);
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(list)), "changed",
                      G_CALLBACK(selection_status), NULL);
+    gtk_box_pack_start(GTK_BOX(box), archive_toolbar(), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box), batch_bar(), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box), navigation(), FALSE, FALSE, 0);
     GtkTreeViewColumn *names = gtk_tree_view_column_new();

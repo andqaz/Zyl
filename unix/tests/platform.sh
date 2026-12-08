@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Проверяет поставку с её собственным кодеком и открытие тестового ZIP в нативном окне.
 set -euo pipefail
+mkdir -p build/gui
 fixture="$(mktemp -d)"
 trap 'rm -rf "$fixture"' EXIT
 python3 -c 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],"w"); z.writestr("Құжаттар/Отчёт.txt",b"Zyl"); z.close()' "$fixture/check.zip"
@@ -26,6 +27,7 @@ if [[ "$(uname)" == Linux ]]; then
       exit 1
     ' _ "$fixture/check.zip"
     cc -O1 unix/tests/gtk_viewer.c unix/task.c unix/queue.c unix/editor.c -o "$fixture/gtk-check" $(pkg-config --cflags --libs gtk+-3.0 json-glib-1.0 gio-unix-2.0)
+    ln -s /usr/lib/zyl/Zyl.png "$fixture/Zyl.png"
     ln -s /usr/lib/zyl/Languages "$fixture/Languages"
     ln -s /usr/lib/zyl/zyl "$fixture/zyl"
     make_encrypted_gui_archives /usr/lib/zyl/7zz

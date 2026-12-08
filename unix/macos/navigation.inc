@@ -14,6 +14,7 @@
 }
 
 - (void)tableViewSelectionDidChange:(NSNotification *)notification {
+    [_window.toolbar validateVisibleItems];
     [self updateStatus];
 }
 

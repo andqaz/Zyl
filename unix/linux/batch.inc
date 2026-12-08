@@ -22,7 +22,13 @@ static void toggle_batch(GtkToggleButton *b, gpointer unused) {
 }
 
 static void sync_queue(void) {
+    int selected = gtk_tree_selection_count_selected_rows(gtk_tree_view_get_selection(GTK_TREE_VIEW(list)));
     gtk_widget_set_sensitive(batchbar, archive && !job.pid);
+    gtk_widget_set_sensitive(addButton, archive && !job.pid);
+    gtk_widget_set_sensitive(removeButton, archive && !job.pid && selected);
+    gtk_widget_set_sensitive(viewButton, archive && !job.pid && selected == 1);
+    gtk_widget_set_sensitive(propertiesButton, archive && !job.pid);
+    gtk_widget_set_sensitive(settingsButton, !job.pid && !queue.count);
     gtk_widget_set_sensitive(undoButton, queue.count > 0);
     gtk_widget_set_sensitive(saveButton, queue.count > 0);
     g_autofree char *caption = g_strdup_printf("%s (%zu)", tr("ToolSave"), queue.count);
@@ -208,7 +214,7 @@ static GtkWidget *batch_bar(void) {
     const char *labels[] = {"ToolAdd",     "ToolDelete",    "ConflictReplace",
                             "RenameEntry", "ReviewChanges", "UndoEdit"};
     const char *ops[] = {"add", "delete", "replace", "rename", "review", "undo"};
-    for (int i = 0; i < 6; i++) {
+    for (int i = 2; i < 6; i++) {
         const char *icons[] = {"list-add-symbolic",    "edit-delete-symbolic", "document-revert-symbolic",
                                "edit-rename-symbolic", "view-list-symbolic",   "edit-undo-symbolic"};
         GtkWidget *b = gtk_button_new_from_icon_name(icons[i], GTK_ICON_SIZE_BUTTON);
@@ -219,9 +225,6 @@ static GtkWidget *batch_bar(void) {
         if (i == 5)
             undoButton = b;
     }
-    saveButton = gtk_button_new();
-    gtk_box_pack_end(GTK_BOX(batchbar), saveButton, FALSE, FALSE, 0);
-    g_signal_connect(saveButton, "clicked", G_CALLBACK(save_queue), NULL);
     sync_queue();
     return batchbar;
 }

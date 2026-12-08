@@ -1,6 +1,7 @@
 // Системные цвета GTK используются для контуров зон и текста. Обычные файлы
 // занимают всю область, архивы разделяют её на извлечение и создание.
 static GtkWidget *dropOverlay;
+static GdkPixbuf *welcomeIcon;
 static gboolean overDrop, dropKnown, dropArchives, dropRequested;
 static gint dropX;
 
@@ -37,10 +38,26 @@ static gboolean draw_drop(GtkWidget *w, cairo_t *cr, gpointer unused) {
         } else
             paint_zone(w, cr, 0, width, height, tr(archive ? "AddFiles" : "DropPack"), TRUE);
     } else if (!archive) {
-        PangoLayout *text = gtk_widget_create_pango_layout(w, tr("DropArchive"));
+        if (welcomeIcon) {
+            gdk_cairo_set_source_pixbuf(cr, welcomeIcon, (width - 64) / 2, height / 2 - 80);
+            cairo_paint(cr);
+        }
+        PangoLayout *text = gtk_widget_create_pango_layout(w, tr("Choose"));
+        PangoAttrList *attrs = pango_attr_list_new();
+        pango_attr_list_insert(attrs, pango_attr_weight_new(PANGO_WEIGHT_BOLD));
+        pango_attr_list_insert(attrs, pango_attr_scale_new(1.4));
+        pango_layout_set_attributes(text, attrs);
+        pango_attr_list_unref(attrs);
+        int titleWidth;
+        pango_layout_get_pixel_size(text, &titleWidth, NULL);
+        gtk_render_layout(gtk_widget_get_style_context(w), cr, (width - titleWidth) / 2, height / 2 - 8,
+                          text);
+        pango_layout_set_attributes(text, NULL);
+        pango_layout_set_text(text, tr("DropArchive"), -1);
         int tw, th;
         pango_layout_get_pixel_size(text, &tw, &th);
-        gtk_render_layout(gtk_widget_get_style_context(w), cr, (width - tw) / 2, (height - th) / 2, text);
+        gtk_render_layout(gtk_widget_get_style_context(w), cr, (width - tw) / 2, (height - th) / 2 + 36,
+                          text);
         g_object_unref(text);
     }
     return FALSE;

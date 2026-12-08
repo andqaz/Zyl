@@ -70,7 +70,7 @@
     [self installEditMenu:menu];
     NSApp.mainMenu = menu;
     _window =
-        [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 750, 465)
+        [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1020, 520)
                                     styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable |
                                               NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable
                                       backing:NSBackingStoreBuffered
@@ -84,6 +84,7 @@
     _window.toolbar = tools;
     _window.toolbarStyle = NSWindowToolbarStyleUnified;
     _list = [ZylTable new];
+    _list.heading = [self word:@"Choose"];
     _list.welcome = [self word:@"DropArchive"];
     _list.leftText = [self word:@"DropExtract"];
     _list.rightText = [self word:@"DropPack"];
@@ -150,8 +151,10 @@
 
 - (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar {
     return @[
-        @"Open", @"Create", NSToolbarFlexibleSpaceItemIdentifier, @"TestArchive", @"Extract", @"ToolSave",
-        @"ToolAdd", @"ToolDelete"
+        @"Open", @"Create", @"ToolAdd", @"ToolDelete", NSToolbarSpaceItemIdentifier, @"Extract",
+        @"TestArchive", @"ToolView", NSToolbarSpaceItemIdentifier, @"ToolSave",
+        NSToolbarSpaceItemIdentifier, @"Properties", @"Settings", NSToolbarSpaceItemIdentifier,
+        @"HelpGuide", @"About"
     ];
 }
 
@@ -170,6 +173,11 @@
         @"ToolAdd" : @"plus.square",
         @"ToolDelete" : @"trash",
         @"Open" : @"folder",
+        @"ToolView" : @"eye",
+        @"Properties" : @"wrench",
+        @"Settings" : @"gearshape",
+        @"HelpGuide" : @"questionmark.circle",
+        @"About" : @"info.circle",
         @"Create" : @"plus",
         @"Extract" : @"arrow.down.to.line",
         @"TestArchive" : @"checkmark.circle"
@@ -180,11 +188,28 @@
                   : [key isEqual:@"Open"]                                 ? @selector(open:)
                   : [key isEqual:@"Create"]                               ? @selector(create:)
                   : [key isEqual:@"TestArchive"]                          ? @selector(testArchive:)
-                                                                          : @selector(extract:);
+                  : [key isEqual:@"Extract"]                              ? @selector(extract:)
+                  : [key isEqual:@"ToolView"]                             ? @selector(saveEntry:)
+                                                                          : @selector(toolbarUtility:);
     return item;
 }
 
+- (void)toolbarUtility:(NSToolbarItem *)sender {
+    NSMenuItem *command = [NSMenuItem new];
+    command.representedObject = sender.itemIdentifier;
+    if (!_job.pid)
+        [self utility:command];
+}
+
 - (BOOL)validateToolbarItem:(NSToolbarItem *)item {
+    if ([@[ @"HelpGuide", @"About" ] containsObject:item.itemIdentifier])
+        return !_job.pid;
+    if ([item.itemIdentifier isEqual:@"Settings"])
+        return !_job.pid && !_queue.count;
+    if ([item.itemIdentifier isEqual:@"ToolView"])
+        return !_job.pid && _archive && _list.numberOfSelectedRows == 1;
+    if ([item.itemIdentifier isEqual:@"ToolDelete"])
+        return !_job.pid && _archive && _list.numberOfSelectedRows > 0;
     if ([item.itemIdentifier isEqual:@"ToolSave"])
         return !_job.pid && _queue.count;
     if ([item.itemIdentifier isEqual:@"Open"] && _queue.count)
@@ -269,7 +294,7 @@
 }
 
 - (void)saveEntry:(id)sender {
-    NSInteger row = _list.clickedRow;
+    NSInteger row = sender == _list ? _list.clickedRow : _list.selectedRow;
     if (!_job.pid && row >= 0 && [_rows[row][@"Directory"] boolValue]) {
         [self openFolder:_rows[row][@"Name"]];
         return;

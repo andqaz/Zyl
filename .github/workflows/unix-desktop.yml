@@ -38,3 +38,8 @@ jobs:
             build/unix-release/*.deb
             build/unix-release/*.zip
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GUI-${{ matrix.os }}
+          path: build/gui/*.png
+          if-no-files-found: error

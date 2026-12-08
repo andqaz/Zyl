@@ -9,6 +9,8 @@ static void selection_status(GtkTreeSelection *selection, gpointer unused) {
         return;
     int count = gtk_tree_model_iter_n_children(GTK_TREE_MODEL(model), NULL);
     int selected = gtk_tree_selection_count_selected_rows(selection);
+    gtk_widget_set_sensitive(viewButton, selected == 1);
+    gtk_widget_set_sensitive(removeButton, selected > 0);
     g_autofree char *items = g_strdup_printf("%d", count);
     g_auto(GStrv) parts = g_strsplit(tr("EntryCount"), "{0}", 2);
     g_autofree char *first = g_strjoinv(items, parts), *size = g_format_size(archiveStamp.st_size);

@@ -8,11 +8,21 @@ static void supply_export(GtkClipboard *clipboard, GtkSelectionData *data, guint
     export_files(list, NULL, data, info, 0, NULL);
 }
 
+static void capture(const char *name) {
+    GdkWindow *surface = gtk_widget_get_window(window);
+    g_autoptr(GdkPixbuf) image = gdk_pixbuf_get_from_window(surface, 0, 0, gdk_window_get_width(surface),
+                                                            gdk_window_get_height(surface));
+    g_autofree char *file = g_build_filename("build", "gui", name, NULL);
+    if (!image || !gdk_pixbuf_save(image, file, "png", NULL, NULL))
+        exit(5);
+}
+
 static gboolean verify_queue(gpointer unused) {
     static int saved = 0, attempts = 0;
     if (++attempts > 200)
         exit(2);
     if (!archive && !job.pid && window) {
+        capture("welcome.png");
         gtk_entry_set_text(GTK_ENTRY(password), "fixture");
         start("catalog", g_getenv("ZYL_TEST_ARCHIVE"), NULL);
     }
@@ -24,6 +34,7 @@ static gboolean verify_queue(gpointer unused) {
     g_autofree char *entry = NULL;
     gtk_tree_model_get(GTK_TREE_MODEL(model), &row, 1, &entry, -1);
     if (!strcmp(entry, "Құжаттар")) {
+        capture("archive.png");
         open_folder(entry);
         return G_SOURCE_CONTINUE;
     }
