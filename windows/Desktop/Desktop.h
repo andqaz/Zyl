@@ -28,7 +28,7 @@ struct Session
     unsigned codePage{};
 };
 
-std::vector<Entry> Catalog(const Options &, const fs::path &, const std::wstring &, unsigned codePage = 0, std::wstring *autoEncoding = nullptr);
+std::vector<Entry> Catalog(const Options &, const fs::path &, const std::wstring &, unsigned codePage = 0, std::wstring *autoEncoding = nullptr, HANDLE ownerJob = nullptr);
 
 /// Формирует подпись выбора кодировки текущего архива.
 std::wstring EncodingCaption(unsigned, const std::wstring &, const Options &);
@@ -92,3 +92,6 @@ void ThemeCombo(HWND box);
 
 /// Рисует строку раскрытого списка в системных цветах выделения.
 INT_PTR ComboItem(HWND parent, const DRAWITEMSTRUCT &item);
+
+/// Закрывает программы из указанного каталога установки. При отказе Windows сообщает ошибку.
+void StopInstalledProcesses(const fs::path &directory);

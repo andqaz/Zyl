@@ -46,11 +46,11 @@ SanDisk Extreme 55DD с NTFS. Порядок программ менялся в 
 
 ## Приложение для Windows
 
-[Скачать установщик Zyl 1.0.5 для Windows x64](https://github.com/andqaz/Zyl/releases/download/v1.0.5/Zyl-1.0.5-Setup-x64.exe)
-· [Изменения версии](https://github.com/andqaz/Zyl/releases/tag/v1.0.5) ·
+[Скачать установщик Zyl 1.0.6 для Windows x64](https://github.com/andqaz/Zyl/releases/download/v1.0.6/Zyl-1.0.6-Setup-x64.exe)
+· [Изменения версии](https://github.com/andqaz/Zyl/releases/tag/v1.0.6) ·
 [Примеры команд zyl.exe](readme.txt)
 
-Установите 1.0.5 поверх опубликованной 1.0.3 вручную. Проверка обновлений появилась после выпуска 1.0.3.
+Установите 1.0.6 поверх опубликованной 1.0.3 вручную. Проверка обновлений появилась после выпуска 1.0.3.
 
 Zyl проверяет стабильные релизы GitHub при запуске главного окна раз в сутки.
 Для ручной проверки выберите «О программе» → «Проверить обновления». После

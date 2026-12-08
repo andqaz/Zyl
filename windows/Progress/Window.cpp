@@ -325,8 +325,13 @@ int ShowProgress(Operation &op)
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }
-    if (view.worker.joinable())
+    if (view.worker.joinable()) {
+        // При выходе из цикла до WM_ZYL_FINISH больше некому обслуживать запросы работника.
+        SetEvent(op.cancel.value);
+        TerminateJobObject(op.job.value, ERROR_CANCELLED);
+        if (IsWindow(w)) DestroyWindow(w);
         view.worker.join();
+    }
     op.dialog = nullptr;
     DeleteObject(view.heading);
     DeleteObject(view.brush);

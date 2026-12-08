@@ -1,5 +1,5 @@
 ; Устанавливает нативную сборку для текущего пользователя. Регистрацией оболочки управляет Zyl.Desktop.
-#define Version "1.0.5"
+#define Version "1.0.6"
 [Setup]
 AppId=AndreyKomarov.Zyl
 AppName=Zyl
@@ -142,5 +142,8 @@ end;
 
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 begin
-  if Step = usUninstall then ApplyIntegration('0 0 remove');
+  if Step = usUninstall then begin
+    ApplyIntegration('stop');
+    ApplyIntegration('0 0 remove');
+  end;
 end;

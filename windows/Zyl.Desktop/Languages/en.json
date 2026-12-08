@@ -1,4 +1,5 @@
 {
+  "CloseDuringExport": "Files are being copied from the archive. Stop copying and close this window?",
   "Open": "Open archive",
   "Create": "Create archive",
   "Extract": "Extract",

@@ -1,7 +1,7 @@
 # Проверяет видимые проценты, оценку времени и завершение дочерних процессов при отмене ZIP и 7z.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices;public static class CancelTestInput{[DllImport("user32")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32")] public static extern bool SetForegroundWindow(IntPtr h);[DllImport("user32")]public static extern void mouse_event(uint f,uint x,uint y,uint data,UIntPtr extra);[DllImport("user32")]public static extern bool SetProcessDPIAware();}'
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices;public static class CancelTestInput{[DllImport("user32")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr wp, IntPtr lp);[DllImport("user32")] public static extern bool SetProcessDPIAware();}'
 [void][CancelTestInput]::SetProcessDPIAware()
 $work=New-Item -ItemType Directory (Join-Path ([IO.Path]::GetTempPath()) ("ZylCancel-"+[guid]::NewGuid()))
 $settings=Join-Path $env:LOCALAPPDATA "Zyl/preferences.json"
@@ -44,11 +44,11 @@ try {
             if($format -eq 1 -and $ids.Count -lt 2){throw 'Не найден дочерний кодировщик 7z'}
             if($format -eq 0){
                 $button=$all | Where-Object {$_.Current.ClassName -eq 'Button' -and $_.Current.Name -in 'Отмена','Cancel','Бас тарту'} | Select-Object -First 1
-                $r=$button.Current.BoundingRectangle
-                [void][CancelTestInput]::SetForegroundWindow($p.MainWindowHandle)
-                [void][CancelTestInput]::SetCursorPos([int]($r.Left+$r.Width/2),[int]($r.Top+$r.Height/2))
-                [CancelTestInput]::mouse_event(2,0,0,0,0)
-                [CancelTestInput]::mouse_event(4,0,0,0,0)
+                if(!$button){throw 'Кнопка отмены не найдена'}
+                # BM_CLICK нажимает найденную кнопку независимо от положения мыши и DPI.
+                if(![CancelTestInput]::PostMessage([IntPtr]$button.Current.NativeWindowHandle,0xf5,[IntPtr]::Zero,[IntPtr]::Zero)){
+                    throw 'Не удалось нажать кнопку отмены'
+                }
             }else{[void]$p.CloseMainWindow()}
             if(!$p.WaitForExit(5000)){throw 'Окно не закрылось после отмены'}
             foreach($idValue in $ids){if(Get-Process -Id $idValue -ErrorAction SilentlyContinue){throw "Остался процесс $idValue"}}

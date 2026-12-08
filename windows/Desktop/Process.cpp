@@ -55,7 +55,7 @@ static std::wstring Quote(const std::wstring &s)
 }
 
 void Command(const fs::path &exe, const std::vector<std::wstring> &args, const fs::path &cwd, const std::wstring &input,
-             const fs::path &output)
+             const fs::path &output, HANDLE ownerJob)
 {
     // Признак наследования определяет, какой конец канала может получить дочерний процесс.
     SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, TRUE};
@@ -82,7 +82,13 @@ void Command(const fs::path &exe, const std::vector<std::wstring> &args, const f
         line += L" " + Quote(a);
     // После успешного запуска вызывающий код получает два отдельных дескриптора: процесса и первичного потока.
     PROCESS_INFORMATION pi{};
-    Check(StartRedirected(exe.c_str(), line.data(), CREATE_NO_WINDOW, cwd.c_str(), si, pi));
+    Handle job(CreateJobObjectW(nullptr, nullptr));
+    Check(job.value != nullptr);
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
+    limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+    Check(SetInformationJobObject(job.value, JobObjectExtendedLimitInformation, &limits, sizeof(limits)));
+    HANDLE jobs[] = {ownerJob ? ownerJob : job.value, job.value};
+    Check(StartRedirected(exe.c_str(), line.data(), CREATE_NO_WINDOW, cwd.c_str(), si, pi, jobs, ownerJob ? 2 : 1));
     // Процесс и первичный поток закрываются независимо после запуска.
     Handle child(pi.hProcess), thread(pi.hThread);
     rd.reset();
@@ -105,6 +111,11 @@ void Command(const fs::path &exe, const std::vector<std::wstring> &args, const f
         MSG msg;
         while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
         {
+            if (msg.message == WM_QUIT) {
+                TerminateJobObject(job.value, ERROR_CANCELLED);
+                PostQuitMessage(static_cast<int>(msg.wParam));
+                throw std::runtime_error("Window closed");
+            }
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }

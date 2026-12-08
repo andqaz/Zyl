@@ -1,4 +1,4 @@
-Zyl 1.0.5 — Руководство пользователя
+Zyl 1.0.6 — Руководство пользователя
 Быстрый архиватор ZIP и 7z для Windows.
 
 Работа с архивами
@@ -57,7 +57,7 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 
 ------------------------------
 
-Zyl 1.0.5 — Пайдаланушы нұсқаулығы
+Zyl 1.0.6 — Пайдаланушы нұсқаулығы
 Windows жүйесіне арналған жылдам ZIP және 7z архиваторы.
 
 Архивпен жұмыс
@@ -117,7 +117,7 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 
 ------------------------------
 
-Zyl 1.0.5 — User guide
+Zyl 1.0.6 — User guide
 Fast ZIP and 7z archiver for Windows.
 
 Working with archives
@@ -172,5 +172,5 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
   "C:\Data\edited.zip"
 
 Copyright (C) 2026, Andrey Komarov. MIT.
-Source and codec patches: https://github.com/andqaz/Zyl/tree/v1.0.5
+Source and codec patches: https://github.com/andqaz/Zyl/tree/v1.0.6
 See LICENSE.txt, 7zip-*.txt and libdeflate-COPYING.txt.

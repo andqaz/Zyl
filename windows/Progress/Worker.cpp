@@ -84,16 +84,9 @@ ChildResult RunCore(HWND ui, HANDLE job, HANDLE cancel, const fs::path &exe, con
     // После успешного запуска вызывающий код получает два отдельных дескриптора: процесса и первичного потока.
     PROCESS_INFORMATION info{};
     Check(StartRedirected(exe.c_str(), line.data(), CREATE_SUSPENDED | CREATE_NO_WINDOW,
-                          cwd.empty() ? exe.parent_path().c_str() : cwd.c_str(), start, info));
+                          cwd.empty() ? exe.parent_path().c_str() : cwd.c_str(), start, info, &job, 1));
     // Оба дескриптора принадлежат родителю после CreateProcess.
     Handle child(info.hProcess), thread(info.hThread);
-    if (!AssignProcessToJobObject(job, child.value))
-    {
-        // Код ошибки сохраняется сразу после отказа, пока следующий вызов Win32 его не изменил.
-        auto error = GetLastError();
-        TerminateProcess(child.value, 1);
-        throw std::system_error(error, std::system_category());
-    }
     if (WaitForSingleObject(cancel, 0) == WAIT_OBJECT_0)
     {
         TerminateJobObject(job, ERROR_CANCELLED);

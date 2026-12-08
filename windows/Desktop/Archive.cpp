@@ -19,13 +19,13 @@ struct Scratch
     }
 };
 
-std::vector<Entry> Catalog(const Options &o, const fs::path &archive, const std::wstring &pass, unsigned codePage, std::wstring *autoEncoding)
+std::vector<Entry> Catalog(const Options &o, const fs::path &archive, const std::wstring &pass, unsigned codePage, std::wstring *autoEncoding, HANDLE ownerJob)
 {
     // Каталог принадлежит этому вызову до явной передачи сеансу.
     Scratch scratch{Workspace(fs::temp_directory_path())};
     // JSON-каталог ядра отделён от диагностического потока.
     auto output = scratch.dir / L"catalog.json";
-    Command(o.home / L"zyl.exe", {L"catalog", L"-cp", std::to_wstring(codePage), L"--", archive}, o.home, pass, output);
+    Command(o.home / L"zyl.exe", {L"catalog", L"-cp", std::to_wstring(codePage), L"--", archive}, o.home, pass, output, ownerJob);
     // Массив JSON служит границей обмена с CLI.
     auto rows = JsonArray::Parse(Wide(ReadBytes(output)));
     // Ёмкость резервируется сразу по числу записей.

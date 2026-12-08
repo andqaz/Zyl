@@ -65,17 +65,12 @@ class EntryStream final : public RuntimeClass<RuntimeClassFlags<ClassicCom>, ISt
                       archive.wstring() + L"\"";
         // После успешного запуска вызывающий код получает два отдельных дескриптора: процесса и первичного потока.
         PROCESS_INFORMATION pi{};
+        HANDLE jobs[] = {operation ? operation->job.value : job.value, job.value};
         winrt::check_bool(StartRedirected(core.c_str(), command.data(), CREATE_NO_WINDOW | CREATE_SUSPENDED,
-                                          core.parent_path().c_str(), si, pi));
+                                          core.parent_path().c_str(), si, pi, jobs, operation ? 2 : 1));
         child.value = pi.hProcess;
         // Первичный поток возобновляется после настройки задания.
         Handle thread(pi.hThread);
-        if ((operation && !AssignProcessToJobObject(operation->job.value, child.value)) ||
-            !AssignProcessToJobObject(job.value, child.value))
-        {
-            TerminateProcess(child.value, 1);
-            throw std::runtime_error("Job");
-        }
         if (operation && WaitForSingleObject(operation->cancel.value, 0) == WAIT_OBJECT_0)
             throw std::runtime_error("Cancelled");
         winrt::check_bool(ResumeThread(thread.value) != DWORD(-1));

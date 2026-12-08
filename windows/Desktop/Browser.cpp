@@ -65,6 +65,7 @@ struct Browser
     bool closeApproved = false;
     // Защита от повторного запуска команды, пока просмотрщик занят.
     bool busy = false;
+    bool closePending = false;
 };
 
 static void Layout(HWND w)
@@ -348,17 +349,17 @@ static void Load(HWND w, Browser &b, fs::path path, bool refresh = false, int pa
         try
         {
             // Исключение фоновой задачи становится доступно ожидающей стороне через future.
+            Operation probe;
+            InitJob(probe);
             auto task = std::async(std::launch::async, [&] {
                 winrt::init_apartment();
                 // Каталог становится доступным после окончания чтения.
-                auto entries = Catalog(b.o, next.archive, next.password, next.codePage, &next.autoEncoding);
+                auto entries = Catalog(b.o, next.archive, next.password, next.codePage, &next.autoEncoding, probe.job.value);
                 if (next.password.empty() && !_wcsicmp(next.archive.extension().c_str(), L".7z"))
                 {
                     // Проверка признаков шифрования использует параметры открываемого архива.
-                    Operation probe;
                     probe.options = b.o;
                     probe.source = next.archive;
-                    InitJob(probe);
                     // Признаки защиты определяют необходимость запроса пароля.
                     auto encrypted = EncryptedMembers(probe);
                     for (auto &entry : entries)
@@ -373,15 +374,26 @@ static void Load(HWND w, Browser &b, fs::path path, bool refresh = false, int pa
             });
             while (task.wait_for(std::chrono::milliseconds(10)) != std::future_status::ready)
             {
+                if (b.closePending) {
+                    SetEvent(probe.cancel.value);
+                    TerminateJobObject(probe.job.value, ERROR_CANCELLED);
+                }
                 // Обработка сообщений сохраняет отзывчивость интерфейса.
                 MSG msg;
                 while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
                 {
+                    if (msg.message == WM_QUIT) {
+                        SetEvent(probe.cancel.value);
+                        TerminateJobObject(probe.job.value, ERROR_CANCELLED);
+                        PostQuitMessage(static_cast<int>(msg.wParam));
+                        return;
+                    }
                     TranslateMessage(&msg);
                     DispatchMessageW(&msg);
                 }
             }
             // Каталог становится доступным после окончания чтения.
+            if (b.closePending) return;
             auto entries = task.get();
             if (!refresh) {
                 if (!DiscardChanges(w, b.pending, b.o)) return;
@@ -981,14 +993,36 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 PostMessageW(w, WM_CLOSE, 0, 0);
             return TRUE;
         }
-        if (b->busy)
-            return msg == WM_CLOSE || msg == WM_COMMAND;
+        // Вложенный цикл чтения каталога может получить запрос закрытия до готовности окна.
+        if (msg == WM_TIMER && wp == 5) {
+            if (!b->busy && IsWindowEnabled(w)) {
+                KillTimer(w, 5);
+                b->closePending = false;
+                PostMessageW(w, WM_CLOSE, 0, 0);
+            }
+            return TRUE;
+        }
+        if (b->busy) {
+            if (msg == WM_CLOSE || (msg == WM_COMMAND && LOWORD(wp) == IDCANCEL)) {
+                b->closePending = true;
+                SetTimer(w, 5, 50, nullptr);
+                return TRUE;
+            }
+            return msg == WM_COMMAND;
+        }
         if (msg == WM_CLOSE || (msg == WM_COMMAND && LOWORD(wp) == IDCANCEL))
         {
             if (b->exporting)
             {
-                b->closing = true;
-                return TRUE;
+                if (MessageBoxW(w, b->o.text(L"CloseDuringExport").c_str(), L"Zyl",
+                                MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) != IDYES)
+                    return TRUE;
+                // Получатель может исчезнуть, не вызвав EndOperation. Пользователь отменил передачу.
+                b->exporting->EndOperation(E_ABORT, nullptr, DROPEFFECT_NONE);
+                CoDisconnectObject(b->exporting.get(), 0);
+                b->exporting = nullptr;
+                b->exportLock.reset();
+                KillTimer(w, 3);
             }
             if (b->change)
             {
@@ -1240,6 +1274,12 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR, int show)
         // Копии строк можно использовать после освобождения массива оболочки.
         std::vector<std::wstring> args(raw, raw + count);
         LocalFree(raw);
+        if (count == 3 && args[1] == L"--integration" && args[2] == L"stop") {
+            try {
+                StopInstalledProcesses(b.o.home);
+                return 0;
+            } catch (const std::system_error &error) { return error.code().value(); }
+        }
         if (count == 3 && args[1] == L"--integration" && args[2] == L"labels") {
             RefreshExplorerLabels(b.o);
             return 0;
