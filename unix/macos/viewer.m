@@ -36,6 +36,7 @@
     ZylCopy *_copies, *_editing;
     NSMenu *_editMenu;
     NSMutableArray<NSURL *> *_earlyURLs;
+    NSString *_deferredService;
     NSArray *_catalog;
     NSString *_folder;
     NSSearchField *_search;
@@ -507,7 +508,9 @@
     if (!_closing && checked && _earlyURLs.count) {
         NSArray *files = [_earlyURLs copy];
         _earlyURLs = nil;
-        [self handleFiles:files action:@"extract"];
+        NSString *action = _deferredService ?: @"extract";
+        _deferredService = nil;
+        [self handleFiles:files action:action];
         return;
     }
     if (_cancelled || error)
@@ -587,7 +590,7 @@
     NSMutableArray *urls = [NSMutableArray array];
     for (NSString *path in paths)
         [urls addObject:[NSURL fileURLWithPath:path]];
-    if (!_window || (_job.pid && _silentUpdate && [_mode isEqual:@"update-info"])) {
+    if (!_window || (_job.pid && _silentUpdate && !_deferredService && [_mode isEqual:@"update-info"])) {
         if (_job.pid)
             [self cancel:nil];
         if (!_earlyURLs)

@@ -78,6 +78,12 @@
         }
         urls = files;
     }
+    if (_job.pid && _silentUpdate && [_mode isEqual:@"update-info"] && urls.count && !_earlyURLs.count) {
+        _earlyURLs = [urls mutableCopy];
+        _deferredService = [action copy];
+        [self cancel:nil];
+        return;
+    }
     if (_job.pid || !urls.count) {
         if (error)
             *error = [self word:@"Busy"];

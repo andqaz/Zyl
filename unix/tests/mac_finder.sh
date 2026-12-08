@@ -25,7 +25,7 @@ register=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServ
 "$register" -f "$app"
 /System/Library/CoreServices/pbs -update
 clang -fobjc-arc -framework AppKit unix/tests/mac_services.m -o "$work/service-test"
-open -a "$app"
+open --stderr "$work/provider.log" -a "$app"
 sleep 1
 cp "$work/Мои документы (zip).zip" "$work/service.zip"
 for i in {1..15}; do
@@ -37,6 +37,8 @@ for i in {1..100}; do
     sleep .1
 done
 if [[ ! -f "$work/service/Отчёт №1.txt" ]]; then
+    cat "$work/provider.log"
+    ls -la "$work"
     /System/Library/CoreServices/pbs -dump_pboard | grep -i -C5 zyl || true
     exit 1
 fi
