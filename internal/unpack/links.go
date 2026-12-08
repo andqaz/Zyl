@@ -61,18 +61,18 @@ func restoreLinks(root *os.Root, links []entry) error {
 		if uint64(len(data)) != e.size || !ValidLinkTarget(e.name, target) {
 			return fmt.Errorf("%s: unsupported link target %q", name, target)
 		}
-		// При публикации единственная корневая папка может быть перенесена
-        // отдельно. Ссылка в соседнюю ветвь должна вести в дерево архива.
-        if strings.HasPrefix(target, "../") {
-            top, _, _ := strings.Cut(e.name, "/")
-            destTop, _, _ := strings.Cut(path.Join(path.Dir(e.name), target), "/")
-            if top != destTop {
-                if _, err := root.Lstat(destTop); err != nil {
-                    return fmt.Errorf("%s: link outside published tree: %w", name, err)
-                }
-            }
-        }
-        if err := root.MkdirAll(filepath.Dir(name), 0755); err != nil {
+		// РџСЂРё РїСѓР±Р»РёРєР°С†РёРё РµРґРёРЅСЃС‚РІРµРЅРЅР°СЏ РєРѕСЂРЅРµРІР°СЏ РїР°РїРєР° РјРѕР¶РµС‚ Р±С‹С‚СЊ РїРµСЂРµРЅРµСЃРµРЅР°
+		// РѕС‚РґРµР»СЊРЅРѕ. РЎСЃС‹Р»РєР° РІ СЃРѕСЃРµРґРЅСЋСЋ РІРµС‚РІСЊ РґРѕР»Р¶РЅР° РІРµСЃС‚Рё РІ РґРµСЂРµРІРѕ Р°СЂС…РёРІР°.
+		if strings.HasPrefix(target, "../") {
+			top, _, _ := strings.Cut(e.name, "/")
+			destTop, _, _ := strings.Cut(path.Join(path.Dir(e.name), target), "/")
+			if top != destTop {
+				if _, err := root.Lstat(destTop); err != nil {
+					return fmt.Errorf("%s: link outside published tree: %w", name, err)
+				}
+			}
+		}
+		if err := root.MkdirAll(filepath.Dir(name), 0755); err != nil {
 			return err
 		}
 		suffix := target
