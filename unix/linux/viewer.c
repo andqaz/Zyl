@@ -15,6 +15,7 @@
 static GtkWidget *window, *bar, *cancel, *password, *progress, *status, *extract, *verify, *openButton,
     *newButton, *addButton, *removeButton, *viewButton, *propertiesButton, *settingsButton;
 static GtkListStore *model;
+static GtkWidget *commandRow, *navigationRow, *homeTools;
 static JsonParser *translations;
 static char *currentFolder;
 static JsonArray *allRows;
@@ -93,6 +94,11 @@ static gboolean tick(gpointer unused) {
             g_free(archive);
             archive = g_strdup(pending);
             gtk_widget_hide(welcomePanel);
+            gtk_widget_hide(homeTools);
+            gtk_widget_show(commandRow);
+            gtk_widget_show(batchbar);
+            gtk_widget_show(navigationRow);
+            gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(list), TRUE);
             gtk_widget_queue_draw(dropOverlay);
             stat(archive, &archiveStamp);
             g_autofree char *name = g_path_get_basename(archive);
@@ -405,6 +411,16 @@ static void activate(GtkApplication *app, gpointer unused) {
     openButton = action("document-open-symbolic", "Open", G_CALLBACK(open_archive));
 
     utility_menu();
+    homeTools = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+    for (int i = 0; i < 2; i++) {
+        const char *key = i ? "Settings" : "About";
+        GtkWidget *b = command_button(i ? "preferences-system-symbolic" : "help-about-symbolic",
+                                      G_CALLBACK(utility), (gpointer)key);
+        gtk_button_set_label(GTK_BUTTON(b), tr(key));
+        gtk_button_set_always_show_image(GTK_BUTTON(b), TRUE);
+        gtk_box_pack_start(GTK_BOX(homeTools), b, FALSE, FALSE, 0);
+    }
+    gtk_header_bar_pack_end(GTK_HEADER_BAR(bar), homeTools);
     theme();
     newButton = gtk_menu_button_new();
     GtkWidget *menu = gtk_menu_new();
@@ -423,7 +439,7 @@ static void activate(GtkApplication *app, gpointer unused) {
     verify = action("emblem-ok-symbolic", "TestArchive", G_CALLBACK(test_archive));
     gtk_widget_set_sensitive(verify, FALSE);
 
-    extract = action("extract-archive-symbolic", "Extract", G_CALLBACK(unpack));
+    extract = action("go-down-symbolic", "Extract", G_CALLBACK(unpack));
     gtk_button_set_label(GTK_BUTTON(extract), tr("Extract"));
     gtk_widget_set_sensitive(extract, FALSE);
 
@@ -441,9 +457,11 @@ static void activate(GtkApplication *app, gpointer unused) {
     gtk_tree_selection_set_mode(gtk_tree_view_get_selection(GTK_TREE_VIEW(list)), GTK_SELECTION_MULTIPLE);
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(list)), "changed",
                      G_CALLBACK(selection_status), NULL);
-    gtk_box_pack_start(GTK_BOX(box), archive_toolbar(), FALSE, FALSE, 0);
+    commandRow = archive_toolbar();
+    gtk_box_pack_start(GTK_BOX(box), commandRow, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box), batch_bar(), FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(box), navigation(), FALSE, FALSE, 0);
+    navigationRow = navigation();
+    gtk_box_pack_start(GTK_BOX(box), navigationRow, FALSE, FALSE, 0);
     GtkTreeViewColumn *names = gtk_tree_view_column_new();
     gtk_tree_view_column_set_title(names, tr("Name"));
     gtk_tree_view_column_set_expand(names, TRUE);
@@ -501,6 +519,10 @@ static void activate(GtkApplication *app, gpointer unused) {
     g_signal_connect(window, "key-press-event", G_CALLBACK(shortcuts), NULL);
     g_signal_connect(window, "delete-event", G_CALLBACK(close_window), NULL);
     gtk_widget_show_all(window);
+    gtk_widget_hide(commandRow);
+    gtk_widget_hide(batchbar);
+    gtk_widget_hide(navigationRow);
+    gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(list), FALSE);
     gtk_widget_hide(progress);
     gtk_widget_hide(cancel);
     g_timeout_add_seconds(3, daily_update, NULL);

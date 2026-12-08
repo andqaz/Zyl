@@ -9,11 +9,16 @@ static void supply_export(GtkClipboard *clipboard, GtkSelectionData *data, guint
 }
 
 static void capture(const char *name) {
-    GdkWindow *surface = gtk_widget_get_window(window);
-    g_autoptr(GdkPixbuf) image = gdk_pixbuf_get_from_window(surface, 0, 0, gdk_window_get_width(surface),
-                                                            gdk_window_get_height(surface));
+    gtk_container_check_resize(GTK_CONTAINER(window));
+    int width = gtk_widget_get_allocated_width(window), height = gtk_widget_get_allocated_height(window);
+    cairo_surface_t *surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, width, height);
+    cairo_t *cr = cairo_create(surface);
+    gtk_widget_draw(window, cr);
+    cairo_destroy(cr);
     g_autofree char *file = g_build_filename("build", "gui", name, NULL);
-    if (!image || !gdk_pixbuf_save(image, file, "png", NULL, NULL))
+    cairo_status_t status = cairo_surface_write_to_png(surface, file);
+    cairo_surface_destroy(surface);
+    if (status != CAIRO_STATUS_SUCCESS)
         exit(5);
 }
 

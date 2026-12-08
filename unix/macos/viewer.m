@@ -16,6 +16,8 @@
 
 @implementation Viewer {
     NSWindow *_window;
+    NSView *_homeUtilities, *_navigation;
+    NSTableHeaderView *_columnHeader;
     ZylTable *_list;
     NSSecureTextField *_password;
     NSTextField *_status;
@@ -82,7 +84,8 @@
     tools.delegate = self;
     tools.displayMode = NSToolbarDisplayModeIconAndLabel;
     _window.toolbar = tools;
-    _window.toolbarStyle = NSWindowToolbarStyleUnified;
+    _window.toolbarStyle = NSWindowToolbarStyleExpanded;
+    tools.visible = NO;
     _list = [ZylTable new];
     _list.leftText = [self word:@"DropExtract"];
     _list.rightText = [self word:@"DropPack"];
@@ -108,6 +111,8 @@
                                                         : @selector(localizedStandardCompare:)];
         [_list addTableColumn:col];
     }
+    _columnHeader = _list.headerView;
+    _list.headerView = nil;
     NSScrollView *scroll = [NSScrollView new];
     scroll.hasVerticalScroller = YES;
     scroll.documentView = _list;
@@ -123,10 +128,16 @@
     footer.spacing = 10;
     NSView *body = _window.contentView;
     NSStackView *nav = [self navigation];
+    _navigation = nav;
+    nav.hidden = YES;
     for (NSView *view in @[ scroll, footer, nav ]) {
         view.translatesAutoresizingMaskIntoConstraints = NO;
         [body addSubview:view];
     }
+    _homeUtilities = [self homeUtilities];
+    [body addSubview:_homeUtilities];
+    [_homeUtilities.topAnchor constraintEqualToAnchor:body.topAnchor constant:8].active = YES;
+    [_homeUtilities.trailingAnchor constraintEqualToAnchor:body.trailingAnchor constant:-12].active = YES;
     NSView *welcome = [self welcomePanel];
     _list.welcomePanel = welcome;
     [body addSubview:welcome];
@@ -177,7 +188,9 @@
         itemForItemIdentifier:(NSString *)key
     willBeInsertedIntoToolbar:(BOOL)flag {
     NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:key];
-    item.label = [self word:key];
+    NSDictionary *shortLabels =
+        @{@"Open" : @"ToolOpen", @"Create" : @"ToolCreate", @"TestArchive" : @"ToolTest"};
+    item.label = [self word:shortLabels[key] ?: key];
     item.target = self;
     NSDictionary *icons = @{
         @"ToolSave" : @"square.and.arrow.down",
@@ -428,6 +441,10 @@
                 _folder = @"";
             _catalog = entries;
             _list.documentOpen = YES;
+            _list.headerView = _columnHeader;
+            _homeUtilities.hidden = YES;
+            _navigation.hidden = NO;
+            _window.toolbar.visible = YES;
             _archive = _pending;
             stat(_archive.fileSystemRepresentation, &_stamp);
             _window.title = _archive.lastPathComponent;

@@ -22,3 +22,24 @@
     panel.translatesAutoresizingMaskIntoConstraints = NO;
     return panel;
 }
+
+- (NSView *)homeUtilities {
+    NSMutableArray *buttons = [NSMutableArray array];
+    for (NSString *key in @[ @"About", @"Settings" ]) {
+        NSButton *b = [NSButton buttonWithTitle:[self word:key] target:self action:@selector(homeUtility:)];
+        b.identifier = key;
+        b.image = [NSImage imageWithSystemSymbolName:[key isEqual:@"About"] ? @"info.circle" : @"gearshape"
+                            accessibilityDescription:nil];
+        b.imagePosition = NSImageLeft;
+        [buttons addObject:b];
+    }
+    NSStackView *row = [NSStackView stackViewWithViews:buttons];
+    row.translatesAutoresizingMaskIntoConstraints = NO;
+    return row;
+}
+
+- (void)homeUtility:(NSButton *)sender {
+    NSMenuItem *item = [NSMenuItem new];
+    item.representedObject = sender.identifier;
+    [self utility:item];
+}
