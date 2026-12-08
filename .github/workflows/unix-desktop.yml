@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       macos:
-        description: "Additional macOS runner to verify"
+        description: "Platform to build and verify"
         type: choice
-        options: [macos-26, xcode-27]
+        options: [macos-26, xcode-27, macos-15-intel, ubuntu-24.04, ubuntu-24.04-arm]
         default: macos-26
   push:
     branches: [main]
@@ -34,6 +34,9 @@ jobs:
         run: |
           if [[ "$(dpkg --print-architecture)" == amd64 ]]; then
             sudo sed -Ei 's|http://[a-z0-9.-]+\.ec2\.archive\.ubuntu\.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list.d/ubuntu.sources
+          fi
+          if [[ "$(dpkg --print-architecture)" == amd64 && -f /etc/apt/apt-mirrors.txt ]]; then
+            printf '%s\n' 'https://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
           fi
           sudo apt-get -o Acquire::http::Timeout=10 -o Acquire::https::Timeout=10 update -qq
           sudo apt-get -o Acquire::http::Timeout=10 -o Acquire::https::Timeout=10 install -y libgtk-3-dev libjson-glib-dev xvfb xdotool python3-nautilus gir1.2-nautilus-4.0
