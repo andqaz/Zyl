@@ -1,0 +1,87 @@
+/* Привязывает глубину трёх текстовых планов к позиции документа.
+   Ручное управление прерывает автополёт, сохраняя положение камеры. */
+(() => {
+  const $=id=>document.getElementById(id), scenes=[...document.querySelectorAll('.scene')];
+  const packages=[['Windows x64 · EXE','Setup-x64.exe','Windows 10 / 11'],['macOS · Apple Silicon · DMG','macOS-arm64.dmg','macOS 13+'],['macOS · Intel · DMG','macOS-amd64.dmg','macOS 13+'],['Linux x86-64 · DEB','linux-amd64.deb','Ubuntu 24.04 LTS'],['Linux ARM64 · DEB','linux-arm64.deb','Ubuntu 24.04 LTS']];
+  const query=new URLSearchParams(location.search).get('lang'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let lang=Object.hasOwn(flightCopy,query)?query:'ru', motion=!reduced.matches, station=0,frame;
+  const end=scenes.length-1;
+  const extent=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
+  function controls(){
+    [...$('stations').children].forEach((b,i)=>{if(i===station)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+  }
+  function render(){
+    const pos=Math.max(0,Math.min(end,scrollY/extent()*end)); lightfield.travel(pos);
+    for(const [i,scene] of scenes.entries()){
+      const distance=i-pos, depth=Math.sign(distance)*Math.max(0,Math.abs(distance)-.09);
+      const opacity=motion?Math.max(0,1-Math.abs(depth)*(distance<0?2.5:1.45)):Number(i===Math.round(pos));
+      scene.style.visibility=opacity?'visible':'hidden';scene.style.opacity=opacity;
+      scene.style.transform=motion?'translateZ('+(-depth*(depth>0?1950:900))+'px)':'none';
+      scene.inert=i!==Math.round(pos);
+    }
+    if(station!==Math.round(pos)){station=Math.round(pos);controls();}
+  }
+  function stop(){cancelAnimationFrame(frame);controls();}
+  function fly(i){
+    const from=scrollY,start=performance.now();
+    function move(now){
+      const t=motion?Math.min(1,(now-start)/1450):1;
+      scrollTo(0,from+(extent()*i/end-from)*t*t*(3-2*t));render();
+      if(t<1)frame=requestAnimationFrame(move);else stop();
+    }
+    frame=requestAnimationFrame(move);
+  }
+  function visit(i){stop();fly(Math.min(end,Math.max(0,i)));}
+  function translate(){
+    const c=flightCopy[lang];document.documentElement.lang=lang;$('locale').value=lang.toUpperCase();
+    document.querySelectorAll('[data-copy]').forEach(el=>el.textContent=c[el.dataset.copy]);
+    const times=Array.from(document.querySelectorAll('[data-seconds]'),cell=>{
+      const seconds=Number(cell.dataset.seconds);
+      cell.textContent=seconds.toLocaleString(lang,{minimumFractionDigits:2})+' '+c.seconds;
+      return seconds;
+    });
+    $('ratio').textContent=(times[1]/times[0]).toLocaleString(lang,{maximumFractionDigits:2});
+    $('package').setAttribute('aria-label',c.os);updatePackage();
+    c.stops.forEach((name,i)=>{
+      let button=$('stations').children[i];
+      if(!button){button=document.createElement('button');button.append(document.createElement('span'));button.onclick=()=>visit(i);$('stations').append(button);}
+      button.firstChild.textContent=name;button.setAttribute('aria-label',name);
+    });
+    controls();
+  }
+  function setMotion(value){motion=value;lightfield.motion(value);render();}
+  packages.forEach(([name,file])=>$('package').add(new Option(name,file)));
+  $('package').selectedIndex=/Mac/.test(navigator.platform)?1:/Linux/.test(navigator.platform)?3:0;
+  function updatePackage(){
+    const version=packages[$('package').selectedIndex][2];
+    $('compatibility').textContent=flightCopy[lang].supported+' · '+version;
+    $('download').href='https://github.com/andqaz/Zyl/releases/download/v1.1.0/Zyl-1.1.0-'+$('package').value;
+  }
+  // Выпадающий список находится в верхнем слое браузера, а сцена использует
+  // перспективу. Координаты поля снимаем в системе координат окна.
+  function positionPicker(field){
+    const bounds=field.getBoundingClientRect();
+    field.style.setProperty('--picker-bottom',bounds.bottom+'px');
+    field.style.setProperty('--picker-left',bounds.left+'px');
+    field.style.setProperty('--picker-width',bounds.width+'px');
+  }
+  const pickers=document.querySelectorAll('.select-wrap select');
+  for(const field of pickers){
+    for(const event of ['pointerdown','focus','keydown']){
+      field.addEventListener(event,()=>positionPicker(field));
+    }
+  }
+  window.addEventListener('resize',()=>pickers.forEach(positionPicker));
+  $('package').onchange=updatePackage;$('launch').onclick=()=>visit(1);$('home').onclick=()=>visit(0);
+  $('locale').onchange=()=>{lang=$('locale').value.toLowerCase();translate();};
+  reduced.addEventListener('change',e=>setMotion(!e.matches));
+  window.addEventListener('scroll',render,{passive:true});window.addEventListener('resize',render);
+  for(const type of ['wheel','touchstart','pointerdown'])window.addEventListener(type,e=>{stop();},{passive:true});
+  window.addEventListener('keydown',e=>{
+    if(e.target.closest('select')||e.altKey||e.ctrlKey||e.metaKey)return;
+    const dest={ArrowRight:station+1,ArrowLeft:station-1,PageDown:station+1,PageUp:station-1,Home:0,End:end}[e.key];
+    if(dest!==undefined){e.preventDefault();visit(dest);}else if(['Escape','ArrowUp','ArrowDown'].includes(e.key))stop();
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+  translate();setMotion(motion);
+})();
