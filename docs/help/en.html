@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zyl · User guide</title><link rel="stylesheet" href="help.css"></head>
+<body><main><nav><a href="ru.html">Русский</a> · <a href="kk.html">Қазақша</a> · <a href="en.html">English</a></nav>
+<header><small>Zyl 1.0.3</small><h1>User guide</h1><p>Fast ZIP and 7z archiver for Windows.</p></header>
+<h2>Working with archives</h2><p>Launch Zyl from Start. Drop files onto the creation area to make an archive, or choose Open archive to browse one. Dragging archives also reveals an extraction area on the left. Use the toolbar to add files, remove entries or test integrity. Select entries with Ctrl or Shift and choose Extract selected from the context menu to extract just those entries.</p>
+<h2>Explorer and preferences</h2><p>Choose ZIP, 7z and Explorer commands separately during setup. Select Zyl in Windows Default apps to extract by double-clicking. The Windows 11 primary menu requires Developer Mode. Otherwise use the extended menu. Change language, theme and file conflict handling in Zyl settings. Press F1 in the main window for help. Remove Zyl through Windows Installed apps.</p>
+<h2>Command line</h2><p>These examples use cmd.exe. Set the executable path first, then choose the command you need. Use an existing input folder and a new output name outside it. pack creates an archive, extract unpacks it, list shows entries, read writes file bytes to stdout, add adds a folder to a new archive copy, and replace replaces an entry in a new ZIP copy. Compression levels are 1, 5 and 9. For ZIP, -j selects the worker count (0 for automatic, up to 8). -password prompts for a password, -native selects the external decoder, and -cp specifies the code page for legacy ZIP names.</p>
+<pre><code>set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
+"%ZYL%" --version
+"%ZYL%" pack -level 5 -j 8 "C:\Data\Photos" "C:\Data\photos.zip"
+"%ZYL%" pack -level 5 -password "C:\Data\Photos" "C:\Data\private.7z"
+"%ZYL%" extract -j 4 "C:\Data\photos.zip" "C:\Data\Restored"
+"%ZYL%" extract -native "C:\Data\private.7z" "C:\Data\PrivateRestored"
+"%ZYL%" list "C:\Data\photos.zip"
+"%ZYL%" list -cp 866 "C:\Data\legacy.zip"
+"%ZYL%" read "C:\Data\photos.zip" "photo.jpg" &gt; "C:\Data\copy.jpg"
+"%ZYL%" add "C:\Data\photos.zip" "C:\Data\More" "C:\Data\updated.zip"
+"%ZYL%" replace "C:\Data\photos.zip" "photo.jpg" "C:\Data\new.jpg" "C:\Data\edited.zip"</code></pre></main></body></html>

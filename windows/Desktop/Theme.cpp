@@ -99,9 +99,11 @@ INT_PTR Palette(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         auto d = (DRAWITEMSTRUCT *)lp;
         SetDCBrushColor(d->hDC, bg);
         FillRect(d->hDC, &d->rcItem, (HBRUSH)GetStockObject(DC_BRUSH));
-        DrawIconEx(d->hDC, 0, 0,
-                   (HICON)LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(103), IMAGE_ICON, 64, 64, LR_SHARED),
-                   64, 64, 0, nullptr, DI_NORMAL);
+        // Размер уже пересчитан компоновкой для текущего DPI. Выбираем соответствующий кадр ICO.
+        const int side = d->rcItem.bottom - d->rcItem.top;
+        const auto icon = (HICON)LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(ID_APPICON),
+                                            IMAGE_ICON, side, side, LR_SHARED);
+        DrawIconEx(d->hDC, 0, 0, icon, side, side, 0, nullptr, DI_NORMAL);
         return TRUE;
     }
     if (msg != WM_NOTIFY)

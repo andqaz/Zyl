@@ -30,6 +30,8 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("--zyl", type=Path, default=Path("build/zyl.exe"))
     parser.add_argument("--previous", type=Path)
+    parser.add_argument("--installed-windows", action="store_true",
+                        help="Измерять установленное окно прогресса Zyl и графический 7-Zip")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--rounds", type=int, default=3)
     args = parser.parse_args()
@@ -51,6 +53,16 @@ def main():
         commands[f"7-Zip {level}"] = [seven, "a", "-tzip", "-mm=Deflate", f"-mx={level}", "-mmt=8", "{out}", "."]
     if args.previous:
         commands["Previous Zyl 5"] = [args.previous.resolve(), "pack", "-j", "8", "-level", "5", root, "{out}"]
+    if args.installed_windows:
+        local = Path(os.environ["LOCALAPPDATA"])
+        prefs = json.loads((local / "Zyl/preferences.json").read_text(encoding="utf-8-sig"))
+        level = (1, 5, 9)[prefs.get("Level", 0)]
+        threads = prefs.get("PackThreads", 0) or 8
+        commands = {
+            f"Zyl Win32 {level}": [local/"Programs/Zyl/Zyl.Progress.exe", "create", root, "{out}"],
+            f"7-Zip GUI {level}": [seven.with_name("7zG.exe"), "a", "-tzip", "-mm=Deflate",
+                                   f"-mx={level}", f"-mmt={threads}", "{out}", "."],
+        }
     results = {name: [] for name in commands}
     with tempfile.TemporaryDirectory() as folder:
         output = Path(folder) / "archive.zip"

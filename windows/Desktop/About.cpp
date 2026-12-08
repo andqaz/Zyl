@@ -10,7 +10,7 @@
 namespace
 {
 // Версия, которую увидит пользователь при обращении в поддержку.
-constexpr wchar_t version[] = L"1.0.1";
+constexpr wchar_t version[] = L"1.0.3";
 // Адрес одинаков для всех локализаций и для активации ссылки с клавиатуры.
 constexpr wchar_t github[] = L"https://github.com/andqaz/Zyl";
 

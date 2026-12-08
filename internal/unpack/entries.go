@@ -58,7 +58,7 @@ func openCatalog(path string) (*catalog, error) {
 			return nil, err
 		}
 		c.closer = z
-		z.RegisterDecompressor(zip.Deflate, func(r io.Reader) io.ReadCloser { return flate.NewReader(r) })
+		z.RegisterDecompressor(zip.Deflate, zipDecoder(z.File, func(r io.Reader) io.ReadCloser { return flate.NewReader(r) }))
 		for _, f := range z.File {
 			if f.NonUTF8 || f.Flags&1 != 0 || (f.Method != zip.Deflate && f.Method != zip.Store) {
 				z.Close()
@@ -66,6 +66,11 @@ func openCatalog(path string) (*catalog, error) {
 			}
 			// Запись содержит метаданные и отложенное открытие потока.
 			e := entry{name: f.Name, mode: f.Mode(), size: f.UncompressedSize64, modified: f.Modified, open: f.Open}
+			// Для записей с дескриптором оставляем штатную проверку его полей.
+			if f.Method == zip.Deflate && f.Flags&8 == 0 && f.CompressedSize64 > 0 &&
+				f.CompressedSize64 <= 8<<20 && f.UncompressedSize64 >= 32<<10 && f.UncompressedSize64 <= 8<<20 {
+				configureInflate(f, &e)
+			}
 			if e.mode.IsDir() {
 				c.directories = append(c.directories, e)
 			} else {

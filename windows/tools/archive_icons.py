@@ -1,39 +1,91 @@
-"""Рисует многомасштабные Fluent-значки документов, папки и застёжки для оболочки Windows."""
+"""Строит ICO для ресурсов Win32 и PNG для интерфейса из одной геометрии папки с молнией."""
+import io
+import struct
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-def render(name, colors, size):
-    """Создаёт масштабированный силуэт; на малых размерах сохраняет крупную застёжку."""
-    scale=4
-    im=Image.new("RGBA",(256*scale,256*scale))
+from PIL import Image, ImageDraw, ImageFont
 
-    def pts(box):return tuple(int(v*scale) for v in box)
-    d=ImageDraw.Draw(im)
-    d.rounded_rectangle(pts((32,32,221,226)),radius=22*scale,fill=(15,24,48,74))
-    im=im.filter(ImageFilter.GaussianBlur(5*scale));d=ImageDraw.Draw(im)
-    d.rounded_rectangle(pts((36,21,155,135)),radius=19*scale,fill=colors[0])
-    d.rounded_rectangle(pts((36,46,219,218)),radius=22*scale,fill=colors[0])
-    d.rounded_rectangle(pts((28,58,225,224)),radius=23*scale,fill=colors[1])
-    d.rounded_rectangle(pts((32,61,221,220)),radius=20*scale,fill=colors[2])
-    for i in range(5):
-        x=146 if i%2==0 else 159
-        d.rounded_rectangle(pts((x,60+i*12,x+17,70+i*12)),radius=2*scale,fill=colors[0])
-    d.rounded_rectangle(pts((144,118,176,157)),radius=9*scale,fill="white")
-    d.rounded_rectangle(pts((153,133,167,148)),radius=4*scale,fill=colors[1])
-    if size>=32:
-        font=ImageFont.truetype("C:/Windows/Fonts/seguisb.ttf",52*scale)
-        d.text(pts((42,149)),name,font=font,fill="white",stroke_width=0)
-    return im.resize((size,size),Image.Resampling.LANCZOS)
 
-if __name__=="__main__":
-    import struct,io
-    dest=Path(__file__).resolve().parents[1]/"Zyl.Desktop/Assets";dest.mkdir(parents=True,exist_ok=True)
-    for file,label,colors in [("Zip","ZIP",("#15508A","#1868B6","#297ABC")),("SevenZip","7z",("#3D2585","#6045AC","#7657CA")),("Zyl","Zyl",("#064B56","#09767D","#108990"))]:
-        frames=[]
-        for size in (16,20,24,32,48,64,128,256):
-            img=render(label,colors,size);buf=io.BytesIO();img.save(buf,format="PNG");frames.append((size,buf.getvalue()))
-        header=struct.pack("<HHH",0,1,len(frames));offset=6+16*len(frames)
-        for size,data in frames:
-            header+=struct.pack("<BBBBHHII",size%256,size%256,0,0,1,32,len(data),offset);offset+=len(data)
-        (dest/(file+".ico")).write_bytes(header+b"".join(data for _,data in frames))
-        (dest/(file+".png")).write_bytes(frames[-1][1])
+SIZES = (16, 20, 24, 28, 32, 36, 40, 48, 56, 60, 64, 72, 80, 96, 112, 128, 144, 160, 192, 224, 256)
+ASSETS = Path(__file__).resolve().parents[1] / "Zyl.Desktop/Assets"
+
+
+def render(label, palette, size):
+    """Возвращает RGBA-кадр. Мелкие детали привязаны к сетке конечного размера."""
+    scale = 4
+    image = Image.new("RGBA", (size * scale, size * scale))
+    draw = ImageDraw.Draw(image)
+    back, front, teeth = palette
+
+    # У системной папки в jumbo-виде есть оптические поля. У 16 px она занимает всю ширину.
+    width, height = (1.0, .94) if size <= 24 else (.916, .82)
+
+    def point(x, y):
+        return (round((.5 + (x - .5) * width) * size) * scale,
+                round((.49 + (y - .5) * height) * size) * scale)
+
+    def rect(left, top, right, bottom, radius, fill):
+        # Правая и нижняя границы исключаются. Прямые линии ложатся на целые пиксели.
+        x0, y0 = point(left, top)
+        x1, y1 = point(right, bottom)
+        draw.rounded_rectangle((x0, y0, x1 - 1, y1 - 1), radius=round(radius * size * scale), fill=fill)
+
+    rect(.008, .045, .51, .36, .07, back)
+    rect(.008, .15, .992, .94, .07, back)
+    rect(.008, .23, .992, .95, .065, front)
+    if size <= 24:
+        # У 16 px оставляем две крупные ступени и светлый бегунок шириной четыре пикселя.
+        rect(.57, .23, .71, .36, 0, teeth)
+        rect(.68, .36, .81, .48, 0, teeth)
+        rect(.56, .50, .82, .76, .04, "#FFFFFF")
+        rect(.64, .56, .75, .67, 0, back)
+    else:
+        for index in range(4):
+            left = .61 if index % 2 == 0 else .71
+            top = .23 + index * .067
+            rect(left, top, left + .102, top + .054, .006, teeth)
+        rect(.605, .51, .815, .72, .034, "#FFFFFF")
+        rect(.665, .572, .755, .646, .012, back)
+        font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", round(size * scale * .29 * height))
+        draw.text(point(.065, .884), label,
+                  font=font, anchor="ls", fill="#FFFFFF")
+    return image.resize((size, size), Image.Resampling.LANCZOS)
+
+
+def icon_frame(image):
+    """Кодирует малые кадры в 32-битный DIB с AND-маской, крупные — в PNG с альфа-каналом."""
+    size = image.width
+    if size > 64:
+        stream = io.BytesIO()
+        image.save(stream, format="PNG")
+        return stream.getvalue()
+
+    header = struct.pack("<IiiHHIIiiII", 40, size, 2 * size, 1, 32, 0, size * size * 4, 0, 0, 0, 0)
+    pixels = image.tobytes("raw", "BGRA", 0, -1)
+    # Непрозрачность кодируется альфой; маска сохраняет прозрачный фон у классических потребителей ICO.
+    stride = ((size + 31) // 32) * 4
+    mask = bytearray(size * stride)
+    alpha = image.getchannel("A").load()
+    for y in range(size):
+        for x in range(size):
+            if alpha[x, y] == 0:
+                mask[(size - 1 - y) * stride + x // 8] |= 128 >> (x % 8)
+    return header + pixels + mask
+
+
+def write_assets(name, label, palette):
+    """Записывает все кадры без повторной интерполяции и отдельный PNG для оболочки приложения."""
+    frames = [icon_frame(render(label, palette, size)) for size in SIZES]
+    offset = 6 + len(frames) * 16
+    directory = bytearray(struct.pack("<HHH", 0, 1, len(frames)))
+    for size, frame in zip(SIZES, frames):
+        directory.extend(struct.pack("<BBBBHHII", size % 256, size % 256, 0, 0, 1, 32, len(frame), offset))
+        offset += len(frame)
+    (ASSETS / (name + ".ico")).write_bytes(directory + b"".join(frames))
+    (ASSETS / (name + ".png")).write_bytes(frames[-1])
+
+
+if __name__ == "__main__":
+    write_assets("Zip", "ZIP", ("#164878", "#2176BE", "#D4ECFF"))
+    write_assets("SevenZip", "7z", ("#432876", "#704BB9", "#E8DCFF"))
+    write_assets("Zyl", "Zyl", ("#06545B", "#087F87", "#BCF6EF"))

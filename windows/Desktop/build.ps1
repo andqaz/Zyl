@@ -6,7 +6,7 @@ $output=New-Item -Type Directory -Force "$repo/build/Zyl.Native"
 $objects=New-Item -Type Directory -Force "$repo/build/desktop-win32"
 Push-Location $repo
 try {
- if(!(Test-Path build/zyl-7zr.exe)){python native/lzma2/build.py;if($LASTEXITCODE){throw "LZMA2 build"}}
+ if(!(Test-Path build/zyl-7zr.exe) -or (Get-Item native/lzma2/encoder.patch).LastWriteTimeUtc -gt (Get-Item build/zyl-7zr.exe).LastWriteTimeUtc){python native/lzma2/build.py;if($LASTEXITCODE){throw "LZMA2 build"}}
  if(!(Test-Path build/zyl-deflate.dll) -or (Get-Item native/deflate/segment.patch).LastWriteTimeUtc -gt (Get-Item build/zyl-deflate.dll).LastWriteTimeUtc){python native/deflate/build.py;if($LASTEXITCODE){throw "Deflate build"}}
  & $Go build -trimpath -ldflags "-s -w" -o "$output/zyl.exe" ./cmd/zyl
  if($LASTEXITCODE){throw "Go build"}
@@ -21,6 +21,8 @@ try {
  if($LASTEXITCODE){throw "Shell extension build"}
  Copy-Item "$objects/Zyl.Shell.dll" $output -Force
  }finally{Pop-Location}
+ Copy-Item readme.txt $output -Force
+ Copy-Item docs/help $output -Recurse -Force
  Copy-Item LICENSE "$output/LICENSE.txt" -Force
  Copy-Item build/zyl-7zr.exe,build/zyl-deflate.dll,build/libdeflate-COPYING.txt,build/7zip-*.txt $output -Force
  Copy-Item "$SevenZip/7z.exe","$SevenZip/7z.dll" $output -Force

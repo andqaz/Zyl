@@ -13,14 +13,22 @@ type contentKey struct {
 	continuation bool
 }
 type contentCache struct {
+	history *archiveHistory
 	// Один замок защищает карту, очередь вытеснения и счётчик занятой памяти.
 	mu sync.Mutex
 	// Готовые сжатые блоки после публикации доступны только для чтения.
 	data map[contentKey][]byte
+	// Только один работник кодирует одинаковый блок, остальные ждут его результат.
+	pending map[contentKey]*encoding
 	// Очередь вытеснения хранит ключи от самого старого к самому новому.
 	order []contentKey
 	// Суммарная длина сжатых буферов в карте.
 	bytes int
+}
+
+type encoding struct {
+	done chan struct{}
+	data []byte
 }
 
 func (c *contentCache) encode(src []byte, level int, continuation bool) []byte {
@@ -28,23 +36,44 @@ func (c *contentCache) encode(src []byte, level int, continuation bool) []byte {
 		return nativeEncode(src, level, continuation)
 	}
 	// Признак продолжения входит в ключ вместе с хешем исходных байтов.
-	key := contentKey{sha256.Sum256(src), continuation}
+	return c.encodeKey(src, level, contentKey{sha256.Sum256(src), continuation})
+}
+
+// Ключ также нужен писателю для записи позиции блока; здесь используем уже
+// вычисленный отпечаток. Попадание в память не требует чтения с диска.
+func (c *contentCache) encodeKey(src []byte, level int, key contentKey) []byte {
 	c.mu.Lock()
 	// Срез остаётся пригодным для чтения, даже если запись позже вытеснят из карты.
-	hit := c.data[key]
-	c.mu.Unlock()
-	if hit != nil {
+	if hit := c.data[key]; hit != nil {
+		c.mu.Unlock()
 		return hit
 	}
-	// Сжимаем вне блокировки. Второй поиск под замком учитывает результат параллельного работника.
-	encoded := nativeEncode(src, level, continuation)
+	if current := c.pending[key]; current != nil {
+		c.mu.Unlock()
+		<-current.done
+		return current.data
+	}
+	if c.pending == nil {
+		c.pending = make(map[contentKey]*encoding)
+	}
+	current := &encoding{done: make(chan struct{})}
+	c.pending[key] = current
+	c.mu.Unlock()
+
+	var encoded []byte
+	if c.history != nil && len(src) >= historyMinimum {
+		encoded = c.history.read(key)
+	}
 	if encoded == nil {
-		return nil
+		encoded = nativeEncode(src, level, key.continuation)
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if hit = c.data[key]; hit != nil {
-		return hit
+	current.data = encoded
+	delete(c.pending, key)
+	close(current.done)
+	if encoded == nil {
+		return nil
 	}
 	for len(c.order) > 0 && (len(c.order) >= 1024 || c.bytes+len(encoded) > 48<<20) {
 		// Ограничения по памяти и числу записей обслуживает одна очередь вытеснения.

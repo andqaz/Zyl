@@ -44,5 +44,5 @@ func Add(archive, dir string, output io.Writer, workers int) error {
 			return err
 		}
 	}
-	return appendTree(z, dir, workers, 1, names, nil)
+	return appendTree(z, dir, workers, 1, names, nil, nil)
 }

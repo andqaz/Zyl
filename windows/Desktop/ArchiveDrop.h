@@ -2,11 +2,14 @@
 #pragma once
 #include "Desktop.h"
 #include <functional>
-using DropFolder = std::function<bool(POINTL, bool)>;
+using DropFolder = std::function<bool(POINTL, bool, bool)>;
 using DropPaths = std::function<void(std::vector<std::wstring>)>;
 
 /// Регистрирует принимающее окно с эффектом копирования и подсветкой папки назначения.
 void RegisterArchiveDrop(HWND window, DropFolder hover, DropPaths accept);
+
+/// Проверяет тип сброшенного объекта без открытия архива.
+bool IsDroppedArchive(const std::wstring &name);
 
 /// Возвращает полные пути всех файлов CF_HDROP, сохраняя имена Unicode.
 std::vector<std::wstring> ReadDrop(HDROP drop);

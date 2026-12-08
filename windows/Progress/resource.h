@@ -9,6 +9,8 @@
 #define ID_BAR 113
 #define ID_PERCENT 114
 #define ID_TIME 115
+#define ID_ZIP_ICON 104
+#define ID_SEVEN_ICON 105
 #define ID_SECRET 116
 #define ID_PROMPT 117
 #define WM_ZYL_PROGRESS (WM_APP + 1)

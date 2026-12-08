@@ -20,6 +20,8 @@ type entry struct {
 	header zip.FileHeader
 }
 type result struct {
+	key     contentKey
+	indexed bool
 	// Заголовок переносит имя и атрибуты к последовательному писателю.
 	header zip.FileHeader
 	// Байты одной записи передаются писателю вместе с заголовком.
@@ -43,7 +45,7 @@ func newPool(level int) *sync.Pool {
 }
 
 // prepare сжимает одну небольшую запись и рассчитывает её контрольную сумму.
-func prepare(e entry, encoders *sync.Pool, counter *packCounter, cache *contentCache, level int) (r result) {
+func prepare(e entry, encoders *sync.Pool, counter *packCounter, cache *contentCache, level int, slots chan struct{}) (r result) {
 	r.header = e.header
 	if e.header.FileInfo().IsDir() {
 		return
@@ -62,22 +64,32 @@ func prepare(e entry, encoders *sync.Pool, counter *packCounter, cache *contentC
 	reader := io.LimitReader(counter.reader(f), int64(h.UncompressedSize64)+1)
 	if nativeAvailable() && h.UncompressedSize64 >= 64 {
 		// Нативному кодировщику нужен непрерывный входной буфер.
-		var input bytes.Buffer
-		input.Grow(int(h.UncompressedSize64) + 1)
-		// Писатель получит ошибку той записи, на которой остановился работник.
-		_, err := input.ReadFrom(reader)
-		// Байты одной записи передаются писателю вместе с заголовком.
-		data := input.Bytes()
-		if err != nil {
+		data := make([]byte, int(h.UncompressedSize64)+1)
+		n, err := io.ReadFull(reader, data)
+		if err != nil && err != io.ErrUnexpectedEOF && err != io.EOF {
 			r.err = err
 			return
 		}
+		data = data[:n]
 		if uint64(len(data)) != h.UncompressedSize64 {
 			r.err = fmt.Errorf("размер файла изменился: %s", e.path)
 			return
 		}
 		// Готовый блок включает конец потока, поскольку это самостоятельная запись ZIP.
-		if encoded := cache.encode(data, level, false); encoded != nil {
+		var encoded []byte
+		if cache.history != nil && len(data) >= historyMinimum {
+			r.key = historyKey(data, false)
+			if len(data) < 2*entryChunkSize {
+				encoded = cache.encodeKey(data, level, r.key)
+			} else {
+				encoded = cache.history.read(r.key)
+			}
+		}
+		if encoded == nil {
+			encoded = encodeEntry(cache, data, level, slots)
+		}
+		if encoded != nil {
+			r.indexed = cache.history != nil && len(data) >= historyMinimum
 			r.data = encoded
 			h.CRC32 = crc32.ChecksumIEEE(data)
 			h.CompressedSize64 = uint64(len(encoded))

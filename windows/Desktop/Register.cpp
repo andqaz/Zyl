@@ -13,7 +13,16 @@ static void Put(std::wstring key, const wchar_t *name, const std::wstring &s)
         throw std::system_error(rc, std::system_category());
 }
 
-void Register(const Options &o)
+static void DropVerb(const std::wstring &key);
+
+static void RemoveValue(const std::wstring &key, const std::wstring &name)
+{
+    auto rc = RegDeleteKeyValueW(HKEY_CURRENT_USER, key.c_str(), name.c_str());
+    if (rc != ERROR_SUCCESS && rc != ERROR_FILE_NOT_FOUND && rc != ERROR_PATH_NOT_FOUND)
+        throw std::system_error(rc, std::system_category());
+}
+
+void RegisterTypes(const Options &o, bool zip, bool seven)
 {
     // Пути регистрации привязаны к классам текущего пользователя и исполняемым файлам Zyl.
     std::wstring c = L"Software\\Classes\\", exe = (o.home / L"Zyl.Desktop.exe").wstring(),
@@ -22,16 +31,35 @@ void Register(const Options &o)
     {
         // Отдельный ProgID описывает тип архива в Windows.
         auto prog = std::wstring(L"Zyl.Archive.") + ext;
+        if (!(std::wstring_view(ext) == L"zip" ? zip : seven)) {
+            DropVerb(c + prog);
+            RemoveValue(c + L"." + ext + L"\\OpenWithProgids", prog);
+            RemoveValue(L"Software\\Zyl\\Capabilities\\FileAssociations", std::wstring(L".") + ext);
+            continue;
+        }
         Put(c + prog, nullptr, L"Zyl · " + std::wstring(ext));
-        Put(c + prog + L"\\DefaultIcon", nullptr,
-            (o.home / L"Assets" / (ext == std::wstring(L"zip") ? L"Zip.ico" : L"SevenZip.ico")).wstring());
+        // Отрицательный индекс указывает на стабильный ID группы ресурсов со всеми размерами.
+        const int icon = std::wstring_view(ext) == L"zip" ? ID_ICON_ZIP : ID_ICON_7Z;
+        Put(c + prog + L"\\DefaultIcon", nullptr, L"\"" + exe + L"\",-" + std::to_wstring(icon));
         Put(c + prog + L"\\shell\\open\\command", nullptr, p + L" extract \"%1\"");
         Put(c + L"." + ext + L"\\OpenWithProgids", prog.c_str(), L"");
         Put(L"Software\\Zyl\\Capabilities\\FileAssociations", (std::wstring(L".") + ext).c_str(), prog);
     }
+    if (!zip && !seven) {
+        DropVerb(L"Software\\Zyl");
+        RemoveValue(L"Software\\RegisteredApplications", L"Zyl");
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
+        return;
+    }
     Put(L"Software\\Zyl\\Capabilities", L"ApplicationName", L"Zyl");
     Put(L"Software\\Zyl\\Capabilities", L"ApplicationDescription", L"Zyl · ZIP / 7z");
     Put(L"Software\\RegisteredApplications", L"Zyl", L"Software\\Zyl\\Capabilities");
+    SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
+}
+
+void Register(const Options &o)
+{
+    RegisterTypes(o, true, true);
     ApplyExplorerMenu(o);
 }
 

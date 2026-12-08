@@ -19,7 +19,7 @@ using UpdateInputs = std::map<std::wstring, UpdateInput>;
 std::wstring MemberPath(std::wstring name);
 
 /// Перечисляет входы, исключая повторения, ссылки и сам редактируемый архив.
-UpdateInputs PlanInputs(const Operation &op);
+UpdateInputs PlanInputs(const Operation &op, const fs::path &excluded = {});
 
 /// Создаёт дерево имён; данные на одном томе доступны кодировщику через жёсткие ссылки.
 void PrepareInputs(const Operation &op, const UpdateInputs &inputs, const fs::path &root, unsigned workers);

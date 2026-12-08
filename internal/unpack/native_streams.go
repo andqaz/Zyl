@@ -116,12 +116,15 @@ func decodeBatch(ctx context.Context, engine, archive string, root *os.Root, fil
 	cmd := exec.CommandContext(ctx, engine, "x", "-so", "-bso0", "-bsp0", "-spd", "-ssc", "-scsUTF-8", "-mmt="+strconv.Itoa(threads), "-i@"+list.Name(), "--", archive)
 	cmd.Stderr = os.Stderr
 	// Стандартный вывод декодера содержит байты файлов в порядке списка.
-	stream, err := cmd.StdoutPipe()
+	stream, writeEnd, err := decoderPipe()
 	if err != nil {
 		return err
 	}
-	// Ошибку запуска нужно отличать от сбоя уже работающего декодера.
-	if err := cmd.Start(); err != nil {
+	defer stream.Close()
+	cmd.Stdout = writeEnd
+	err = cmd.Start()
+	writeEnd.Close() // EOF наступает после закрытия последней копии в дочернем процессе.
+	if err != nil {
 		return err
 	}
 	// Буфер чтения сглаживает разницу между размером системного канала и записями архива.

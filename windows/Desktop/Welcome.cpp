@@ -27,7 +27,7 @@ void Welcome(HWND w, bool empty, const Options &o)
     SetDlgItemTextW(w, ID_HINT, o.text(L"DropArchive").c_str());
     move(ID_PREF, r.right - px(148), px(14), px(134), px(34));
     move(ID_ABOUT, r.right - px(300), px(14), px(146), px(34));
-    move(ID_BRAND, cx - 32, cy - px(110), 64, 64);
+    move(ID_BRAND, cx - px(64) / 2, cy - px(110), px(64), px(64));
     move(ID_WELCOME, px(12), cy - px(34), r.right - px(24), px(44));
     move(ID_HINT, px(12), cy + px(17), r.right - px(24), px(28));
     move(ID_OPEN, cx - px(164), cy + px(60), px(158), px(64));

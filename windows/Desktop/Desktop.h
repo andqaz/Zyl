@@ -39,6 +39,8 @@ void ShowAbout(HWND owner, const Options &options);
 void Settings(HWND, Options &);
 
 void Register(const Options &);
+void RegisterTypes(const Options &, bool zip, bool seven);
+void SetSetupMenu(Options &, bool enabled, bool save);
 
 /// Применяет настройки обоих меню Проводника для текущего пользователя.
 void ApplyExplorerMenu(const Options &options);

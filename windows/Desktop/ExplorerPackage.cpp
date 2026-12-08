@@ -51,6 +51,13 @@ void SyncExplorerPackage(const Options &options)
         }
         if (wanted)
         {
+            // Без разрешения на регистрацию неподписанного пакета остаются обычные команды Проводника.
+            DWORD enabled = 0, size = sizeof(enabled);
+            if (RegGetValueW(HKEY_LOCAL_MACHINE,
+                    L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock",
+                    L"AllowDevelopmentWithoutDevLicense", RRF_RT_REG_DWORD, nullptr, &enabled, &size)
+                    != ERROR_SUCCESS || !enabled)
+                return;
             // Указываем каталог исполняемых файлов отдельно от манифеста.
             RegisterPackageOptions registration;
             registration.DeveloperMode(true);

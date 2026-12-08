@@ -11,6 +11,8 @@ import (
 const blockSize = 1 << 20
 
 type compressedBlock struct {
+	key     contentKey
+	indexed bool
 	// Сжатый фрагмент, готовый для присоединения к общему потоку.
 	data []byte
 	// Ошибка кодирования этого фрагмента переходит к писателю в порядке входных блоков.
@@ -62,8 +64,16 @@ func (b *blockWriter) submit() error {
 	go func() {
 		if nativeAvailable() {
 			// Байты продолжающего сегмента можно сразу поместить в очередь писателя.
-			if data := b.cache.encode(chunk, b.level, true); data != nil {
-				done <- compressedBlock{data, nil}
+			block := compressedBlock{}
+			if b.cache != nil && b.cache.history != nil && len(chunk) >= historyMinimum {
+				block.key = historyKey(chunk, true)
+				block.indexed = true
+				block.data = b.cache.encodeKey(chunk, b.level, block.key)
+			} else {
+				block.data = b.cache.encode(chunk, b.level, true)
+			}
+			if block.data != nil {
+				done <- block
 				return
 			}
 		}
@@ -85,7 +95,7 @@ func (b *blockWriter) submit() error {
 		}
 		w.Reset(io.Discard)
 		encoders.Put(w)
-		done <- compressedBlock{encoded.Bytes(), err}
+		done <- compressedBlock{data: encoded.Bytes(), err: err}
 	}()
 	if len(b.pending) >= b.workers {
 		return b.drain()
@@ -102,6 +112,9 @@ func (b *blockWriter) drain() error {
 	}
 	// Отказ конечного писателя нельзя скрыть успешным сжатием блока.
 	_, err := b.output.Write(block.data)
+	if err == nil && block.indexed {
+		return b.cache.history.remember(block.key, block.data)
+	}
 	return err
 }
 

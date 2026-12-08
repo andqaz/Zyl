@@ -6,6 +6,13 @@
 #include <winrt/base.h>
 using namespace Microsoft::WRL;
 
+bool IsDroppedArchive(const std::wstring &name)
+{
+    const auto ext = fs::path(name).extension().wstring();
+    return (!_wcsicmp(ext.c_str(), L".zip") || !_wcsicmp(ext.c_str(), L".7z")) &&
+           !(GetFileAttributesW(name.c_str()) & FILE_ATTRIBUTE_DIRECTORY);
+}
+
 std::vector<std::wstring> ReadDrop(HDROP drop)
 {
     // Полные пути передаются просмотрщику одним набором.
@@ -36,6 +43,8 @@ class ArchiveDrop final : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IDr
     DropPaths accept;
     // Состояние формата сохраняется от DragEnter до Drop или DragLeave.
     bool supported = false;
+    // Тип набора определяем один раз при входе, без повторного чтения CF_HDROP на каждом движении.
+    bool archivesOnly = false;
     // Системный помощник рисует изображение перетаскиваемого объекта.
     ComPtr<IDropTargetHelper> helper;
     // CF_HDROP описывает реальные пути файловой системы.
@@ -49,8 +58,24 @@ class ArchiveDrop final : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IDr
 
     HRESULT STDMETHODCALLTYPE DragEnter(IDataObject *data, DWORD, POINTL pt, DWORD *effect) override
     {
-        supported = data->QueryGetData(&format) == S_OK;
-        *effect = supported && hover(pt, true) ? (*effect & DROPEFFECT_COPY) : DROPEFFECT_NONE;
+        STGMEDIUM payload{};
+        supported = SUCCEEDED(data->GetData(&format, &payload));
+        archivesOnly = false;
+        if (supported)
+        {
+            try
+            {
+                const auto paths = ReadDrop((HDROP)payload.hGlobal);
+                archivesOnly = !paths.empty() && std::all_of(paths.begin(), paths.end(), IsDroppedArchive);
+                supported = !paths.empty();
+            }
+            catch (...)
+            {
+                supported = false;
+            }
+            ReleaseStgMedium(&payload);
+        }
+        *effect = supported && hover(pt, true, archivesOnly) ? (*effect & DROPEFFECT_COPY) : DROPEFFECT_NONE;
         // OLE передаёт экранные координаты курсора.
         POINT p{pt.x, pt.y};
         if (helper)
@@ -60,7 +85,7 @@ class ArchiveDrop final : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IDr
 
     HRESULT STDMETHODCALLTYPE DragOver(DWORD, POINTL pt, DWORD *effect) override
     {
-        *effect = supported && hover(pt, true) ? (*effect & DROPEFFECT_COPY) : DROPEFFECT_NONE;
+        *effect = supported && hover(pt, true, archivesOnly) ? (*effect & DROPEFFECT_COPY) : DROPEFFECT_NONE;
         // OLE передаёт экранные координаты курсора.
         POINT p{pt.x, pt.y};
         if (helper)
@@ -70,7 +95,7 @@ class ArchiveDrop final : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IDr
 
     HRESULT STDMETHODCALLTYPE DragLeave() override
     {
-        hover({}, false);
+        hover({}, false, false);
         supported = false;
         if (helper)
             helper->DragLeave();
@@ -84,7 +109,7 @@ class ArchiveDrop final : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IDr
         *effect = DROPEFFECT_NONE;
         // Оболочка удерживает список путей до ReleaseStgMedium.
         STGMEDIUM medium{};
-        if (allowed && supported && hover(pt, true) && SUCCEEDED(data->GetData(&format, &medium)))
+        if (allowed && supported && hover(pt, true, archivesOnly) && SUCCEEDED(data->GetData(&format, &medium)))
         {
             try
             {
@@ -108,7 +133,7 @@ class ArchiveDrop final : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IDr
             POINT p{pt.x, pt.y};
             helper->Drop(data, &p, *effect);
         }
-        hover({}, false);
+        hover({}, false, false);
         supported = false;
         return S_OK;
     }

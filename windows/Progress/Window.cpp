@@ -18,6 +18,7 @@ struct View
     Operation &op;
     // Длительная операция не должна блокировать сообщения рисования и отмены.
     std::thread worker;
+    bool sevenZip = false;
     // Заголовку нужен собственный шрифт на текущем DPI.
     HFONT heading{};
     // Кисть фона используется при обработке WM_CTLCOLOR.
@@ -62,7 +63,9 @@ static void Theme(HWND w, View &v)
     // Нативный progress bar получает значения реального прогресса.
     HWND bar = GetDlgItem(w, ID_BAR);
     SetWindowTheme(bar, L"", L"");
-    SendMessageW(bar, PBM_SETBARCOLOR, 0, v.accent);
+    SendMessageW(bar, PBM_SETBARCOLOR, 0, v.highContrast ? v.accent :
+        v.sevenZip ? (dark ? RGB(187,154,235) : RGB(112,75,185))
+                   : (dark ? RGB(114,182,237) : RGB(33,118,190)));
     SendMessageW(bar, PBM_SETBKCOLOR, 0,
                  v.highContrast ? GetSysColor(COLOR_WINDOW)
                  : dark         ? RGB(66, 68, 70)
@@ -119,7 +122,15 @@ static INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                                                                               : L"Extracting");
         SetWindowTextW(w, (title + L" — Zyl").c_str());
         Label(w, ID_HEADING, title);
-        Label(w, ID_NAME, op.source.filename().wstring());
+        const auto archive = op.create ? op.output : op.source;
+        v->sevenZip = archive.empty() ? op.options.format != 0 : _wcsicmp(archive.extension().c_str(), L".7z") == 0;
+        auto displayName = archive.filename().wstring();
+        if (archive.empty()) {
+            std::error_code ec;
+            displayName = (fs::is_directory(op.source, ec) ? op.source.filename() : op.source.stem()).wstring();
+            displayName += v->sevenZip ? L".7z" : L".zip";
+        }
+        Label(w, ID_NAME, displayName);
         Label(w, ID_TIME, op.options.text(L"Scanning"));
         Label(w, ID_PERCENT, L"…");
         Label(w, IDCANCEL, op.options.text(L"Cancel"));
@@ -131,7 +142,10 @@ static INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         // Малый значок заголовка берётся из ресурсов приложения.
         auto icon = LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(ID_APPICON));
         SendMessageW(w, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(icon));
-        SendDlgItemMessageW(w, ID_GLYPH, STM_SETICON, reinterpret_cast<WPARAM>(icon), 0);
+        auto formatIcon = LoadImageW(GetModuleHandleW(nullptr),
+            MAKEINTRESOURCEW(v->sevenZip ? ID_SEVEN_ICON : ID_ZIP_ICON), IMAGE_ICON,
+            MulDiv(64,dpi,96), MulDiv(64,dpi,96), LR_SHARED);
+        SendDlgItemMessageW(w, ID_GLYPH, STM_SETICON, reinterpret_cast<WPARAM>(formatIcon), 0);
         SendDlgItemMessageW(w, ID_BAR, PBM_SETRANGE32, 0, 100);
         Theme(w, *v);
         SendMessageW(w, WM_CHANGEUISTATE, MAKEWPARAM(UIS_SET, UISF_HIDEFOCUS), 0);
@@ -225,7 +239,9 @@ static INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
     case WM_ZYL_PROGRESS:
         if (WaitForSingleObject(v->op.cancel.value, 0) != WAIT_OBJECT_0)
         {
-            v->percent = std::max(v->percent, std::min(int(wp), 99));
+            const int next = std::clamp(int(wp), 0, 99);
+            if (next <= v->percent) return TRUE;
+            v->percent = next;
             SendDlgItemMessageW(w, ID_BAR, PBM_SETPOS, v->percent, 0);
             Label(w, ID_PERCENT, std::to_wstring(v->percent) + L" %");
             Estimate(w, *v);
@@ -251,6 +267,10 @@ static INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             v->op.needsPassword = false;
             if (RequestPassword(w, v->op))
             {
+                v->percent = -1;
+                SendDlgItemMessageW(w, ID_BAR, PBM_SETPOS, 0, 0);
+                Label(w, ID_PERCENT, L"…");
+                Label(w, ID_TIME, v->op.options.text(L"Scanning"));
                 v->start = GetTickCount64();
                 v->worker = std::thread([w, v] { Execute(w, v->op); });
                 return TRUE;
@@ -260,10 +280,16 @@ static INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         KillTimer(w, 1);
         if (!v->op.error.empty())
             MessageBoxW(w, v->op.error.c_str(), v->op.options.text(L"Error").c_str(), MB_ICONERROR);
-        if (v->op.verified)
+        if ((v->op.verified || !v->op.published.empty()) && v->op.error.empty() &&
+            WaitForSingleObject(v->op.cancel.value, 0) == WAIT_TIMEOUT)
         {
+            v->percent = 100;
             SendDlgItemMessageW(w, ID_BAR, PBM_SETPOS, 100, 0);
             Label(w, ID_PERCENT, L"100 %");
+            RedrawWindow(w, nullptr, nullptr, RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW);
+        }
+        if (v->op.verified)
+        {
             Label(w, ID_TIME, v->op.options.text(L"TestPassed"));
             MessageBoxW(w, (v->op.source.filename().wstring() + L"\n" + v->op.options.text(L"TestPassed")).c_str(),
                         v->op.options.text(L"TestArchive").c_str(), MB_ICONINFORMATION);

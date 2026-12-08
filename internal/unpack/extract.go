@@ -131,8 +131,10 @@ func extractFile(root *os.Root, e entry) error {
 		return err
 	}
 	// Родитель создаётся относительно открытого корня до записи дочернего элемента.
-	if err := root.MkdirAll(filepath.Dir(name), 0755); err != nil {
-		return err
+	if parent := filepath.Dir(name); parent != "." {
+		if err := root.MkdirAll(parent, 0755); err != nil {
+			return err
+		}
 	}
 	// Поток одной записи открывается только при начале записи файла.
 	r, err := e.open()
@@ -156,24 +158,36 @@ func extractFile(root *os.Root, e entry) error {
 		out = io.MultiWriter(out, byteCounter(e.progress))
 	}
 	// Число перенесённых байтов относится к фактическому потоку, даже если чтение завершилось ошибкой.
-	n, copyErr := io.Copy(out, r)
-	// Сохраняем результат этой стадии отдельно, чтобы не потерять причину неполного чтения.
+	n, copyErr := copyEntry(out, r, e.size)
 	readErr := r.Close()
-	// Завершение записи может обнаружить ошибку уже после успешной передачи данных.
-	writeErr := f.Close()
-	for _, err := range []error{copyErr, readErr, writeErr} {
-		if err != nil {
-			return err
-		}
+	if copyErr == nil {
+		copyErr = readErr
 	}
-	if uint64(n) != e.size || (e.checkCRC && crc.Sum32() != e.crc) {
-		return fmt.Errorf("не совпадает размер или CRC")
+	if copyErr == nil && (uint64(n) != e.size || (e.checkCRC && crc.Sum32() != e.crc)) {
+		copyErr = fmt.Errorf("не совпадает размер или CRC")
 	}
-	if !e.modified.IsZero() {
-		// Ошибка восстановления времени относится к соответствующей записи.
-		if err := root.Chtimes(name, e.modified, e.modified); err != nil {
-			return err
-		}
+	if copyErr == nil {
+		copyErr = restoreFileInfo(root, name, f, e)
 	}
-	return root.Chmod(name, e.mode.Perm())
+	closeErr := f.Close()
+	if copyErr != nil {
+		return copyErr
+	}
+	return closeErr
+}
+
+// У крупных потоков уменьшаем число системных записей. Для готового блока
+// сохраняем прямую передачу WriterTo, не копируя его в промежуточный буфер.
+var copyBuffers = sync.Pool{New: func() any { b := make([]byte, 256<<10); return &b }}
+
+func copyEntry(out io.Writer, r io.Reader, size uint64) (int64, error) {
+	if size < 1<<20 {
+		return io.Copy(out, r)
+	}
+	if direct, ok := r.(io.WriterTo); ok {
+		return direct.WriteTo(out)
+	}
+	b := copyBuffers.Get().(*[]byte)
+	defer copyBuffers.Put(b)
+	return io.CopyBuffer(struct{ io.Writer }{out}, r, *b)
 }

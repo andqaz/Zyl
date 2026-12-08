@@ -34,8 +34,20 @@ try {
     $menu = [Environment]::GetFolderPath("Programs")
     $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $menu "Zyl.lnk"))
     $link.TargetPath = $exe
+    $link.IconLocation = (Join-Path $destination "Assets/Zyl.ico") + ",0"
     $link.WorkingDirectory = $destination
     $link.Save()
+    # Ярлык сохраняется после регистрации типов. Обновляем также кэш самих объектов
+    # оболочки, чтобы открытые окна увидели замену ресурсов по прежнему пути.
+    if (-not ('Zyl.Install.ShellIcons' -as [type])) {
+        Add-Type -Namespace Zyl.Install -Name ShellIcons -MemberDefinition @'
+            [System.Runtime.InteropServices.DllImport("shell32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, ExactSpelling = true)]
+            public static extern void SHChangeNotify(int eventId, uint flags, string path, System.IntPtr unused);
+'@
+    }
+    foreach ($iconOwner in @($exe, $link.FullName)) {
+        [Zyl.Install.ShellIcons]::SHChangeNotify(0x2000, 0x0005, $iconOwner, [IntPtr]::Zero)
+    }
     # Старые управляемые файлы сохраняются за пределами активной установки для отката.
     $old=Get-ChildItem -LiteralPath $destination -File | Where-Object {
         $_.Name -like 'Microsoft.*.dll' -or $_.Name -in @('App.xbf','WinRT.Runtime.dll','WebView2Loader.dll','System.Numerics.Tensors.dll','Zyl.Desktop.dll','Zyl.Desktop.pdb','Zyl.Desktop.pri','Zyl.Desktop.deps.json','Zyl.Desktop.runtimeconfig.json')

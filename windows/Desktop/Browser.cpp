@@ -4,6 +4,8 @@
 #include "ArchiveTools.h"
 #include "Desktop.h"
 #include "ExtractSelection.h"
+#include "WelcomeDrop.h"
+#include <deque>
 #include "Ids.h"
 #include "PopupTheme.h"
 #include <commctrl.h>
@@ -29,6 +31,11 @@ struct Browser
     std::wstring folder;
     // Путь для отложенного открытия после создания окна или перетаскивания архива.
     fs::path initial;
+    // Тип набора и выбранная половина нужны только между DragEnter и DragLeave/Drop.
+    DropZone dropZone = DropZone::Hidden;
+    bool dropArchives = false;
+    // Следующий архив запускается после завершения предыдущего, включая диалог пароля.
+    std::deque<std::wstring> extractQueue;
     // Номер заголовка ListView, задающего порядок строк.
     int sortColumn = 0;
     // Направление текущей сортировки сохраняется при обновлении списка.
@@ -472,16 +479,35 @@ static void BeginChange(HWND w, Browser &b, Operation::Change kind, std::vector<
     BeginOperation(w, b, op);
 }
 
+static void ExtractNext(HWND w, Browser &b)
+{
+    auto op = std::make_shared<Operation>();
+    op->options = b.o;
+    op->source = b.extractQueue.front();
+    b.extractQueue.pop_front();
+    BeginOperation(w, b, op);
+}
+
 static void Receive(HWND w, Browser &b, std::vector<std::wstring> paths)
 {
     if (paths.empty() || b.busy || b.change)
         return;
     if (b.session.archive.empty())
     {
-        if (paths.size() == 1)
+        if (b.dropZone == DropZone::Extract)
         {
-            b.initial = paths.front();
-            PostMessageW(w, WM_APP, 0, 0);
+            b.extractQueue.assign(paths.begin(), paths.end());
+            ExtractNext(w, b);
+        }
+        else if (b.dropZone == DropZone::Pack)
+        {
+            auto op = std::make_shared<Operation>();
+            op->options = b.o;
+            op->create = true;
+            op->source = paths.front();
+            op->output = DropArchiveName(paths, b.o);
+            if (paths.size() > 1) op->selected = std::move(paths);
+            BeginOperation(w, b, op);
         }
         return;
     }
@@ -540,7 +566,13 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             InitArchiveList(GetDlgItem(w, ID_LIST));
             RegisterArchiveDrop(
                 w,
-                [w, b](POINTL pt, bool active) {
+                [w, b](POINTL pt, bool active, bool archives) {
+                    if (b->session.archive.empty() || b->dropZone != DropZone::Hidden)
+                    {
+                        b->dropArchives = archives;
+                        b->dropZone = UpdateDropZones(w, pt, active && !b->busy && !b->change, archives, b->dropZone);
+                        return b->dropZone == DropZone::Pack || b->dropZone == DropZone::Extract;
+                    }
                     // Дескриптор списка принадлежит окну просмотрщика.
                     auto list = GetDlgItem(w, ID_LIST);
                     ListView_SetItemState(list, -1, 0, LVIS_DROPHILITED);
@@ -576,6 +608,11 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         }
         if (!b)
             return FALSE;
+        if (msg == WM_DRAWITEM && wp == ID_DROP_ZONES)
+        {
+            PaintDropZones(w, *(DRAWITEMSTRUCT *)lp, b->o, b->dropZone, b->dropArchives);
+            return TRUE;
+        }
         if (msg == WM_GETMINMAXINFO)
         {
             // Данные применяются к текущему сообщению интерфейса.
@@ -736,8 +773,18 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             HDROP drop = (HDROP)wp;
             // Файловые пути копируются до завершения обработки перетаскивания.
             auto paths = ReadDrop(drop);
+            POINT point{};
+            DragQueryPoint(drop, &point);
             DragFinish(drop);
+            if (b->session.archive.empty())
+            {
+                RECT bounds{};
+                GetClientRect(w, &bounds);
+                bool archives = std::all_of(paths.begin(), paths.end(), IsDroppedArchive);
+                b->dropZone = HitDropZone(point.x, bounds.right, archives);
+            }
             Receive(w, *b, std::move(paths));
+            b->dropZone = DropZone::Hidden;
             return TRUE;
         }
         if (msg == WM_TIMER && wp == 3 && b->exporting)
@@ -776,6 +823,10 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             else
                 Render(w, *b);
             b->busy = false;
+            if (b->closing || result == 2)
+                b->extractQueue.clear();
+            else if (!b->extractQueue.empty())
+                ExtractNext(w, *b);
             if (b->closing)
                 PostMessageW(w, WM_CLOSE, 0, 0);
             return TRUE;
@@ -949,6 +1000,13 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR, int show)
         // Копии строк можно использовать после освобождения массива оболочки.
         std::vector<std::wstring> args(raw, raw + count);
         LocalFree(raw);
+        if (count == 5 && args[1] == L"--integration") {
+            try {
+                RegisterTypes(b.o, args[2]==L"1", args[3]==L"1");
+                SetSetupMenu(b.o, args[4]==L"1", args[4]!=L"remove");
+                return 0;
+            } catch (...) { return 1; }
+        }
         if (count == 2 && args[1] == L"--register")
         {
             Register(b.o);
@@ -974,7 +1032,11 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR, int show)
         // Обработка сообщений сохраняет отзывчивость интерфейса.
         MSG msg;
         while (GetMessageW(&msg, nullptr, 0, 0) > 0)
-            if (msg.message == WM_KEYDOWN && msg.wParam == VK_ESCAPE && GetFocus() == GetDlgItem(w, ID_SEARCH))
+            if (msg.message == WM_KEYDOWN && msg.wParam == VK_F1) {
+                auto help = b.o.home / L"help" / (Wide(b.o.language) + L".html");
+                ShellExecuteW(w,L"open",help.c_str(),nullptr,nullptr,SW_SHOWNORMAL);
+            }
+            else if (msg.message == WM_KEYDOWN && msg.wParam == VK_ESCAPE && GetFocus() == GetDlgItem(w, ID_SEARCH))
             {
                 SetDlgItemTextW(w, ID_SEARCH, L"");
                 SetFocus(GetDlgItem(w, ID_LIST));

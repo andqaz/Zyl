@@ -2,6 +2,7 @@
 #include "Desktop.h"
 #include <dwmapi.h>
 #include <fstream>
+#include <winrt/Windows.Data.Json.h>
 #include <shellapi.h>
 #include <winrt/base.h>
 
@@ -31,6 +32,25 @@ static void Write(const fs::path &target, const std::string &data)
         fs::remove(tmp);
         throw;
     }
+}
+
+// Мастер меняет только три параметра меню, сохраняя язык и профиль сжатия.
+void SetSetupMenu(Options &o, bool enabled, bool save)
+{
+    o.browseMenu = o.extractMenu = o.createMenu = enabled;
+    ApplyExplorerMenu(o);
+    if (!save) return;
+    using namespace winrt::Windows::Data::Json;
+    JsonObject settings;
+    std::ifstream file(o.profile / L"preferences.json", std::ios::binary);
+    if (file) {
+        std::string bytes{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+        file.close();
+        settings = JsonObject::Parse(Wide(bytes));
+    }
+    for (auto key : {L"BrowseMenu", L"CreateMenu", L"ExtractMenu"})
+        settings.SetNamedValue(key, JsonValue::CreateBooleanValue(enabled));
+    Write(o.profile / L"preferences.json", Utf8(settings.Stringify().c_str()));
 }
 
 static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
@@ -170,14 +190,6 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 const char *languages[] = {"ru", "kk", "en"};
                 Write(o->profile / L"language", languages[SendDlgItemMessageW(w, ID_LANG, CB_GETCURSEL, 0, 0)]);
                 *o = LoadOptions();
-                // Имя зарегистрированного значения считывается в буфер UTF-16.
-                wchar_t current[32768];
-                // Функция реестра ожидает ёмкость в байтах.
-                DWORD size = sizeof(current);
-                if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\Classes\\Zyl.Archive.zip\\shell\\open\\command",
-                                 nullptr, RRF_RT_REG_SZ, nullptr, current, &size) == ERROR_SUCCESS &&
-                    std::wstring(current).find(o->home.wstring()) != std::wstring::npos)
-                    Register(*o);
             }
             if (id == IDOK || id == IDCANCEL)
             {

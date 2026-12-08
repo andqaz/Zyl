@@ -1,5 +1,7 @@
 // Идентификаторы элементов нативных диалогов Zyl.
 #pragma once
+#define ID_ICON_ZIP 104
+#define ID_ICON_7Z 105
 #define ID_MAIN 201
 #define ID_SETTINGS 202
 #define ID_CREATE 203
@@ -50,3 +52,4 @@
 #define ID_SELECT_ALL 343
 #define ID_EXTRACT_SELECTED 344
 #define ID_CONFLICT_POLICY 345
+#define ID_DROP_ZONES 346

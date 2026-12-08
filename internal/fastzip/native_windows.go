@@ -46,7 +46,7 @@ var loadDeflate = sync.OnceValue(func() *deflateFunctions {
 })
 
 // Контекст кодировщика принадлежит одному работнику. Ограниченный пул сохраняет таблицы поиска между файлами.
-var nativeWorkers = map[int]chan uintptr{6: make(chan uintptr, 8), 7: make(chan uintptr, 8), 10: make(chan uintptr, 8), 12: make(chan uintptr, 8)}
+var nativeWorkers = map[int]chan uintptr{6: make(chan uintptr, 8), 8: make(chan uintptr, 8), 10: make(chan uintptr, 8), 12: make(chan uintptr, 8)}
 
 func nativeAvailable() bool { return loadDeflate() != nil }
 
@@ -59,8 +59,8 @@ func nativeEncode(src []byte, level int, continuation bool) []byte {
 	// Профиль libdeflate выбирается по запрошенному уровню и размеру входа.
 	quality := 6
 	if level == 5 {
-		quality = 7
-		if len(src) >= 512<<10 {
+		quality = 8
+		if len(src) >= 64<<10 {
 			quality = 10
 		}
 	} else if level == 9 {

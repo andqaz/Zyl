@@ -35,12 +35,12 @@ std::wstring MemberPath(std::wstring name)
     return name;
 }
 
-UpdateInputs PlanInputs(const Operation &op)
+UpdateInputs PlanInputs(const Operation &op, const fs::path &excluded)
 {
     // План связывает внутреннее имя с проверенным источником.
     UpdateInputs inputs;
     // Канонический путь нужен для исключения исходного архива из входов.
-    auto archive = fs::canonical(op.source);
+    auto archive = fs::canonical(excluded.empty() ? op.source : excluded);
     // Каждое допустимое имя попадает в план ровно один раз.
     auto insert = [&](const fs::path &src, const std::wstring &member) {
         if (WaitForSingleObject(op.cancel.value, 0) == WAIT_OBJECT_0)

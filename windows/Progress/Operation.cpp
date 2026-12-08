@@ -1,9 +1,11 @@
 // Формирует команды упаковки и распаковки, очищает рабочий каталог и публикует результат одним переименованием.
 #include "Operation.h"
 #include "ExtractMerge.h"
+#include "UpdateInputs.h"
 #include "resource.h"
 #include <algorithm>
 #include <cwctype>
+#include <thread>
 #include <system_error>
 
 static bool PasswordError(std::wstring message)
@@ -107,6 +109,17 @@ void Execute(HWND window, Operation &op)
         if (op.create && target.empty())
             target = parent / ((fs::is_directory(op.source) ? op.source.filename().wstring() : stem) +
                                (op.options.format ? L".7z" : L".zip"));
+        // Для нескольких входов создаём дерево только выбранных имён. На одном томе
+        // PrepareInputs использует жёсткие ссылки, а кодеки получают обычный корень.
+        fs::path input = op.source;
+        if (op.create && !op.selected.empty())
+        {
+            const auto inputs = PlanInputs(op, stage);
+            input = stage / L"inputs";
+            fs::create_directory(input);
+            PrepareInputs(op, inputs, input, op.options.packThreads ? op.options.packThreads :
+                          std::clamp(std::thread::hardware_concurrency(), 1u, 8u));
+        }
         for (;;)
         {
             if (stopped())
@@ -131,7 +144,7 @@ void Execute(HWND window, Operation &op)
                 if (!op.password.empty())
                     args.push_back(L"-native");
             }
-            args.insert(args.end(), {L"--", op.source.wstring(), candidate.wstring()});
+            args.insert(args.end(), {L"--", input.wstring(), candidate.wstring()});
             // Код завершения и диагностика возвращаются вместе.
             auto result =
                 RunCore(window, op.job.value, op.cancel.value, op.options.home / L"zyl.exe", args, op.password);

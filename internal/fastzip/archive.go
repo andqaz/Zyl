@@ -19,8 +19,7 @@ const memoryEntryLimit = 8 << 20
 // Ошибки чтения или записи возвращаются вызывающему коду, которому принадлежит выходной поток.
 func Pack(root string, output io.Writer, workers int) error {
 	// Центральный каталог будет дописан при закрытии ZIP-писателя.
-	z := zip.NewWriter(output)
-	return appendTree(z, root, workers, 1, nil, nil)
+	return PackProgress(root, output, workers, 1, nil)
 }
 
 // PackLevel записывает ZIP с уровнем Deflate 1, 5 или 9 и указанным бюджетом работников.
@@ -35,10 +34,12 @@ func PackProgress(root string, output io.Writer, workers, level int, report func
 	if err != nil {
 		return err
 	}
-	return appendTree(zip.NewWriter(output), root, workers, level, nil, counter)
+	writer := zip.NewWriter(output)
+	file, _ := output.(*os.File)
+	return appendTree(writer, root, workers, level, nil, counter, newHistory(file, writer))
 }
 
-func appendTree(z *zip.Writer, root string, workers, level int, existing map[string]bool, counter *packCounter) error {
+func appendTree(z *zip.Writer, root string, workers, level int, existing map[string]bool, counter *packCounter, history *archiveHistory) error {
 	// Пул выбранного уровня можно разделять между параллельными записями.
 	encoders := pools[level]
 	if encoders == nil {
@@ -53,16 +54,26 @@ func appendTree(z *zip.Writer, root string, workers, level int, existing map[str
 		limit = workers
 	}
 	// Все файлы этой упаковки используют один уровень сжатия и могут делить готовые блоки.
-	var cache contentCache
+	cache := contentCache{history: history}
+	slots := make(chan struct{}, limit)
 	z.RegisterCompressor(zip.Deflate, func(w io.Writer) (io.WriteCloser, error) {
 		return &blockWriter{output: w, workers: limit, level: level, cache: &cache}, nil
 	})
 	// Порядок каналов совпадает с обходом: быстрая задача не обгонит предыдущую запись в ZIP.
-	pending := make([]chan result, 0, limit)
+	type queued struct {
+		done chan result
+		size int64
+	}
+	// Небольшое опережение позволяет читать следующие файлы, пока старшая
+	// запись ещё сжимается. Объём удерживаемых данных ограничен независимо.
+	const queueDepthPerWorker = 4
+	pending := make([]queued, 0, limit*queueDepthPerWorker)
+	var queuedBytes int64
 	// Снимает голову очереди и передаёт готовую запись единственному ZIP-писателю.
 	flush := func() error {
 		// Получаем именно старший результат, даже если следующие файлы сжались быстрее.
-		r := <-pending[0]
+		r := <-pending[0].done
+		queuedBytes -= pending[0].size
 		pending = pending[1:]
 		if r.err != nil {
 			return r.err
@@ -73,6 +84,9 @@ func appendTree(z *zip.Writer, root string, workers, level int, existing map[str
 			return err
 		}
 		_, err = w.Write(r.data)
+		if err == nil && r.indexed {
+			return history.remember(r.key, r.data)
+		}
 		return err
 	}
 	// Ошибка обхода учитывается наравне с ошибкой обработки файла.
@@ -134,11 +148,18 @@ func appendTree(z *zip.Writer, root string, workers, level int, existing map[str
 		}
 		// Буфер на один результат не удерживает завершившегося работника.
 		ch := make(chan result, 1)
-		pending = append(pending, ch)
-		go func() { ch <- prepare(entry{path, *h}, encoders, counter, &cache, level) }()
-		if len(pending) == limit {
-			return flush()
+		for len(pending) > 0 && (len(pending) >= limit*queueDepthPerWorker || queuedBytes+info.Size() > int64(limit)*memoryEntryLimit) {
+			if err := flush(); err != nil {
+				return err
+			}
 		}
+		pending = append(pending, queued{ch, info.Size()})
+		queuedBytes += info.Size()
+		slots <- struct{}{}
+		go func() {
+			ch <- prepare(entry{path, *h}, encoders, counter, &cache, level, slots)
+			<-slots
+		}()
 		return nil
 	})
 	for len(pending) > 0 {

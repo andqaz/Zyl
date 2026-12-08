@@ -1,5 +1,5 @@
 diff --git a/C/LzFind.c b/C/LzFind.c
-index 330bc17..7265eb3 100644
+index 330bc17..1b25294 100644
 --- a/C/LzFind.c
 +++ b/C/LzFind.c
 @@ -7,6 +7,7 @@
@@ -10,7 +10,39 @@ index 330bc17..7265eb3 100644
  #include "LzFind.h"
  #include "LzHash.h"
  
-@@ -1624,6 +1625,24 @@ static void Hc4_MatchFinder_Skip(void *_p, UInt32 num)
+@@ -910,7 +911,6 @@ static UInt32 * Hc_GetMatchesSpec(size_t lenLimit, UInt32 curMatch, UInt32 pos,
+   }
+   */
+ 
+-  const Byte *lim = cur + lenLimit;
+   son[_cyclicBufferPos] = curMatch;
+ 
+   do
+@@ -929,18 +929,14 @@ static UInt32 * Hc_GetMatchesSpec(size_t lenLimit, UInt32 curMatch, UInt32 pos,
+       diff = (ptrdiff_t)0 - (ptrdiff_t)delta;
+       if (cur[maxLen] == cur[(ptrdiff_t)maxLen + diff])
+       {
+-        const Byte *c = cur;
+-        while (*c == c[diff])
++        const unsigned len = (unsigned)ZylMatchLen(cur, cur + diff, lenLimit);
++        if (len == lenLimit)
+         {
+-          if (++c == lim)
+-          {
+-            d[0] = (UInt32)(lim - cur);
+-            d[1] = delta - 1;
+-            return d + 2;
+-          }
++          d[0] = len;
++          d[1] = delta - 1;
++          return d + 2;
+         }
+         {
+-          const unsigned len = (unsigned)(c - cur);
+           if (maxLen < len)
+           {
+             maxLen = len;
+@@ -1624,6 +1620,24 @@ static void Hc4_MatchFinder_Skip(void *_p, UInt32 num)
      UInt32 h2, h3;
      HASH4_CALC
      curMatch = (hash + kFix4HashSize)[hv];
@@ -181,16 +213,19 @@ index f54e670..829e502 100644
        p->backRes = (UInt32)i;
 diff --git a/C/ZylMatchLen.h b/C/ZylMatchLen.h
 new file mode 100644
-index 0000000..0d17033
+index 0000000..4cf7522
 --- /dev/null
 +++ b/C/ZylMatchLen.h
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,40 @@
 +/* Bounded common-prefix scan shared by the Zyl LZMA parser and HC4 match finder. */
 +#ifndef ZYL_MATCH_LEN_H
 +#define ZYL_MATCH_LEN_H
 +
 +#include <string.h>
 +#include "CpuArch.h"
++#if defined(_MSC_VER) && defined(_M_X64)
++#include <intrin.h>
++#endif
 +
 +/* memcpy permits unaligned input on every target. Only complete words are read. */
 +Z7_FORCE_INLINE
@@ -203,7 +238,17 @@ index 0000000..0d17033
 +    memcpy(&x, a + i, sizeof(x));
 +    memcpy(&y, b + i, sizeof(y));
 +    if (x != y)
++    {
++#if defined(_MSC_VER) && defined(_M_X64)
++      unsigned long bit;
++      _BitScanForward64(&bit, x ^ y);
++      return i + (bit >> 3);
++#elif defined(MY_CPU_LE) && (defined(__GNUC__) || defined(__clang__))
++      return i + ((unsigned)__builtin_ctzll(x ^ y) >> 3);
++#else
 +      break;
++#endif
++    }
 +    i += sizeof(UInt64);
 +  }
 +  while (i < size && a[i] == b[i])
