@@ -1,6 +1,17 @@
 Zyl 1.1.0 — Руководство пользователя
 Быстрый архиватор ZIP и 7z для Windows.
 
+Что изменилось в Zyl 1.1.0
+В Windows запустите установщик EXE. На Mac перетащите Zyl из DMG в
+«Программы». В Ubuntu установите DEB для своей архитектуры. Для просмотра
+содержимого выберите «Открыть архив». Чтобы извлечь часть архива, выделите
+нужные элементы и выберите «Извлечь выбранное».
+
+Сейчас Zyl работает с ZIP и 7z. Поддержку новых форматов будем добавлять по
+мере готовности алгоритмов, когда сравнительные тесты на одинаковых данных и
+настройках подтвердят преимущество в скорости перед существующими решениями.
+https://andqaz.github.io/Zyl/#release-110
+
 Установка и первый запуск Zyl в macOS 27
 1. Скачайте DMG из официального выпуска Zyl. Для Mac с чипом Apple серии M
    выберите arm64, для Mac с процессором Intel — amd64. Тип процессора указан
@@ -79,6 +90,18 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 
 Zyl 1.1.0 — Пайдаланушы нұсқаулығы
 Windows жүйесіне арналған жылдам ZIP және 7z архиваторы.
+
+Zyl 1.1.0 нұсқасындағы өзгерістер
+Windows жүйесінде EXE орнатқышын іске қосыңыз. Mac жүйесінде Zyl қолданбасын
+DMG ішінен Applications қалтасына сүйреп апарыңыз. Ubuntu жүйесінде
+процессорыңызға сәйкес DEB пакетін орнатыңыз. Архивті қарап шығу үшін оны
+Zyl ішінде ашыңыз. Файлдардың бір бөлігін ғана шығару үшін қажетті
+элементтерді белгілеп, таңдалғандарын шығару пәрменін таңдаңыз.
+
+Қазір Zyl ZIP және 7z пішімдерімен жұмыс істейді. Алгоритмдер дайын болғанда
+және бірдей деректер мен баптаулар арқылы жүргізілген сынақтар қолданыстағы
+шешімдерден жылдамырақ екенін көрсеткенде, жаңа пішімдерге қолдау қосамыз.
+https://andqaz.github.io/Zyl/kk.html#release-110
 
 macOS 27 жүйесіне Zyl орнату және алғаш рет ашу
 1. DMG файлын Zyl жобасының GitHub-тағы ресми шығарылымынан жүктеңіз. Apple M
@@ -159,6 +182,17 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 
 Zyl 1.1.0 — User guide
 Fast ZIP and 7z archiver for Windows.
+
+What changed in Zyl 1.1.0
+On Windows, run the EXE installer. On Mac, drag Zyl from the DMG into
+Applications. On Ubuntu, install the DEB for your architecture. Choose Open
+archive to browse its contents. To extract just part of the archive, select
+the items and choose Extract selected.
+
+Zyl currently supports ZIP and 7z. We will add formats as their algorithms
+mature and benchmarks on identical inputs and settings show a speed
+advantage over existing solutions.
+https://andqaz.github.io/Zyl/en.html#release-110
 
 Install and open Zyl for the first time on macOS 27
 1. Download the DMG from the official Zyl release. Choose arm64 for an Apple

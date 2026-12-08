@@ -22,6 +22,18 @@
 Приложения для Mac используют подпись ad hoc. Нотариализация Apple пока
 не выполнена. [Сборка и проверка macOS и Linux](unix/README.md).
 
+## Zyl 1.1.0 · Русский / Қазақша / English
+
+**Русский.** В macOS и Linux появились навигация по папкам, поиск и сортировка, выбор кодировки старых ZIP, редактирование отдельного файла и выборочная распаковка. В пакетном режиме можно добавить, удалить, заменить и переименовать элементы, затем нажать «Сохранить» один раз. Сейчас Zyl работает с ZIP и 7z. Поддержку новых форматов будем добавлять по мере готовности алгоритмов, когда сравнительные тесты на одинаковых данных и настройках подтвердят преимущество в скорости перед существующими решениями. [Что изменилось в Zyl 1.1.0](https://andqaz.github.io/Zyl/#release-110)
+
+**Қазақша.** macOS пен Linux жүйелерінде архив қалталарын ашуға, іздеуге, сұрыптауға, ескі ZIP файлдарының кодтамасын таңдауға, жеке файлды өңдеуге және таңдалған элементтерді шығаруға болады. Пакеттік режимде файлдарды қосып, жойып, ауыстырып немесе атауын өзгертіп, соңында барлығын бір рет сақтаңыз. Қазір Zyl ZIP және 7z пішімдерімен жұмыс істейді. Алгоритмдер дайын болғанда және бірдей деректер мен баптаулар арқылы жүргізілген сынақтар қолданыстағы шешімдерден жылдамырақ екенін көрсеткенде, жаңа пішімдерге қолдау қосамыз. [Zyl 1.1.0 нұсқасындағы өзгерістер](https://andqaz.github.io/Zyl/kk.html#release-110)
+
+**English.** The macOS and Linux viewers support folder navigation, search, sorting, legacy ZIP encodings, external file edits and selection extraction. In batch mode, queue additions, deletions, replacements and renames, then choose Save once. Zyl currently supports ZIP and 7z. We will add formats as their algorithms mature and benchmarks on identical inputs and settings show a speed advantage over existing solutions. [What changed in Zyl 1.1.0](https://andqaz.github.io/Zyl/en.html#release-110)
+
+| Windows | macOS | Linux |
+|---|---|---|
+| ![Windows](docs/archive.png) | ![macOS](docs/macos-archive.png) | ![Linux](docs/linux-archive.png) |
+
 ## macOS 27 · DMG
 
 ### Установка и первый запуск Zyl в macOS 27
