@@ -14,8 +14,8 @@ typedef struct {
 } ZylTask;
 
 // Возвращает 0 при запуске или код ошибки POSIX. Пароль передаётся только по каналу.
-int zyl_start(ZylTask *task, const char *core, const char *mode, const char *source,
-              const char *target, const char *password);
+int zyl_start(ZylTask *task, const char *core, const char *mode, const char *source, const char *target,
+              const char *member, const char *password);
 // Возвращает 1 после завершения. Для операций над данными обновляет percent.
 int zyl_poll(ZylTask *task, int progress);
 // Запрашивает отмену. Владелец продолжает опрос до завершения очистки.

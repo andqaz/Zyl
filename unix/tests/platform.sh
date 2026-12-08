@@ -20,7 +20,11 @@ if [[ "$(uname)" == Linux ]]; then
 else
     app="$(find build/unix-release -name Zyl.app -type d | head -1)"
     python3 unix/tests/jobs.py "$app/Contents/MacOS/zyl"
+    cp -R "$app" "$fixture/Smoke.app"
+    clang -O1 -fobjc-arc -framework AppKit unix/tests/mac_viewer.m unix/task.c -o "$fixture/Smoke.app/Contents/MacOS/ZylViewer"
+    codesign --force --sign - "$fixture/Smoke.app"
+    "$fixture/Smoke.app/Contents/MacOS/ZylViewer" "$fixture/check.zip"
     open -a "$PWD/$app" "$fixture/check.zip"
     sleep 2
-    pgrep -x Zyl >/dev/null
+    pgrep -x ZylViewer >/dev/null
 fi
