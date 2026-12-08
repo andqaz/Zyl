@@ -5,6 +5,7 @@ package unpack
 
 import (
 	"fmt"
+	"hash/crc32"
 	"io"
 	"io/fs"
 	"os"
@@ -42,14 +43,18 @@ func restoreLinks(root *os.Root, links []entry) error {
 			return err
 		}
 		const maxTarget = 4096
-		if e.size == 0 || e.size > maxTarget {
+		limit := maxTarget
+		if e.reparse {
+			limit = 16 << 10
+		}
+		if e.size == 0 || e.size > uint64(limit) {
 			return fmt.Errorf("%s: invalid link length", name)
 		}
 		stream, err := e.open()
 		if err != nil {
 			return err
 		}
-		data, err := io.ReadAll(io.LimitReader(stream, maxTarget+1))
+		data, err := io.ReadAll(io.LimitReader(stream, int64(limit)+1))
 		closeErr := stream.Close()
 		if err != nil {
 			return err
@@ -58,7 +63,16 @@ func restoreLinks(root *os.Root, links []entry) error {
 			return closeErr
 		}
 		target := string(data)
-		if uint64(len(data)) != e.size || !ValidLinkTarget(e.name, target) {
+		if uint64(len(data)) != e.size || (e.checkCRC && crc32.ChecksumIEEE(data) != e.crc) {
+			return fmt.Errorf("%s: invalid link data", name)
+		}
+		if e.reparse {
+			target, err = reparseTarget(data)
+			if err != nil {
+				return fmt.Errorf("%s: %w", name, err)
+			}
+		}
+		if !ValidLinkTarget(e.name, target) {
 			return fmt.Errorf("%s: unsupported link target %q", name, target)
 		}
 		// При публикации единственная корневая папка может быть перенесена

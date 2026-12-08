@@ -53,7 +53,10 @@ ln -s "$target" "$project/$bin"
 "$work/service-test" "$project" "Compress with Zyl" "$project.zip"
 mv "$project.zip" "$work/roundtrip/project.zip"
 open -W -n -a "$app" "$work/roundtrip/project.zip"
-[[ "$(readlink "$work/roundtrip/project/$bin")" == "$target" || "$(readlink "$work/roundtrip/node_modules/.bin/autoprefixer")" == "$target" ]]
+restored="$work/roundtrip/node_modules/.bin/autoprefixer"
+[[ -L "$restored" ]] || restored="$work/roundtrip/project/$bin"
+[[ "$(readlink "$restored")" == "$target" && -x "$restored" ]]
+cmp "$project/$bin" "$restored"
 cp "$work/Мои документы (zip).zip" "$work/readonly/check.zip"
 hdiutil create -fs HFS+ -format UDZO -volname ZylFixture -srcfolder "$work/readonly" "$work/readonly.dmg"
 hdiutil attach -readonly -nobrowse -mountpoint "$work/mount" "$work/readonly.dmg"

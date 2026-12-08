@@ -31,6 +31,7 @@ type entry struct {
 	crc uint32
 	// Флаг отделяет отсутствие проверки от корректной суммы, равной нулю.
 	checkCRC bool
+	reparse  bool
 	// Открывает поток данных по требованию, когда работник дошёл до записи.
 	open func() (io.ReadCloser, error)
 	// Исходная позиция в каталоге 7z для сохранения порядка чтения.
@@ -108,7 +109,9 @@ func openCatalog(path string, cp uint) (*catalog, error) {
 		for order, f := range z.File {
 			// Контрольная сумма относится к несжатому содержимому записи.
 			e := entry{name: f.Name, mode: f.Mode(), size: f.UncompressedSize, modified: f.Modified, open: f.Open, crc: f.CRC32, checkCRC: true, order: order}
-			if e.mode&fs.ModeSymlink != 0 {
+			const fileAttributeReparsePoint = 0x400
+			e.reparse = f.Attributes&fileAttributeReparsePoint != 0 && e.mode&fs.ModeSymlink == 0
+			if e.reparse || e.mode&fs.ModeSymlink != 0 {
 				c.links = append(c.links, e)
 				continue
 			}
