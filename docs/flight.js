@@ -4,7 +4,7 @@
   const $=id=>document.getElementById(id), scenes=[...document.querySelectorAll('.scene')];
   const packages=[['Windows x64 · EXE','Setup-x64.exe','Windows 10 / 11'],['macOS · Apple Silicon · DMG','macOS-arm64.dmg','macOS 13+'],['macOS · Intel · DMG','macOS-amd64.dmg','macOS 13+'],['Linux x86-64 · DEB','linux-amd64.deb','Ubuntu 24.04 LTS'],['Linux ARM64 · DEB','linux-arm64.deb','Ubuntu 24.04 LTS']];
   const query=new URLSearchParams(location.search).get('lang'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let lang=Object.hasOwn(flightCopy,query)?query:'ru', motion=!reduced.matches, station=0,frame;
+  let lang=Object.hasOwn(flightCopy,query)?query:document.documentElement.lang, motion=!reduced.matches, station=0,frame;
   const end=scenes.length-1;
   const extent=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
   function controls(){
