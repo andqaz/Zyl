@@ -1,4 +1,6 @@
 """Строит ICO для ресурсов Win32 и PNG для интерфейса из одной геометрии папки с молнией."""
+import colorsys
+import sys
 import io
 import struct
 from pathlib import Path
@@ -10,7 +12,7 @@ SIZES = (16, 20, 24, 28, 32, 36, 40, 48, 56, 60, 64, 72, 80, 96, 112, 128, 144, 
 ASSETS = Path(__file__).resolve().parents[1] / "Zyl.Desktop/Assets"
 
 
-def render(label, palette, size):
+def render(label, palette, size, kind="archive"):
     """Возвращает RGBA-кадр. Мелкие детали привязаны к сетке конечного размера."""
     scale = 4
     image = Image.new("RGBA", (size * scale, size * scale))
@@ -30,25 +32,32 @@ def render(label, palette, size):
         x1, y1 = point(right, bottom)
         draw.rounded_rectangle((x0, y0, x1 - 1, y1 - 1), radius=round(radius * size * scale), fill=fill)
 
-    rect(.008, .045, .51, .36, .07, back)
-    rect(.008, .15, .992, .94, .07, back)
-    rect(.008, .23, .992, .95, .065, front)
-    if size <= 24:
-        # У 16 px оставляем две крупные ступени и светлый бегунок шириной четыре пикселя.
-        rect(.57, .23, .71, .36, 0, teeth)
-        rect(.68, .36, .81, .48, 0, teeth)
-        rect(.56, .50, .82, .76, .04, "#FFFFFF")
-        rect(.64, .56, .75, .67, 0, back)
+    if kind == "disc":
+        draw.ellipse((*point(.01, .01), *point(.99, .99)), fill=back)
+        draw.pieslice((*point(.055, .055), *point(.945, .945)), 215, 326, fill=teeth)
+        draw.ellipse((*point(.22, .22), *point(.78, .78)), fill=front)
+        draw.ellipse((*point(.405, .405), *point(.595, .595)), fill="#141823")
     else:
-        for index in range(4):
-            left = .61 if index % 2 == 0 else .71
-            top = .23 + index * .067
-            rect(left, top, left + .102, top + .054, .006, teeth)
-        rect(.605, .51, .815, .72, .034, "#FFFFFF")
-        rect(.665, .572, .755, .646, .012, back)
-        font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", round(size * scale * .29 * height))
-        draw.text(point(.065, .884), label,
-                  font=font, anchor="ls", fill="#FFFFFF")
+        if kind == "archive":
+            rect(.008, .045, .51, .36, .07, back)
+        rect(.008, .15, .992, .94, .07, back)
+        rect(.008, .23, .992, .95, .065, front)
+        if kind == "single":
+            for i, length in enumerate((.68, .52, .33)):
+                rect(.14, .31+i*.1, length, .36+i*.1, .016, teeth)
+        else:
+            for i in range(2 if size <= 24 else 4):
+                x = .62 + (i % 2)*.105
+                rect(x,.23+i*.07,x+.12,.30+i*.07,0,teeth)
+            rect(.61,.52,.84,.72,.045,"#ffffff")
+            rect(.68,.565,.77,.64,.015,back)
+    if size > 24:
+        font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", round(size * scale * .23 * height))
+        if kind == "disc":
+            rect(.12,.71,.88,.97,.06,back)
+        while draw.textlength(label,font=font) > width*size*scale*.85:
+            font = font.font_variant(size=font.size-1)
+        draw.text(point(.5,.92), label, font=font, anchor="ms", fill="#ffffff")
     return image.resize((size, size), Image.Resampling.LANCZOS)
 
 
@@ -73,9 +82,9 @@ def icon_frame(image):
     return header + pixels + mask
 
 
-def write_assets(name, label, palette):
+def write_assets(name, label, palette, kind):
     """Записывает все кадры без повторной интерполяции и отдельный PNG для оболочки приложения."""
-    frames = [icon_frame(render(label, palette, size)) for size in SIZES]
+    frames = [icon_frame(render(label, palette, size, kind)) for size in SIZES]
     offset = 6 + len(frames) * 16
     directory = bytearray(struct.pack("<HHH", 0, 1, len(frames)))
     for size, frame in zip(SIZES, frames):
@@ -86,5 +95,35 @@ def write_assets(name, label, palette):
 
 
 if __name__ == "__main__":
-    write_assets("Zip", "ZIP", ("#164878", "#2176BE", "#D4ECFF"))
-    write_assets("SevenZip", "7z", ("#432876", "#704BB9", "#E8DCFF"))
+    sys.path.insert(0, str(ASSETS.parents[2] / "shared"))
+    from file_formats import formats
+
+    for f in formats():
+        if f.role == "alias":
+            continue
+        def color(light):
+            rgb = colorsys.hls_to_rgb(int(f.hue)/360, light, .62)
+            return tuple(round(255*v) for v in rgb)
+        kind = "disc" if f.ext in ("iso", "dmg") else "single" if f.role == "single" else "archive"
+        palette = (color(.22), color(.36), color(.83))
+        if f.role != "edit":
+            write_assets(f.asset, f.ext.upper(), palette, kind)
+        icons = ASSETS.parents[2] / "unix/icons/documents"
+        icons.mkdir(exist_ok=True)
+        chunks = []
+        with Image.open(ASSETS / (f.asset + ".ico")) as source:
+            for size, tag in [(16,b"icp4"),(32,b"icp5"),(64,b"icp6"),(128,b"ic07"),(256,b"ic08"),(512,b"ic09")]:
+                if size <= 256:
+                    frame = source.ico.getimage((size,size))
+                elif f.role != "edit":
+                    frame = render(f.ext.upper(),palette,size,kind)
+                else:
+                    frame = source.resize((size,size),Image.Resampling.LANCZOS)
+                png = io.BytesIO()
+                frame.save(png,format="PNG")
+                data = png.getvalue()
+                chunks.append(tag + struct.pack(">I",len(data)+8) + data)
+                if size in (16,32):
+                    frame.save(icons / f"{f.asset}-{size}.png")
+        data = b"".join(chunks)
+        (icons / (f.asset + ".icns")).write_bytes(b"icns" + struct.pack(">I",len(data)+8) + data)

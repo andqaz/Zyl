@@ -43,7 +43,7 @@
 - (void)utility:(NSMenuItem *)item {
     NSString *key = item.representedObject;
     if ([key isEqual:@"AssociateArchives"]) {
-        for (NSString *ext in @[ @"zip", @"7z" ]) {
+        for (NSString *ext in archiveExtensions()) {
             UTType *type = [UTType typeWithFilenameExtension:ext];
             if (type)
                 [NSWorkspace.sharedWorkspace setDefaultApplicationAtURL:NSBundle.mainBundle.bundleURL

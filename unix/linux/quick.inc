@@ -49,11 +49,12 @@ static void show_quick(const char *mode, const char *file) {
     g_list_free(buttons);
     const char *label = tr(!strcmp(mode, "extract") ? "Extract" : "Create");
     gtk_header_bar_set_title(GTK_HEADER_BAR(bar), label);
-    g_autofree char *leaf = g_path_get_basename(file), *lower = g_ascii_strdown(file, -1);
+    g_autofree char *leaf = g_path_get_basename(file);
     gtk_label_set_text(GTK_LABEL(quickTitle), label);
     gtk_label_set_text(GTK_LABEL(quickName), leaf);
-    g_autofree char *icon =
-        g_build_filename(home, g_str_has_suffix(lower, ".7z") ? "SevenZip.png" : "Zip.png", NULL);
+    const ZylFormat *type = zylFormatForPath(file);
+    g_autofree char *asset = g_strconcat(type ? type->asset : "Zyl", ".png", NULL);
+    g_autofree char *icon = g_build_filename(home, asset, NULL);
     GdkPixbuf *pix = gdk_pixbuf_new_from_file_at_scale(icon, 48, 48, TRUE, NULL);
     if (pix) {
         gtk_image_set_from_pixbuf(GTK_IMAGE(quickIcon), pix);

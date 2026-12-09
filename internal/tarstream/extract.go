@@ -29,6 +29,12 @@ type directory struct {
 
 // Extract восстанавливает дерево в новом рабочем каталоге. Ссылки создаются после обычных файлов.
 func Extract(input io.Reader, dest string, format string, workers int) error {
+	return ExtractSelected(input, dest, format, workers, nil)
+}
+
+// ExtractSelected читает TAR один раз и восстанавливает совпавшие пути. При nil
+// восстанавливает весь архив. Ошибки проверки и записи возвращаются вызывающему коду.
+func ExtractSelected(input io.Reader, dest, format string, workers int, include func(string) bool) error {
 	root, err := os.OpenRoot(dest)
 	if err != nil {
 		return err
@@ -110,6 +116,9 @@ func Extract(input io.Reader, dest string, format string, workers int) error {
 		name := filepath.Clean(filepath.FromSlash(h.Name))
 		if !filepath.IsLocal(name) {
 			return fmt.Errorf("недопустимый путь TAR: %q", h.Name)
+		}
+		if include != nil && !include(filepath.ToSlash(name)) {
+			continue
 		}
 		if name == "." && h.Typeflag == tar.TypeDir {
 			continue

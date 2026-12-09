@@ -12,6 +12,7 @@ import tempfile
 from pathlib import Path
 
 from codecs_build import build_codecs
+from document_types import TYPES, mac_documents, linux_documents
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = "1.1.1"
@@ -49,10 +50,11 @@ def main():
     shutil.copytree(ROOT / "unix/help", resources / "Help", dirs_exist_ok=True)
     shutil.copy2(ROOT / "docs/help/help.css", resources / "Help")
     shutil.copy2(ROOT / "LICENSE", licenses / "Zyl-MIT.txt")
+    shutil.copy2(ROOT / "internal/unpack/rardecode-LICENSE.txt", licenses)
     shutil.copy2(ROOT / "internal/zipname/chardet-LICENSE.txt", licenses)
     icon = ROOT / "windows/Zyl.Desktop/Assets/Zyl.png"
     shutil.copy2(icon, resources)
-    for asset in ["Zip.png", "SevenZip.png"]:
+    for asset in {f.asset + ".png" for f in TYPES}:
         shutil.copy2(icon.parent / asset, resources)
     if system == "darwin":
         os.environ.setdefault("MACOSX_DEPLOYMENT_TARGET", "13.0")
@@ -126,8 +128,9 @@ def main():
             apps = package / f"usr/share/icons/hicolor/{size}x{size}/apps"
             apps.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / f"unix/icons/zyl-{size}.png", apps / "zyl.png")
+        linux_documents(package)
         (package / "DEBIAN/control").write_text(
-            f"Package: zyl\nVersion: {RELEASE}\nArchitecture: {arch}\nMaintainer: Zyl project <andqaz@users.noreply.github.com>\nDepends: libgtk-3-0, libjson-glib-1.0-0, libglib2.0-0\nRecommends: python3-nautilus, pkexec\nDescription: Native GTK archive viewer for ZIP and 7z\n"
+            f"Package: zyl\nVersion: {RELEASE}\nArchitecture: {arch}\nMaintainer: Zyl project <andqaz@users.noreply.github.com>\nDepends: libgtk-3-0, libjson-glib-1.0-0, libglib2.0-0, libarchive-tools\nRecommends: python3-nautilus, pkexec\nDescription: Native GTK archive viewer for ZIP and 7z\n"
         )
         run(
             "dpkg-deb",
@@ -178,7 +181,7 @@ def main():
                     "NSSendTypes": ["public.file-url", "NSFilenamesPboardType"],
                     "NSSendFileTypes": ["public.item"]
                     if action == "pack"
-                    else ["public.zip-archive", "org.7-zip.7-zip-archive"],
+                    else [f.uti for f in TYPES if f.role != "alias"],
                     "NSUserData": action,
                 }
                 for action, label in [
@@ -187,24 +190,7 @@ def main():
                     ("extract", "Extract with Zyl"),
                 ]
             ],
-            "UTImportedTypeDeclarations": [
-                {
-                    "UTTypeIdentifier": "org.7-zip.7-zip-archive",
-                    "UTTypeConformsTo": ["public.archive"],
-                    "UTTypeTagSpecification": {"public.filename-extension": ["7z"]},
-                }
-            ],
-            "CFBundleDocumentTypes": [
-                {
-                    "CFBundleTypeName": "ZIP / 7z",
-                    "CFBundleTypeRole": "Editor",
-                    "LSHandlerRank": "Alternate",
-                    "LSItemContentTypes": [
-                        "public.zip-archive",
-                        "org.7-zip.7-zip-archive",
-                    ],
-                }
-            ],
+            **mac_documents(resources),
         }
         (package / "Contents/Info.plist").write_bytes(plistlib.dumps(info))
         for binary in ["7zz", "zyl", "ZylViewer"]:

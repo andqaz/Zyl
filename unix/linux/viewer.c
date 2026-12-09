@@ -1,5 +1,6 @@
 // Главное окно GTK 3. Диалоги принадлежат главному окну, а архивный процесс
 // опрашивается главным циклом GLib и не блокирует перерисовку.
+#include "../../shared/formats.h"
 #include "../editor.h"
 #include "../queue.h"
 #include "../task.h"
@@ -221,9 +222,16 @@ static char *choose(GtkFileChooserAction action, const char *title, const char *
         gtk_file_chooser_set_current_name(panel, suggested);
     if (archives) {
         GtkFileFilter *filter = gtk_file_filter_new();
-        gtk_file_filter_set_name(filter, "ZIP / 7z");
-        gtk_file_filter_add_pattern(filter, "*.[zZ][iI][pP]");
-        gtk_file_filter_add_pattern(filter, "*.7[zZ]");
+        gtk_file_filter_set_name(filter, "Zyl");
+        for (size_t i = 0; i < ZYL_FORMAT_COUNT; i++) {
+            GString *pattern = g_string_new("*.");
+            for (const char *c = zylFormats[i].ext; *c; c++) {
+                if (g_ascii_isalpha(*c)) g_string_append_printf(pattern, "[%c%c]", *c, g_ascii_toupper(*c));
+                else g_string_append_c(pattern, *c);
+            }
+            gtk_file_filter_add_pattern(filter, pattern->str);
+            g_string_free(pattern, TRUE);
+        }
         gtk_file_chooser_add_filter(panel, filter);
     }
     char *path = gtk_native_dialog_run(GTK_NATIVE_DIALOG(native)) == GTK_RESPONSE_ACCEPT
@@ -255,10 +263,27 @@ static void create(GtkWidget *item, gpointer folder) {
     if (paths->len) {
         g_autofree char *parent = g_path_get_dirname(paths->pdata[0]),
                         *name = g_path_get_basename(paths->len == 1 ? paths->pdata[0] : parent);
-        g_autofree char *suggested = g_strconcat(name, ".", g_getenv("ZYL_FORMAT"), NULL);
-        g_autofree char *target = choose(GTK_FILE_CHOOSER_ACTION_SAVE, tr("Create"), suggested, TRUE);
-        if (target)
-            pack_paths((char **)paths->pdata, paths->len, target);
+        GtkWidget *dialog = gtk_dialog_new_with_buttons(tr("Format"), GTK_WINDOW(window), GTK_DIALOG_MODAL,
+            tr("Cancel"), GTK_RESPONSE_CANCEL, tr("Create"), GTK_RESPONSE_ACCEPT, NULL);
+        GtkWidget *combo = gtk_combo_box_text_new();
+        gboolean single = paths->len == 1 && g_file_test(paths->pdata[0], G_FILE_TEST_IS_REGULAR);
+        for (size_t i = 0; i < ZYL_FORMAT_COUNT; i++) {
+            const ZylFormat *type = &zylFormats[i];
+            if (!strcmp(type->role,"alias") || !strcmp(type->role,"view") ||
+                (!single && !strcmp(type->role,"single"))) continue;
+            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(combo), type->ext, type->ext);
+        }
+        gtk_combo_box_set_active(GTK_COMBO_BOX(combo), 0);
+        gtk_combo_box_set_active_id(GTK_COMBO_BOX(combo), g_getenv("ZYL_FORMAT"));
+        gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(dialog))), combo);
+        gtk_widget_show_all(dialog);
+        if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT) {
+            const char *ext = gtk_combo_box_get_active_id(GTK_COMBO_BOX(combo));
+            g_autofree char *suggested = g_strconcat(name, ".", ext, NULL);
+            g_autofree char *target = choose(GTK_FILE_CHOOSER_ACTION_SAVE, tr("Create"), suggested, FALSE);
+            if (target) pack_paths((char **)paths->pdata, paths->len, target);
+        }
+        gtk_widget_destroy(dialog);
     }
     g_ptr_array_free(paths, TRUE);
 }

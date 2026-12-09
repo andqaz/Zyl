@@ -92,10 +92,13 @@ static void utility(GtkMenuItem *item, gpointer data) {
             return;
         }
         GError *err = NULL;
-        if (!g_app_info_set_as_default_for_type(G_APP_INFO(app), "application/zip", &err) ||
-            !g_app_info_set_as_default_for_type(G_APP_INFO(app), "application/x-7z-compressed", &err)) {
-            message(err->message);
-            g_error_free(err);
+        const char *const *types = g_app_info_get_supported_types(G_APP_INFO(app));
+        for (; types && *types; ++types) {
+            if (!g_app_info_set_as_default_for_type(G_APP_INFO(app), *types, &err)) {
+                message(err->message);
+                g_error_free(err);
+                break;
+            }
         }
         g_object_unref(app);
         return;

@@ -37,6 +37,7 @@
     if (!_archive || _job.pid)
         return NO;
     NSString *op = item.representedObject;
+    if (!editablePath(_archive) && ![op isEqual:@"selected"]) return NO;
     if ([@[ @"review", @"undo", @"save" ] containsObject:op])
         return _queue.count > 0;
     if ([op isEqual:@"add"])
@@ -49,6 +50,7 @@
 
 - (void)refreshQueue {
     _window.documentEdited = _queue.count > 0;
+    _batchToggle.enabled = editablePath(_archive);
     for (NSToolbarItem *item in _window.toolbar.items)
         if ([item.itemIdentifier isEqual:@"ToolSave"])
             item.label = [NSString stringWithFormat:@"%@ (%zu)", [self word:@"ToolSave"], _queue.count];
@@ -75,6 +77,7 @@
 }
 
 - (void)queueOp:(NSString *)op name:(NSString *)name target:(NSString *)target {
+    if (!editablePath(_archive)) return;
     if ([op isEqual:@"add"]) {
         NSString *prefix = [name stringByAppendingString:@"/"];
         for (NSDictionary *row in _catalog) {

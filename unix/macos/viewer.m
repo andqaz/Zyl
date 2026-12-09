@@ -9,6 +9,18 @@
 #include <errno.h>
 #include <unistd.h>
 
+#include "../../shared/formats.h"
+static NSArray<NSString *> *archiveExtensions(void) {
+    NSMutableArray *result = [NSMutableArray array];
+    for (size_t i = 0; i < ZYL_FORMAT_COUNT; ++i) [result addObject:@(zylFormats[i].ext)];
+    return result;
+}
+
+static BOOL editablePath(NSString *path) {
+    const ZylFormat *type = path ? zylFormatForPath(path.UTF8String) : NULL;
+    return type && !strcmp(type->role, "edit");
+}
+
 #include "drop.inc"
 @interface Viewer : NSObject <NSApplicationDelegate, NSWindowDelegate, NSTableViewDataSource,
                               NSTableViewDelegate, NSToolbarDelegate>
@@ -239,6 +251,7 @@
         return !_job.pid && !_queue.count;
     if ([item.itemIdentifier isEqual:@"ToolView"])
         return !_job.pid && _archive && _list.numberOfSelectedRows == 1;
+    if (!editablePath(_archive) && [@[ @"ToolAdd", @"ToolDelete", @"ToolSave" ] containsObject:item.itemIdentifier]) return NO;
     if ([item.itemIdentifier isEqual:@"ToolDelete"])
         return !_job.pid && _archive && _list.numberOfSelectedRows > 0;
     if ([item.itemIdentifier isEqual:@"ToolSave"])
@@ -290,7 +303,7 @@
     if (_job.pid || _queue.count)
         return;
     NSOpenPanel *panel = [NSOpenPanel openPanel];
-    panel.allowedFileTypes = @[ @"zip", @"7z" ];
+    panel.allowedFileTypes = archiveExtensions();
     [panel beginSheetModalForWindow:_window
                   completionHandler:^(NSModalResponse answer) {
                     if (answer == NSModalResponseOK)
@@ -313,9 +326,25 @@
                     NSString *source = files.count == 1
                                            ? files.firstObject.path
                                            : files.firstObject.URLByDeletingLastPathComponent.path;
+                    BOOL directory = NO;
+                    [NSFileManager.defaultManager fileExistsAtPath:source isDirectory:&directory];
+                    NSPopUpButton *formats = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(0,0,240,28) pullsDown:NO];
+                    for (size_t i = 0; i < ZYL_FORMAT_COUNT; ++i) {
+                        const ZylFormat *type = &zylFormats[i];
+                        if (!strcmp(type->role,"alias") || !strcmp(type->role,"view") ||
+                            (!strcmp(type->role,"single") && (files.count != 1 || directory))) continue;
+                        [formats addItemWithTitle:@(type->ext)];
+                    }
+                    [formats selectItemWithTitle:@(getenv("ZYL_FORMAT"))];
+                    NSAlert *options = [NSAlert new];
+                    options.messageText = [self word:@"Format"];
+                    options.accessoryView = formats;
+                    [options addButtonWithTitle:[self word:@"Create"]];
+                    [options addButtonWithTitle:[self word:@"Cancel"]];
+                    if (options.runModal != NSAlertFirstButtonReturn) return;
                     NSSavePanel *output = [NSSavePanel savePanel];
                     output.nameFieldStringValue =
-                        [source.lastPathComponent stringByAppendingPathExtension:@(getenv("ZYL_FORMAT"))];
+                        [source.lastPathComponent stringByAppendingPathExtension:formats.titleOfSelectedItem];
                     output.directoryURL = files.firstObject.URLByDeletingLastPathComponent;
                     [output beginSheetModalForWindow:self->_window
                                    completionHandler:^(NSModalResponse choice) {

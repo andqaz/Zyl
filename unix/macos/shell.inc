@@ -27,7 +27,7 @@
     if ([action isEqual:@"extract"]) {
         _shellArchives = [NSMutableArray array];
         for (NSURL *f in files) {
-            if (![@[ @"zip", @"7z" ] containsObject:f.pathExtension.lowercaseString]) {
+            if (![archiveExtensions() containsObject:f.pathExtension.lowercaseString]) {
                 [_shellArchives removeAllObjects];
                 [self showError:[self word:@"Invalid"]];
                 return;
@@ -105,7 +105,7 @@
                                                }];
     BOOL archives = urls.count > 0;
     for (NSURL *url in urls)
-        archives &= [@[ @"zip", @"7z" ] containsObject:url.pathExtension.lowercaseString];
+        archives &= [archiveExtensions() containsObject:url.pathExtension.lowercaseString];
     _list.dropActive = YES;
     _list.rightText = [self word:_archive ? @"AddFiles" : @"DropPack"];
     _list.splitDrop = archives && !_archive;
@@ -125,7 +125,7 @@
                                                }];
     BOOL archives = urls.count > 0;
     for (NSURL *f in urls)
-        archives &= [@[ @"zip", @"7z" ] containsObject:f.pathExtension.lowercaseString];
+        archives &= [archiveExtensions() containsObject:f.pathExtension.lowercaseString];
     NSPoint pos = [table convertPoint:info.draggingLocation fromView:nil];
     [self handleFiles:urls
                action:_archive ? @"add"

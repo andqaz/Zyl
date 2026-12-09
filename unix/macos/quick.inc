@@ -12,7 +12,8 @@
     _window.contentView = view;
     [_window setContentSize:NSMakeSize(420, 168)];
     NSImageView *icon = [NSImageView new];
-    NSString *asset = [path.pathExtension.lowercaseString isEqual:@"7z"] ? @"SevenZip" : @"Zip";
+    const ZylFormat *type = zylFormatForPath(path.UTF8String);
+    NSString *asset = type ? @(type->asset) : @"Zyl";
     icon.image = [[NSImage alloc]
         initWithContentsOfURL:[NSBundle.mainBundle URLForResource:asset withExtension:@"png"]];
     [icon.widthAnchor constraintEqualToConstant:48].active = YES;

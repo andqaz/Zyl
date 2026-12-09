@@ -5,9 +5,7 @@ static ZylQueue packFiles;
 static const char *shellAction;
 
 static gboolean is_archive(const char *file) {
-    g_autofree char *lower = g_ascii_strdown(file, -1);
-    return !g_file_test(file, G_FILE_TEST_IS_DIR) &&
-           (g_str_has_suffix(lower, ".zip") || g_str_has_suffix(lower, ".7z"));
+    return !g_file_test(file, G_FILE_TEST_IS_DIR) && zylFormatForPath(file);
 }
 
 static void next_archive(void) {

@@ -21,11 +21,16 @@ static void toggle_batch(GtkToggleButton *b, gpointer unused) {
     }
 }
 
+static gboolean editable_archive(void) {
+    const ZylFormat *type = archive ? zylFormatForPath(archive) : NULL;
+    return type && !strcmp(type->role, "edit");
+}
+
 static void sync_queue(void) {
     int selected = gtk_tree_selection_count_selected_rows(gtk_tree_view_get_selection(GTK_TREE_VIEW(list)));
-    gtk_widget_set_sensitive(batchbar, archive && !job.pid);
-    gtk_widget_set_sensitive(addButton, archive && !job.pid);
-    gtk_widget_set_sensitive(removeButton, archive && !job.pid && selected);
+    gtk_widget_set_sensitive(batchbar, editable_archive() && !job.pid);
+    gtk_widget_set_sensitive(addButton, editable_archive() && !job.pid);
+    gtk_widget_set_sensitive(removeButton, editable_archive() && !job.pid && selected);
     gtk_widget_set_sensitive(viewButton, archive && !job.pid && selected == 1);
     gtk_widget_set_sensitive(propertiesButton, archive && !job.pid);
     gtk_widget_set_sensitive(settingsButton, !job.pid && !queue.count);
@@ -37,6 +42,7 @@ static void sync_queue(void) {
 }
 
 static void enqueue_edit(const char *op, const char *name, const char *target) {
+    if (!editable_archive()) return;
     if (!strcmp(op, "add") && allRows) {
         size_t n = strlen(name);
         for (guint i = 0; i < json_array_get_length(allRows); i++) {

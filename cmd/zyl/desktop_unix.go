@@ -17,9 +17,13 @@ import (
 	"syscall"
 	"zyl/internal/publish"
 	"zyl/internal/sevenzip"
+	"zyl/internal/tarstream"
 )
 
 func desktopJob(args []string) error {
+	if len(args) == 4 && args[0] == "stream-selection" {
+		return selectStream(args[1], args[2], args[3])
+	}
 	if len(args) > 0 && args[0] == "install-mac" {
 		return installMacUpdate(args[1:])
 	}
@@ -92,7 +96,7 @@ func desktopJob(args []string) error {
 		command = []string{mode, "-progress"}
 		if mode == "pack" {
 			command = append(command, "-level", envDefault("ZYL_LEVEL", "5"), "-j", envDefault("ZYL_PACK_THREADS", "0"))
-			candidate += filepath.Ext(dest)
+			candidate += "." + filepath.Base(dest)
 			if secret != "" {
 				command = append(command, "-password")
 			}
@@ -113,7 +117,10 @@ func desktopJob(args []string) error {
 	if err != nil {
 		return err
 	}
-	if mode == "selection" || mode == "export" {
+	stream := tarstream.Format(source) != "" || tarstream.SingleFormat(source) != ""
+	if stream && (mode == "selection" || mode == "export") {
+		command = []string{"desktop-job", "stream-selection", source, candidate, args[3]}
+	} else if mode == "selection" || mode == "export" {
 		exe, err = sevenzip.Decoder()
 		if err != nil {
 			return err
@@ -127,7 +134,9 @@ func desktopJob(args []string) error {
 			return err
 		}
 	}
-	if mode == "test" {
+	if mode == "test" && stream {
+		command = []string{"list", "--", source}
+	} else if mode == "test" {
 		exe, err = sevenzip.Decoder()
 		if err != nil {
 			return err
@@ -135,7 +144,7 @@ func desktopJob(args []string) error {
 		command = []string{"t", "-bsp1", "-bso0", "--", source}
 	}
 	if mode == "pack-list" {
-		candidate += filepath.Ext(args[2])
+		candidate += "." + filepath.Base(args[2])
 		command = []string{"desktop-job", "build-multi", source, candidate}
 	}
 	if mode == "update-info" {

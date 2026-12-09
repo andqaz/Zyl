@@ -9,7 +9,7 @@
   "Archive": "Archive",
   "Home": "Archive contents",
   "Empty": "No files here yet",
-  "Choose": "Open a ZIP or 7z archive",
+  "Choose": "Open an archive or disk image",
   "Name": "Name",
   "Size": "Size",
   "Folder": "Folder",
@@ -58,7 +58,7 @@
   "Auto": "Automatic",
   "Workers": "Number of threads",
   "SmartRoot": "Use the archive’s root folder when it is the only one",
-  "ChooseDefault": "Choose the Windows app for ZIP and 7z",
+  "ChooseDefault": "Choose the default archive app",
   "Level": "Compression level",
   "Fast": "Fast",
   "Normal": "Normal",
@@ -156,5 +156,6 @@
   "ShellMenu": "File manager menu",
   "Enabled": "Enabled",
   "Disabled": "Disabled",
-  "AssociateArchives": "Use Zyl for ZIP and 7z"
+  "AssociateArchives": "Open supported archives with Zyl",
+  "SingleFileOnly": "Select one file for this format."
 }

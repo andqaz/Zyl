@@ -28,7 +28,7 @@ class ZylActions(GObject.GObject, Nautilus.MenuProvider):
             "en": ["View in Zyl", "Extract with Zyl", "Compress with Zyl"],
         }.get(lang, ["View in Zyl", "Extract with Zyl", "Compress with Zyl"])
         archives = all(
-            not f.is_directory() and p.lower().endswith((".zip", ".7z"))
+            not f.is_directory() and p.lower().endswith(('.zip', '.7z', '.rar', '.cab', '.iso', '.dmg', '.tar', '.gz', '.xz', '.zst', '.bz2', '.lz4', '.tgz', '.txz', '.tbz', '.tbz2'))
             for f, p in zip(files, paths)
         )
         choices = [2]
