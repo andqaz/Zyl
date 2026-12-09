@@ -225,10 +225,10 @@ func run(args []string) error {
 			}
 			found := false
 			for _, entry := range members {
-				if entry.Name == strings.ReplaceAll(member, "\\", "/") && !entry.Directory {
+				if !entry.Directory && (entry.Name == member || (volume == "" && entry.Name == strings.ReplaceAll(member, "\\", "/"))) {
 					found = true
 					if volume != "" {
-						member = volume + "/" + entry.Name
+						return readHFSMember(archive, volume+"/"+entry.Name)
 					}
 					break
 				}

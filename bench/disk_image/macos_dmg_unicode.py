@@ -78,7 +78,7 @@ def run(zyl):
             subprocess.run(["hdiutil", "detach", mount], check=True)
         raw = root / "raw"
         subprocess.run([engine, "x", "-y", "-o" + str(raw), image], check=True)
-        print("Stock 7-Zip paths:", ascii(sorted(tree(raw))), flush=True)
+        compare(expected, tree(raw / "ZYL"))
         extracted = root / "out"
         subprocess.run([zyl, "extract", image, extracted], check=True)
         compare(expected, tree(extracted))

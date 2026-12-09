@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"zyl/internal/sevenzip"
 )
 
 func mountedCatalog(entries []memberInfo) ([]memberInfo, string, error) {
@@ -66,4 +67,26 @@ func volumeOutput(stage, volume string) (string, error) {
 		return "", fmt.Errorf("missing extracted HFS volume %q", volume)
 	}
 	return candidate, nil
+}
+
+// Список UTF-8 передаёт имя из каталога HFS без преобразования аргументов
+// командной строки системной сборкой 7-Zip в macOS.
+func readHFSMember(archive, name string) error {
+	if strings.ContainsAny(name, "\r\n") {
+		return fmt.Errorf("имя не представимо в списке 7-Zip: %q", name)
+	}
+	list, err := os.CreateTemp("", "zyl-hfs-members-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(list.Name())
+	_, err = list.WriteString(name + "\n")
+	closeErr := list.Close()
+	if err != nil {
+		return err
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	return sevenzip.ReadArchive(archive, "x", "-so", "-spd", "-ssc", "-bso0", "-bsp0", "-scsUTF-8", "-i@"+list.Name(), "--", archive)
 }
