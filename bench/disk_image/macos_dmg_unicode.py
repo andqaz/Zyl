@@ -4,13 +4,12 @@
 
 import hashlib
 import json
-import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unicodedata
+from pathlib import Path
 
 
 def tree(root):
@@ -30,7 +29,7 @@ def compare(expected, actual):
         changed = sorted(
             p for p in expected.keys() & actual.keys() if expected[p] != actual[p]
         )
-        raise AssertionError(ascii(dict(missing=missing, extra=extra, changed=changed)))
+        raise AssertionError(ascii({"missing": missing, "extra": extra, "changed": changed}))
 
 
 def run(zyl):
