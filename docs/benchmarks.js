@@ -21,12 +21,34 @@ function updateBenchmark(lang, copy) {
   const index = Math.max(0, field.selectedIndex);
   field.setAttribute('aria-label', copy.selectTest);
   if (field.lang !== lang) {
-    field.replaceChildren(...siteBenchmarks.map(item => new Option(item.format+' · '+copy[item.task])));
+    field.replaceChildren(new Option(copy.overview), ...siteBenchmarks.map(item => new Option(item.format+' · '+copy[item.task])));
     field.selectedIndex = index;
     field.lang = lang;
   }
 
-  const sample = siteBenchmarks[index];
+  const overview = index === 0;
+  document.getElementById('speed-overview').hidden = !overview;
+  document.getElementById('speed-detail').hidden = overview;
+  if (overview) {
+    // Все строки сводки измерены на одном наборе и сравниваются с одним конкурентом.
+    const formats = ['TAR.BZ2','TAR.ZST','RAR','CAB MSZIP'];
+    const rows = siteBenchmarks.filter(sample => formats.includes(sample.format)).map(sample => {
+      const row = document.createElement('tr');
+      const operation = document.createElement('th');
+      operation.scope = 'row';
+      operation.textContent = copy[sample.task]+' · '+sample.format;
+      row.append(operation);
+      for (const seconds of [sample.zyl, sample.other]) {
+        row.insertCell().textContent = seconds.toLocaleString(lang,{minimumFractionDigits:3})+' '+copy.seconds;
+      }
+      return row;
+    });
+    document.getElementById('overview-rows').replaceChildren(...rows);
+    const section = {en:'english',ru:'русский',kk:'қазақша'};
+    document.getElementById('benchmark-report').href = 'https://github.com/andqaz/Zyl/tree/main/bench#'+section[lang];
+    return;
+  }
+  const sample = siteBenchmarks[index-1];
   const competitor = sample.tool || '7-Zip 26.06';
   const format = (value, digits) => value.toLocaleString(lang, {maximumFractionDigits:digits});
   document.getElementById('ratio').textContent = format(sample.other / sample.zyl, 2);
