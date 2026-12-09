@@ -16,7 +16,7 @@ const flightCopy = {
  zipInput:"2 270 файлов · 333,44 МиБ",
  overview:"Сводка по форматам",
  speedTitle:"Сжатие и распаковка",
- speedContext:"Windows x64 · 2 000 файлов · медиана 8 прогонов",
+ speedContext:"Windows x64 · 2 000 файлов · медиана 8 прогонов. * Отдельная серия замеров. Прочерк — нет замера.",
  operation:"Операция",
  quickActions:"Упаковка и распаковка без диалогов",quickExtract:"Двойной щелчок по ZIP или 7z сразу запускает распаковку рядом с архивом.",quickPack:"Чтобы упаковать папку, выберите «Сжать в Zyl» в её контекстном меню. Zyl применит ваши настройки и создаст архив рядом с папкой.",intro:'Бесплатный архиватор с открытым исходным кодом.',launch:'Начать полёт',arrival:'Скачать Zyl',download:'Скачать',stops:['Архиватор','Скорость','Быстрый запуск','Скачать'],os:'Система и архитектура'},
  kk:{explorer:"Windows жетектеушісі",
@@ -35,7 +35,7 @@ const flightCopy = {
  zipInput:"2 270 файл · 333,44 МиБ",
  overview:"Пішімдерді салыстыру",
  speedTitle:"Сығу және шығару",
- speedContext:"Windows x64 · 2 000 файл · 8 сынақтың медианасы",
+ speedContext:"Windows x64 · 2 000 файл · 8 сынақтың медианасы. * Бөлек сынақ сериясы. Сызықша — өлшем жоқ.",
  operation:"Әрекет",
  quickActions:"Бірден сығу және шығару",quickExtract:"ZIP немесе 7z архивін екі рет шертіңіз. Zyl файлдарды архив тұрған қалтаға бірден шығара бастайды.",quickPack:"Қалтаны сығу үшін оның контекстік мәзірінен Zyl пәрменін таңдаңыз. Архив сіздің баптауларыңызбен сол қалтаның жанында жасалады.",intro:'Бастапқы коды ашық, тегін архиватор.',launch:'Ұшуды бастау',arrival:'Zyl жүктеп алу',download:'Жүктеп алу',stops:['Архиватор','Жылдамдық','Жылдам бастау','Жүктеу'],os:'Жүйе және архитектура'},
  en:{explorer:"Windows File Explorer",
@@ -54,7 +54,7 @@ const flightCopy = {
  zipInput:"2,270 files · 333.44 MiB",
  overview:"Compare formats",
  speedTitle:"Compression and extraction",
- speedContext:"Windows x64 · 2,000 files · median of 8 runs",
+ speedContext:"Windows x64 · 2,000 files · median of 8 runs. * Separate benchmark series. A dash means no measurement.",
  operation:"Operation",
  quickActions:"Pack and extract on the spot",quickExtract:"Double-click a ZIP or 7z file to start extracting it right beside the archive.",quickPack:"To pack a folder, choose Zyl from its context menu. Compression starts with your saved settings and writes the archive beside the folder.",intro:'A free, open-source file archiver.',launch:'Start flight',arrival:'Download Zyl',download:'Download',stops:['Archiver','Speed','Quick actions','Download'],os:'System and architecture'}
 };

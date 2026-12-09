@@ -3,10 +3,10 @@
 const siteBenchmarks = [
   {format:'TAR.BZ2', task:'create', zyl:3.449, other:4.871, report:'tar-bz2-block-order.md'},
   {format:'TAR.BZ2', task:'extract', zyl:2.101, other:2.603, report:'tar-bz2-block-order.md'},
-  {format:'TAR.ZST', task:'extract', zyl:0.570, other:0.949, report:'tar-zst-extract-memory.md'},
+  {format:'TAR.ZST', task:'extract', zyl:0.570, other:0.949, explorerSeries:{seconds:0.800, report:'tar-zst-extract-7zip-explorer.md'}, report:'tar-zst-extract-memory.md'},
   {format:'TAR.GZ', task:'extract', zyl:0.587, other:0.943, extra:[['bsdtar',0.614],['explorer',0.867]], report:'tar-gz-mixed.md'},
   {format:'TAR.LZ4', task:'create', zyl:0.734, other:4.491, tool:'7-Zip + lz4', extra:[['tar.exe + lz4',1.033]], report:'tar-lz4-size-speed.md'},
-  {format:'RAR', task:'extract', zyl:0.895, other:1.153, report:'rar-extract-memory.md'},
+  {format:'RAR', task:'extract', explorerSeries:{seconds:4.854, report:'rar-read-extract.md'}, zyl:0.895, other:1.153, report:'rar-extract-memory.md'},
   {format:'RAR solid', task:'extract', zyl:0.907, other:1.153, report:'rar-extract-memory.md'},
   {format:'CAB MSZIP', task:'extract', zyl:0.562, other:0.815, report:'cab-extract-memory.md'},
   {format:'CAB LZX', task:'extract', zyl:0.585, other:0.847, report:'cab-extract-memory.md'},
@@ -30,8 +30,8 @@ function updateBenchmark(lang, copy) {
   document.getElementById('speed-overview').hidden = !overview;
   document.getElementById('speed-detail').hidden = overview;
   if (overview) {
-    // Все строки сводки измерены на одном наборе и сравниваются с одним конкурентом.
-    const formats = ['TAR.BZ2','TAR.ZST','RAR','CAB MSZIP'];
+    // Все строки сводки измерены на одном наборе из 2 000 файлов.
+    const formats = ['TAR.BZ2','TAR.ZST','TAR.GZ','RAR','CAB MSZIP'];
     const rows = siteBenchmarks.filter(sample => formats.includes(sample.format)).map(sample => {
       const row = document.createElement('tr');
       const operation = document.createElement('th');
@@ -40,6 +40,17 @@ function updateBenchmark(lang, copy) {
       row.append(operation);
       for (const seconds of [sample.zyl, sample.other]) {
         row.insertCell().textContent = seconds.toLocaleString(lang,{minimumFractionDigits:3})+' '+copy.seconds;
+      }
+      const explorer = row.insertCell();
+      const series = sample.explorerSeries;
+      const seconds = series?.seconds ?? sample.extra?.find(([tool]) => tool === 'explorer')?.[1];
+      if (seconds == null) {
+        explorer.textContent = '—';
+      } else {
+        const source = document.createElement('a');
+        source.href = 'https://github.com/andqaz/Zyl/blob/v1.2.0/bench/'+(series?.report ?? sample.report);
+        source.textContent = seconds.toLocaleString(lang,{minimumFractionDigits:3})+' '+copy.seconds+(series ? '*' : '');
+        explorer.append(source);
       }
       return row;
     });

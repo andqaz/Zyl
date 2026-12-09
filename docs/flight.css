@@ -61,3 +61,10 @@ footer{flex-wrap:wrap;gap:3px 12px}
 #speed-overview td,#speed-overview thead th:not(:first-child){text-align:end;white-space:nowrap;padding-inline-start:.7em}
 #speed-overview tbody td{color:inherit;font-weight:400}
 #speed-overview tbody td:first-of-type{color:var(--gold);font-weight:650}
+
+#speed-overview td a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
+#speed-overview thead th:not(:first-child){white-space:normal}
+@media(max-width:600px){
+  #speed-overview .benchmark{font-size:14px}
+  #speed-overview td,#speed-overview thead th:not(:first-child){padding-inline-start:.35em}
+}
