@@ -1,4 +1,5 @@
 // Настройки Проводника сохраняются в том же профиле, который читает окно прогресса.
+#include "../../shared/formats.h"
 #include "Desktop.h"
 #include <commctrl.h>
 #include <fstream>
@@ -88,7 +89,10 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             CheckDlgButton(w, ID_MENU_BROWSE, o->browseMenu);
             CheckDlgButton(w, ID_MENU_EXTRACT, o->extractMenu);
             CheckDlgButton(w, ID_MENU_CREATE, o->createMenu);
-            items(ID_FORMAT, {L"ZIP", L"7z"}, o->format);
+            std::vector<std::wstring> formats;
+            for (const auto &type : zylFormats)
+                if (!wcscmp(type.role,L"pack") || !wcscmp(type.role,L"edit")) formats.emplace_back(type.ext);
+            items(ID_FORMAT, formats, o->format);
             items(ID_LEVEL, {o->text(L"Fast"), o->text(L"Normal"), o->text(L"Maximum")}, o->level);
             // Нулевой индекс зарезервирован для автоматического выбора.
             std::vector<std::wstring> threads{o->text(L"Auto")};

@@ -1,4 +1,5 @@
 // Команды Проводника Windows 11. Оболочка получает только подпись и путь, а упаковка работает в отдельном процессе.
+#include "../../shared/formats.h"
 #include <memory>
 #include <shlwapi.h>
 #include <shobjidl.h>
@@ -37,10 +38,7 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         PWSTR name = nullptr;
         if (FAILED(item->GetDisplayName(SIGDN_FILESYSPATH, &name)))
             return false;
-        // Расширение указывает внутрь исходной строки пути и отдельно не освобождается.
-        auto ext = PathFindExtensionW(name);
-        // Распознавание расширения не требует открытия и чтения файла.
-        bool archive = !_wcsicmp(ext, L".zip") || !_wcsicmp(ext, L".7z");
+        bool archive = zylFormatForPath(name) != nullptr;
         CoTaskMemFree(name);
         if (!archive)
             return false;

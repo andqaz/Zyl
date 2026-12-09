@@ -37,6 +37,7 @@ ru.Defaults=Выбрать приложения по умолчанию в па�
 
 [Tasks]
 Name: zip; Description: "ZIP (.zip)"; GroupDescription: "{cm:Associations}"
+Name: formats; Description: "TAR, GZ, XZ, ZST, BZ2, LZ4, RAR, CAB, ISO, DMG"; GroupDescription: "{cm:Associations}"
 Name: seven; Description: "7z (.7z)"; GroupDescription: "{cm:Associations}"
 Name: menu; Description: "{cm:Menu}"
 
@@ -54,7 +55,7 @@ Source: "..\..\build\Zyl.Native\help\*"; DestDir: "{app}\help"; Flags: ignorever
 Name: "{userprograms}\Zyl"; Filename: "{app}\Zyl.Desktop.exe"
 
 [Run]
-Filename: "ms-settings:defaultapps"; Description: "{cm:Defaults}"; Flags: shellexec postinstall unchecked skipifsilent; Tasks: zip or seven
+Filename: "ms-settings:defaultapps"; Description: "{cm:Defaults}"; Flags: shellexec postinstall unchecked skipifsilent; Tasks: zip or seven or formats
 
 [UninstallDelete]
 Type: files; Name: "{app}\Zyl.Shell.dll.*.previous"
@@ -137,7 +138,7 @@ begin
   if Step = ssDone then InstallCompleted := True;
   if (Step = ssPostInstall) and KeepIntegration then ApplyIntegration('labels');
   if (Step = ssPostInstall) and not KeepIntegration then
-    ApplyIntegration(TaskFlag('zip') + ' ' + TaskFlag('seven') + ' ' + TaskFlag('menu'));
+    ApplyIntegration(TaskFlag('zip') + ' ' + TaskFlag('seven') + ' ' + TaskFlag('menu') + ' ' + TaskFlag('formats'));
 end;
 
 procedure CurUninstallStepChanged(Step: TUninstallStep);

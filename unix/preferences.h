@@ -11,7 +11,7 @@ typedef struct {
 } ZylPreference;
 
 static const ZylPreference preferences[] = {
-    {Compression, "ZYL_FORMAT", "Format", {"zip", "7z", 0}},
+    {Compression, "ZYL_FORMAT", "Format", {"zip", "7z", "cab", "iso", "dmg", "tar", "tar.gz", "tar.xz", "tar.zst", "tar.bz2", "tar.lz4", 0}},
     {Compression, "ZYL_LEVEL", "Level", {"5", "1", "9", 0}},
     {Compression, "ZYL_PACK_THREADS", "PackThreads", {"0", "1", "2", "3", "4", "5", "6", "7", "8", 0}},
     {Extraction, "ZYL_EXTRACT_THREADS", "ExtractThreads", {"0", "1", "2", "3", "4", "5", "6", "7", "8", 0}},

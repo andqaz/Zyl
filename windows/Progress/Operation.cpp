@@ -1,4 +1,5 @@
 // Формирует команды упаковки и распаковки, очищает рабочий каталог и публикует результат одним переименованием.
+#include "../../shared/formats.h"
 #include "Operation.h"
 #include "ExtractMerge.h"
 #include "UpdateInputs.h"
@@ -28,7 +29,10 @@ static fs::path Publish(const fs::path &candidate, fs::path target, bool file)
         {
             // Номер вставляется до расширения файла.
             auto suffix = L" (" + std::to_wstring(index) + L")";
-            dest = file ? target.parent_path() / (target.stem().wstring() + suffix + target.extension().wstring())
+            const auto *type = file ? zylFormatForPath(target.c_str()) : nullptr;
+            auto ext = type ? L"." + std::wstring(type->ext) : target.extension().wstring();
+            auto base = target.filename().wstring();
+            dest = file ? target.parent_path() / (base.substr(0, base.size()-ext.size()) + suffix + ext)
                         : fs::path(target.wstring() + suffix);
         }
         if (MoveFileExW(candidate.c_str(), dest.c_str(), 0))
@@ -62,9 +66,12 @@ void Execute(HWND window, Operation &op)
         if (op.test)
         {
             // Код завершения и диагностика возвращаются вместе.
-            auto result =
-                RunCore(window, op.job.value, op.cancel.value, op.options.home / L"7z.exe",
-                        {L"t", L"-bso0", L"-bsp1", L"-sccUTF-8", L"-spd", L"--", op.source.wstring()}, op.password);
+            const auto *type = zylFormatForPath(op.source.c_str());
+            bool stream = type && (!wcsncmp(type->ext,L"tar",3) || !wcscmp(type->role,L"alias") || !wcscmp(type->role,L"single"));
+            std::vector<std::wstring> args = stream
+                ? std::vector<std::wstring>{L"check-stream", L"--", op.source.wstring()}
+                : std::vector<std::wstring>{L"t", L"-bso0", L"-bsp1", L"-sccUTF-8", L"-spd", L"--", op.source.wstring()};
+            auto result = RunCore(window, op.job.value, op.cancel.value, op.options.home / (stream ? L"zyl.exe" : L"7z.exe"), args, op.password);
             if (WaitForSingleObject(op.cancel.value, 0) != WAIT_OBJECT_0)
             {
                 if (!result.code)
@@ -108,7 +115,7 @@ void Execute(HWND window, Operation &op)
         fs::path target = op.output, candidate;
         if (op.create && target.empty())
             target = parent / ((fs::is_directory(op.source) ? op.source.filename().wstring() : stem) +
-                               (op.options.format ? L".7z" : L".zip"));
+                               (L"." + std::wstring(zylDefaultFormat(op.options.format)->ext)));
         // Для нескольких входов создаём дерево только выбранных имён. На одном томе
         // PrepareInputs использует жёсткие ссылки, а кодеки получают обычный корень.
         fs::path input = op.source;
@@ -128,7 +135,8 @@ void Execute(HWND window, Operation &op)
             std::vector<std::wstring> args;
             if (op.create)
             {
-                candidate = stage / (L"output" + target.extension().wstring());
+                const auto *type = zylFormatForPath(target.c_str());
+                candidate = stage / (type ? L"output." + std::wstring(type->ext) : L"output" + target.extension().wstring());
                 args = {L"pack",   L"-progress",
                         L"-j",     std::to_wstring(op.options.packThreads),
                         L"-level", std::to_wstring(1 + 4 * op.options.level)};

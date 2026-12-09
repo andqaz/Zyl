@@ -124,6 +124,9 @@ func run(args []string) error {
 		}
 		return pack(flags.Arg(0), flags.Arg(1), *password, *workers, *level, *progress, *solid)
 	}
+	if len(args) == 3 && args[0] == "check-stream" && args[1] == "--" {
+		return checkStream(args[2])
+	}
 	if args[0] != "list" && args[0] != "read" {
 		return fmt.Errorf("неизвестная команда %q", args[0])
 	}

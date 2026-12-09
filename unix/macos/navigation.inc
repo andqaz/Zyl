@@ -35,6 +35,8 @@
         [seen addObject:leaf];
         BOOL dir = [e[@"Directory"] boolValue] || [rest containsString:@"/"];
         NSString *ext = leaf.pathExtension;
+        const ZylFormat *format = dir ? NULL : zylFormatForPath(leaf.UTF8String);
+        if (format) ext = @(format->ext);
         NSString *type = dir          ? [self word:@"Folder"]
                          : ext.length ? ext.uppercaseString
                                       : [self word:@"File"];

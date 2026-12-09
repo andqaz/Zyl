@@ -1,4 +1,5 @@
 // Использует стандартный формат Проводника CF_HDROP. Исходные файлы при переносе остаются на месте.
+#include "../../shared/formats.h"
 #include "ArchiveDrop.h"
 #include <shobjidl.h>
 #include <shlguid.h>
@@ -8,8 +9,7 @@ using namespace Microsoft::WRL;
 
 bool IsDroppedArchive(const std::wstring &name)
 {
-    const auto ext = fs::path(name).extension().wstring();
-    return (!_wcsicmp(ext.c_str(), L".zip") || !_wcsicmp(ext.c_str(), L".7z")) &&
+    return zylFormatForPath(name.c_str()) &&
            !(GetFileAttributesW(name.c_str()) & FILE_ATTRIBUTE_DIRECTORY);
 }
 

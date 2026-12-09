@@ -1,5 +1,7 @@
 // Заголовки таблицы, выделение строк и кэш системных значков по расширению файла.
 #include "ArchiveTools.h"
+#include "../../shared/formats.h"
+#include <shlobj.h>
 #include <map>
 #include <shellapi.h>
 #include <shlwapi.h>
@@ -10,6 +12,8 @@ const FileVisual &FileAppearance(const Entry &e)
     static std::map<std::wstring, FileVisual> types;
     // Папки используют отдельный ключ вне пространства расширений.
     auto key = e.folder ? L"/" : fs::path(e.name).extension().wstring();
+    const auto *type = e.folder ? nullptr : zylFormatForPath(e.name.c_str());
+    if (type) key = L"." + std::wstring(type->ext);
     CharLowerBuffW(key.data(), (DWORD)key.size());
     // Второй результат вставки показывает, нужен ли первый запрос к Shell.
     auto [it, fresh] = types.try_emplace(key);
@@ -22,6 +26,16 @@ const FileVisual &FileAppearance(const Entry &e)
         SHGetFileInfoW(sample.c_str(), e.folder ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL, &s, sizeof(s),
                        SHGFI_USEFILEATTRIBUTES | SHGFI_SYSICONINDEX | SHGFI_SMALLICON | SHGFI_TYPENAME);
         it->second = {s.iIcon, s.szTypeName};
+        if (type) {
+            wchar_t exe[32768];
+            DWORD length = GetModuleFileNameW(nullptr, exe, ARRAYSIZE(exe));
+            if (length && length < ARRAYSIZE(exe)) {
+                int index = Shell_GetCachedImageIndexW(exe, -type->icon, 0);
+                if (index >= 0) it->second.icon = index;
+            }
+            it->second.type = type->ext;
+            CharUpperBuffW(it->second.type.data(), DWORD(it->second.type.size()));
+        }
     }
     return it->second;
 }

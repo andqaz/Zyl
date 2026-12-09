@@ -1,6 +1,7 @@
 // Извлекает выделенные записи в рабочую папку на целевом томе. Проверенные файлы и папки
 // публикуются переименованием, так что отмена декодирования не оставляет частичных результатов.
 #include "ExtractSelection.h"
+#include "../../shared/formats.h"
 #include "../Progress/ExtractMerge.h"
 #include "../Progress/UpdateInputs.h"
 #include "../Progress/resource.h"
@@ -58,9 +59,11 @@ void Decode(const Item &item, const fs::path &target, Operation &op, Counter &pr
     if (file.value == INVALID_HANDLE_VALUE)
         throw std::system_error(GetLastError(), std::system_category());
     // Декодер отдаёт байты одной записи по мере чтения.
+    const auto *type = zylFormatForPath(op.source.c_str());
+    bool useCore = type && (!wcscmp(type->role,L"single") || !wcsncmp(type->ext,L"tar",3) || !wcscmp(type->role,L"alias"));
     winrt::com_ptr<IStream> stream;
     winrt::check_hresult(
-        CreateEntryStream(op.options.home / L"7z.exe", op.source, item.entry, op.password, stream.put(), &op));
+        CreateEntryStream(op.options.home / (useCore ? L"zyl.exe" : L"7z.exe"), op.source, item.entry, op.password, stream.put(), &op));
     // Рабочий буфер принадлежит одному декодеру и переиспользуется между чтениями.
     std::vector<BYTE> buffer(128 * 1024);
     for (;;)

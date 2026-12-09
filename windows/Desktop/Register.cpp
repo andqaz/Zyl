@@ -1,4 +1,5 @@
 // Регистрирует команды и типы ZIP и 7z для текущего пользователя Windows.
+#include "../../shared/formats.h"
 #include "Desktop.h"
 #include "ExplorerPackage.h"
 #include <shlobj.h>
@@ -22,16 +23,17 @@ static void RemoveValue(const std::wstring &key, const std::wstring &name)
         throw std::system_error(rc, std::system_category());
 }
 
-void RegisterTypes(const Options &o, bool zip, bool seven)
+void RegisterTypes(const Options &o, bool zip, bool seven, bool others)
 {
     // Пути регистрации привязаны к классам текущего пользователя и исполняемым файлам Zyl.
     std::wstring c = L"Software\\Classes\\", exe = (o.home / L"Zyl.Desktop.exe").wstring(),
                  p = L"\"" + (o.home / L"Zyl.Progress.exe").wstring() + L"\"";
-    for (auto ext : {L"zip", L"7z"})
+    for (const auto &type : zylFormats)
     {
+        const auto ext = type.ext;
         // Отдельный ProgID описывает тип архива в Windows.
         auto prog = std::wstring(L"Zyl.Archive.") + ext;
-        if (!(std::wstring_view(ext) == L"zip" ? zip : seven)) {
+        if (!(std::wstring_view(ext) == L"zip" ? zip : std::wstring_view(ext) == L"7z" ? seven : others)) {
             DropVerb(c + prog);
             RemoveValue(c + L"." + ext + L"\\OpenWithProgids", prog);
             RemoveValue(L"Software\\Zyl\\Capabilities\\FileAssociations", std::wstring(L".") + ext);
@@ -39,13 +41,13 @@ void RegisterTypes(const Options &o, bool zip, bool seven)
         }
         Put(c + prog, nullptr, L"Zyl · " + std::wstring(ext));
         // Отрицательный индекс указывает на стабильный ID группы ресурсов со всеми размерами.
-        const int icon = std::wstring_view(ext) == L"zip" ? ID_ICON_ZIP : ID_ICON_7Z;
+        const int icon = type.icon;
         Put(c + prog + L"\\DefaultIcon", nullptr, L"\"" + exe + L"\",-" + std::to_wstring(icon));
         Put(c + prog + L"\\shell\\open\\command", nullptr, p + L" extract \"%1\"");
         Put(c + L"." + ext + L"\\OpenWithProgids", prog.c_str(), L"");
         Put(L"Software\\Zyl\\Capabilities\\FileAssociations", (std::wstring(L".") + ext).c_str(), prog);
     }
-    if (!zip && !seven) {
+    if (!zip && !seven && !others) {
         DropVerb(L"Software\\Zyl");
         RemoveValue(L"Software\\RegisteredApplications", L"Zyl");
         SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
@@ -59,7 +61,7 @@ void RegisterTypes(const Options &o, bool zip, bool seven)
 
 void Register(const Options &o)
 {
-    RegisterTypes(o, true, true);
+    RegisterTypes(o, true, true, true);
     ApplyExplorerMenu(o);
 }
 
@@ -77,8 +79,9 @@ void ApplyExplorerMenu(const Options &o)
     // Пути регистрации привязаны к классам текущего пользователя и исполняемым файлам Zyl.
     std::wstring c = L"Software\\Classes\\", exe = (o.home / L"Zyl.Desktop.exe").wstring(),
                  p = L"\"" + (o.home / L"Zyl.Progress.exe").wstring() + L"\"";
-    for (auto ext : {L"zip", L"7z"})
+    for (const auto &type : zylFormats)
     {
+        const auto ext = type.ext;
         // Ветка команды формируется для соответствующего типа объекта.
         auto k = c + L"SystemFileAssociations\\." + ext + L"\\shell\\Zyl.Browse";
         // Команда извлечения регистрируется отдельно от просмотра.
@@ -131,7 +134,8 @@ void RefreshExplorerLabels(const Options &o)
         RegCloseKey(key);
         if (rc) throw std::system_error(rc, std::system_category());
     };
-    for (auto ext : {L".zip", L".7z"}) {
+    for (const auto &type : zylFormats) {
+        auto ext = L"." + std::wstring(type.ext);
         auto prefix = std::wstring(L"SystemFileAssociations\\") + ext + L"\\shell\\Zyl.";
         update(prefix + L"Browse", L"BrowseVerb");
         update(prefix + L"Extract", L"ExtractVerb");

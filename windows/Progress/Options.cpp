@@ -1,4 +1,5 @@
 // Загружает параметры, проверяет диапазоны и декодирует словарь с помощью системного Windows.Data.Json.
+#include "../../shared/formats.h"
 #include "Options.h"
 #include <winrt/Windows.Data.Json.h>
 #include <winrt/Windows.Foundation.Collections.h>
@@ -59,7 +60,7 @@ Options LoadOptions()
             return static_cast<int>(std::clamp(n, 0.0, double(max)));
         };
         result.theme = number(L"Theme", 2);
-        result.format = number(L"Format", 1);
+        result.format = number(L"Format", int(ZYL_FORMAT_COUNT)-1);
         result.level = number(L"Level", 2);
         result.packThreads = number(L"PackThreads", 8);
         result.conflict = static_cast<ConflictAction>(number(L"FileConflict", 3));

@@ -1,4 +1,5 @@
 // Системные диалоги выбора файла и папки, запуск прогресса и создание архива с паролем.
+#include "../../shared/formats.h"
 #include "Desktop.h"
 #include "../Progress/RedirectChild.h"
 #include <winrt/base.h>
@@ -25,7 +26,12 @@ fs::path Pick(HWND w, bool folder, bool archives)
     winrt::check_hresult(picker->GetOptions(&flags));
     picker->SetOptions(flags | FOS_FORCEFILESYSTEM | (folder ? FOS_PICKFOLDERS : 0));
     // Обе поддерживаемые маски входят в один фильтр диалога.
-    COMDLG_FILTERSPEC spec{L"ZIP / 7z", L"*.zip;*.7z"};
+    std::wstring patterns;
+    for (const auto &type : zylFormats) {
+        if (!patterns.empty()) patterns += L";";
+        patterns += L"*." + std::wstring(type.ext);
+    }
+    COMDLG_FILTERSPEC spec{L"Zyl", patterns.c_str()};
     if (archives)
         picker->SetFileTypes(1, &spec);
     // Отмена пользователем обрабатывается отдельно от отказа COM.
@@ -127,9 +133,14 @@ static INT_PTR CALLBACK CreateProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                                    {IDOK, L"Create"},
                                    {IDCANCEL, L"Cancel"}})
                 SetDlgItemTextW(w, id, o.text(key).c_str());
-            for (auto item : {L"ZIP", L"7z"})
-                SendDlgItemMessageW(w, ID_FORMAT, CB_ADDSTRING, 0, (LPARAM)item);
-            SendDlgItemMessageW(w, ID_FORMAT, CB_SETCURSEL, o.format, 0);
+            for (size_t i = 0; i < ZYL_FORMAT_COUNT; ++i) {
+                const auto &type = zylFormats[i];
+                if (!wcscmp(type.role,L"alias") || !wcscmp(type.role,L"view")) continue;
+                auto row = SendDlgItemMessageW(w, ID_FORMAT, CB_ADDSTRING, 0, (LPARAM)type.ext);
+                SendDlgItemMessageW(w, ID_FORMAT, CB_SETITEMDATA, row, i);
+                if (&type == zylDefaultFormat(o.format)) SendDlgItemMessageW(w,ID_FORMAT,CB_SETCURSEL,row,0);
+            }
+            EnableWindow(GetDlgItem(w,116), o.format < 2);
             ApplyTheme(w, o);
             EnableWindow(GetDlgItem(w, IDOK), FALSE);
             return TRUE;
@@ -141,6 +152,13 @@ static INT_PTR CALLBACK CreateProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         {
             // Команда различает выбор файла, каталога и подтверждение.
             int id = LOWORD(wp);
+            if (id == ID_FORMAT && HIWORD(wp) == CBN_SELCHANGE)
+            {
+                const bool supportsPassword = SendDlgItemMessageW(w, ID_FORMAT, CB_GETCURSEL, 0, 0) < 2;
+                if (!supportsPassword) SetDlgItemTextW(w, 116, L"");
+                EnableWindow(GetDlgItem(w, 116), supportsPassword);
+                return TRUE;
+            }
             if (id == ID_FILE || id == ID_PICKDIR)
             {
                 // Отмена выбора возвращает пустой путь.
@@ -158,9 +176,17 @@ static INT_PTR CALLBACK CreateProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 // Предложенное имя зависит от того, выбран ли файл или папка.
                 auto name = fs::is_directory(s->source) ? s->source.filename() : s->source.stem();
                 // Конечное имя учитывает выбранный формат.
-                auto dest =
-                    s->source.parent_path() /
-                    (name.wstring() + (SendDlgItemMessageW(w, ID_FORMAT, CB_GETCURSEL, 0, 0) ? L".7z" : L".zip"));
+                const auto format = SendDlgItemMessageW(w, ID_FORMAT, CB_GETCURSEL, 0, 0);
+                auto index = SendDlgItemMessageW(w, ID_FORMAT, CB_GETITEMDATA, format, 0);
+                if (index < 0 || size_t(index) >= ZYL_FORMAT_COUNT) return TRUE;
+                const auto &type = zylFormats[index];
+                const bool single = !wcscmp(type.role,L"single");
+                if (single && !fs::is_regular_file(s->source)) {
+                    MessageBoxW(w, s->o.text(L"SingleFileOnly").c_str(), L"Zyl", MB_OK);
+                    return TRUE;
+                }
+                if (single) name = s->source.filename();
+                auto dest = s->source.parent_path() / (name.wstring() + L"." + type.ext);
                 StartProgress(w, s->o, L"create", s->source, dest, WindowText(GetDlgItem(w, 116)));
             }
             if (id == IDOK || id == IDCANCEL)

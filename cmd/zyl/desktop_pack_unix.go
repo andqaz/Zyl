@@ -10,6 +10,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"zyl/internal/tarstream"
 )
 
 func packSelection(manifest, candidate string) error {
@@ -81,4 +82,11 @@ func envDefault(key, fallback string) string {
 		return value
 	}
 	return fallback
+}
+
+func outputSuffix(name string) string {
+	if suffix := tarstream.Format(name); suffix != "" {
+		return suffix
+	}
+	return filepath.Ext(name)
 }

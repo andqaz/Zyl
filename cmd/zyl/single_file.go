@@ -3,6 +3,7 @@
 package main
 
 import (
+	"archive/tar"
 	"errors"
 	"fmt"
 	"io"
@@ -59,4 +60,12 @@ func readSingle(path, member string, out io.Writer) error {
 		return os.ErrNotExist
 	}
 	return tarstream.SingleFile(path, out, tarstream.SingleFormat(path), false, 0, 1, nil)
+}
+
+func checkStream(path string) error {
+	if tarstream.Format(path) != "" {
+		return tarstream.Visit(path, func(*tar.Header, io.Reader) error { return nil })
+	}
+	_, err := singleMember(path)
+	return err
 }

@@ -1,4 +1,5 @@
 """Строит ICO для ресурсов Win32 и PNG для интерфейса из одной геометрии папки с молнией."""
+
 import colorsys
 import sys
 import io
@@ -8,7 +9,29 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 
-SIZES = (16, 20, 24, 28, 32, 36, 40, 48, 56, 60, 64, 72, 80, 96, 112, 128, 144, 160, 192, 224, 256)
+SIZES = (
+    16,
+    20,
+    24,
+    28,
+    32,
+    36,
+    40,
+    48,
+    56,
+    60,
+    64,
+    72,
+    80,
+    96,
+    112,
+    128,
+    144,
+    160,
+    192,
+    224,
+    256,
+)
 ASSETS = Path(__file__).resolve().parents[1] / "Zyl.Desktop/Assets"
 
 
@@ -20,44 +43,52 @@ def render(label, palette, size, kind="archive"):
     back, front, teeth = palette
 
     # У системной папки в jumbo-виде есть оптические поля. У 16 px она занимает всю ширину.
-    width, height = (1.0, .94) if size <= 24 else (.916, .82)
+    width, height = (1.0, 0.94) if size <= 24 else (0.916, 0.82)
 
     def point(x, y):
-        return (round((.5 + (x - .5) * width) * size) * scale,
-                round((.49 + (y - .5) * height) * size) * scale)
+        return (
+            round((0.5 + (x - 0.5) * width) * size) * scale,
+            round((0.49 + (y - 0.5) * height) * size) * scale,
+        )
 
     def rect(left, top, right, bottom, radius, fill):
         # Правая и нижняя границы исключаются. Прямые линии ложатся на целые пиксели.
         x0, y0 = point(left, top)
         x1, y1 = point(right, bottom)
-        draw.rounded_rectangle((x0, y0, x1 - 1, y1 - 1), radius=round(radius * size * scale), fill=fill)
+        draw.rounded_rectangle(
+            (x0, y0, x1 - 1, y1 - 1), radius=round(radius * size * scale), fill=fill
+        )
 
     if kind == "disc":
-        draw.ellipse((*point(.01, .01), *point(.99, .99)), fill=back)
-        draw.pieslice((*point(.055, .055), *point(.945, .945)), 215, 326, fill=teeth)
-        draw.ellipse((*point(.22, .22), *point(.78, .78)), fill=front)
-        draw.ellipse((*point(.405, .405), *point(.595, .595)), fill="#141823")
+        draw.ellipse((*point(0.01, 0.01), *point(0.99, 0.99)), fill=back)
+        draw.pieslice(
+            (*point(0.055, 0.055), *point(0.945, 0.945)), 215, 326, fill=teeth
+        )
+        draw.ellipse((*point(0.22, 0.22), *point(0.78, 0.78)), fill=front)
+        draw.ellipse((*point(0.405, 0.405), *point(0.595, 0.595)), fill="#141823")
     else:
         if kind == "archive":
-            rect(.008, .045, .51, .36, .07, back)
-        rect(.008, .15, .992, .94, .07, back)
-        rect(.008, .23, .992, .95, .065, front)
+            rect(0.008, 0.045, 0.51, 0.36, 0.07, back)
+        rect(0.008, 0.15, 0.992, 0.94, 0.07, back)
+        rect(0.008, 0.23, 0.992, 0.95, 0.065, front)
         if kind == "single":
-            for i, length in enumerate((.68, .52, .33)):
-                rect(.14, .31+i*.1, length, .36+i*.1, .016, teeth)
+            for i, length in enumerate((0.68, 0.52, 0.33)):
+                rect(0.14, 0.31 + i * 0.1, length, 0.36 + i * 0.1, 0.016, teeth)
         else:
             for i in range(2 if size <= 24 else 4):
-                x = .62 + (i % 2)*.105
-                rect(x,.23+i*.07,x+.12,.30+i*.07,0,teeth)
-            rect(.61,.52,.84,.72,.045,"#ffffff")
-            rect(.68,.565,.77,.64,.015,back)
+                x = 0.62 + (i % 2) * 0.105
+                rect(x, 0.23 + i * 0.07, x + 0.12, 0.30 + i * 0.07, 0, teeth)
+            rect(0.61, 0.52, 0.84, 0.72, 0.045, "#ffffff")
+            rect(0.68, 0.565, 0.77, 0.64, 0.015, back)
     if size > 24:
-        font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", round(size * scale * .23 * height))
+        font = ImageFont.truetype(
+            "C:/Windows/Fonts/segoeuib.ttf", round(size * scale * 0.23 * height)
+        )
         if kind == "disc":
-            rect(.12,.71,.88,.97,.06,back)
-        while draw.textlength(label,font=font) > width*size*scale*.85:
-            font = font.font_variant(size=font.size-1)
-        draw.text(point(.5,.92), label, font=font, anchor="ms", fill="#ffffff")
+            rect(0.12, 0.71, 0.88, 0.97, 0.06, back)
+        while draw.textlength(label, font=font) > width * size * scale * 0.85:
+            font = font.font_variant(size=font.size - 1)
+        draw.text(point(0.5, 0.92), label, font=font, anchor="ms", fill="#ffffff")
     return image.resize((size, size), Image.Resampling.LANCZOS)
 
 
@@ -69,7 +100,9 @@ def icon_frame(image):
         image.save(stream, format="PNG")
         return stream.getvalue()
 
-    header = struct.pack("<IiiHHIIiiII", 40, size, 2 * size, 1, 32, 0, size * size * 4, 0, 0, 0, 0)
+    header = struct.pack(
+        "<IiiHHIIiiII", 40, size, 2 * size, 1, 32, 0, size * size * 4, 0, 0, 0, 0
+    )
     pixels = image.tobytes("raw", "BGRA", 0, -1)
     # Непрозрачность кодируется альфой; маска сохраняет прозрачный фон у классических потребителей ICO.
     stride = ((size + 31) // 32) * 4
@@ -88,7 +121,11 @@ def write_assets(name, label, palette, kind):
     offset = 6 + len(frames) * 16
     directory = bytearray(struct.pack("<HHH", 0, 1, len(frames)))
     for size, frame in zip(SIZES, frames):
-        directory.extend(struct.pack("<BBBBHHII", size % 256, size % 256, 0, 0, 1, 32, len(frame), offset))
+        directory.extend(
+            struct.pack(
+                "<BBBBHHII", size % 256, size % 256, 0, 0, 1, 32, len(frame), offset
+            )
+        )
         offset += len(frame)
     (ASSETS / (name + ".ico")).write_bytes(directory + b"".join(frames))
     (ASSETS / (name + ".png")).write_bytes(frames[-1])
@@ -101,29 +138,46 @@ if __name__ == "__main__":
     for f in formats():
         if f.role == "alias":
             continue
+
         def color(light):
-            rgb = colorsys.hls_to_rgb(int(f.hue)/360, light, .62)
-            return tuple(round(255*v) for v in rgb)
-        kind = "disc" if f.ext in ("iso", "dmg") else "single" if f.role == "single" else "archive"
-        palette = (color(.22), color(.36), color(.83))
+            rgb = colorsys.hls_to_rgb(int(f.hue) / 360, light, 0.62)
+            return tuple(round(255 * v) for v in rgb)
+
+        kind = (
+            "disc"
+            if f.ext in ("iso", "dmg")
+            else "single"
+            if f.role == "single"
+            else "archive"
+        )
+        palette = (color(0.22), color(0.36), color(0.83))
         if f.role != "edit":
             write_assets(f.asset, f.ext.upper(), palette, kind)
         icons = ASSETS.parents[2] / "unix/icons/documents"
         icons.mkdir(exist_ok=True)
         chunks = []
         with Image.open(ASSETS / (f.asset + ".ico")) as source:
-            for size, tag in [(16,b"icp4"),(32,b"icp5"),(64,b"icp6"),(128,b"ic07"),(256,b"ic08"),(512,b"ic09")]:
+            for size, tag in [
+                (16, b"icp4"),
+                (32, b"icp5"),
+                (64, b"icp6"),
+                (128, b"ic07"),
+                (256, b"ic08"),
+                (512, b"ic09"),
+            ]:
                 if size <= 256:
-                    frame = source.ico.getimage((size,size))
+                    frame = source.ico.getimage((size, size))
                 elif f.role != "edit":
-                    frame = render(f.ext.upper(),palette,size,kind)
+                    frame = render(f.ext.upper(), palette, size, kind)
                 else:
-                    frame = source.resize((size,size),Image.Resampling.LANCZOS)
+                    frame = source.resize((size, size), Image.Resampling.LANCZOS)
                 png = io.BytesIO()
-                frame.save(png,format="PNG")
+                frame.save(png, format="PNG")
                 data = png.getvalue()
-                chunks.append(tag + struct.pack(">I",len(data)+8) + data)
-                if size in (16,32):
+                chunks.append(tag + struct.pack(">I", len(data) + 8) + data)
+                if size in (16, 32):
                     frame.save(icons / f"{f.asset}-{size}.png")
         data = b"".join(chunks)
-        (icons / (f.asset + ".icns")).write_bytes(b"icns" + struct.pack(">I",len(data)+8) + data)
+        (icons / (f.asset + ".icns")).write_bytes(
+            b"icns" + struct.pack(">I", len(data) + 8) + data
+        )

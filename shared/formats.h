@@ -35,3 +35,15 @@ static inline const ZylFormat *zylFormatForPath(const ZylChar *path) {
     }
     return best;
 }
+
+// Индексы настроек сохраняют первые два исторических значения ZIP и 7z.
+// Для перетаскивания набора файлов пригодны только форматы контейнеров.
+static inline const ZylFormat *zylDefaultFormat(int index) {
+    for (size_t i = 0; i < ZYL_FORMAT_COUNT; ++i) {
+        const ZylFormat *type = &zylFormats[i];
+        if (!zylCompare(type->role,ZYL_TEXT("edit")) || !zylCompare(type->role,ZYL_TEXT("pack"))) {
+            if (index-- == 0) return type;
+        }
+    }
+    return &zylFormats[0];
+}

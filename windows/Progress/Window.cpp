@@ -1,4 +1,5 @@
 // Окно прогресса Win32 с системными контролами, темой Windows, доступным текстом и отменой через Job Object.
+#include "../../shared/formats.h"
 #include "Operation.h"
 #include "ExtractMerge.h"
 #include "resource.h"
@@ -124,12 +125,12 @@ static INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         SetWindowTextW(w, (title + L" — Zyl").c_str());
         Label(w, ID_HEADING, title);
         const auto archive = op.create ? op.output : op.source;
-        v->sevenZip = archive.empty() ? op.options.format != 0 : _wcsicmp(archive.extension().c_str(), L".7z") == 0;
+        v->sevenZip = archive.empty() ? op.options.format == 1 : _wcsicmp(archive.extension().c_str(), L".7z") == 0;
         auto displayName = archive.filename().wstring();
         if (archive.empty()) {
             std::error_code ec;
             displayName = (fs::is_directory(op.source, ec) ? op.source.filename() : op.source.stem()).wstring();
-            displayName += v->sevenZip ? L".7z" : L".zip";
+            displayName += L"." + std::wstring(zylDefaultFormat(op.options.format)->ext);
         }
         Label(w, ID_NAME, displayName);
         Label(w, ID_TIME, op.options.text(L"Scanning"));
@@ -143,8 +144,9 @@ static INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         // Малый значок заголовка берётся из ресурсов приложения.
         auto icon = LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(ID_APPICON));
         SendMessageW(w, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(icon));
+        const auto *type = zylFormatForPath(displayName.c_str());
         auto formatIcon = LoadImageW(GetModuleHandleW(nullptr),
-            MAKEINTRESOURCEW(v->sevenZip ? ID_SEVEN_ICON : ID_ZIP_ICON), IMAGE_ICON,
+            MAKEINTRESOURCEW(type ? type->icon : ID_APPICON), IMAGE_ICON,
             MulDiv(64,dpi,96), MulDiv(64,dpi,96), LR_SHARED);
         SendDlgItemMessageW(w, ID_GLYPH, STM_SETICON, reinterpret_cast<WPARAM>(formatIcon), 0);
         SendDlgItemMessageW(w, ID_BAR, PBM_SETRANGE32, 0, 100);

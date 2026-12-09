@@ -23,6 +23,20 @@
  <desktop5:ItemType Type="Directory"><desktop5:Verb Id="ZylCreateFolder" Clsid="f76750ad-3358-4b05-966b-c609d77f38cd"/></desktop5:ItemType>
  <desktop5:ItemType Type=".zip"><desktop5:Verb Id="ZylExtractzip" Clsid="f270b181-90e4-4fe9-9411-b32ac22813c6"/></desktop5:ItemType>
  <desktop5:ItemType Type=".7z"><desktop5:Verb Id="ZylExtract7z" Clsid="f270b181-90e4-4fe9-9411-b32ac22813c6"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".rar"><desktop5:Verb Id="ZylExtractRar" Clsid="f270b181-90e4-4fe9-9411-b32ac22813c6"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".cab"><desktop5:Verb Id="ZylExtractCab" Clsid="f270b181-90e4-4fe9-9411-b32ac22813c6"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".iso"><desktop5:Verb Id="ZylExtractIso" Clsid="f270b181-90e4-4fe9-9411-b32ac22813c6"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".dmg"><desktop5:Verb Id="ZylExtractDmg" Clsid="f270b181-90e4-4fe9-9411-b32ac22813c6"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".tar"><desktop5:Verb Id="ZylExtractTar" Clsid="f270b181-90e4-4fe9-9411-b32ac22813c6"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".gz"><desktop5:Verb Id="ZylExtractGz" Clsid="f270b181-90e4-4fe9-9411-b32ac22813c6"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".xz"><desktop5:Verb Id="ZylExtractXz" Clsid="f270b181-90e4-4fe9-9411-b32ac22813c6"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".zst"><desktop5:Verb Id="ZylExtractZst" Clsid="f270b181-90e4-4fe9-9411-b32ac22813c6"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".bz2"><desktop5:Verb Id="ZylExtractBz2" Clsid="f270b181-90e4-4fe9-9411-b32ac22813c6"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".lz4"><desktop5:Verb Id="ZylExtractLz4" Clsid="f270b181-90e4-4fe9-9411-b32ac22813c6"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".tgz"><desktop5:Verb Id="ZylExtractTarGzaliastgz" Clsid="f270b181-90e4-4fe9-9411-b32ac22813c6"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".txz"><desktop5:Verb Id="ZylExtractTarXzaliastxz" Clsid="f270b181-90e4-4fe9-9411-b32ac22813c6"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".tbz"><desktop5:Verb Id="ZylExtractTarBz2aliastbz" Clsid="f270b181-90e4-4fe9-9411-b32ac22813c6"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".tbz2"><desktop5:Verb Id="ZylExtractTarBz2aliastbz2" Clsid="f270b181-90e4-4fe9-9411-b32ac22813c6"/></desktop5:ItemType>
  </desktop4:FileExplorerContextMenus></desktop4:Extension></Extensions></Application></Applications>
  <Capabilities><rescap:Capability Name="runFullTrust"/></Capabilities>
 </Package>

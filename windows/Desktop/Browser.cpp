@@ -28,6 +28,11 @@ struct Browser
     std::vector<PendingChange> pending;
     // Архив, каталог которого сейчас показан в списке.
     Session session;
+    bool readOnlyArchive() const
+    {
+        const auto ext = session.archive.extension();
+        return !session.archive.empty() && _wcsicmp(ext.c_str(), L".zip") && _wcsicmp(ext.c_str(), L".7z");
+    }
     // Отдельная рабочая копия для каждого документа, открытого во внешнем редакторе.
     std::map<std::wstring, Session> edits;
     // entries хранит каталог целиком, visible — строки текущей папки после поиска и сортировки.
@@ -220,7 +225,7 @@ static void Render(HWND w, Browser &b, bool filterOnly = false)
         SetDlgItemTextW(w, id, b.o.text(key).c_str());
     if (b.batchMode)
         SetDlgItemTextW(w, ID_SAVE, (b.o.text(L"ToolSave") + L" (" + std::to_wstring(b.pending.size()) + L")").c_str());
-    EnableWindow(GetDlgItem(w, ID_BATCH), !b.change);
+    EnableWindow(GetDlgItem(w, ID_BATCH), !b.readOnlyArchive() && !b.change);
     // Заголовок принадлежит самому ListView и живёт вместе с ним.
     auto header = ListView_GetHeader(list);
     // Индекс относится к текущему порядку элементов в представлении.
@@ -260,9 +265,9 @@ static void Render(HWND w, Browser &b, bool filterOnly = false)
     }
     EnableWindow(GetDlgItem(w, ID_UP), !b.folder.empty());
     EnableWindow(GetDlgItem(w, ID_EXTRACT), !b.session.archive.empty());
-    EnableWindow(GetDlgItem(w, ID_ADD), !b.change);
-    EnableWindow(GetDlgItem(w, ID_DELETE), !b.change && ListView_GetSelectedCount(list) > 0);
-    EnableWindow(GetDlgItem(w, ID_SAVE), !b.change && (b.batchMode ? !b.pending.empty() : SelectedEdit(w, b) != nullptr));
+    EnableWindow(GetDlgItem(w, ID_ADD), !b.readOnlyArchive() && !b.change);
+    EnableWindow(GetDlgItem(w, ID_DELETE), !b.readOnlyArchive() && !b.change && ListView_GetSelectedCount(list) > 0);
+    EnableWindow(GetDlgItem(w, ID_SAVE), !b.readOnlyArchive() && !b.change && (b.batchMode ? !b.pending.empty() : SelectedEdit(w, b) != nullptr));
     EnableWindow(GetDlgItem(w, ID_FILE), ListView_GetNextItem(list, -1, LVNI_SELECTED) >= 0);
 }
 
@@ -430,6 +435,8 @@ static void Load(HWND w, Browser &b, fs::path path, bool refresh = false, int pa
         }
         catch (const std::exception &e)
         {
+            if (!_wcsicmp(next.archive.extension().c_str(), L".cab")) throw;
+            if (!_wcsicmp(next.archive.extension().c_str(), L".rar") && !StrStrIA(e.what(), "password") && !StrStrIA(e.what(), "encrypted")) throw;
             if (!PasswordIssue(e))
                 throw;
             if (!Ask(w, b, next.password))
@@ -630,6 +637,7 @@ static void Receive(HWND w, Browser &b, std::vector<std::wstring> paths)
         }
         return;
     }
+    if (b.readOnlyArchive()) return;
     BeginChange(w, b, Operation::Change::Add, std::move(paths), b.targetFolder.empty() ? b.folder : b.targetFolder);
 }
 
@@ -911,8 +919,8 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             if (hdr->code == LVN_ITEMCHANGED || hdr->code == LVN_ODSTATECHANGED)
             {
                 UpdateSelectionCount(w, b->o);
-                EnableWindow(GetDlgItem(w, ID_DELETE), !b->change && ListView_GetSelectedCount(hdr->hwndFrom) > 0);
-                EnableWindow(GetDlgItem(w, ID_SAVE), !b->change && (b->batchMode ? !b->pending.empty() : SelectedEdit(w, *b) != nullptr));
+                EnableWindow(GetDlgItem(w, ID_DELETE), !b->readOnlyArchive() && !b->change && ListView_GetSelectedCount(hdr->hwndFrom) > 0);
+                EnableWindow(GetDlgItem(w, ID_SAVE), !b->readOnlyArchive() && !b->change && (b->batchMode ? !b->pending.empty() : SelectedEdit(w, *b) != nullptr));
                 EnableWindow(GetDlgItem(w, ID_FILE), ListView_GetNextItem(hdr->hwndFrom, -1, LVNI_SELECTED) >= 0);
             }
             if (hdr->code == NM_DBLCLK || hdr->code == NM_RETURN)
@@ -1065,6 +1073,12 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         }
         if (msg != WM_COMMAND && msg != WM_APP)
             return FALSE;
+        if (msg == WM_COMMAND && b->readOnlyArchive()) {
+            switch (LOWORD(wp)) {
+            case ID_ADD: case ID_DELETE: case ID_RENAME: case ID_REPLACE_ENTRY:
+            case ID_QUEUE_EDIT: case ID_SAVE: case ID_BATCH: return TRUE;
+            }
+        }
         b->busy = true;
         if (msg == WM_APP)
             Load(w, *b, b->initial);
@@ -1284,9 +1298,9 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR, int show)
             RefreshExplorerLabels(b.o);
             return 0;
         }
-        if (count == 5 && args[1] == L"--integration") {
+        if ((count == 5 || count == 6) && args[1] == L"--integration") {
             try {
-                RegisterTypes(b.o, args[2]==L"1", args[3]==L"1");
+                RegisterTypes(b.o, args[2]==L"1", args[3]==L"1", count == 6 && args[5]==L"1");
                 SetSetupMenu(b.o, args[4]==L"1", args[4]!=L"remove");
                 return 0;
             } catch (...) { return 1; }

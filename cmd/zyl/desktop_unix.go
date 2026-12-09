@@ -96,7 +96,7 @@ func desktopJob(args []string) error {
 		command = []string{mode, "-progress"}
 		if mode == "pack" {
 			command = append(command, "-level", envDefault("ZYL_LEVEL", "5"), "-j", envDefault("ZYL_PACK_THREADS", "0"))
-			candidate += "." + filepath.Base(dest)
+			candidate += outputSuffix(dest)
 			if secret != "" {
 				command = append(command, "-password")
 			}
@@ -135,7 +135,7 @@ func desktopJob(args []string) error {
 		}
 	}
 	if mode == "test" && stream {
-		command = []string{"list", "--", source}
+		command = []string{"check-stream", "--", source}
 	} else if mode == "test" {
 		exe, err = sevenzip.Decoder()
 		if err != nil {
@@ -144,7 +144,7 @@ func desktopJob(args []string) error {
 		command = []string{"t", "-bsp1", "-bso0", "--", source}
 	}
 	if mode == "pack-list" {
-		candidate += "." + filepath.Base(args[2])
+		candidate += outputSuffix(args[2])
 		command = []string{"desktop-job", "build-multi", source, candidate}
 	}
 	if mode == "update-info" {

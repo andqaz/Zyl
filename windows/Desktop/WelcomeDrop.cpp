@@ -1,5 +1,6 @@
 // Слой перетаскивания живёт только на стартовой странице. Координаты обеих половин
 // вычисляются по клиентской ширине, чтобы DPI и размер окна не меняли смысл сброса.
+#include "../../shared/formats.h"
 #include "WelcomeDrop.h"
 
 DropZone HitDropZone(int x, int width, bool archives)
@@ -112,5 +113,5 @@ fs::path DropArchiveName(const std::vector<std::wstring> &paths, const Options &
     }
     auto name = paths.size() == 1 && fs::is_directory(first) ? first.filename() : parent.filename();
     if (name.empty()) name = L"Archive";
-    return parent / (name.wstring() + (options.format ? L".7z" : L".zip"));
+    return parent / (name.wstring() + (L"." + std::wstring(zylDefaultFormat(options.format)->ext)));
 }

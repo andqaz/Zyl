@@ -287,7 +287,9 @@ static BOOL editablePath(NSString *path) {
     NSString *symbol = [entry[@"Directory"] boolValue] ? @"folder" : @"doc";
     NSTextAttachment *attachment = [NSTextAttachment new];
     attachment.image = [NSImage imageWithSystemSymbolName:symbol accessibilityDescription:nil];
-    attachment.bounds = NSMakeRect(0, -2, 16, 15);
+    const ZylFormat *type = [entry[@"Directory"] boolValue] ? NULL : zylFormatForPath([entry[@"Leaf"] UTF8String]);
+    if (type) attachment.image = [NSImage imageNamed:@(type->asset)];
+    attachment.bounds = NSMakeRect(0, -2, 16, 16);
     NSMutableAttributedString *label =
         [[NSAttributedString attributedStringWithAttachment:attachment] mutableCopy];
     [label appendAttributedString:[[NSAttributedString alloc]

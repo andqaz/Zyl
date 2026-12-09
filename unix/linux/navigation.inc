@@ -10,7 +10,7 @@ static void selection_status(GtkTreeSelection *selection, gpointer unused) {
     int count = gtk_tree_model_iter_n_children(GTK_TREE_MODEL(model), NULL);
     int selected = gtk_tree_selection_count_selected_rows(selection);
     gtk_widget_set_sensitive(viewButton, selected == 1);
-    gtk_widget_set_sensitive(removeButton, selected > 0);
+    gtk_widget_set_sensitive(removeButton, editable_archive() && selected > 0);
     g_autofree char *items = g_strdup_printf("%d", count);
     g_auto(GStrv) parts = g_strsplit(tr("EntryCount"), "{0}", 2);
     g_autofree char *first = g_strjoinv(items, parts), *size = g_format_size(archiveStamp.st_size);
@@ -45,11 +45,14 @@ static void render_folder(void) {
         gboolean dir = slash || json_object_get_boolean_member(row, "Directory");
         g_autofree char *member = g_strconcat(prefix, leaf, NULL),
                         *size = dir ? NULL : g_format_size(json_object_get_int_member(row, "Size"));
+        const ZylFormat *format = dir ? NULL : zylFormatForPath(leaf);
+        g_autofree char *asset = format ? g_ascii_strdown(format->asset,-1) : NULL;
+        g_autofree char *icon = asset ? g_strconcat("zyl-",asset,NULL) : NULL;
         const char *ext = strrchr(leaf, '.');
-        g_autofree char *type = !dir && ext && ext != leaf && ext[1] ? g_utf8_strup(ext + 1, -1) : NULL;
+        g_autofree char *type = format ? g_ascii_strup(format->ext,-1) : !dir && ext && ext != leaf && ext[1] ? g_utf8_strup(ext + 1, -1) : NULL;
         GtkTreeIter it;
         gtk_list_store_append(model, &it);
-        gtk_list_store_set(model, &it, 0, dir ? "folder-symbolic" : "text-x-generic-symbolic", 1, member, 2,
+        gtk_list_store_set(model, &it, 0, dir ? "folder-symbolic" : icon ? icon : "text-x-generic-symbolic", 1, member, 2,
                            size, 3, leaf, 4,
                            dir    ? tr("Folder")
                            : type ? type

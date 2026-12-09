@@ -60,7 +60,7 @@ class EntryStream final : public RuntimeClass<RuntimeClassFlags<ClassicCom>, ISt
         auto cp = std::to_wstring(entry.codePage);
         std::wstring command =
             L"\"" + core.wstring() + L"\" read -cp " + cp + L" -- \"" + archive.wstring() + L"\" \"" + entry.name + L"\"";
-        if (operation)
+        if (operation && !_wcsicmp(core.filename().c_str(),L"7z.exe"))
             command = L"\"" + core.wstring() + L"\" x " + (entry.codePage ? L"-mcp=" + cp : L"") + L" -so -bso0 -bsp0 -spd -ssc \"-i!" + entry.name + L"\" -- \"" +
                       archive.wstring() + L"\"";
         // После успешного запуска вызывающий код получает два отдельных дескриптора: процесса и первичного потока.
