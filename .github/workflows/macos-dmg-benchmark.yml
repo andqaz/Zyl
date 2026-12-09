@@ -27,6 +27,15 @@ jobs:
         run: |
           (cd "$RUNNER_TEMP/reference" && go test -v ./internal/diskimage) > "$RUNNER_TEMP/baseline.log" 2>&1 || cat "$RUNNER_TEMP/baseline.log"
           go test -v ./internal/diskimage
+      - name: Check hybrid output
+        run: |
+          cd "$RUNNER_TEMP"
+          mkdir -p testcase/payload rawtest
+          echo testing > testcase/payload/example
+          hdiutil makehybrid -hfs -hfs-volume-name ZYL -o rawtest/volume testcase
+          ls -laR rawtest
+          hdiutil imageinfo rawtest/* || true
+          hdiutil convert rawtest/* -format UDRO -o rawtest-converted.dmg || true
       - name: Verify native progress, checksum, mounting and single-file input
         run: go test -v -run TestMacDMGProgressAndMount ./internal/diskimage
       - name: Cold pairs and mounted SHA-256 verification

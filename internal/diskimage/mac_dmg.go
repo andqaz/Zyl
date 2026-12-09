@@ -46,11 +46,24 @@ func createMacDMG(source, target string, report func(int)) error {
 		}
 		src = tree
 	}
-	raw := filepath.Join(stage, "volume.iso")
+	rawDir := filepath.Join(stage, "raw")
+	if err := os.Mkdir(rawDir, 0700); err != nil {
+		return err
+	}
+	raw := filepath.Join(rawDir, "volume")
 	image := filepath.Join(stage, "result.dmg")
 	if err := imageTask(report, 0, 80, "makehybrid", "-hfs", "-hfs-volume-name", "ZYL", "-o", raw, src); err != nil {
 		return err
 	}
+	// makehybrid выбирает расширение по файловой системе и версии macOS.
+	entries, err := os.ReadDir(rawDir)
+	if err != nil {
+		return err
+	}
+	if len(entries) != 1 || !entries[0].Type().IsRegular() {
+		return fmt.Errorf("hdiutil produced no unique raw image in %s: %v", rawDir, entries)
+	}
+	raw = filepath.Join(rawDir, entries[0].Name())
 	if err := imageTask(report, 80, 99, "convert", raw, "-format", "UDRO", "-o", image); err != nil {
 		return err
 	}
@@ -60,7 +73,7 @@ func createMacDMG(source, target string, report func(int)) error {
 // Переводит проценты hdiutil в диапазон этапа. stderr сохраняет исходную
 // диагностику утилиты, а статус завершения проверяется даже без вывода прогресса.
 func imageTask(report func(int), start, end int, args ...string) error {
-	if report != nil {
+	if report != nil && args[0] == "convert" {
 		args = append(args, "-puppetstrings")
 	}
 	cmd := exec.Command("/usr/bin/hdiutil", args...)
