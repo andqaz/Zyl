@@ -3,8 +3,21 @@
 (() => {
   const $=id=>document.getElementById(id), scenes=[...document.querySelectorAll('.scene')];
   const packages=[['Windows x64 · EXE','Setup-x64.exe','Windows 10 / 11'],['macOS · Apple Silicon · DMG','macOS-arm64.dmg','macOS 13+'],['macOS · Intel · DMG','macOS-amd64.dmg','macOS 13+'],['Linux x86-64 · DEB','linux-amd64.deb','Ubuntu 24.04 LTS'],['Linux ARM64 · DEB','linux-arm64.deb','Ubuntu 24.04 LTS']];
-  const query=new URLSearchParams(location.search).get('lang'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let lang=Object.hasOwn(flightCopy,query)?query:document.documentElement.lang, motion=!reduced.matches, station=0,frame;
+  const languageKey='zyl.site.language';
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  function supportedLanguage(tag){
+    const base=tag?.toLowerCase().split('-')[0];
+    return Object.hasOwn(flightCopy,base)?base:null;
+  }
+  function initialLanguage(){
+    const linked=supportedLanguage(new URLSearchParams(location.search).get('lang'));
+    if(linked)return linked;
+    let saved;
+    try{saved=localStorage.getItem(languageKey);}
+    catch(error){console.debug('Language storage unavailable',error);}
+    return supportedLanguage(saved) || supportedLanguage(navigator.language) || 'en';
+  }
+  let lang=initialLanguage(), motion=!reduced.matches, station=0,frame;
   const end=scenes.length-1;
   const extent=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
   function controls(){
@@ -69,7 +82,17 @@
   window.addEventListener('resize',()=>pickers.forEach(positionPicker));
   $('benchmark-case').onchange=()=>updateBenchmark(lang,flightCopy[lang]);
   $('package').onchange=updatePackage;$('launch').onclick=()=>visit(1);$('home').onclick=()=>visit(0);
-  $('locale').onchange=()=>{lang=$('locale').value.toLowerCase();translate();};
+  $('locale').onchange=()=>{
+    lang=$('locale').value.toLowerCase();
+    translate();
+    try{localStorage.setItem(languageKey,lang);}
+    catch(error){console.debug('Language preference could not be saved',error);}
+    const url=new URL(location.href);
+    if(url.searchParams.has('lang')){
+      url.searchParams.set('lang',lang);
+      history.replaceState(history.state,'',url);
+    }
+  };
   reduced.addEventListener('change',e=>setMotion(!e.matches));
   window.addEventListener('scroll',render,{passive:true});window.addEventListener('resize',render);
   for(const type of ['wheel','touchstart','pointerdown'])window.addEventListener(type,e=>{stop();},{passive:true});
