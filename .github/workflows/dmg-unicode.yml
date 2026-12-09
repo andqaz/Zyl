@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   paths:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +25,7 @@ jobs:
           mount="$RUNNER_TEMP/release-vol"
           mkdir "$mount"
           hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$RUNNER_TEMP/release/"*.dmg
-          cp "$(find "$mount" -type f -name 7zz -print -quit)" "$RUNNER_TEMP/7zz"
+          cp "$mount/Zyl.app/Contents/MacOS/7zz" "$RUNNER_TEMP/7zz"
           hdiutil detach "$mount"
           export PATH="$RUNNER_TEMP:$PATH"
           python3 bench/disk_image/macos_dmg_unicode.py "$RUNNER_TEMP/zyl" dmg-bundled.json
