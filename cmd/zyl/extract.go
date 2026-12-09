@@ -123,10 +123,18 @@ func extractCommand(args []string) error {
 	if err != nil {
 		return err
 	}
+	volume, err := dmgVolume(archive)
+	if err != nil {
+		return err
+	}
+	output, err := volumeOutput(stage, volume)
+	if err != nil {
+		return err
+	}
 	if *smart {
-		err = publishSmart(stage, target, !*wrap)
+		err = publishSmart(output, target, !*wrap)
 	} else {
-		err = publish.Move(stage, target)
+		err = publish.Move(output, target)
 	}
 	if err == nil && (tarstream.Format(archive) != "" || tarstream.SingleFormat(archive) != "") && *showProgress {
 		fmt.Fprintln(os.Stdout, "PROGRESS", 100)

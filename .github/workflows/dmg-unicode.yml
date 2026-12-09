@@ -15,24 +15,9 @@ jobs:
         with:
           go-version-file: go.mod
       - run: go build -o "$RUNNER_TEMP/zyl" ./cmd/zyl
-      - name: Inspect mounted and extracted names
-        run: |
-          cd "$RUNNER_TEMP"
-          mkdir -p source/Қазақша source/empty
-          echo one > 'source/Қазақша.txt;1'
-          echo two > 'source/Қазақша/файл.txt;1'
-          engine="$(command -v 7zz || command -v 7z)"
-          for kind in native hybrid udf; do
-            case "$kind" in
-              native) ./zyl pack source native.dmg ;;
-              hybrid) hdiutil makehybrid -hfs -iso -joliet -udf -default-volume-name ZYL -o hybrid.iso source && hdiutil convert hybrid.iso -format UDRO -o hybrid.dmg ;;
-              udf) hdiutil makehybrid -udf -default-volume-name ZYL -o udf.iso source && hdiutil convert udf.iso -format UDRO -o udf.dmg ;;
-            esac
-            "$engine" l -slt "$kind.dmg" | grep -E '^(Type|Path) ='
-            "$engine" x -y "-oout-$kind" "$kind.dmg"
-            mkdir -p mounted
-            hdiutil attach -readonly -mountpoint "$RUNNER_TEMP/mounted" "$kind.dmg"
-            find mounted "out-$kind"
-            hdiutil detach mounted
-          done
-
+      - name: Compare Unicode paths and SHA-256 with the mounted DMG
+        run: python3 bench/disk_image/macos_dmg_unicode.py "$RUNNER_TEMP/zyl" dmg-unicode.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mounted-dmg-unicode
+          path: dmg-unicode.json

@@ -219,7 +219,7 @@ func run(args []string) error {
 		if diskimage.Supported(archive) {
 			// 7-Zip возвращает успех и пустой поток при отсутствии совпадений.
 			// Просмотрщик должен отличать этот случай от файла нулевой длины.
-			members, err := engineCatalog(archive)
+			members, volume, err := catalogWithVolume(archive)
 			if err != nil {
 				return err
 			}
@@ -227,6 +227,9 @@ func run(args []string) error {
 			for _, entry := range members {
 				if entry.Name == strings.ReplaceAll(member, "\\", "/") && !entry.Directory {
 					found = true
+					if volume != "" {
+						member = volume + "/" + entry.Name
+					}
 					break
 				}
 			}

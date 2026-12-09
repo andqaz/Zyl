@@ -46,7 +46,7 @@ func desktopJob(args []string) error {
 		return fmt.Errorf("desktop-job: invalid input: %w", err)
 	}
 	secret := strings.TrimSuffix(string(password), "\n")
-	var stage, candidate string
+	var stage, candidate, volume string
 	cp := "0"
 	if strings.EqualFold(filepath.Ext(source), ".zip") {
 		cp = envDefault("ZYL_ENCODING", "0")
@@ -118,7 +118,11 @@ func desktopJob(args []string) error {
 		if err != nil {
 			return err
 		}
-		command, err = selectionCommand(source, candidate, args[3], stage, cp)
+		volume, err = dmgVolume(source)
+		if err != nil {
+			return err
+		}
+		command, err = selectionCommand(source, candidate, args[3], stage, cp, volume)
 		if err != nil {
 			return err
 		}
@@ -222,12 +226,20 @@ func desktopJob(args []string) error {
 	case "pack", "pack-list", "update-download":
 		return publish.Move(candidate, args[2])
 	case "export":
+		candidate, err = volumeOutput(candidate, volume)
+		if err != nil {
+			return err
+		}
 		dir, err := exportPrefix(args[3])
 		if err != nil {
 			return err
 		}
 		return publish.Move(filepath.Join(candidate, dir), args[2])
 	case "selection", "extract":
+		candidate, err = volumeOutput(candidate, volume)
+		if err != nil {
+			return err
+		}
 		return mergeExtract(candidate, args[2], mode == "selection", answers, stopped)
 	}
 	return nil

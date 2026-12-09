@@ -19,7 +19,7 @@ import (
 	"zyl/internal/zipname"
 )
 
-func selectionCommand(archive, dest, manifest, stage, cp string) ([]string, error) {
+func selectionCommand(archive, dest, manifest, stage, cp, volume string) ([]string, error) {
 	data, err := os.ReadFile(manifest)
 	if err != nil {
 		return nil, err
@@ -33,7 +33,11 @@ func selectionCommand(archive, dest, manifest, stage, cp string) ([]string, erro
 		if !batchName(e.Name) {
 			return nil, fmt.Errorf("invalid member %q", e.Name)
 		}
-		names = append(names, e.Name)
+		name := e.Name
+		if volume != "" {
+			name = volume + "/" + name
+		}
+		names = append(names, name)
 	}
 	if len(names) == 0 {
 		return nil, fmt.Errorf("empty selection")
