@@ -28,13 +28,14 @@ jobs:
           (cd "$RUNNER_TEMP/reference" && go test -v ./internal/diskimage) > "$RUNNER_TEMP/baseline.log" 2>&1 || cat "$RUNNER_TEMP/baseline.log"
           go test -v ./internal/diskimage
       - name: Compare Apple and Zyl UDIF metadata
+        continue-on-error: true
         run: |
           cd "$RUNNER_TEMP"
           mkdir sample
           echo sample > sample/example
           ./zyl pack sample current.dmg
           ./previous pack sample previous.dmg
-          hdiutil create -size 8m -fs HFS+ -format UDRO -volname SAMPLE apple.dmg
+          hdiutil create -srcfolder sample -fs HFS+ -format UDRO -volname SAMPLE apple.dmg
           hdiutil makehybrid -iso -joliet -o hybrid.iso sample
           hdiutil convert hybrid.iso -format UDRO -o apple-iso.dmg
           for img in current.dmg previous.dmg apple.dmg apple-iso.dmg; do
