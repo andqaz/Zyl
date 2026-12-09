@@ -1,0 +1,124 @@
+{
+  "source_bytes": 13092904,
+  "files": 24,
+  "entries": 28,
+  "rounds": {
+    "Zyl 1": [
+      {
+        "seconds": 0.0389,
+        "bytes": 5859351
+      },
+      {
+        "seconds": 0.0375,
+        "bytes": 5859351
+      },
+      {
+        "seconds": 0.0371,
+        "bytes": 5859351
+      },
+      {
+        "seconds": 0.0369,
+        "bytes": 5859351
+      },
+      {
+        "seconds": 0.0373,
+        "bytes": 5859351
+      }
+    ],
+    "7-Zip 1": [
+      {
+        "seconds": 0.1128,
+        "bytes": 6032730
+      },
+      {
+        "seconds": 0.1124,
+        "bytes": 6032730
+      },
+      {
+        "seconds": 0.1127,
+        "bytes": 6032730
+      },
+      {
+        "seconds": 0.1159,
+        "bytes": 6032730
+      },
+      {
+        "seconds": 0.109,
+        "bytes": 6032730
+      }
+    ],
+    "Zyl 5": [
+      {
+        "seconds": 0.2044,
+        "bytes": 5722022
+      },
+      {
+        "seconds": 0.2009,
+        "bytes": 5722022
+      },
+      {
+        "seconds": 0.2119,
+        "bytes": 5722022
+      },
+      {
+        "seconds": 0.2123,
+        "bytes": 5722022
+      },
+      {
+        "seconds": 0.2138,
+        "bytes": 5722022
+      }
+    ],
+    "7-Zip 5": [
+      {
+        "seconds": 0.4276,
+        "bytes": 5742188
+      },
+      {
+        "seconds": 0.4217,
+        "bytes": 5742188
+      },
+      {
+        "seconds": 0.4372,
+        "bytes": 5742188
+      },
+      {
+        "seconds": 0.4388,
+        "bytes": 5742188
+      },
+      {
+        "seconds": 0.4449,
+        "bytes": 5742188
+      }
+    ],
+    "Previous Zyl 5": [
+      {
+        "seconds": 0.3658,
+        "bytes": 5723317
+      },
+      {
+        "seconds": 0.3756,
+        "bytes": 5723317
+      },
+      {
+        "seconds": 0.3883,
+        "bytes": 5723317
+      },
+      {
+        "seconds": 0.3923,
+        "bytes": 5723317
+      },
+      {
+        "seconds": 0.415,
+        "bytes": 5723317
+      }
+    ]
+  },
+  "median_seconds": {
+    "Zyl 1": 0.0373,
+    "7-Zip 1": 0.1127,
+    "Zyl 5": 0.2119,
+    "7-Zip 5": 0.4372,
+    "Previous Zyl 5": 0.3883
+  }
+}

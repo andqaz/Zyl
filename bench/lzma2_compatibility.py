@@ -1,6 +1,7 @@
 """Дифференциальная проверка LZMA2 на границах блоков, при смене заполнителя и при ложном совпадении краёв."""
 from pathlib import Path
 import os
+import random
 import subprocess
 import tempfile
 
@@ -16,6 +17,17 @@ def main():
         root = Path(td)
         entries = root / "input"
         entries.mkdir()
+        # Смена распределения байтов проверяет обе ветви адаптации вероятностей литерала.
+        generator = random.Random(1957)
+        with (entries / "literal-model.bin").open("wb") as stream:
+            for bits in (8, 3, 7, 2, 6, 4):
+                stream.write(bytes(generator.getrandbits(bits) for _ in range(65536)))
+        # Несжимаемое начало предшествует первой модели LZMA. После сжимаемого
+        # участка такой же переход уже требует восстановления прежней модели.
+        with (entries / "stored-compressed.bin").open("wb") as stream:
+            for marker in (b"A", b"B"):
+                stream.write(generator.randbytes(256 * 1024))
+                stream.write(marker * (256 * 1024))
         for length in (0, 1, 7, 8, 9, 31, 32, 33, 272, 273, 274):
             (entries / f"tail-{length}").write_bytes(b"A" * length)
         with (entries / "crc-pages.bin").open("wb") as f:

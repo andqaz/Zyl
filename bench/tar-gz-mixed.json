@@ -1,0 +1,578 @@
+[
+  {
+    "seconds": 0.7058036000235006,
+    "peak_bytes": 19656704,
+    "round": 1,
+    "tool": "Zyl",
+    "operation": "pack",
+    "archive_bytes": 115160596,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 2.6681853999907617,
+    "peak_bytes": 6529024,
+    "round": 1,
+    "tool": "bsdtar",
+    "operation": "pack",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 2.260710400005337,
+    "peak_bytes": 15581184,
+    "round": 1,
+    "tool": "7-Zip",
+    "operation": "pack",
+    "archive_bytes": 114032276,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.5843847999931313,
+    "peak_bytes": 14487552,
+    "round": 1,
+    "tool": "Zyl",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.5648273999977391,
+    "peak_bytes": 5943296,
+    "round": 1,
+    "tool": "bsdtar",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.9500612999836449,
+    "peak_bytes": 16678912,
+    "round": 1,
+    "tool": "7-Zip",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.9061913999903481,
+    "open_to_finish_s": 1.4237393999937922,
+    "peak_bytes": 67002368,
+    "disk_read": 114199040,
+    "round": 1,
+    "tool": "Explorer",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 2.6715091000078246,
+    "peak_bytes": 6508544,
+    "round": 2,
+    "tool": "bsdtar",
+    "operation": "pack",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 2.231531700002961,
+    "peak_bytes": 15597568,
+    "round": 2,
+    "tool": "7-Zip",
+    "operation": "pack",
+    "archive_bytes": 114032276,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.6984684999915771,
+    "peak_bytes": 20336640,
+    "round": 2,
+    "tool": "Zyl",
+    "operation": "pack",
+    "archive_bytes": 115160596,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.588729900016915,
+    "peak_bytes": 6475776,
+    "round": 2,
+    "tool": "bsdtar",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.9350333999900613,
+    "peak_bytes": 16674816,
+    "round": 2,
+    "tool": "7-Zip",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.897332099993946,
+    "open_to_finish_s": 1.3609775000077207,
+    "peak_bytes": 66957312,
+    "disk_read": 114220032,
+    "round": 2,
+    "tool": "Explorer",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.6136991000093985,
+    "peak_bytes": 14589952,
+    "round": 2,
+    "tool": "Zyl",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 2.2461788000073284,
+    "peak_bytes": 15761408,
+    "round": 3,
+    "tool": "7-Zip",
+    "operation": "pack",
+    "archive_bytes": 114032276,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.7429809000168461,
+    "peak_bytes": 19640320,
+    "round": 3,
+    "tool": "Zyl",
+    "operation": "pack",
+    "archive_bytes": 115160596,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 2.750246600015089,
+    "peak_bytes": 6504448,
+    "round": 3,
+    "tool": "bsdtar",
+    "operation": "pack",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.9238670000049751,
+    "peak_bytes": 16683008,
+    "round": 3,
+    "tool": "7-Zip",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.8690179999975953,
+    "open_to_finish_s": 1.341165899997577,
+    "peak_bytes": 67088384,
+    "disk_read": 114121216,
+    "round": 3,
+    "tool": "Explorer",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.5904206999985036,
+    "peak_bytes": 14393344,
+    "round": 3,
+    "tool": "Zyl",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.6456248000031337,
+    "peak_bytes": 5943296,
+    "round": 3,
+    "tool": "bsdtar",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 2.2441316999902483,
+    "peak_bytes": 15585280,
+    "round": 4,
+    "tool": "7-Zip",
+    "operation": "pack",
+    "archive_bytes": 114032276,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 2.7069292000087444,
+    "peak_bytes": 6504448,
+    "round": 4,
+    "tool": "bsdtar",
+    "operation": "pack",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.7270481000014115,
+    "peak_bytes": 20258816,
+    "round": 4,
+    "tool": "Zyl",
+    "operation": "pack",
+    "archive_bytes": 115160596,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.8656957000202965,
+    "open_to_finish_s": 1.3361715000064578,
+    "peak_bytes": 67198976,
+    "disk_read": 114170368,
+    "round": 4,
+    "tool": "Explorer",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.542916200007312,
+    "peak_bytes": 14544896,
+    "round": 4,
+    "tool": "Zyl",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.5592231000191532,
+    "peak_bytes": 6451200,
+    "round": 4,
+    "tool": "bsdtar",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.9273519999987911,
+    "peak_bytes": 16687104,
+    "round": 4,
+    "tool": "7-Zip",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.6980317999841645,
+    "peak_bytes": 19980288,
+    "round": 5,
+    "tool": "Zyl",
+    "operation": "pack",
+    "archive_bytes": 115160596,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 2.3215510999725666,
+    "peak_bytes": 15572992,
+    "round": 5,
+    "tool": "7-Zip",
+    "operation": "pack",
+    "archive_bytes": 114032276,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 2.690530200023204,
+    "peak_bytes": 6504448,
+    "round": 5,
+    "tool": "bsdtar",
+    "operation": "pack",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.8589428999985103,
+    "open_to_finish_s": 1.312859900004696,
+    "peak_bytes": 67133440,
+    "disk_read": 114072064,
+    "round": 5,
+    "tool": "Explorer",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.8819739999889862,
+    "peak_bytes": 16666624,
+    "round": 5,
+    "tool": "7-Zip",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.6453898000181653,
+    "peak_bytes": 5931008,
+    "round": 5,
+    "tool": "bsdtar",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.6073687000025529,
+    "peak_bytes": 14508032,
+    "round": 5,
+    "tool": "Zyl",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 2.661440900003072,
+    "peak_bytes": 6496256,
+    "round": 6,
+    "tool": "bsdtar",
+    "operation": "pack",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.6974718999990728,
+    "peak_bytes": 20545536,
+    "round": 6,
+    "tool": "Zyl",
+    "operation": "pack",
+    "archive_bytes": 115160596,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 2.2210278999991715,
+    "peak_bytes": 15585280,
+    "round": 6,
+    "tool": "7-Zip",
+    "operation": "pack",
+    "archive_bytes": 114032276,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.5506962999934331,
+    "peak_bytes": 14729216,
+    "round": 6,
+    "tool": "Zyl",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.84520069998689,
+    "open_to_finish_s": 1.3051015999808442,
+    "peak_bytes": 67059712,
+    "disk_read": 114072064,
+    "round": 6,
+    "tool": "Explorer",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.9988057999871671,
+    "peak_bytes": 16662528,
+    "round": 6,
+    "tool": "7-Zip",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.5723946999933105,
+    "peak_bytes": 5922816,
+    "round": 6,
+    "tool": "bsdtar",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.6947985999868251,
+    "peak_bytes": 20316160,
+    "round": 7,
+    "tool": "Zyl",
+    "operation": "pack",
+    "archive_bytes": 115160596,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 2.7137357000028715,
+    "peak_bytes": 6508544,
+    "round": 7,
+    "tool": "bsdtar",
+    "operation": "pack",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 2.2461560999799985,
+    "peak_bytes": 15577088,
+    "round": 7,
+    "tool": "7-Zip",
+    "operation": "pack",
+    "archive_bytes": 114032276,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.6683078999922145,
+    "peak_bytes": 5939200,
+    "round": 7,
+    "tool": "bsdtar",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.6109641999937594,
+    "peak_bytes": 14426112,
+    "round": 7,
+    "tool": "Zyl",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.8859138000116218,
+    "open_to_finish_s": 1.3735441000026185,
+    "peak_bytes": 67223552,
+    "disk_read": 114121216,
+    "round": 7,
+    "tool": "Explorer",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.9522677999921143,
+    "peak_bytes": 16678912,
+    "round": 7,
+    "tool": "7-Zip",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 2.7253669000056107,
+    "peak_bytes": 6500352,
+    "round": 8,
+    "tool": "bsdtar",
+    "operation": "pack",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 2.2326843999908306,
+    "peak_bytes": 15577088,
+    "round": 8,
+    "tool": "7-Zip",
+    "operation": "pack",
+    "archive_bytes": 114032276,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.7031675000034738,
+    "peak_bytes": 20152320,
+    "round": 8,
+    "tool": "Zyl",
+    "operation": "pack",
+    "archive_bytes": 115160596,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.9678957000141963,
+    "peak_bytes": 16674816,
+    "round": 8,
+    "tool": "7-Zip",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.6386616000090726,
+    "peak_bytes": 6475776,
+    "round": 8,
+    "tool": "bsdtar",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.5696185000124387,
+    "peak_bytes": 14499840,
+    "round": 8,
+    "tool": "Zyl",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  },
+  {
+    "seconds": 0.834695700003067,
+    "open_to_finish_s": 1.2925038999819662,
+    "peak_bytes": 67121152,
+    "disk_read": 114039296,
+    "round": 8,
+    "tool": "Explorer",
+    "operation": "extract",
+    "archive_bytes": 114038860,
+    "verified": 2000,
+    "reference_sha256": "9421d294cc2009dc20073be7b121b85203db32662f108762bbca99795c2bccae"
+  }
+]

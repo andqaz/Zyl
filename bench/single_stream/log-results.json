@@ -1,0 +1,2173 @@
+{
+  "input_bytes": 9269681,
+  "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c",
+  "reference_sha256": {
+    "gz": "57f827980aa2635175df441bc577079a2d2a4129f73ebd696e53ec2658aed655",
+    "xz": "adf95fc108a59dae8c46f93902b9a752d75f0d31fde42cbfa37224b392761404",
+    "zst": "65cedec859e0e39e047dc6e8112785815f363f1e5effb5227c4d061020781f15",
+    "bz2": "ff047675ff5874749968b7ced6e098f61d5b38f5c61930acad18c2a8f28b571d",
+    "lz4": "9aeb4bb8a448ef13846f0f3d993a049f302f5e13776325a51fcda17a7e165c1f"
+  },
+  "rows": [
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 1,
+      "seconds": 0.03744200000073761,
+      "peak_commit_bytes": 2367488,
+      "peak_working_set_bytes": 6746112,
+      "output_bytes": 1340735
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "gzip",
+      "round": 1,
+      "seconds": 0.06597979998332448,
+      "peak_commit_bytes": 6799360,
+      "peak_working_set_bytes": 8433664,
+      "output_bytes": 1618741
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 1,
+      "seconds": 0.08779849999700673,
+      "peak_commit_bytes": 3645440,
+      "peak_working_set_bytes": 9347072,
+      "output_bytes": 1415509
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 1,
+      "seconds": 0.04945190000580624,
+      "peak_commit_bytes": 2580480,
+      "peak_working_set_bytes": 8400896,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "gzip",
+      "round": 1,
+      "seconds": 0.05236410000361502,
+      "peak_commit_bytes": 6795264,
+      "peak_working_set_bytes": 8261632,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 1,
+      "seconds": 0.05051849997835234,
+      "peak_commit_bytes": 2424832,
+      "peak_working_set_bytes": 8728576,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 2,
+      "seconds": 0.04638029998750426,
+      "peak_commit_bytes": 2363392,
+      "peak_working_set_bytes": 6746112,
+      "output_bytes": 1340735
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 2,
+      "seconds": 0.08841889997711405,
+      "peak_commit_bytes": 3641344,
+      "peak_working_set_bytes": 9342976,
+      "output_bytes": 1415509
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "gzip",
+      "round": 2,
+      "seconds": 0.3564271999930497,
+      "peak_commit_bytes": 6799360,
+      "peak_working_set_bytes": 8433664,
+      "output_bytes": 1618741
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 2,
+      "seconds": 0.04956849999143742,
+      "peak_commit_bytes": 2572288,
+      "peak_working_set_bytes": 8396800,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 2,
+      "seconds": 0.045568800007458776,
+      "peak_commit_bytes": 2428928,
+      "peak_working_set_bytes": 8736768,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "gzip",
+      "round": 2,
+      "seconds": 0.051528000010875985,
+      "peak_commit_bytes": 6795264,
+      "peak_working_set_bytes": 8273920,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 3,
+      "seconds": 0.08888280001701787,
+      "peak_commit_bytes": 3637248,
+      "peak_working_set_bytes": 9342976,
+      "output_bytes": 1415509
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 3,
+      "seconds": 0.0397176000114996,
+      "peak_commit_bytes": 2379776,
+      "peak_working_set_bytes": 6754304,
+      "output_bytes": 1340735
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "gzip",
+      "round": 3,
+      "seconds": 0.05560649998369627,
+      "peak_commit_bytes": 6791168,
+      "peak_working_set_bytes": 8531968,
+      "output_bytes": 1618741
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 3,
+      "seconds": 0.047475599974859506,
+      "peak_commit_bytes": 2424832,
+      "peak_working_set_bytes": 8732672,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 3,
+      "seconds": 0.05025600001681596,
+      "peak_commit_bytes": 2564096,
+      "peak_working_set_bytes": 8392704,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "gzip",
+      "round": 3,
+      "seconds": 0.052214099996490404,
+      "peak_commit_bytes": 6799360,
+      "peak_working_set_bytes": 8273920,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 4,
+      "seconds": 0.09136149997357279,
+      "peak_commit_bytes": 3637248,
+      "peak_working_set_bytes": 9347072,
+      "output_bytes": 1415509
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "gzip",
+      "round": 4,
+      "seconds": 0.05375379999168217,
+      "peak_commit_bytes": 6795264,
+      "peak_working_set_bytes": 8433664,
+      "output_bytes": 1618741
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 4,
+      "seconds": 0.03686629998264834,
+      "peak_commit_bytes": 2318336,
+      "peak_working_set_bytes": 6746112,
+      "output_bytes": 1340735
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 4,
+      "seconds": 0.05096759999287315,
+      "peak_commit_bytes": 2437120,
+      "peak_working_set_bytes": 8736768,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "gzip",
+      "round": 4,
+      "seconds": 0.05350340000586584,
+      "peak_commit_bytes": 6799360,
+      "peak_working_set_bytes": 8269824,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 4,
+      "seconds": 0.05054950001067482,
+      "peak_commit_bytes": 2576384,
+      "peak_working_set_bytes": 8396800,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "gzip",
+      "round": 5,
+      "seconds": 0.05425230000400916,
+      "peak_commit_bytes": 6799360,
+      "peak_working_set_bytes": 8531968,
+      "output_bytes": 1618741
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 5,
+      "seconds": 0.08664379999390803,
+      "peak_commit_bytes": 3637248,
+      "peak_working_set_bytes": 9347072,
+      "output_bytes": 1415509
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 5,
+      "seconds": 0.036208000004990026,
+      "peak_commit_bytes": 2322432,
+      "peak_working_set_bytes": 6746112,
+      "output_bytes": 1340735
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "gzip",
+      "round": 5,
+      "seconds": 0.05051249999087304,
+      "peak_commit_bytes": 6799360,
+      "peak_working_set_bytes": 8171520,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 5,
+      "seconds": 0.04818169999634847,
+      "peak_commit_bytes": 2428928,
+      "peak_working_set_bytes": 8740864,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 5,
+      "seconds": 0.04937569997855462,
+      "peak_commit_bytes": 2568192,
+      "peak_working_set_bytes": 8396800,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "gzip",
+      "round": 6,
+      "seconds": 0.05427819999749772,
+      "peak_commit_bytes": 6795264,
+      "peak_working_set_bytes": 8531968,
+      "output_bytes": 1618741
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 6,
+      "seconds": 0.04609099999652244,
+      "peak_commit_bytes": 2363392,
+      "peak_working_set_bytes": 6746112,
+      "output_bytes": 1340735
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 6,
+      "seconds": 0.10373030000482686,
+      "peak_commit_bytes": 3637248,
+      "peak_working_set_bytes": 9342976,
+      "output_bytes": 1415509
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "gzip",
+      "round": 6,
+      "seconds": 0.05545449999044649,
+      "peak_commit_bytes": 6795264,
+      "peak_working_set_bytes": 8171520,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 6,
+      "seconds": 0.049000499973772094,
+      "peak_commit_bytes": 2560000,
+      "peak_working_set_bytes": 8388608,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 6,
+      "seconds": 0.05225330000394024,
+      "peak_commit_bytes": 2441216,
+      "peak_working_set_bytes": 8744960,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 7,
+      "seconds": 0.0390878000180237,
+      "peak_commit_bytes": 2338816,
+      "peak_working_set_bytes": 6758400,
+      "output_bytes": 1340735
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "gzip",
+      "round": 7,
+      "seconds": 0.05178069998510182,
+      "peak_commit_bytes": 6828032,
+      "peak_working_set_bytes": 8544256,
+      "output_bytes": 1618741
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 7,
+      "seconds": 0.08792550000362098,
+      "peak_commit_bytes": 3633152,
+      "peak_working_set_bytes": 9347072,
+      "output_bytes": 1415509
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 7,
+      "seconds": 0.04860110001754947,
+      "peak_commit_bytes": 2568192,
+      "peak_working_set_bytes": 8392704,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "gzip",
+      "round": 7,
+      "seconds": 0.05229000002145767,
+      "peak_commit_bytes": 6799360,
+      "peak_working_set_bytes": 8290304,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 7,
+      "seconds": 0.0453951999952551,
+      "peak_commit_bytes": 2420736,
+      "peak_working_set_bytes": 8728576,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 8,
+      "seconds": 0.0389601000060793,
+      "peak_commit_bytes": 2359296,
+      "peak_working_set_bytes": 6746112,
+      "output_bytes": 1340735
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 8,
+      "seconds": 0.08588510000845417,
+      "peak_commit_bytes": 3637248,
+      "peak_working_set_bytes": 9342976,
+      "output_bytes": 1415509
+    },
+    {
+      "format": "gz",
+      "action": "compress",
+      "tool": "gzip",
+      "round": 8,
+      "seconds": 0.05270639999071136,
+      "peak_commit_bytes": 6795264,
+      "peak_working_set_bytes": 8433664,
+      "output_bytes": 1618741
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 8,
+      "seconds": 0.04940450002322905,
+      "peak_commit_bytes": 2564096,
+      "peak_working_set_bytes": 8392704,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 8,
+      "seconds": 0.0478984999936074,
+      "peak_commit_bytes": 2420736,
+      "peak_working_set_bytes": 8732672,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "gz",
+      "action": "decompress",
+      "tool": "gzip",
+      "round": 8,
+      "seconds": 0.0521500000031665,
+      "peak_commit_bytes": 6795264,
+      "peak_working_set_bytes": 8175616,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 1,
+      "seconds": 0.0634610999841243,
+      "peak_commit_bytes": 29003776,
+      "peak_working_set_bytes": 27533312,
+      "output_bytes": 1199764
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "xz",
+      "round": 1,
+      "seconds": 0.13635339998290874,
+      "peak_commit_bytes": 46895104,
+      "peak_working_set_bytes": 40382464,
+      "output_bytes": 1206140
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 1,
+      "seconds": 0.21957210000255145,
+      "peak_commit_bytes": 20504576,
+      "peak_working_set_bytes": 22999040,
+      "output_bytes": 1203372
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 1,
+      "seconds": 0.048273100022925064,
+      "peak_commit_bytes": 9609216,
+      "peak_working_set_bytes": 15351808,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "xz",
+      "round": 1,
+      "seconds": 0.041281099984189495,
+      "peak_commit_bytes": 14684160,
+      "peak_working_set_bytes": 18374656,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 1,
+      "seconds": 0.043723000009777024,
+      "peak_commit_bytes": 12996608,
+      "peak_working_set_bytes": 19070976,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 2,
+      "seconds": 0.06504480002331547,
+      "peak_commit_bytes": 28995584,
+      "peak_working_set_bytes": 27537408,
+      "output_bytes": 1199764
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 2,
+      "seconds": 0.06711419997736812,
+      "peak_commit_bytes": 21544960,
+      "peak_working_set_bytes": 23203840,
+      "output_bytes": 1203372
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "xz",
+      "round": 2,
+      "seconds": 0.08796569998958148,
+      "peak_commit_bytes": 46956544,
+      "peak_working_set_bytes": 40529920,
+      "output_bytes": 1206140
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 2,
+      "seconds": 0.046875600004568696,
+      "peak_commit_bytes": 9605120,
+      "peak_working_set_bytes": 15331328,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 2,
+      "seconds": 0.04528520000167191,
+      "peak_commit_bytes": 13004800,
+      "peak_working_set_bytes": 19075072,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "xz",
+      "round": 2,
+      "seconds": 0.04274109998368658,
+      "peak_commit_bytes": 14692352,
+      "peak_working_set_bytes": 18374656,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 3,
+      "seconds": 0.061220800009323284,
+      "peak_commit_bytes": 21540864,
+      "peak_working_set_bytes": 23126016,
+      "output_bytes": 1203372
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 3,
+      "seconds": 0.07206000000587665,
+      "peak_commit_bytes": 29016064,
+      "peak_working_set_bytes": 27529216,
+      "output_bytes": 1199764
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "xz",
+      "round": 3,
+      "seconds": 0.08708510000724345,
+      "peak_commit_bytes": 46952448,
+      "peak_working_set_bytes": 40513536,
+      "output_bytes": 1206140
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 3,
+      "seconds": 0.04426019999664277,
+      "peak_commit_bytes": 13004800,
+      "peak_working_set_bytes": 19075072,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 3,
+      "seconds": 0.05087830001139082,
+      "peak_commit_bytes": 9596928,
+      "peak_working_set_bytes": 15331328,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "xz",
+      "round": 3,
+      "seconds": 0.03955769998719916,
+      "peak_commit_bytes": 14688256,
+      "peak_working_set_bytes": 18374656,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 4,
+      "seconds": 0.06158590002451092,
+      "peak_commit_bytes": 20434944,
+      "peak_working_set_bytes": 23023616,
+      "output_bytes": 1203372
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "xz",
+      "round": 4,
+      "seconds": 0.08516519999830052,
+      "peak_commit_bytes": 46907392,
+      "peak_working_set_bytes": 40435712,
+      "output_bytes": 1206140
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 4,
+      "seconds": 0.06687120001879521,
+      "peak_commit_bytes": 29020160,
+      "peak_working_set_bytes": 27549696,
+      "output_bytes": 1199764
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 4,
+      "seconds": 0.04296489999978803,
+      "peak_commit_bytes": 12992512,
+      "peak_working_set_bytes": 19066880,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "xz",
+      "round": 4,
+      "seconds": 0.038655599986668676,
+      "peak_commit_bytes": 14684160,
+      "peak_working_set_bytes": 18374656,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 4,
+      "seconds": 0.04876750000403263,
+      "peak_commit_bytes": 9609216,
+      "peak_working_set_bytes": 15339520,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "xz",
+      "round": 5,
+      "seconds": 0.1016249000094831,
+      "peak_commit_bytes": 46907392,
+      "peak_working_set_bytes": 40337408,
+      "output_bytes": 1206140
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 5,
+      "seconds": 0.07237509998958558,
+      "peak_commit_bytes": 21528576,
+      "peak_working_set_bytes": 23179264,
+      "output_bytes": 1203372
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 5,
+      "seconds": 0.0687960000068415,
+      "peak_commit_bytes": 31125504,
+      "peak_working_set_bytes": 27709440,
+      "output_bytes": 1199764
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "xz",
+      "round": 5,
+      "seconds": 0.042959999991580844,
+      "peak_commit_bytes": 14688256,
+      "peak_working_set_bytes": 18378752,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 5,
+      "seconds": 0.04444210001383908,
+      "peak_commit_bytes": 13000704,
+      "peak_working_set_bytes": 19070976,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 5,
+      "seconds": 0.047778200008906424,
+      "peak_commit_bytes": 9601024,
+      "peak_working_set_bytes": 15339520,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "xz",
+      "round": 6,
+      "seconds": 0.0846253999916371,
+      "peak_commit_bytes": 46915584,
+      "peak_working_set_bytes": 40472576,
+      "output_bytes": 1206140
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 6,
+      "seconds": 0.07600470000761561,
+      "peak_commit_bytes": 31141888,
+      "peak_working_set_bytes": 27709440,
+      "output_bytes": 1199764
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 6,
+      "seconds": 0.07249489999958314,
+      "peak_commit_bytes": 21549056,
+      "peak_working_set_bytes": 23085056,
+      "output_bytes": 1203372
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "xz",
+      "round": 6,
+      "seconds": 0.042768799990881234,
+      "peak_commit_bytes": 14692352,
+      "peak_working_set_bytes": 18374656,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 6,
+      "seconds": 0.05314630002249032,
+      "peak_commit_bytes": 9596928,
+      "peak_working_set_bytes": 15335424,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 6,
+      "seconds": 0.04504330002237111,
+      "peak_commit_bytes": 13004800,
+      "peak_working_set_bytes": 19070976,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 7,
+      "seconds": 0.0655972000095062,
+      "peak_commit_bytes": 28991488,
+      "peak_working_set_bytes": 27541504,
+      "output_bytes": 1199764
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "xz",
+      "round": 7,
+      "seconds": 1.1206228000228293,
+      "peak_commit_bytes": 31588352,
+      "peak_working_set_bytes": 29073408,
+      "output_bytes": 1206140
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 7,
+      "seconds": 0.06634349998785183,
+      "peak_commit_bytes": 21499904,
+      "peak_working_set_bytes": 23085056,
+      "output_bytes": 1203372
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 7,
+      "seconds": 0.050235900009283796,
+      "peak_commit_bytes": 9601024,
+      "peak_working_set_bytes": 15339520,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "xz",
+      "round": 7,
+      "seconds": 0.04428669999470003,
+      "peak_commit_bytes": 14680064,
+      "peak_working_set_bytes": 18370560,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 7,
+      "seconds": 0.04555019998224452,
+      "peak_commit_bytes": 13008896,
+      "peak_working_set_bytes": 19075072,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 8,
+      "seconds": 0.07108320001862012,
+      "peak_commit_bytes": 31129600,
+      "peak_working_set_bytes": 27656192,
+      "output_bytes": 1199764
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 8,
+      "seconds": 0.06541899999137968,
+      "peak_commit_bytes": 23670784,
+      "peak_working_set_bytes": 23425024,
+      "output_bytes": 1203372
+    },
+    {
+      "format": "xz",
+      "action": "compress",
+      "tool": "xz",
+      "round": 8,
+      "seconds": 0.09600719998707063,
+      "peak_commit_bytes": 46960640,
+      "peak_working_set_bytes": 40452096,
+      "output_bytes": 1206140
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 8,
+      "seconds": 0.05149909999454394,
+      "peak_commit_bytes": 9601024,
+      "peak_working_set_bytes": 15339520,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 8,
+      "seconds": 0.051022900006501004,
+      "peak_commit_bytes": 13000704,
+      "peak_working_set_bytes": 19070976,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "xz",
+      "action": "decompress",
+      "tool": "xz",
+      "round": 8,
+      "seconds": 0.05986720000510104,
+      "peak_commit_bytes": 14688256,
+      "peak_working_set_bytes": 18374656,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 1,
+      "seconds": 0.0354720999894198,
+      "peak_commit_bytes": 3207168,
+      "peak_working_set_bytes": 7254016,
+      "output_bytes": 1299619
+    },
+    {
+      "format": "zst",
+      "action": "compress",
+      "tool": "zstd",
+      "round": 1,
+      "seconds": 0.03687250000075437,
+      "peak_commit_bytes": 21164032,
+      "peak_working_set_bytes": 14823424,
+      "output_bytes": 1306737
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 1,
+      "seconds": 0.042467899998882785,
+      "peak_commit_bytes": 2408448,
+      "peak_working_set_bytes": 6770688,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "zstd",
+      "round": 1,
+      "seconds": 0.03382830001646653,
+      "peak_commit_bytes": 4730880,
+      "peak_working_set_bytes": 7737344,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 1,
+      "seconds": 0.036928400018950924,
+      "peak_commit_bytes": 2936832,
+      "peak_working_set_bytes": 8847360,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 2,
+      "seconds": 0.03300409999792464,
+      "peak_commit_bytes": 3203072,
+      "peak_working_set_bytes": 7245824,
+      "output_bytes": 1299619
+    },
+    {
+      "format": "zst",
+      "action": "compress",
+      "tool": "zstd",
+      "round": 2,
+      "seconds": 0.03459880000445992,
+      "peak_commit_bytes": 21139456,
+      "peak_working_set_bytes": 14835712,
+      "output_bytes": 1306737
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 2,
+      "seconds": 0.041475199977867305,
+      "peak_commit_bytes": 2412544,
+      "peak_working_set_bytes": 6774784,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 2,
+      "seconds": 0.0342557999829296,
+      "peak_commit_bytes": 2932736,
+      "peak_working_set_bytes": 8847360,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "zstd",
+      "round": 2,
+      "seconds": 0.033189999987371266,
+      "peak_commit_bytes": 4726784,
+      "peak_working_set_bytes": 7737344,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 3,
+      "seconds": 0.03568719999748282,
+      "peak_commit_bytes": 3182592,
+      "peak_working_set_bytes": 7249920,
+      "output_bytes": 1299619
+    },
+    {
+      "format": "zst",
+      "action": "compress",
+      "tool": "zstd",
+      "round": 3,
+      "seconds": 0.03580350000993349,
+      "peak_commit_bytes": 21151744,
+      "peak_working_set_bytes": 14778368,
+      "output_bytes": 1306737
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 3,
+      "seconds": 0.03495719999773428,
+      "peak_commit_bytes": 2932736,
+      "peak_working_set_bytes": 8843264,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 3,
+      "seconds": 0.047369300009449944,
+      "peak_commit_bytes": 2404352,
+      "peak_working_set_bytes": 6766592,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "zstd",
+      "round": 3,
+      "seconds": 0.031316100008552894,
+      "peak_commit_bytes": 4726784,
+      "peak_working_set_bytes": 7737344,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "compress",
+      "tool": "zstd",
+      "round": 4,
+      "seconds": 0.03372249999665655,
+      "peak_commit_bytes": 21155840,
+      "peak_working_set_bytes": 14827520,
+      "output_bytes": 1306737
+    },
+    {
+      "format": "zst",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 4,
+      "seconds": 0.03559159999713302,
+      "peak_commit_bytes": 3174400,
+      "peak_working_set_bytes": 7262208,
+      "output_bytes": 1299619
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 4,
+      "seconds": 0.034400700009427965,
+      "peak_commit_bytes": 2924544,
+      "peak_working_set_bytes": 8839168,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "zstd",
+      "round": 4,
+      "seconds": 0.03485319999163039,
+      "peak_commit_bytes": 4718592,
+      "peak_working_set_bytes": 7733248,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 4,
+      "seconds": 0.039652999985264614,
+      "peak_commit_bytes": 2347008,
+      "peak_working_set_bytes": 6787072,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "compress",
+      "tool": "zstd",
+      "round": 5,
+      "seconds": 0.03558090000296943,
+      "peak_commit_bytes": 21151744,
+      "peak_working_set_bytes": 14786560,
+      "output_bytes": 1306737
+    },
+    {
+      "format": "zst",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 5,
+      "seconds": 0.03450490001705475,
+      "peak_commit_bytes": 3182592,
+      "peak_working_set_bytes": 7266304,
+      "output_bytes": 1299619
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "zstd",
+      "round": 5,
+      "seconds": 0.03180999998585321,
+      "peak_commit_bytes": 4726784,
+      "peak_working_set_bytes": 7737344,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 5,
+      "seconds": 0.03557010000804439,
+      "peak_commit_bytes": 2945024,
+      "peak_working_set_bytes": 8847360,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 5,
+      "seconds": 0.039722599991364405,
+      "peak_commit_bytes": 2347008,
+      "peak_working_set_bytes": 6778880,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "compress",
+      "tool": "zstd",
+      "round": 6,
+      "seconds": 1.9608038000005763,
+      "peak_commit_bytes": 18456576,
+      "peak_working_set_bytes": 14479360,
+      "output_bytes": 1306737
+    },
+    {
+      "format": "zst",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 6,
+      "seconds": 0.03915900000720285,
+      "peak_commit_bytes": 3186688,
+      "peak_working_set_bytes": 7237632,
+      "output_bytes": 1299619
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "zstd",
+      "round": 6,
+      "seconds": 0.032572299998719245,
+      "peak_commit_bytes": 4722688,
+      "peak_working_set_bytes": 7733248,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 6,
+      "seconds": 0.03992499999003485,
+      "peak_commit_bytes": 2424832,
+      "peak_working_set_bytes": 6791168,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 6,
+      "seconds": 0.03486060001887381,
+      "peak_commit_bytes": 2928640,
+      "peak_working_set_bytes": 8839168,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 7,
+      "seconds": 0.03483869999763556,
+      "peak_commit_bytes": 3170304,
+      "peak_working_set_bytes": 7258112,
+      "output_bytes": 1299619
+    },
+    {
+      "format": "zst",
+      "action": "compress",
+      "tool": "zstd",
+      "round": 7,
+      "seconds": 0.03278090001549572,
+      "peak_commit_bytes": 21159936,
+      "peak_working_set_bytes": 14811136,
+      "output_bytes": 1306737
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 7,
+      "seconds": 0.039384699979564175,
+      "peak_commit_bytes": 2416640,
+      "peak_working_set_bytes": 6770688,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "zstd",
+      "round": 7,
+      "seconds": 0.03250000000116415,
+      "peak_commit_bytes": 4722688,
+      "peak_working_set_bytes": 7737344,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 7,
+      "seconds": 0.033390299999155104,
+      "peak_commit_bytes": 2928640,
+      "peak_working_set_bytes": 8839168,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 8,
+      "seconds": 0.03357890000916086,
+      "peak_commit_bytes": 3149824,
+      "peak_working_set_bytes": 7262208,
+      "output_bytes": 1299619
+    },
+    {
+      "format": "zst",
+      "action": "compress",
+      "tool": "zstd",
+      "round": 8,
+      "seconds": 0.03548329998739064,
+      "peak_commit_bytes": 21159936,
+      "peak_working_set_bytes": 14856192,
+      "output_bytes": 1306737
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 8,
+      "seconds": 0.03784569998970255,
+      "peak_commit_bytes": 2408448,
+      "peak_working_set_bytes": 6774784,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 8,
+      "seconds": 0.03281800000695512,
+      "peak_commit_bytes": 2932736,
+      "peak_working_set_bytes": 8839168,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "zst",
+      "action": "decompress",
+      "tool": "zstd",
+      "round": 8,
+      "seconds": 0.03233929999987595,
+      "peak_commit_bytes": 4726784,
+      "peak_working_set_bytes": 7737344,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 1,
+      "seconds": 0.10395990000688471,
+      "peak_commit_bytes": 50446336,
+      "peak_working_set_bytes": 16830464,
+      "output_bytes": 880068
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "bzip2",
+      "round": 1,
+      "seconds": 0.41314729998703115,
+      "peak_commit_bytes": 7450624,
+      "peak_working_set_bytes": 9125888,
+      "output_bytes": 914664
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 1,
+      "seconds": 0.09326660001534037,
+      "peak_commit_bytes": 50282496,
+      "peak_working_set_bytes": 13197312,
+      "output_bytes": 914153
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 1,
+      "seconds": 0.07259120000526309,
+      "peak_commit_bytes": 7274496,
+      "peak_working_set_bytes": 9150464,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "bzip2",
+      "round": 1,
+      "seconds": 0.12902279998525046,
+      "peak_commit_bytes": 6656000,
+      "peak_working_set_bytes": 8458240,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 1,
+      "seconds": 0.0738660000206437,
+      "peak_commit_bytes": 7106560,
+      "peak_working_set_bytes": 9404416,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 2,
+      "seconds": 0.10385420001694001,
+      "peak_commit_bytes": 50434048,
+      "peak_working_set_bytes": 16826368,
+      "output_bytes": 880068
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 2,
+      "seconds": 0.09264829999301583,
+      "peak_commit_bytes": 50282496,
+      "peak_working_set_bytes": 13246464,
+      "output_bytes": 914153
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "bzip2",
+      "round": 2,
+      "seconds": 0.41340020002098754,
+      "peak_commit_bytes": 7446528,
+      "peak_working_set_bytes": 9031680,
+      "output_bytes": 914664
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 2,
+      "seconds": 0.07454890001099557,
+      "peak_commit_bytes": 7270400,
+      "peak_working_set_bytes": 9142272,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 2,
+      "seconds": 0.08347610000055283,
+      "peak_commit_bytes": 7098368,
+      "peak_working_set_bytes": 9392128,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "bzip2",
+      "round": 2,
+      "seconds": 0.13638539999374188,
+      "peak_commit_bytes": 6660096,
+      "peak_working_set_bytes": 8548352,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 3,
+      "seconds": 0.09496600000420585,
+      "peak_commit_bytes": 50278400,
+      "peak_working_set_bytes": 13225984,
+      "output_bytes": 914153
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 3,
+      "seconds": 0.10348190000513569,
+      "peak_commit_bytes": 50446336,
+      "peak_working_set_bytes": 16830464,
+      "output_bytes": 880068
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "bzip2",
+      "round": 3,
+      "seconds": 0.40732699999352917,
+      "peak_commit_bytes": 7446528,
+      "peak_working_set_bytes": 9129984,
+      "output_bytes": 914664
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 3,
+      "seconds": 0.06962799999746494,
+      "peak_commit_bytes": 7094272,
+      "peak_working_set_bytes": 9392128,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 3,
+      "seconds": 0.08066159998998046,
+      "peak_commit_bytes": 7258112,
+      "peak_working_set_bytes": 9134080,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "bzip2",
+      "round": 3,
+      "seconds": 0.128990099998191,
+      "peak_commit_bytes": 6660096,
+      "peak_working_set_bytes": 8458240,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 4,
+      "seconds": 0.0930864000110887,
+      "peak_commit_bytes": 50278400,
+      "peak_working_set_bytes": 13250560,
+      "output_bytes": 914153
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "bzip2",
+      "round": 4,
+      "seconds": 0.4487346999812871,
+      "peak_commit_bytes": 7446528,
+      "peak_working_set_bytes": 9150464,
+      "output_bytes": 914664
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 4,
+      "seconds": 0.10422079998534173,
+      "peak_commit_bytes": 50454528,
+      "peak_working_set_bytes": 16842752,
+      "output_bytes": 880068
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 4,
+      "seconds": 0.286167199985357,
+      "peak_commit_bytes": 7094272,
+      "peak_working_set_bytes": 9392128,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "bzip2",
+      "round": 4,
+      "seconds": 0.13998350000474602,
+      "peak_commit_bytes": 6668288,
+      "peak_working_set_bytes": 8552448,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 4,
+      "seconds": 0.0730866999947466,
+      "peak_commit_bytes": 7270400,
+      "peak_working_set_bytes": 9142272,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "bzip2",
+      "round": 5,
+      "seconds": 0.41257120002410375,
+      "peak_commit_bytes": 7450624,
+      "peak_working_set_bytes": 9125888,
+      "output_bytes": 914664
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 5,
+      "seconds": 0.09179480001330376,
+      "peak_commit_bytes": 50286592,
+      "peak_working_set_bytes": 13246464,
+      "output_bytes": 914153
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 5,
+      "seconds": 0.11344980000285432,
+      "peak_commit_bytes": 50434048,
+      "peak_working_set_bytes": 16728064,
+      "output_bytes": 880068
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "bzip2",
+      "round": 5,
+      "seconds": 0.1346954999899026,
+      "peak_commit_bytes": 6664192,
+      "peak_working_set_bytes": 8462336,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 5,
+      "seconds": 0.08518729999195784,
+      "peak_commit_bytes": 7106560,
+      "peak_working_set_bytes": 9400320,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 5,
+      "seconds": 0.07504930000868626,
+      "peak_commit_bytes": 7278592,
+      "peak_working_set_bytes": 9142272,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "bzip2",
+      "round": 6,
+      "seconds": 0.4061783999786712,
+      "peak_commit_bytes": 7442432,
+      "peak_working_set_bytes": 9031680,
+      "output_bytes": 914664
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 6,
+      "seconds": 0.10335869999835268,
+      "peak_commit_bytes": 50446336,
+      "peak_working_set_bytes": 16830464,
+      "output_bytes": 880068
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 6,
+      "seconds": 0.09685789997456595,
+      "peak_commit_bytes": 50282496,
+      "peak_working_set_bytes": 13242368,
+      "output_bytes": 914153
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "bzip2",
+      "round": 6,
+      "seconds": 0.13752580000436865,
+      "peak_commit_bytes": 6668288,
+      "peak_working_set_bytes": 8544256,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 6,
+      "seconds": 0.07417619999614544,
+      "peak_commit_bytes": 7270400,
+      "peak_working_set_bytes": 9142272,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 6,
+      "seconds": 0.07362959999591112,
+      "peak_commit_bytes": 7090176,
+      "peak_working_set_bytes": 9388032,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 7,
+      "seconds": 0.10407290002331138,
+      "peak_commit_bytes": 50450432,
+      "peak_working_set_bytes": 16834560,
+      "output_bytes": 880068
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "bzip2",
+      "round": 7,
+      "seconds": 0.40736520002246834,
+      "peak_commit_bytes": 7450624,
+      "peak_working_set_bytes": 9125888,
+      "output_bytes": 914664
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 7,
+      "seconds": 0.10967890001484193,
+      "peak_commit_bytes": 50278400,
+      "peak_working_set_bytes": 13201408,
+      "output_bytes": 914153
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 7,
+      "seconds": 0.17865230000461452,
+      "peak_commit_bytes": 7270400,
+      "peak_working_set_bytes": 9146368,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "bzip2",
+      "round": 7,
+      "seconds": 0.1397422999725677,
+      "peak_commit_bytes": 6664192,
+      "peak_working_set_bytes": 8458240,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 7,
+      "seconds": 0.07327349999104626,
+      "peak_commit_bytes": 7102464,
+      "peak_working_set_bytes": 9400320,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 8,
+      "seconds": 0.09963740000966936,
+      "peak_commit_bytes": 50438144,
+      "peak_working_set_bytes": 16822272,
+      "output_bytes": 880068
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "7-Zip",
+      "round": 8,
+      "seconds": 0.09304559999145567,
+      "peak_commit_bytes": 50286592,
+      "peak_working_set_bytes": 13242368,
+      "output_bytes": 914153
+    },
+    {
+      "format": "bz2",
+      "action": "compress",
+      "tool": "bzip2",
+      "round": 8,
+      "seconds": 0.4246096000133548,
+      "peak_commit_bytes": 7450624,
+      "peak_working_set_bytes": 9031680,
+      "output_bytes": 914664
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 8,
+      "seconds": 0.08995719999074936,
+      "peak_commit_bytes": 7266304,
+      "peak_working_set_bytes": 9142272,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "7-Zip",
+      "round": 8,
+      "seconds": 0.08503130002645776,
+      "peak_commit_bytes": 7102464,
+      "peak_working_set_bytes": 9404416,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "bz2",
+      "action": "decompress",
+      "tool": "bzip2",
+      "round": 8,
+      "seconds": 0.1410553999885451,
+      "peak_commit_bytes": 6664192,
+      "peak_working_set_bytes": 8450048,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "lz4",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 1,
+      "seconds": 0.034844899986637756,
+      "peak_commit_bytes": 1998848,
+      "peak_working_set_bytes": 6402048,
+      "output_bytes": 2185506
+    },
+    {
+      "format": "lz4",
+      "action": "compress",
+      "tool": "lz4",
+      "round": 1,
+      "seconds": 0.031400300009408966,
+      "peak_commit_bytes": 30871552,
+      "peak_working_set_bytes": 19001344,
+      "output_bytes": 2186292
+    },
+    {
+      "format": "lz4",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 1,
+      "seconds": 0.03538230000413023,
+      "peak_commit_bytes": 10018816,
+      "peak_working_set_bytes": 11337728,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "lz4",
+      "action": "decompress",
+      "tool": "lz4",
+      "round": 1,
+      "seconds": 0.029370500007644296,
+      "peak_commit_bytes": 38711296,
+      "peak_working_set_bytes": 17788928,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "lz4",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 2,
+      "seconds": 0.03168260000529699,
+      "peak_commit_bytes": 2080768,
+      "peak_working_set_bytes": 6414336,
+      "output_bytes": 2185506
+    },
+    {
+      "format": "lz4",
+      "action": "compress",
+      "tool": "lz4",
+      "round": 2,
+      "seconds": 0.03292870000586845,
+      "peak_commit_bytes": 30859264,
+      "peak_working_set_bytes": 18829312,
+      "output_bytes": 2186292
+    },
+    {
+      "format": "lz4",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 2,
+      "seconds": 0.03600409999489784,
+      "peak_commit_bytes": 10027008,
+      "peak_working_set_bytes": 11333632,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "lz4",
+      "action": "decompress",
+      "tool": "lz4",
+      "round": 2,
+      "seconds": 0.03186610000557266,
+      "peak_commit_bytes": 38760448,
+      "peak_working_set_bytes": 17813504,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "lz4",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 3,
+      "seconds": 0.03111969999736175,
+      "peak_commit_bytes": 2064384,
+      "peak_working_set_bytes": 6406144,
+      "output_bytes": 2185506
+    },
+    {
+      "format": "lz4",
+      "action": "compress",
+      "tool": "lz4",
+      "round": 3,
+      "seconds": 0.032167999976081774,
+      "peak_commit_bytes": 30892032,
+      "peak_working_set_bytes": 18853888,
+      "output_bytes": 2186292
+    },
+    {
+      "format": "lz4",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 3,
+      "seconds": 0.03405170000041835,
+      "peak_commit_bytes": 10027008,
+      "peak_working_set_bytes": 11374592,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "lz4",
+      "action": "decompress",
+      "tool": "lz4",
+      "round": 3,
+      "seconds": 0.030391699983738363,
+      "peak_commit_bytes": 38744064,
+      "peak_working_set_bytes": 17838080,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "lz4",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 4,
+      "seconds": 0.03234509998583235,
+      "peak_commit_bytes": 2080768,
+      "peak_working_set_bytes": 6410240,
+      "output_bytes": 2185506
+    },
+    {
+      "format": "lz4",
+      "action": "compress",
+      "tool": "lz4",
+      "round": 4,
+      "seconds": 0.03040830002282746,
+      "peak_commit_bytes": 30859264,
+      "peak_working_set_bytes": 18898944,
+      "output_bytes": 2186292
+    },
+    {
+      "format": "lz4",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 4,
+      "seconds": 0.04117059998679906,
+      "peak_commit_bytes": 10022912,
+      "peak_working_set_bytes": 11374592,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "lz4",
+      "action": "decompress",
+      "tool": "lz4",
+      "round": 4,
+      "seconds": 0.029200400022091344,
+      "peak_commit_bytes": 38739968,
+      "peak_working_set_bytes": 17801216,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "lz4",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 5,
+      "seconds": 0.03269200000795536,
+      "peak_commit_bytes": 2011136,
+      "peak_working_set_bytes": 6426624,
+      "output_bytes": 2185506
+    },
+    {
+      "format": "lz4",
+      "action": "compress",
+      "tool": "lz4",
+      "round": 5,
+      "seconds": 0.029041900008451194,
+      "peak_commit_bytes": 30871552,
+      "peak_working_set_bytes": 19050496,
+      "output_bytes": 2186292
+    },
+    {
+      "format": "lz4",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 5,
+      "seconds": 0.03597930000978522,
+      "peak_commit_bytes": 10067968,
+      "peak_working_set_bytes": 11325440,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "lz4",
+      "action": "decompress",
+      "tool": "lz4",
+      "round": 5,
+      "seconds": 0.03452539999852888,
+      "peak_commit_bytes": 38723584,
+      "peak_working_set_bytes": 17805312,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "lz4",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 6,
+      "seconds": 0.03327549999812618,
+      "peak_commit_bytes": 2072576,
+      "peak_working_set_bytes": 6606848,
+      "output_bytes": 2185506
+    },
+    {
+      "format": "lz4",
+      "action": "compress",
+      "tool": "lz4",
+      "round": 6,
+      "seconds": 0.03024089999962598,
+      "peak_commit_bytes": 30867456,
+      "peak_working_set_bytes": 18890752,
+      "output_bytes": 2186292
+    },
+    {
+      "format": "lz4",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 6,
+      "seconds": 0.03390599999693222,
+      "peak_commit_bytes": 10031104,
+      "peak_working_set_bytes": 11358208,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "lz4",
+      "action": "decompress",
+      "tool": "lz4",
+      "round": 6,
+      "seconds": 0.031013800005894154,
+      "peak_commit_bytes": 38719488,
+      "peak_working_set_bytes": 17809408,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "lz4",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 7,
+      "seconds": 0.03065760000026785,
+      "peak_commit_bytes": 2068480,
+      "peak_working_set_bytes": 6406144,
+      "output_bytes": 2185506
+    },
+    {
+      "format": "lz4",
+      "action": "compress",
+      "tool": "lz4",
+      "round": 7,
+      "seconds": 0.029763300000922754,
+      "peak_commit_bytes": 30875648,
+      "peak_working_set_bytes": 18792448,
+      "output_bytes": 2186292
+    },
+    {
+      "format": "lz4",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 7,
+      "seconds": 0.03569819999393076,
+      "peak_commit_bytes": 10018816,
+      "peak_working_set_bytes": 11337728,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "lz4",
+      "action": "decompress",
+      "tool": "lz4",
+      "round": 7,
+      "seconds": 0.032028699992224574,
+      "peak_commit_bytes": 38752256,
+      "peak_working_set_bytes": 17805312,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "lz4",
+      "action": "compress",
+      "tool": "Zyl",
+      "round": 8,
+      "seconds": 0.03500149998581037,
+      "peak_commit_bytes": 2076672,
+      "peak_working_set_bytes": 6406144,
+      "output_bytes": 2185506
+    },
+    {
+      "format": "lz4",
+      "action": "compress",
+      "tool": "lz4",
+      "round": 8,
+      "seconds": 0.03189199999906123,
+      "peak_commit_bytes": 30867456,
+      "peak_working_set_bytes": 18698240,
+      "output_bytes": 2186292
+    },
+    {
+      "format": "lz4",
+      "action": "decompress",
+      "tool": "Zyl",
+      "round": 8,
+      "seconds": 0.037398099986603484,
+      "peak_commit_bytes": 10043392,
+      "peak_working_set_bytes": 11370496,
+      "output_bytes": 9269681
+    },
+    {
+      "format": "lz4",
+      "action": "decompress",
+      "tool": "lz4",
+      "round": 8,
+      "seconds": 0.030389799998374656,
+      "peak_commit_bytes": 38707200,
+      "peak_working_set_bytes": 17809408,
+      "output_bytes": 9269681
+    }
+  ]
+}

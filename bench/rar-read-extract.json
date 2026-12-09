@@ -1,0 +1,866 @@
+[
+  {
+    "round": 1,
+    "archive": "mixed",
+    "tool": "Zyl",
+    "operation": "list",
+    "seconds": 0.3220098000019789,
+    "peak": 9842688,
+    "files": 2000
+  },
+  {
+    "round": 1,
+    "archive": "mixed",
+    "tool": "7-Zip",
+    "operation": "list",
+    "seconds": 0.08115779998479411,
+    "peak": 8278016,
+    "files": 2000
+  },
+  {
+    "round": 1,
+    "archive": "mixed",
+    "tool": "Explorer",
+    "operation": "list",
+    "seconds": 0.2937284,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 1,
+    "archive": "mixed",
+    "tool": "Zyl",
+    "operation": "extract",
+    "seconds": 0.8552464000240434,
+    "peak": 29962240,
+    "files": 2000
+  },
+  {
+    "round": 1,
+    "archive": "mixed",
+    "tool": "7-Zip",
+    "operation": "extract",
+    "seconds": 1.1163497999950778,
+    "peak": 9994240,
+    "files": 2000
+  },
+  {
+    "round": 1,
+    "archive": "mixed",
+    "tool": "Explorer",
+    "operation": "extract",
+    "seconds": 4.6497142,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 1,
+    "archive": "solid",
+    "tool": "Zyl",
+    "operation": "list",
+    "seconds": 0.07336410001153126,
+    "peak": 9834496,
+    "files": 2000
+  },
+  {
+    "round": 1,
+    "archive": "solid",
+    "tool": "7-Zip",
+    "operation": "list",
+    "seconds": 0.1048878000001423,
+    "peak": 8282112,
+    "files": 2000
+  },
+  {
+    "round": 1,
+    "archive": "solid",
+    "tool": "Explorer",
+    "operation": "list",
+    "seconds": 0.648996,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 1,
+    "archive": "solid",
+    "tool": "Zyl",
+    "operation": "extract",
+    "seconds": 0.5327906000020448,
+    "peak": 63901696,
+    "files": 2000
+  },
+  {
+    "round": 1,
+    "archive": "solid",
+    "tool": "7-Zip",
+    "operation": "extract",
+    "seconds": 1.1289160999876913,
+    "peak": 42741760,
+    "files": 2000
+  },
+  {
+    "round": 1,
+    "archive": "solid",
+    "tool": "Explorer",
+    "operation": "extract",
+    "seconds": 4.8490202,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 2,
+    "archive": "mixed",
+    "tool": "7-Zip",
+    "operation": "list",
+    "seconds": 0.08840020000934601,
+    "peak": 8138752,
+    "files": 2000
+  },
+  {
+    "round": 2,
+    "archive": "mixed",
+    "tool": "Explorer",
+    "operation": "list",
+    "seconds": 0.2905059,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 2,
+    "archive": "mixed",
+    "tool": "Zyl",
+    "operation": "list",
+    "seconds": 0.07292740000411868,
+    "peak": 9703424,
+    "files": 2000
+  },
+  {
+    "round": 2,
+    "archive": "mixed",
+    "tool": "7-Zip",
+    "operation": "extract",
+    "seconds": 1.1010492999921553,
+    "peak": 10031104,
+    "files": 2000
+  },
+  {
+    "round": 2,
+    "archive": "mixed",
+    "tool": "Explorer",
+    "operation": "extract",
+    "seconds": 4.8015624,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 2,
+    "archive": "mixed",
+    "tool": "Zyl",
+    "operation": "extract",
+    "seconds": 0.9824877000064589,
+    "peak": 30515200,
+    "files": 2000
+  },
+  {
+    "round": 2,
+    "archive": "solid",
+    "tool": "7-Zip",
+    "operation": "list",
+    "seconds": 0.08596659998875111,
+    "peak": 8155136,
+    "files": 2000
+  },
+  {
+    "round": 2,
+    "archive": "solid",
+    "tool": "Explorer",
+    "operation": "list",
+    "seconds": 0.6276149999999999,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 2,
+    "archive": "solid",
+    "tool": "Zyl",
+    "operation": "list",
+    "seconds": 0.07823410001583397,
+    "peak": 9261056,
+    "files": 2000
+  },
+  {
+    "round": 2,
+    "archive": "solid",
+    "tool": "7-Zip",
+    "operation": "extract",
+    "seconds": 1.1232688000018243,
+    "peak": 42754048,
+    "files": 2000
+  },
+  {
+    "round": 2,
+    "archive": "solid",
+    "tool": "Explorer",
+    "operation": "extract",
+    "seconds": 5.0617066,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 2,
+    "archive": "solid",
+    "tool": "Zyl",
+    "operation": "extract",
+    "seconds": 0.556099000008544,
+    "peak": 62877696,
+    "files": 2000
+  },
+  {
+    "round": 3,
+    "archive": "mixed",
+    "tool": "Explorer",
+    "operation": "list",
+    "seconds": 0.2887219,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 3,
+    "archive": "mixed",
+    "tool": "Zyl",
+    "operation": "list",
+    "seconds": 0.0744606000080239,
+    "peak": 13299712,
+    "files": 2000
+  },
+  {
+    "round": 3,
+    "archive": "mixed",
+    "tool": "7-Zip",
+    "operation": "list",
+    "seconds": 0.09434239999973215,
+    "peak": 8130560,
+    "files": 2000
+  },
+  {
+    "round": 3,
+    "archive": "mixed",
+    "tool": "Explorer",
+    "operation": "extract",
+    "seconds": 4.6366445999999994,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 3,
+    "archive": "mixed",
+    "tool": "Zyl",
+    "operation": "extract",
+    "seconds": 0.9762801000033505,
+    "peak": 30220288,
+    "files": 2000
+  },
+  {
+    "round": 3,
+    "archive": "mixed",
+    "tool": "7-Zip",
+    "operation": "extract",
+    "seconds": 1.1149765999871306,
+    "peak": 9990144,
+    "files": 2000
+  },
+  {
+    "round": 3,
+    "archive": "solid",
+    "tool": "Explorer",
+    "operation": "list",
+    "seconds": 0.5864077999999999,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 3,
+    "archive": "solid",
+    "tool": "Zyl",
+    "operation": "list",
+    "seconds": 0.06999600000563078,
+    "peak": 9715712,
+    "files": 2000
+  },
+  {
+    "round": 3,
+    "archive": "solid",
+    "tool": "7-Zip",
+    "operation": "list",
+    "seconds": 0.07916389999445528,
+    "peak": 8138752,
+    "files": 2000
+  },
+  {
+    "round": 3,
+    "archive": "solid",
+    "tool": "Explorer",
+    "operation": "extract",
+    "seconds": 4.9299573,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 3,
+    "archive": "solid",
+    "tool": "Zyl",
+    "operation": "extract",
+    "seconds": 0.5388117999827955,
+    "peak": 63791104,
+    "files": 2000
+  },
+  {
+    "round": 3,
+    "archive": "solid",
+    "tool": "7-Zip",
+    "operation": "extract",
+    "seconds": 1.2375198999943677,
+    "peak": 42741760,
+    "files": 2000
+  },
+  {
+    "round": 4,
+    "archive": "mixed",
+    "tool": "Zyl",
+    "operation": "list",
+    "seconds": 0.09189019998302683,
+    "peak": 9658368,
+    "files": 2000
+  },
+  {
+    "round": 4,
+    "archive": "mixed",
+    "tool": "7-Zip",
+    "operation": "list",
+    "seconds": 0.09123219997854903,
+    "peak": 8294400,
+    "files": 2000
+  },
+  {
+    "round": 4,
+    "archive": "mixed",
+    "tool": "Explorer",
+    "operation": "list",
+    "seconds": 0.3087506,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 4,
+    "archive": "mixed",
+    "tool": "Zyl",
+    "operation": "extract",
+    "seconds": 1.0507716000138316,
+    "peak": 29765632,
+    "files": 2000
+  },
+  {
+    "round": 4,
+    "archive": "mixed",
+    "tool": "7-Zip",
+    "operation": "extract",
+    "seconds": 1.3669400000071619,
+    "peak": 10010624,
+    "files": 2000
+  },
+  {
+    "round": 4,
+    "archive": "mixed",
+    "tool": "Explorer",
+    "operation": "extract",
+    "seconds": 5.5703904,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 4,
+    "archive": "solid",
+    "tool": "Zyl",
+    "operation": "list",
+    "seconds": 0.08373969999956898,
+    "peak": 9478144,
+    "files": 2000
+  },
+  {
+    "round": 4,
+    "archive": "solid",
+    "tool": "7-Zip",
+    "operation": "list",
+    "seconds": 0.09544599999208003,
+    "peak": 8151040,
+    "files": 2000
+  },
+  {
+    "round": 4,
+    "archive": "solid",
+    "tool": "Explorer",
+    "operation": "list",
+    "seconds": 0.5933069,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 4,
+    "archive": "solid",
+    "tool": "Zyl",
+    "operation": "extract",
+    "seconds": 0.6464227999967989,
+    "peak": 63401984,
+    "files": 2000
+  },
+  {
+    "round": 4,
+    "archive": "solid",
+    "tool": "7-Zip",
+    "operation": "extract",
+    "seconds": 1.3159084000217263,
+    "peak": 42733568,
+    "files": 2000
+  },
+  {
+    "round": 4,
+    "archive": "solid",
+    "tool": "Explorer",
+    "operation": "extract",
+    "seconds": 5.904267,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 5,
+    "archive": "mixed",
+    "tool": "7-Zip",
+    "operation": "list",
+    "seconds": 0.11090400000102818,
+    "peak": 8278016,
+    "files": 2000
+  },
+  {
+    "round": 5,
+    "archive": "mixed",
+    "tool": "Explorer",
+    "operation": "list",
+    "seconds": 0.2966406,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 5,
+    "archive": "mixed",
+    "tool": "Zyl",
+    "operation": "list",
+    "seconds": 0.07046419999096543,
+    "peak": 9396224,
+    "files": 2000
+  },
+  {
+    "round": 5,
+    "archive": "mixed",
+    "tool": "7-Zip",
+    "operation": "extract",
+    "seconds": 1.2514416000049096,
+    "peak": 10031104,
+    "files": 2000
+  },
+  {
+    "round": 5,
+    "archive": "mixed",
+    "tool": "Explorer",
+    "operation": "extract",
+    "seconds": 5.6030498,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 5,
+    "archive": "mixed",
+    "tool": "Zyl",
+    "operation": "extract",
+    "seconds": 1.093326900008833,
+    "peak": 29769728,
+    "files": 2000
+  },
+  {
+    "round": 5,
+    "archive": "solid",
+    "tool": "7-Zip",
+    "operation": "list",
+    "seconds": 0.09296550002181903,
+    "peak": 8048640,
+    "files": 2000
+  },
+  {
+    "round": 5,
+    "archive": "solid",
+    "tool": "Explorer",
+    "operation": "list",
+    "seconds": 0.5842109999999999,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 5,
+    "archive": "solid",
+    "tool": "Zyl",
+    "operation": "list",
+    "seconds": 0.07397900000796653,
+    "peak": 9551872,
+    "files": 2000
+  },
+  {
+    "round": 5,
+    "archive": "solid",
+    "tool": "7-Zip",
+    "operation": "extract",
+    "seconds": 1.1311702999810223,
+    "peak": 42741760,
+    "files": 2000
+  },
+  {
+    "round": 5,
+    "archive": "solid",
+    "tool": "Explorer",
+    "operation": "extract",
+    "seconds": 4.997870499999999,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 5,
+    "archive": "solid",
+    "tool": "Zyl",
+    "operation": "extract",
+    "seconds": 0.590462899999693,
+    "peak": 63750144,
+    "files": 2000
+  },
+  {
+    "round": 6,
+    "archive": "mixed",
+    "tool": "Explorer",
+    "operation": "list",
+    "seconds": 0.3093477,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 6,
+    "archive": "mixed",
+    "tool": "Zyl",
+    "operation": "list",
+    "seconds": 0.08663800000795163,
+    "peak": 9936896,
+    "files": 2000
+  },
+  {
+    "round": 6,
+    "archive": "mixed",
+    "tool": "7-Zip",
+    "operation": "list",
+    "seconds": 0.08551720000104979,
+    "peak": 8073216,
+    "files": 2000
+  },
+  {
+    "round": 6,
+    "archive": "mixed",
+    "tool": "Explorer",
+    "operation": "extract",
+    "seconds": 4.9066307,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 6,
+    "archive": "mixed",
+    "tool": "Zyl",
+    "operation": "extract",
+    "seconds": 0.9589185999939218,
+    "peak": 29499392,
+    "files": 2000
+  },
+  {
+    "round": 6,
+    "archive": "mixed",
+    "tool": "7-Zip",
+    "operation": "extract",
+    "seconds": 1.1212209000077564,
+    "peak": 10031104,
+    "files": 2000
+  },
+  {
+    "round": 6,
+    "archive": "solid",
+    "tool": "Explorer",
+    "operation": "list",
+    "seconds": 0.562562,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 6,
+    "archive": "solid",
+    "tool": "Zyl",
+    "operation": "list",
+    "seconds": 0.07133580002118833,
+    "peak": 9736192,
+    "files": 2000
+  },
+  {
+    "round": 6,
+    "archive": "solid",
+    "tool": "7-Zip",
+    "operation": "list",
+    "seconds": 0.08295250000082888,
+    "peak": 8155136,
+    "files": 2000
+  },
+  {
+    "round": 6,
+    "archive": "solid",
+    "tool": "Explorer",
+    "operation": "extract",
+    "seconds": 5.0389577999999995,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 6,
+    "archive": "solid",
+    "tool": "Zyl",
+    "operation": "extract",
+    "seconds": 0.5561817999987397,
+    "peak": 63504384,
+    "files": 2000
+  },
+  {
+    "round": 6,
+    "archive": "solid",
+    "tool": "7-Zip",
+    "operation": "extract",
+    "seconds": 1.1289868999738246,
+    "peak": 42704896,
+    "files": 2000
+  },
+  {
+    "round": 7,
+    "archive": "mixed",
+    "tool": "Zyl",
+    "operation": "list",
+    "seconds": 0.07242860001861118,
+    "peak": 9437184,
+    "files": 2000
+  },
+  {
+    "round": 7,
+    "archive": "mixed",
+    "tool": "7-Zip",
+    "operation": "list",
+    "seconds": 0.09828549998928793,
+    "peak": 8134656,
+    "files": 2000
+  },
+  {
+    "round": 7,
+    "archive": "mixed",
+    "tool": "Explorer",
+    "operation": "list",
+    "seconds": 0.2980887,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 7,
+    "archive": "mixed",
+    "tool": "Zyl",
+    "operation": "extract",
+    "seconds": 0.9525664999964647,
+    "peak": 30130176,
+    "files": 2000
+  },
+  {
+    "round": 7,
+    "archive": "mixed",
+    "tool": "7-Zip",
+    "operation": "extract",
+    "seconds": 1.1255532999930438,
+    "peak": 10022912,
+    "files": 2000
+  },
+  {
+    "round": 7,
+    "archive": "mixed",
+    "tool": "Explorer",
+    "operation": "extract",
+    "seconds": 4.6853368,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 7,
+    "archive": "solid",
+    "tool": "Zyl",
+    "operation": "list",
+    "seconds": 0.08560669998405501,
+    "peak": 9805824,
+    "files": 2000
+  },
+  {
+    "round": 7,
+    "archive": "solid",
+    "tool": "7-Zip",
+    "operation": "list",
+    "seconds": 0.09418290000758134,
+    "peak": 8290304,
+    "files": 2000
+  },
+  {
+    "round": 7,
+    "archive": "solid",
+    "tool": "Explorer",
+    "operation": "list",
+    "seconds": 0.5779021,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 7,
+    "archive": "solid",
+    "tool": "Zyl",
+    "operation": "extract",
+    "seconds": 0.5703847999975551,
+    "peak": 63619072,
+    "files": 2000
+  },
+  {
+    "round": 7,
+    "archive": "solid",
+    "tool": "7-Zip",
+    "operation": "extract",
+    "seconds": 1.1687423999828752,
+    "peak": 42745856,
+    "files": 2000
+  },
+  {
+    "round": 7,
+    "archive": "solid",
+    "tool": "Explorer",
+    "operation": "extract",
+    "seconds": 5.2239447,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 8,
+    "archive": "mixed",
+    "tool": "7-Zip",
+    "operation": "list",
+    "seconds": 0.0832947000162676,
+    "peak": 8142848,
+    "files": 2000
+  },
+  {
+    "round": 8,
+    "archive": "mixed",
+    "tool": "Explorer",
+    "operation": "list",
+    "seconds": 0.2873944,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 8,
+    "archive": "mixed",
+    "tool": "Zyl",
+    "operation": "list",
+    "seconds": 0.0673444000130985,
+    "peak": 13090816,
+    "files": 2000
+  },
+  {
+    "round": 8,
+    "archive": "mixed",
+    "tool": "7-Zip",
+    "operation": "extract",
+    "seconds": 1.1591043999942485,
+    "peak": 9998336,
+    "files": 2000
+  },
+  {
+    "round": 8,
+    "archive": "mixed",
+    "tool": "Explorer",
+    "operation": "extract",
+    "seconds": 5.2486603999999994,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 8,
+    "archive": "mixed",
+    "tool": "Zyl",
+    "operation": "extract",
+    "seconds": 1.0078273999970406,
+    "peak": 30187520,
+    "files": 2000
+  },
+  {
+    "round": 8,
+    "archive": "solid",
+    "tool": "7-Zip",
+    "operation": "list",
+    "seconds": 0.08914820000063628,
+    "peak": 8146944,
+    "files": 2000
+  },
+  {
+    "round": 8,
+    "archive": "solid",
+    "tool": "Explorer",
+    "operation": "list",
+    "seconds": 0.6030688,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 8,
+    "archive": "solid",
+    "tool": "Zyl",
+    "operation": "list",
+    "seconds": 0.07238099997630343,
+    "peak": 11542528,
+    "files": 2000
+  },
+  {
+    "round": 8,
+    "archive": "solid",
+    "tool": "7-Zip",
+    "operation": "extract",
+    "seconds": 1.122778399992967,
+    "peak": 42758144,
+    "files": 2000
+  },
+  {
+    "round": 8,
+    "archive": "solid",
+    "tool": "Explorer",
+    "operation": "extract",
+    "seconds": 5.151719099999999,
+    "peak": null,
+    "files": 2000
+  },
+  {
+    "round": 8,
+    "archive": "solid",
+    "tool": "Zyl",
+    "operation": "extract",
+    "seconds": 0.5725190000084694,
+    "peak": 63131648,
+    "files": 2000
+  }
+]

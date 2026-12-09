@@ -1,0 +1,263 @@
+{
+  "image": "Windows_10_22H2_x64_ru.iso",
+  "image_size": 6049103872,
+  "image_sha256": "65cb7cc350901b0c896fbfc25f996a975b08797e328cfcab89f069e729e177f9",
+  "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab",
+  "input_cache": "separate FILE_FLAG_NO_BUFFERING copy per invocation; controller cache unchanged",
+  "zyl_exe_sha256": "9e13ca33e9bdeef2bebb4bae5d95301c68ba9199beaebd8d790052ddc7b61649",
+  "codec_sha256": "b427baf02fbea3474daca425a5e9ee6c190d04c6bc8bea06145f03bc04499d73",
+  "seven_exe_sha256": "dc0493429fe28136fcb177a0e77c9875cbb3b0bff5f2f8eeba4df302e98cef76",
+  "zyl_wins": 8,
+  "summary": {
+    "Zyl": {
+      "median_seconds": 24.623389999978826,
+      "max_commit": 1830912,
+      "max_working_set": 7692288
+    },
+    "7-Zip": {
+      "median_seconds": 35.87359775000368,
+      "max_commit": 1982464,
+      "max_working_set": 8372224
+    }
+  },
+  "previous_two_pairs": [
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "7-Zip",
+      "pair": 1,
+      "seconds": 19.155279200000223,
+      "peak_commit": 1970176,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "Zyl",
+      "pair": 1,
+      "seconds": 36.46996839999338,
+      "peak_commit": 1912832,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "Zyl",
+      "pair": 2,
+      "seconds": 29.71058169999742,
+      "peak_commit": 1925120,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "7-Zip",
+      "pair": 2,
+      "seconds": 25.87730819999706,
+      "peak_commit": 1945600,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    }
+  ],
+  "runs": [
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "7-Zip",
+      "pair": 1,
+      "seconds": 42.98891929999809,
+      "peak_commit": 1966080,
+      "peak_working_set": 8343552,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "Zyl",
+      "pair": 1,
+      "seconds": 25.190271700004814,
+      "peak_commit": 1814528,
+      "peak_working_set": 7671808,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "Zyl",
+      "pair": 2,
+      "seconds": 24.659026499983156,
+      "peak_commit": 1830912,
+      "peak_working_set": 7680000,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "7-Zip",
+      "pair": 2,
+      "seconds": 39.74014499998884,
+      "peak_commit": 1921024,
+      "peak_working_set": 8335360,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "7-Zip",
+      "pair": 3,
+      "seconds": 36.476283500000136,
+      "peak_commit": 1933312,
+      "peak_working_set": 8368128,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "Zyl",
+      "pair": 3,
+      "seconds": 24.25440659999731,
+      "peak_commit": 1814528,
+      "peak_working_set": 7675904,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "Zyl",
+      "pair": 4,
+      "seconds": 22.217218000005232,
+      "peak_commit": 1822720,
+      "peak_working_set": 7680000,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "7-Zip",
+      "pair": 4,
+      "seconds": 33.77266580000287,
+      "peak_commit": 1925120,
+      "peak_working_set": 8359936,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "7-Zip",
+      "pair": 5,
+      "seconds": 35.5693797999993,
+      "peak_commit": 1916928,
+      "peak_working_set": 8343552,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "Zyl",
+      "pair": 5,
+      "seconds": 25.6284364000021,
+      "peak_commit": 1830912,
+      "peak_working_set": 7680000,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "Zyl",
+      "pair": 6,
+      "seconds": 19.69921799999429,
+      "peak_commit": 1830912,
+      "peak_working_set": 7692288,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "7-Zip",
+      "pair": 6,
+      "seconds": 36.17781570000807,
+      "peak_commit": 1921024,
+      "peak_working_set": 8335360,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "7-Zip",
+      "pair": 7,
+      "seconds": 30.84523320000153,
+      "peak_commit": 1982464,
+      "peak_working_set": 8372224,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "Zyl",
+      "pair": 7,
+      "seconds": 24.587753499974497,
+      "peak_commit": 1826816,
+      "peak_working_set": 7684096,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "Zyl",
+      "pair": 8,
+      "seconds": 27.882983700023033,
+      "peak_commit": 1822720,
+      "peak_working_set": 7680000,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "7-Zip",
+      "pair": 8,
+      "seconds": 33.10236970000551,
+      "peak_commit": 1933312,
+      "peak_working_set": 8351744,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    }
+  ]
+}

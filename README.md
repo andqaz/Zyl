@@ -1,13 +1,55 @@
 # Zyl 1.2.0
 
-[Русский](https://andqaz.github.io/Zyl/?lang=ru) ·
-[Қазақша](https://andqaz.github.io/Zyl/kk.html) ·
-[English](https://andqaz.github.io/Zyl/en.html)
+[Download · Скачать · Жүктеп алу](https://github.com/andqaz/Zyl/releases/tag/v1.2.0) · [Benchmarks · Замеры · Өлшемдер](bench/README.md) · [CLI](#запуск)
 
-Архиватор с переносимым ядром Go. В Windows x64 просмотр архивов,
-настройки, окно прогресса и меню Проводника написаны на C++/Win32. Команды
-создания и распаковки из Проводника сразу запускают компактное окно Win32.
-[Замеры запуска и памяти](bench/progress-window.md).
+**English.** Zyl is a native archiver for Windows, macOS and Linux. Open a disk image to retrieve one file, unpack a project, or queue several edits to a ZIP or 7z archive and save it once. The desktop app and command line share the same archive engine.
+
+**Русский.** Zyl — архиватор для Windows, macOS и Linux с нативным интерфейсом. В нём можно достать один файл из образа диска, распаковать проект или внести несколько правок в ZIP или 7z и сохранить архив один раз. Командная строка и графический интерфейс используют общее ядро.
+
+**Қазақша.** Zyl — Windows, macOS және Linux жүйелеріне арналған архиватор. Диск бейнесінен бір файлды шығарып алуға, жобаны толық ашуға немесе ZIP пен 7z архивіне бірнеше өзгеріс енгізіп, бәрін бір рет сақтауға болады. Графикалық интерфейс пен пәрмен жолы бір архивтеу ядросын пайдаланады.
+
+## Performance · Производительность · Өнімділік
+
+| Format | Operation · Операция · Әрекет | Zyl | 7-Zip 26.06 | Input · Набор · Деректер |
+|---|---|---:|---:|---|
+| [TAR.BZ2](bench/tar-bz2-block-order.md) | Create · Создание · Жасау | 3.449 s | 4.871 s | 2 000 files |
+| [TAR.BZ2](bench/tar-bz2-block-order.md) | Extract · Извлечение · Шығару | 2.101 s | 2.603 s | 2 000 files |
+| [TAR.ZST](bench/tar-zst-extract-memory.md) | Extract · Извлечение · Шығару | 0.570 s | 0.949 s | 2 000 files |
+| [ISO / UDF](bench/disk_image/windows10-udf.md) | Extract · Извлечение · Шығару | 24.623 s | 35.874 s | Windows 10 ISO · 908 files |
+
+![TAR.BZ2 elapsed seconds, median of eight runs. Верхняя пара — создание, нижняя — распаковка. Үстіңгі жұп — жасау, төменгісі — шығару.](bench/tar-bz2-time.png)
+
+**English.** With TAR.BZ2, both programs used the same BZip2 encoder and settings. Zyl looks ahead up to 64 file headers in each directory and chooses the next file to fit the space left in the compression block. Up to four workers pre-read small files while larger ones stream through. On this mixed folder the resulting archive was 91,873,253 bytes, compared with 96,573,481 bytes for 7-Zip. Compression used more memory (61.49 vs 55.07 MiB). Extraction uses two writers for this format. In a separate solid RAR test Zyl finished sooner (0.907 vs 1.153 s) but used more memory there too.
+
+**Русский.** При создании TAR.BZ2 обе программы использовали один кодек BZip2 с одинаковыми настройками. Zyl просматривает до 64 заголовков файлов в каталоге и подбирает следующий файл под остаток места в блоке сжатия. До четырёх потоков заранее читают мелкие файлы, крупные передаются потоком. На смешанном наборе получилось 91 873 253 байта против 96 573 481 у 7-Zip. Пиковый расход памяти при создании был выше — 61,49 против 55,07 МиБ. При распаковке этого формата запись ведут два потока. В отдельном тесте solid RAR Zyl тоже закончил раньше (0,907 против 1,153 с), но потребовал больше памяти.
+
+**Қазақша.** TAR.BZ2 архивін жасағанда екі бағдарлама да бірдей бапталған BZip2 кодегін қолданды. Zyl әр қалтада 64 файлға дейінгі тақырыптарды қарап, сығу блогында қалған орынға сыятын келесі файлды таңдайды. Төртке дейінгі ағын шағын файлдарды алдын ала оқиды, ал ірі файлдар бөліктермен беріледі. Аралас деректерден Zyl 91 873 253 байт, 7-Zip 96 573 481 байт архив жасады. Сығу кезінде Zyl көбірек жад жұмсады (61,49 және 55,07 МиБ). Осы пішімді ашқанда екі ағын файлдарды дискіге жазады. Solid RAR сынағында да Zyl жұмысты ертерек аяқтады (0,907 және 1,153 с), бірақ көбірек жад пайдаланды.
+
+![RAR extraction peak working set in MiB. Пиковая память при распаковке RAR. RAR ашу кезіндегі жад шығыны.](bench/rar-memory.png)
+
+**How to read the results.** The table gives median seconds from eight Windows x64 runs per tool during development. Each run used a fresh input copy prepared with unbuffered I/O. SSD and metadata caches could stay warm. Output paths and SHA-256 hashes were checked outside the timer. Hardware, memory counters and command lines are recorded per report. These are historical measurements on the specified inputs. On a 2 GiB folder, for example, Zyl took 9.937 s to create a 7z archive and 7-Zip took 9.588 s in a separate series with the OS cache retained.
+
+**Как читать результаты.** В таблице приведены медианы восьми замеров на программу в Windows x64 в ходе разработки. Для каждого запуска готовили отдельную копию входа без буферизации. Кэши метаданных и SSD могли оставаться прогретыми. Пути и SHA-256 сверяли вне таймера. В отчётах указаны оборудование, счётчики памяти и команды. Результат зависит от данных: например, в отдельной серии без очистки кэша ОС создание 7z из папки объёмом 2 ГиБ заняло 9,937 с у Zyl и 9,588 с у 7-Zip.
+
+**Нәтижелерді қалай оқуға болады.** Кестеде әзірлеу кезінде Windows x64 жүйесінде әр бағдарлама үшін жүргізілген сегіз өлшемнің медианасы берілген. Әр сынаққа кіріс деректерінің жеке көшірмесі буферлеусіз дайындалды. Метадеректер мен SSD кэші сақталуы мүмкін. Файл жолдары мен SHA-256 мәндері уақыт өлшеу аяқталған соң тексерілді. Әр есепте жабдық, жад көрсеткіштері және пәрмендер берілген. Нәтиже деректерге тәуелді: мысалы, жүйе кэші тазартылмаған бөлек сынақта 2 ГиБ қалтадан 7z жасауға Zyl 9,937 с, ал 7-Zip 9,588 с жұмсады.
+
+[RAR](bench/rar-extract-memory.md) · [7z / LZMA2](bench/lzma2-report.md) · [Windows Explorer / TAR.ZST](bench/tar-zst-extract-7zip-explorer.md) · [macOS / DMG](bench/disk_image/macos-dmg.md) · [All reports and raw data](bench/README.md)
+
+### ZIP · Windows Explorer
+
+**English.** Earlier Windows benchmark, Zyl 1.0.3, one folder with 2,270 files (333.44 MiB). The same ZIP was used for extraction. These timings come from a different series than the eight-run comparisons above.
+
+**Русский.** Более ранний тест Zyl 1.0.3 в Windows на папке из 2 270 файлов (333,44 МиБ). Все программы распаковывали один и тот же ZIP. Это отдельная серия замеров.
+
+**Қазақша.** Windows жүйесіндегі бұрынғы сынақта Zyl 1.0.3 нұсқасы мен 2 270 файлы бар қалта (333,44 МиБ) қолданылды. Үш бағдарлама да бір ZIP архивін ашты. Бұл өлшемдер бөлек жүргізілді.
+
+| ZIP | Create / Создание / Жасау (s) | Extract / Извлечение / Шығару (s) | Archive (MiB) |
+|---|---:|---:|---:|
+| Zyl 1.0.3 | 2.06 | 3.73 | 116.49 |
+| 7-Zip 26.06 | 4.27 | 5.80 | 117.04 |
+| Windows File Explorer | 7.31 | 14.65 | 120.56 |
+
+[ZIP measurements / Исходные данные / Өлшемдер](bench/zip-windows-103.json)
 
 ## 1.2.0 · Форматы / Пішімдер / Formats
 
@@ -32,13 +74,13 @@
 - Short TAR extensions: .tgz, .txz, .tbz and .tbz2.
 - Browse and extract RAR archives. ZIP and 7z also support editing entries and saving several changes at once.
 
-## Скачать опубликованную версию Zyl 1.1.1
+## Скачать опубликованную версию Zyl 1.2.0
 
 | Система | Пакет |
 |---|---|
-| Windows x64 | [Установщик exe](https://github.com/andqaz/Zyl/releases/download/v1.1.1/Zyl-1.1.1-Setup-x64.exe) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.1.1/Zyl-1.1.1-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.1.1/Zyl-1.1.1-macOS-amd64.dmg) |
-| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.1.1/Zyl-1.1.1-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.1.1/Zyl-1.1.1-linux-arm64.deb) |
+| Windows x64 | [Установщик exe](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-Setup-x64.exe) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-macOS-amd64.dmg) |
+| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-linux-arm64.deb) |
 
 Общее ядро находится в `cmd/zyl` и `internal`. Нативные интерфейсы —
 в `windows/Desktop` (Win32), `unix/macos` (AppKit) и `unix/linux` (GTK 3).
@@ -75,7 +117,7 @@
    «Открыть». В дальнейшем запускайте Zyl обычным способом. Разрешение
    действует только для Zyl, защита Gatekeeper остаётся включённой.
 
-[Выпуск Zyl на GitHub](https://github.com/andqaz/Zyl/releases/tag/v1.1.1) · [Инструкция Apple](https://support.apple.com/ru-ru/102445)
+[Выпуск Zyl на GitHub](https://github.com/andqaz/Zyl/releases/tag/v1.2.0) · [Инструкция Apple](https://support.apple.com/ru-ru/102445)
 
 ### macOS 27 жүйесіне Zyl орнату және алғаш рет ашу
 
@@ -93,7 +135,7 @@
    басыңыз. Келесі жолы Zyl қолданбасын әдеттегідей аша аласыз. Рұқсат тек Zyl
    үшін беріледі, Gatekeeper қорғанысы қосулы қалады.
 
-[GitHub-тағы Zyl шығарылымы](https://github.com/andqaz/Zyl/releases/tag/v1.1.1) · [Apple нұсқаулығы](https://support.apple.com/en-us/102445)
+[GitHub-тағы Zyl шығарылымы](https://github.com/andqaz/Zyl/releases/tag/v1.2.0) · [Apple нұсқаулығы](https://support.apple.com/en-us/102445)
 
 ### Install and open Zyl for the first time on macOS 27
 
@@ -109,7 +151,7 @@
    can now launch Zyl normally. This exception applies only to Zyl. Gatekeeper
    stays enabled.
 
-[Zyl release on GitHub](https://github.com/andqaz/Zyl/releases/tag/v1.1.1) · [Apple’s guide](https://support.apple.com/en-us/102445)
+[Zyl release on GitHub](https://github.com/andqaz/Zyl/releases/tag/v1.2.0) · [Apple’s guide](https://support.apple.com/en-us/102445)
 
 ## Сравнение ZIP в Windows
 
@@ -148,11 +190,11 @@ SanDisk Extreme 55DD с NTFS. Порядок программ менялся в 
 
 ## Приложение для Windows
 
-[Скачать установщик Zyl 1.1.1 для Windows x64](https://github.com/andqaz/Zyl/releases/download/v1.1.1/Zyl-1.1.1-Setup-x64.exe)
-· [Изменения версии](https://github.com/andqaz/Zyl/releases/tag/v1.1.1) ·
+[Скачать установщик Zyl 1.2.0 для Windows x64](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-Setup-x64.exe)
+· [Изменения версии](https://github.com/andqaz/Zyl/releases/tag/v1.2.0) ·
 [Примеры команд zyl.exe](readme.txt)
 
-Установите 1.1.1 поверх опубликованной 1.0.3 вручную. Проверка обновлений появилась после выпуска 1.0.3.
+Установите 1.2.0 поверх опубликованной 1.0.3 вручную. Проверка обновлений появилась после выпуска 1.0.3.
 
 Zyl проверяет стабильные релизы GitHub при запуске главного окна раз в сутки.
 Для ручной проверки выберите «О программе» → «Проверить обновления». После

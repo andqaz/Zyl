@@ -1,0 +1,164 @@
+{
+  "source_bytes": 4510783,
+  "files": 461,
+  "entries": 488,
+  "rounds": {
+    "Zyl 1": [
+      {
+        "seconds": 0.0304,
+        "bytes": 1312672
+      },
+      {
+        "seconds": 0.0272,
+        "bytes": 1312672
+      },
+      {
+        "seconds": 0.0277,
+        "bytes": 1312672
+      },
+      {
+        "seconds": 0.0279,
+        "bytes": 1312672
+      },
+      {
+        "seconds": 0.026,
+        "bytes": 1312672
+      },
+      {
+        "seconds": 0.0261,
+        "bytes": 1312672
+      },
+      {
+        "seconds": 0.0279,
+        "bytes": 1312672
+      }
+    ],
+    "7-Zip 1": [
+      {
+        "seconds": 0.0403,
+        "bytes": 1368497
+      },
+      {
+        "seconds": 0.0371,
+        "bytes": 1368497
+      },
+      {
+        "seconds": 0.0401,
+        "bytes": 1368497
+      },
+      {
+        "seconds": 0.0385,
+        "bytes": 1368497
+      },
+      {
+        "seconds": 0.0386,
+        "bytes": 1368497
+      },
+      {
+        "seconds": 0.039,
+        "bytes": 1368497
+      },
+      {
+        "seconds": 0.0399,
+        "bytes": 1368497
+      }
+    ],
+    "Zyl 5": [
+      {
+        "seconds": 0.0531,
+        "bytes": 1295786
+      },
+      {
+        "seconds": 0.0507,
+        "bytes": 1295786
+      },
+      {
+        "seconds": 0.05,
+        "bytes": 1295786
+      },
+      {
+        "seconds": 0.0498,
+        "bytes": 1295786
+      },
+      {
+        "seconds": 0.0504,
+        "bytes": 1295786
+      },
+      {
+        "seconds": 0.0478,
+        "bytes": 1295786
+      },
+      {
+        "seconds": 0.0497,
+        "bytes": 1295786
+      }
+    ],
+    "7-Zip 5": [
+      {
+        "seconds": 0.0643,
+        "bytes": 1303426
+      },
+      {
+        "seconds": 0.0635,
+        "bytes": 1303426
+      },
+      {
+        "seconds": 0.0642,
+        "bytes": 1303426
+      },
+      {
+        "seconds": 0.0608,
+        "bytes": 1303426
+      },
+      {
+        "seconds": 0.0612,
+        "bytes": 1303426
+      },
+      {
+        "seconds": 0.0625,
+        "bytes": 1303426
+      },
+      {
+        "seconds": 0.0624,
+        "bytes": 1303426
+      }
+    ],
+    "Previous Zyl 5": [
+      {
+        "seconds": 0.04,
+        "bytes": 1308658
+      },
+      {
+        "seconds": 0.036,
+        "bytes": 1308658
+      },
+      {
+        "seconds": 0.0389,
+        "bytes": 1308658
+      },
+      {
+        "seconds": 0.0376,
+        "bytes": 1308658
+      },
+      {
+        "seconds": 0.0336,
+        "bytes": 1308658
+      },
+      {
+        "seconds": 0.0368,
+        "bytes": 1308658
+      },
+      {
+        "seconds": 0.0367,
+        "bytes": 1308658
+      }
+    ]
+  },
+  "median_seconds": {
+    "Zyl 1": 0.0277,
+    "7-Zip 1": 0.039,
+    "Zyl 5": 0.05,
+    "7-Zip 5": 0.0625,
+    "Previous Zyl 5": 0.0368
+  }
+}

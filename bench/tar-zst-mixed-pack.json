@@ -1,0 +1,146 @@
+[
+  {
+    "round": 1,
+    "tool": "zyl",
+    "seconds": 0.9055230999947526,
+    "peak_working_set_bytes": 100003840,
+    "physical_read_bytes": 121893888,
+    "archive_bytes": 62027684,
+    "verified_files": 2000
+  },
+  {
+    "round": 1,
+    "tool": "zstd",
+    "seconds": 1.1473693000152707,
+    "peak_working_set_bytes": 35495936,
+    "physical_read_bytes": 121828352,
+    "archive_bytes": 68172242,
+    "verified_files": 2000
+  },
+  {
+    "round": 2,
+    "tool": "zstd",
+    "seconds": 1.038219999987632,
+    "peak_working_set_bytes": 35479552,
+    "physical_read_bytes": 121828352,
+    "archive_bytes": 68172242,
+    "verified_files": 2000
+  },
+  {
+    "round": 2,
+    "tool": "zyl",
+    "seconds": 0.7734855000162497,
+    "peak_working_set_bytes": 58589184,
+    "physical_read_bytes": 121910272,
+    "archive_bytes": 62027684,
+    "verified_files": 2000
+  },
+  {
+    "round": 3,
+    "tool": "zyl",
+    "seconds": 0.7705381999840029,
+    "peak_working_set_bytes": 58839040,
+    "physical_read_bytes": 121828352,
+    "archive_bytes": 62027684,
+    "verified_files": 2000
+  },
+  {
+    "round": 3,
+    "tool": "zstd",
+    "seconds": 1.1544945999921765,
+    "peak_working_set_bytes": 35475456,
+    "physical_read_bytes": 122436096,
+    "archive_bytes": 68172242,
+    "verified_files": 2000
+  },
+  {
+    "round": 4,
+    "tool": "zstd",
+    "seconds": 1.0712936000199988,
+    "peak_working_set_bytes": 35483648,
+    "physical_read_bytes": 122174464,
+    "archive_bytes": 68172242,
+    "verified_files": 2000
+  },
+  {
+    "round": 4,
+    "tool": "zyl",
+    "seconds": 0.8011984000040684,
+    "peak_working_set_bytes": 57868288,
+    "physical_read_bytes": 121828352,
+    "archive_bytes": 62027684,
+    "verified_files": 2000
+  },
+  {
+    "round": 5,
+    "tool": "zyl",
+    "seconds": 0.7990648999984842,
+    "peak_working_set_bytes": 57774080,
+    "physical_read_bytes": 121828352,
+    "archive_bytes": 62027684,
+    "verified_files": 2000
+  },
+  {
+    "round": 5,
+    "tool": "zstd",
+    "seconds": 1.0571868999977596,
+    "peak_working_set_bytes": 35524608,
+    "physical_read_bytes": 121861120,
+    "archive_bytes": 68172242,
+    "verified_files": 2000
+  },
+  {
+    "round": 6,
+    "tool": "zstd",
+    "seconds": 1.1102201000030618,
+    "peak_working_set_bytes": 35491840,
+    "physical_read_bytes": 121828352,
+    "archive_bytes": 68172242,
+    "verified_files": 2000
+  },
+  {
+    "round": 6,
+    "tool": "zyl",
+    "seconds": 0.8049347999913152,
+    "peak_working_set_bytes": 58392576,
+    "physical_read_bytes": 121828352,
+    "archive_bytes": 62027684,
+    "verified_files": 2000
+  },
+  {
+    "round": 7,
+    "tool": "zyl",
+    "seconds": 0.7882755000027828,
+    "peak_working_set_bytes": 57552896,
+    "physical_read_bytes": 121828352,
+    "archive_bytes": 62027684,
+    "verified_files": 2000
+  },
+  {
+    "round": 7,
+    "tool": "zstd",
+    "seconds": 1.1122677999956068,
+    "peak_working_set_bytes": 35495936,
+    "physical_read_bytes": 166939648,
+    "archive_bytes": 68172242,
+    "verified_files": 2000
+  },
+  {
+    "round": 8,
+    "tool": "zstd",
+    "seconds": 1.1109651000006124,
+    "peak_working_set_bytes": 35483648,
+    "physical_read_bytes": 121828352,
+    "archive_bytes": 68172242,
+    "verified_files": 2000
+  },
+  {
+    "round": 8,
+    "tool": "zyl",
+    "seconds": 0.7931588999927044,
+    "peak_working_set_bytes": 57757696,
+    "physical_read_bytes": 121828352,
+    "archive_bytes": 62027684,
+    "verified_files": 2000
+  }
+]

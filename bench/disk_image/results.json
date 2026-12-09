@@ -1,0 +1,976 @@
+{
+  "ISO, смешанные файлы": [
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 1,
+      "seconds": 1.760170299996389,
+      "peak_commit": 1875968,
+      "mount_seconds": null,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "7-Zip",
+      "pair": 1,
+      "seconds": 3.3133555999957025,
+      "peak_commit": 1916928,
+      "mount_seconds": null,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "Windows Shell",
+      "pair": 1,
+      "seconds": 6.199377699987963,
+      "peak_commit": 4386816,
+      "mount_seconds": 1.4808370000100695,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "7-Zip",
+      "pair": 2,
+      "seconds": 2.1225527000206057,
+      "peak_commit": 1904640,
+      "mount_seconds": null,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "Windows Shell",
+      "pair": 2,
+      "seconds": 5.829512700001942,
+      "peak_commit": 4395008,
+      "mount_seconds": 1.4377093999937642,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 2,
+      "seconds": 1.8048781999968924,
+      "peak_commit": 1880064,
+      "mount_seconds": null,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "Windows Shell",
+      "pair": 3,
+      "seconds": 7.115930800006026,
+      "peak_commit": 4513792,
+      "mount_seconds": 1.4496935999777634,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 3,
+      "seconds": 1.7823710000084247,
+      "peak_commit": 1884160,
+      "mount_seconds": null,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "7-Zip",
+      "pair": 3,
+      "seconds": 3.5643599999893922,
+      "peak_commit": 1916928,
+      "mount_seconds": null,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 4,
+      "seconds": 3.5000253999896813,
+      "peak_commit": 1875968,
+      "mount_seconds": null,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "7-Zip",
+      "pair": 4,
+      "seconds": 3.3923851999861654,
+      "peak_commit": 1908736,
+      "mount_seconds": null,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "Windows Shell",
+      "pair": 4,
+      "seconds": 6.315410700015491,
+      "peak_commit": 4390912,
+      "mount_seconds": 1.4363195000041742,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "7-Zip",
+      "pair": 5,
+      "seconds": 2.0399548999848776,
+      "peak_commit": 1921024,
+      "mount_seconds": null,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "Windows Shell",
+      "pair": 5,
+      "seconds": 5.837706499994965,
+      "peak_commit": 4382720,
+      "mount_seconds": 1.4503849000029732,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 5,
+      "seconds": 1.7797721999813803,
+      "peak_commit": 1875968,
+      "mount_seconds": null,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "Windows Shell",
+      "pair": 6,
+      "seconds": 7.891466100001708,
+      "peak_commit": 4419584,
+      "mount_seconds": 1.474380999978166,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 6,
+      "seconds": 1.7956371000036597,
+      "peak_commit": 1871872,
+      "mount_seconds": null,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "7-Zip",
+      "pair": 6,
+      "seconds": 3.8366980999999214,
+      "peak_commit": 1916928,
+      "mount_seconds": null,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 7,
+      "seconds": 3.359311300009722,
+      "peak_commit": 1884160,
+      "mount_seconds": null,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "7-Zip",
+      "pair": 7,
+      "seconds": 3.3492429000034463,
+      "peak_commit": 1908736,
+      "mount_seconds": null,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "Windows Shell",
+      "pair": 7,
+      "seconds": 6.360247900011018,
+      "peak_commit": 4431872,
+      "mount_seconds": 1.5050578999798745,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "7-Zip",
+      "pair": 8,
+      "seconds": 2.528981899988139,
+      "peak_commit": 1912832,
+      "mount_seconds": null,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "Windows Shell",
+      "pair": 8,
+      "seconds": 5.899595800001407,
+      "peak_commit": 4493312,
+      "mount_seconds": 1.541915700014215,
+      "verified": 2000,
+      "bytes": 123774976
+    },
+    {
+      "op": "extract",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 8,
+      "seconds": 1.7727009000082035,
+      "peak_commit": 1875968,
+      "mount_seconds": null,
+      "verified": 2000,
+      "bytes": 123774976
+    }
+  ],
+  "DMG, смешанные файлы": [
+    {
+      "image": "fixture.dmg",
+      "tool": "7-Zip",
+      "pair": 1,
+      "seconds": 1.83862720002071,
+      "peak_commit": 2854912,
+      "entries": 2041,
+      "verified_files": 2000,
+      "links": 0,
+      "manifest_sha256": "9f7b9120fb0bf151d621661d69817be6953aaf38a1c52509004584820e862aa2"
+    },
+    {
+      "image": "fixture.dmg",
+      "tool": "Zyl",
+      "pair": 1,
+      "seconds": 1.193035600008443,
+      "peak_commit": 2162688,
+      "entries": 2041,
+      "verified_files": 2000,
+      "links": 0,
+      "manifest_sha256": "9f7b9120fb0bf151d621661d69817be6953aaf38a1c52509004584820e862aa2"
+    },
+    {
+      "image": "fixture.dmg",
+      "tool": "Zyl",
+      "pair": 2,
+      "seconds": 1.1946813999966253,
+      "peak_commit": 2228224,
+      "entries": 2041,
+      "verified_files": 2000,
+      "links": 0,
+      "manifest_sha256": "9f7b9120fb0bf151d621661d69817be6953aaf38a1c52509004584820e862aa2"
+    },
+    {
+      "image": "fixture.dmg",
+      "tool": "7-Zip",
+      "pair": 2,
+      "seconds": 3.841516299988143,
+      "peak_commit": 2850816,
+      "entries": 2041,
+      "verified_files": 2000,
+      "links": 0,
+      "manifest_sha256": "9f7b9120fb0bf151d621661d69817be6953aaf38a1c52509004584820e862aa2"
+    },
+    {
+      "image": "fixture.dmg",
+      "tool": "7-Zip",
+      "pair": 3,
+      "seconds": 2.4228581999777816,
+      "peak_commit": 2850816,
+      "entries": 2041,
+      "verified_files": 2000,
+      "links": 0,
+      "manifest_sha256": "9f7b9120fb0bf151d621661d69817be6953aaf38a1c52509004584820e862aa2"
+    },
+    {
+      "image": "fixture.dmg",
+      "tool": "Zyl",
+      "pair": 3,
+      "seconds": 1.1969449000025634,
+      "peak_commit": 2170880,
+      "entries": 2041,
+      "verified_files": 2000,
+      "links": 0,
+      "manifest_sha256": "9f7b9120fb0bf151d621661d69817be6953aaf38a1c52509004584820e862aa2"
+    },
+    {
+      "image": "fixture.dmg",
+      "tool": "Zyl",
+      "pair": 4,
+      "seconds": 1.1845853000122588,
+      "peak_commit": 2310144,
+      "entries": 2041,
+      "verified_files": 2000,
+      "links": 0,
+      "manifest_sha256": "9f7b9120fb0bf151d621661d69817be6953aaf38a1c52509004584820e862aa2"
+    },
+    {
+      "image": "fixture.dmg",
+      "tool": "7-Zip",
+      "pair": 4,
+      "seconds": 1.8405706000048667,
+      "peak_commit": 2846720,
+      "entries": 2041,
+      "verified_files": 2000,
+      "links": 0,
+      "manifest_sha256": "9f7b9120fb0bf151d621661d69817be6953aaf38a1c52509004584820e862aa2"
+    },
+    {
+      "image": "fixture.dmg",
+      "tool": "7-Zip",
+      "pair": 5,
+      "seconds": 2.204249800008256,
+      "peak_commit": 2854912,
+      "entries": 2041,
+      "verified_files": 2000,
+      "links": 0,
+      "manifest_sha256": "9f7b9120fb0bf151d621661d69817be6953aaf38a1c52509004584820e862aa2"
+    },
+    {
+      "image": "fixture.dmg",
+      "tool": "Zyl",
+      "pair": 5,
+      "seconds": 1.2065520000178367,
+      "peak_commit": 2150400,
+      "entries": 2041,
+      "verified_files": 2000,
+      "links": 0,
+      "manifest_sha256": "9f7b9120fb0bf151d621661d69817be6953aaf38a1c52509004584820e862aa2"
+    },
+    {
+      "image": "fixture.dmg",
+      "tool": "Zyl",
+      "pair": 6,
+      "seconds": 1.1857467999798246,
+      "peak_commit": 2326528,
+      "entries": 2041,
+      "verified_files": 2000,
+      "links": 0,
+      "manifest_sha256": "9f7b9120fb0bf151d621661d69817be6953aaf38a1c52509004584820e862aa2"
+    },
+    {
+      "image": "fixture.dmg",
+      "tool": "7-Zip",
+      "pair": 6,
+      "seconds": 3.760430800000904,
+      "peak_commit": 2842624,
+      "entries": 2041,
+      "verified_files": 2000,
+      "links": 0,
+      "manifest_sha256": "9f7b9120fb0bf151d621661d69817be6953aaf38a1c52509004584820e862aa2"
+    },
+    {
+      "image": "fixture.dmg",
+      "tool": "7-Zip",
+      "pair": 7,
+      "seconds": 1.8186141999904066,
+      "peak_commit": 2854912,
+      "entries": 2041,
+      "verified_files": 2000,
+      "links": 0,
+      "manifest_sha256": "9f7b9120fb0bf151d621661d69817be6953aaf38a1c52509004584820e862aa2"
+    },
+    {
+      "image": "fixture.dmg",
+      "tool": "Zyl",
+      "pair": 7,
+      "seconds": 1.6149618999916129,
+      "peak_commit": 2068480,
+      "entries": 2041,
+      "verified_files": 2000,
+      "links": 0,
+      "manifest_sha256": "9f7b9120fb0bf151d621661d69817be6953aaf38a1c52509004584820e862aa2"
+    },
+    {
+      "image": "fixture.dmg",
+      "tool": "Zyl",
+      "pair": 8,
+      "seconds": 1.1836897999746725,
+      "peak_commit": 2023424,
+      "entries": 2041,
+      "verified_files": 2000,
+      "links": 0,
+      "manifest_sha256": "9f7b9120fb0bf151d621661d69817be6953aaf38a1c52509004584820e862aa2"
+    },
+    {
+      "image": "fixture.dmg",
+      "tool": "7-Zip",
+      "pair": 8,
+      "seconds": 1.8479924999992363,
+      "peak_commit": 2854912,
+      "entries": 2041,
+      "verified_files": 2000,
+      "links": 0,
+      "manifest_sha256": "9f7b9120fb0bf151d621661d69817be6953aaf38a1c52509004584820e862aa2"
+    }
+  ],
+  "DMG с macOS-приложением": [
+    {
+      "image": "Zyl-1.0.6-macOS-arm64.dmg",
+      "tool": "7-Zip",
+      "pair": 1,
+      "seconds": 0.14667429999099113,
+      "peak_commit": 14950400,
+      "entries": 33,
+      "verified_files": 21,
+      "links": 1,
+      "manifest_sha256": "225826a20f093962cbcfeb835d4e843259d0ed630baf24d32d883af6fca481ae"
+    },
+    {
+      "image": "Zyl-1.0.6-macOS-arm64.dmg",
+      "tool": "Zyl",
+      "pair": 1,
+      "seconds": 0.1331484999973327,
+      "peak_commit": 15073280,
+      "entries": 33,
+      "verified_files": 21,
+      "links": 1,
+      "manifest_sha256": "225826a20f093962cbcfeb835d4e843259d0ed630baf24d32d883af6fca481ae"
+    },
+    {
+      "image": "Zyl-1.0.6-macOS-arm64.dmg",
+      "tool": "Zyl",
+      "pair": 2,
+      "seconds": 0.13218409998808056,
+      "peak_commit": 15073280,
+      "entries": 33,
+      "verified_files": 21,
+      "links": 1,
+      "manifest_sha256": "225826a20f093962cbcfeb835d4e843259d0ed630baf24d32d883af6fca481ae"
+    },
+    {
+      "image": "Zyl-1.0.6-macOS-arm64.dmg",
+      "tool": "7-Zip",
+      "pair": 2,
+      "seconds": 0.15456319999066181,
+      "peak_commit": 14987264,
+      "entries": 33,
+      "verified_files": 21,
+      "links": 1,
+      "manifest_sha256": "225826a20f093962cbcfeb835d4e843259d0ed630baf24d32d883af6fca481ae"
+    },
+    {
+      "image": "Zyl-1.0.6-macOS-arm64.dmg",
+      "tool": "7-Zip",
+      "pair": 3,
+      "seconds": 0.16588899999624118,
+      "peak_commit": 14958592,
+      "entries": 33,
+      "verified_files": 21,
+      "links": 1,
+      "manifest_sha256": "225826a20f093962cbcfeb835d4e843259d0ed630baf24d32d883af6fca481ae"
+    },
+    {
+      "image": "Zyl-1.0.6-macOS-arm64.dmg",
+      "tool": "Zyl",
+      "pair": 3,
+      "seconds": 0.12754010001663119,
+      "peak_commit": 15044608,
+      "entries": 33,
+      "verified_files": 21,
+      "links": 1,
+      "manifest_sha256": "225826a20f093962cbcfeb835d4e843259d0ed630baf24d32d883af6fca481ae"
+    },
+    {
+      "image": "Zyl-1.0.6-macOS-arm64.dmg",
+      "tool": "Zyl",
+      "pair": 4,
+      "seconds": 0.1255654999986291,
+      "peak_commit": 15069184,
+      "entries": 33,
+      "verified_files": 21,
+      "links": 1,
+      "manifest_sha256": "225826a20f093962cbcfeb835d4e843259d0ed630baf24d32d883af6fca481ae"
+    },
+    {
+      "image": "Zyl-1.0.6-macOS-arm64.dmg",
+      "tool": "7-Zip",
+      "pair": 4,
+      "seconds": 0.14710629999171942,
+      "peak_commit": 14983168,
+      "entries": 33,
+      "verified_files": 21,
+      "links": 1,
+      "manifest_sha256": "225826a20f093962cbcfeb835d4e843259d0ed630baf24d32d883af6fca481ae"
+    },
+    {
+      "image": "Zyl-1.0.6-macOS-arm64.dmg",
+      "tool": "7-Zip",
+      "pair": 5,
+      "seconds": 0.14951109999674372,
+      "peak_commit": 14979072,
+      "entries": 33,
+      "verified_files": 21,
+      "links": 1,
+      "manifest_sha256": "225826a20f093962cbcfeb835d4e843259d0ed630baf24d32d883af6fca481ae"
+    },
+    {
+      "image": "Zyl-1.0.6-macOS-arm64.dmg",
+      "tool": "Zyl",
+      "pair": 5,
+      "seconds": 0.6020802000130061,
+      "peak_commit": 15069184,
+      "entries": 33,
+      "verified_files": 21,
+      "links": 1,
+      "manifest_sha256": "225826a20f093962cbcfeb835d4e843259d0ed630baf24d32d883af6fca481ae"
+    },
+    {
+      "image": "Zyl-1.0.6-macOS-arm64.dmg",
+      "tool": "Zyl",
+      "pair": 6,
+      "seconds": 0.12400729997898452,
+      "peak_commit": 15036416,
+      "entries": 33,
+      "verified_files": 21,
+      "links": 1,
+      "manifest_sha256": "225826a20f093962cbcfeb835d4e843259d0ed630baf24d32d883af6fca481ae"
+    },
+    {
+      "image": "Zyl-1.0.6-macOS-arm64.dmg",
+      "tool": "7-Zip",
+      "pair": 6,
+      "seconds": 0.14823489999980666,
+      "peak_commit": 14962688,
+      "entries": 33,
+      "verified_files": 21,
+      "links": 1,
+      "manifest_sha256": "225826a20f093962cbcfeb835d4e843259d0ed630baf24d32d883af6fca481ae"
+    },
+    {
+      "image": "Zyl-1.0.6-macOS-arm64.dmg",
+      "tool": "7-Zip",
+      "pair": 7,
+      "seconds": 0.16025680000893772,
+      "peak_commit": 14970880,
+      "entries": 33,
+      "verified_files": 21,
+      "links": 1,
+      "manifest_sha256": "225826a20f093962cbcfeb835d4e843259d0ed630baf24d32d883af6fca481ae"
+    },
+    {
+      "image": "Zyl-1.0.6-macOS-arm64.dmg",
+      "tool": "Zyl",
+      "pair": 7,
+      "seconds": 0.12780330001260154,
+      "peak_commit": 15048704,
+      "entries": 33,
+      "verified_files": 21,
+      "links": 1,
+      "manifest_sha256": "225826a20f093962cbcfeb835d4e843259d0ed630baf24d32d883af6fca481ae"
+    },
+    {
+      "image": "Zyl-1.0.6-macOS-arm64.dmg",
+      "tool": "Zyl",
+      "pair": 8,
+      "seconds": 0.12773180002113804,
+      "peak_commit": 15028224,
+      "entries": 33,
+      "verified_files": 21,
+      "links": 1,
+      "manifest_sha256": "225826a20f093962cbcfeb835d4e843259d0ed630baf24d32d883af6fca481ae"
+    },
+    {
+      "image": "Zyl-1.0.6-macOS-arm64.dmg",
+      "tool": "7-Zip",
+      "pair": 8,
+      "seconds": 0.14653600001474842,
+      "peak_commit": 15003648,
+      "entries": 33,
+      "verified_files": 21,
+      "links": 1,
+      "manifest_sha256": "225826a20f093962cbcfeb835d4e843259d0ed630baf24d32d883af6fca481ae"
+    }
+  ],
+  "Установочный ISO Windows": [
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "7-Zip",
+      "pair": 1,
+      "seconds": 19.155279200000223,
+      "peak_commit": 1970176,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "Zyl",
+      "pair": 1,
+      "seconds": 36.46996839999338,
+      "peak_commit": 1912832,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "Zyl",
+      "pair": 2,
+      "seconds": 29.71058169999742,
+      "peak_commit": 1925120,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    },
+    {
+      "image": "Windows_10_22H2_x64_ru.iso",
+      "tool": "7-Zip",
+      "pair": 2,
+      "seconds": 25.87730819999706,
+      "peak_commit": 1945600,
+      "entries": 999,
+      "verified_files": 908,
+      "links": 0,
+      "manifest_sha256": "1991da7a5ae4c11922787d7454fbb545f598c42f0a89e540a6d5b9bd781f0aab"
+    }
+  ],
+  "Создание ISO": [
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 1,
+      "seconds": 2.60080200000084,
+      "peak_commit": 31965184,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 1,
+      "seconds": 2.015417700022226,
+      "peak_commit": 8704000,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 2,
+      "seconds": 1.8037896000023466,
+      "peak_commit": 8708096,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 2,
+      "seconds": 2.5651878999779,
+      "peak_commit": 31850496,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 3,
+      "seconds": 2.661248099990189,
+      "peak_commit": 31395840,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 3,
+      "seconds": 1.6689576000208035,
+      "peak_commit": 8728576,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 4,
+      "seconds": 1.99217799998587,
+      "peak_commit": 8687616,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 4,
+      "seconds": 2.5858454999979585,
+      "peak_commit": 31723520,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 5,
+      "seconds": 2.9091244000010192,
+      "peak_commit": 32083968,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 5,
+      "seconds": 1.731835200014757,
+      "peak_commit": 8712192,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 6,
+      "seconds": 1.7314005000225734,
+      "peak_commit": 8683520,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 6,
+      "seconds": 2.585750800004462,
+      "peak_commit": 31944704,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 7,
+      "seconds": 2.778849499998614,
+      "peak_commit": 32124928,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 7,
+      "seconds": 1.751681699999608,
+      "peak_commit": 8687616,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 8,
+      "seconds": 1.7680797000066377,
+      "peak_commit": 8679424,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 8,
+      "seconds": 2.8957366999820806,
+      "peak_commit": 32133120,
+      "bytes": 123774976,
+      "verified": 2000
+    }
+  ],
+  "Создание DMG": [
+    {
+      "op": "pack",
+      "ext": "dmg",
+      "tool": "Zyl",
+      "pair": 1,
+      "seconds": 2.998647300002631,
+      "peak_commit": 32624640,
+      "bytes": 123776184,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "dmg",
+      "tool": "Zyl",
+      "pair": 2,
+      "seconds": 2.9681916999979876,
+      "peak_commit": 31338496,
+      "bytes": 123776184,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "dmg",
+      "tool": "Zyl",
+      "pair": 3,
+      "seconds": 3.130117499997141,
+      "peak_commit": 32260096,
+      "bytes": 123776184,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "dmg",
+      "tool": "Zyl",
+      "pair": 4,
+      "seconds": 3.2165202999894973,
+      "peak_commit": 32686080,
+      "bytes": 123776184,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "dmg",
+      "tool": "Zyl",
+      "pair": 5,
+      "seconds": 3.0348638000141364,
+      "peak_commit": 32342016,
+      "bytes": 123776184,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "dmg",
+      "tool": "Zyl",
+      "pair": 6,
+      "seconds": 3.1330881000030786,
+      "peak_commit": 31256576,
+      "bytes": 123776184,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "dmg",
+      "tool": "Zyl",
+      "pair": 7,
+      "seconds": 2.8556869000021834,
+      "peak_commit": 32776192,
+      "bytes": 123776184,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "dmg",
+      "tool": "Zyl",
+      "pair": 8,
+      "seconds": 2.740367399994284,
+      "peak_commit": 32149504,
+      "bytes": 123776184,
+      "verified": 2000
+    }
+  ],
+  "Создание ISO, серия IMAPI2": [
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 1,
+      "seconds": 2.784858900005929,
+      "peak_commit": 31567872,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "IMAPI2",
+      "pair": 1,
+      "seconds": 6.2836633999831975,
+      "peak_commit": 5238784,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "IMAPI2",
+      "pair": 2,
+      "seconds": 6.839902000006987,
+      "peak_commit": 5226496,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 2,
+      "seconds": 2.6571703999943566,
+      "peak_commit": 32448512,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 3,
+      "seconds": 2.7171459000092,
+      "peak_commit": 31367168,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "IMAPI2",
+      "pair": 3,
+      "seconds": 6.506877100007841,
+      "peak_commit": 5230592,
+      "bytes": 123774976,
+      "verified": 2000
+    }
+  ]
+}

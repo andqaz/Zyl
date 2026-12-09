@@ -1,0 +1,642 @@
+[
+  {
+    "round": 1,
+    "operation": "pack",
+    "tool": "Zyl",
+    "seconds": 1.4613705000083428,
+    "peak_bytes": 46407680,
+    "archive_bytes": 117684622,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 1,
+    "operation": "pack",
+    "tool": "7-Zip",
+    "seconds": 4.966027699992992,
+    "peak_bytes": 29052928,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 1,
+    "operation": "extract",
+    "tool": "Zyl",
+    "seconds": 1.9609420000051614,
+    "peak_bytes": 24834048,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 1,
+    "operation": "extract",
+    "tool": "7-Zip",
+    "seconds": 2.4488371999759693,
+    "peak_bytes": 17338368,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 2,
+    "operation": "pack",
+    "tool": "7-Zip",
+    "seconds": 4.938014199986355,
+    "peak_bytes": 29003776,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 2,
+    "operation": "pack",
+    "tool": "Zyl",
+    "seconds": 1.2151626000122633,
+    "peak_bytes": 40841216,
+    "archive_bytes": 117684622,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 2,
+    "operation": "extract",
+    "tool": "7-Zip",
+    "seconds": 2.4252224000229035,
+    "peak_bytes": 17346560,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 2,
+    "operation": "extract",
+    "tool": "Zyl",
+    "seconds": 1.9448914999957196,
+    "peak_bytes": 24494080,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 3,
+    "operation": "pack",
+    "tool": "Zyl",
+    "seconds": 1.159684499987634,
+    "peak_bytes": 41070592,
+    "archive_bytes": 117684622,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 3,
+    "operation": "pack",
+    "tool": "7-Zip",
+    "seconds": 4.902124299987918,
+    "peak_bytes": 28999680,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 3,
+    "operation": "extract",
+    "tool": "Zyl",
+    "seconds": 1.9673906000098214,
+    "peak_bytes": 24551424,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 3,
+    "operation": "extract",
+    "tool": "7-Zip",
+    "seconds": 2.4500667999964207,
+    "peak_bytes": 17334272,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 4,
+    "operation": "pack",
+    "tool": "7-Zip",
+    "seconds": 4.928470599988941,
+    "peak_bytes": 29016064,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 4,
+    "operation": "pack",
+    "tool": "Zyl",
+    "seconds": 1.165092299983371,
+    "peak_bytes": 41435136,
+    "archive_bytes": 117684622,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 4,
+    "operation": "extract",
+    "tool": "7-Zip",
+    "seconds": 2.4088228000036906,
+    "peak_bytes": 17346560,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 4,
+    "operation": "extract",
+    "tool": "Zyl",
+    "seconds": 1.9586303000105545,
+    "peak_bytes": 24514560,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 5,
+    "operation": "pack",
+    "tool": "Zyl",
+    "seconds": 1.1851652000041213,
+    "peak_bytes": 41107456,
+    "archive_bytes": 117684622,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 5,
+    "operation": "pack",
+    "tool": "7-Zip",
+    "seconds": 4.874640099995304,
+    "peak_bytes": 29061120,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 5,
+    "operation": "extract",
+    "tool": "Zyl",
+    "seconds": 1.942234499991173,
+    "peak_bytes": 24379392,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 5,
+    "operation": "extract",
+    "tool": "7-Zip",
+    "seconds": 2.4161330000206362,
+    "peak_bytes": 17342464,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 6,
+    "operation": "pack",
+    "tool": "7-Zip",
+    "seconds": 4.866370899981121,
+    "peak_bytes": 29061120,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 6,
+    "operation": "pack",
+    "tool": "Zyl",
+    "seconds": 1.1429407999967225,
+    "peak_bytes": 40779776,
+    "archive_bytes": 117684622,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 6,
+    "operation": "extract",
+    "tool": "7-Zip",
+    "seconds": 2.425727099995129,
+    "peak_bytes": 17330176,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 6,
+    "operation": "extract",
+    "tool": "Zyl",
+    "seconds": 1.9278187000018079,
+    "peak_bytes": 24817664,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 7,
+    "operation": "pack",
+    "tool": "Zyl",
+    "seconds": 1.1784231000056025,
+    "peak_bytes": 41148416,
+    "archive_bytes": 117684622,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 7,
+    "operation": "pack",
+    "tool": "7-Zip",
+    "seconds": 4.853696100006346,
+    "peak_bytes": 28934144,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 7,
+    "operation": "extract",
+    "tool": "Zyl",
+    "seconds": 1.9351229000021704,
+    "peak_bytes": 24735744,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 7,
+    "operation": "extract",
+    "tool": "7-Zip",
+    "seconds": 2.397842100006528,
+    "peak_bytes": 17334272,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 8,
+    "operation": "pack",
+    "tool": "7-Zip",
+    "seconds": 4.989232799998717,
+    "peak_bytes": 28962816,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 8,
+    "operation": "pack",
+    "tool": "Zyl",
+    "seconds": 1.1616941000102088,
+    "peak_bytes": 41357312,
+    "archive_bytes": 117684622,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 8,
+    "operation": "extract",
+    "tool": "7-Zip",
+    "seconds": 2.4085648999898694,
+    "peak_bytes": 17346560,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 8,
+    "operation": "extract",
+    "tool": "Zyl",
+    "seconds": 1.910754899989115,
+    "peak_bytes": 24498176,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 1,
+    "operation": "pack",
+    "tool": "Zyl (900 kB)",
+    "seconds": 3.1351869000063743,
+    "peak_bytes": 70029312,
+    "archive_bytes": 96664363,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 1,
+    "operation": "pack",
+    "tool": "7-Zip (900 kB)",
+    "seconds": 4.7429273999878205,
+    "peak_bytes": 57774080,
+    "archive_bytes": 96573481,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 1,
+    "operation": "extract",
+    "tool": "Zyl (900 kB)",
+    "seconds": 1.9328556999971624,
+    "peak_bytes": 24461312,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 1,
+    "operation": "extract",
+    "tool": "7-Zip (900 kB)",
+    "seconds": 2.4032022999890614,
+    "peak_bytes": 17338368,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 2,
+    "operation": "pack",
+    "tool": "7-Zip (900 kB)",
+    "seconds": 4.734273899986874,
+    "peak_bytes": 57765888,
+    "archive_bytes": 96573481,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 2,
+    "operation": "pack",
+    "tool": "Zyl (900 kB)",
+    "seconds": 2.9490005999978166,
+    "peak_bytes": 69894144,
+    "archive_bytes": 96664363,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 2,
+    "operation": "extract",
+    "tool": "7-Zip (900 kB)",
+    "seconds": 2.3636072000081185,
+    "peak_bytes": 17334272,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 2,
+    "operation": "extract",
+    "tool": "Zyl (900 kB)",
+    "seconds": 1.919483699981356,
+    "peak_bytes": 24678400,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 3,
+    "operation": "pack",
+    "tool": "Zyl (900 kB)",
+    "seconds": 2.92663599998923,
+    "peak_bytes": 70422528,
+    "archive_bytes": 96664363,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 3,
+    "operation": "pack",
+    "tool": "7-Zip (900 kB)",
+    "seconds": 4.603198199998587,
+    "peak_bytes": 57778176,
+    "archive_bytes": 96573481,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 3,
+    "operation": "extract",
+    "tool": "Zyl (900 kB)",
+    "seconds": 1.9041084999917075,
+    "peak_bytes": 24502272,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 3,
+    "operation": "extract",
+    "tool": "7-Zip (900 kB)",
+    "seconds": 2.3872382000263315,
+    "peak_bytes": 17342464,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 4,
+    "operation": "pack",
+    "tool": "7-Zip (900 kB)",
+    "seconds": 4.6277054999955,
+    "peak_bytes": 57765888,
+    "archive_bytes": 96573481,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 4,
+    "operation": "pack",
+    "tool": "Zyl (900 kB)",
+    "seconds": 2.943773999984842,
+    "peak_bytes": 70733824,
+    "archive_bytes": 96664363,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 4,
+    "operation": "extract",
+    "tool": "7-Zip (900 kB)",
+    "seconds": 2.410785499989288,
+    "peak_bytes": 17346560,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 4,
+    "operation": "extract",
+    "tool": "Zyl (900 kB)",
+    "seconds": 1.9297313999850303,
+    "peak_bytes": 24428544,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 5,
+    "operation": "pack",
+    "tool": "Zyl (900 kB)",
+    "seconds": 2.942328000004636,
+    "peak_bytes": 70127616,
+    "archive_bytes": 96664363,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 5,
+    "operation": "pack",
+    "tool": "7-Zip (900 kB)",
+    "seconds": 4.872199200006435,
+    "peak_bytes": 57749504,
+    "archive_bytes": 96573481,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 5,
+    "operation": "extract",
+    "tool": "Zyl (900 kB)",
+    "seconds": 1.9420184000045992,
+    "peak_bytes": 24453120,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 5,
+    "operation": "extract",
+    "tool": "7-Zip (900 kB)",
+    "seconds": 2.3930372999748215,
+    "peak_bytes": 17334272,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 6,
+    "operation": "pack",
+    "tool": "7-Zip (900 kB)",
+    "seconds": 4.975374199973885,
+    "peak_bytes": 57757696,
+    "archive_bytes": 96573481,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 6,
+    "operation": "pack",
+    "tool": "Zyl (900 kB)",
+    "seconds": 3.4895726999966428,
+    "peak_bytes": 69873664,
+    "archive_bytes": 96664363,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 6,
+    "operation": "extract",
+    "tool": "7-Zip (900 kB)",
+    "seconds": 2.965514700015774,
+    "peak_bytes": 17330176,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 6,
+    "operation": "extract",
+    "tool": "Zyl (900 kB)",
+    "seconds": 2.317103399982443,
+    "peak_bytes": 24694784,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 7,
+    "operation": "pack",
+    "tool": "Zyl (900 kB)",
+    "seconds": 3.660096400009934,
+    "peak_bytes": 70078464,
+    "archive_bytes": 96664363,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 7,
+    "operation": "pack",
+    "tool": "7-Zip (900 kB)",
+    "seconds": 5.826682999992045,
+    "peak_bytes": 57761792,
+    "archive_bytes": 96573481,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 7,
+    "operation": "extract",
+    "tool": "Zyl (900 kB)",
+    "seconds": 2.2381879999884404,
+    "peak_bytes": 24555520,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 7,
+    "operation": "extract",
+    "tool": "7-Zip (900 kB)",
+    "seconds": 3.107398499996634,
+    "peak_bytes": 17330176,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 8,
+    "operation": "pack",
+    "tool": "7-Zip (900 kB)",
+    "seconds": 4.95439840000472,
+    "peak_bytes": 57712640,
+    "archive_bytes": 96573481,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 8,
+    "operation": "pack",
+    "tool": "Zyl (900 kB)",
+    "seconds": 3.5447478000132833,
+    "peak_bytes": 70094848,
+    "archive_bytes": 96664363,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 8,
+    "operation": "extract",
+    "tool": "7-Zip (900 kB)",
+    "seconds": 2.7157649000000674,
+    "peak_bytes": 17338368,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  },
+  {
+    "round": 8,
+    "operation": "extract",
+    "tool": "Zyl (900 kB)",
+    "seconds": 2.2293167999887373,
+    "peak_bytes": 24502272,
+    "archive_bytes": 117665132,
+    "verified": 2000,
+    "common_sha256": "49b5658c737fc57bb076de2ccffa05c22d4ddc0c6e89ed95d6fd74550f4985eb"
+  }
+]

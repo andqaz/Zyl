@@ -1,0 +1,41 @@
+{
+  "source": "D:\\Apps\\Zyl",
+  "files": 6121,
+  "input_bytes": 1282338859,
+  "build_bytes": 1215989346,
+  "settings": "ZIP Deflate 5, 8 threads; process launch through exit; output next to source",
+  "rounds": {
+    "Zyl": [
+      {
+        "seconds": 11.875,
+        "bytes": 638983709
+      },
+      {
+        "seconds": 7.649,
+        "bytes": 638983709
+      },
+      {
+        "seconds": 7.364,
+        "bytes": 638983709
+      }
+    ],
+    "7-Zip": [
+      {
+        "seconds": 8.773,
+        "bytes": 640620544
+      },
+      {
+        "seconds": 8.675,
+        "bytes": 640620544
+      },
+      {
+        "seconds": 8.875,
+        "bytes": 640620544
+      }
+    ]
+  },
+  "median": {
+    "Zyl": 7.649,
+    "7-Zip": 8.773
+  }
+}
