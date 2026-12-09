@@ -25,13 +25,24 @@ func Supported(path string) bool {
 // Create записывает дерево source в новый файл target. Вызывающий код удаляет
 // промежуточный файл при любой ошибке создания образа или записи его каталога.
 func Create(source, target string, workers int, report func(int)) error {
-	f, err := os.OpenFile(target, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	dmg := strings.EqualFold(filepath.Ext(target), ".dmg")
+	direct := dmg && runtime.GOOS == "darwin"
+	mode := os.O_WRONLY
+	if direct {
+		mode = os.O_RDWR
+	}
+	f, err := os.OpenFile(target, os.O_CREATE|os.O_EXCL|mode, 0600)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
+	if direct {
+		if err := writeDirectDMG(source, f, report); err != nil {
+			return err
+		}
+		return f.Close()
+	}
 	var out io.Writer = f
-	dmg := strings.EqualFold(filepath.Ext(target), ".dmg")
 	checksum := crc32.NewIEEE()
 	if dmg {
 		out = io.MultiWriter(f, checksum)
