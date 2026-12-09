@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"zyl/internal/diskimage"
 	"zyl/internal/sevenzip"
 	"zyl/internal/zipname"
 )
@@ -36,6 +37,9 @@ func copyBatchFile(from, to string) error {
 }
 
 func buildBatch(source, candidate, manifest string) error {
+	if ext := strings.ToLower(filepath.Ext(source)); ext == ".rar" || ext == ".cab" || diskimage.Supported(source) {
+		return fmt.Errorf("%s: архив доступен только для чтения", strings.ToUpper(ext[1:]))
+	}
 	password, err := bufio.NewReader(os.Stdin).ReadString('\n')
 	if err != nil {
 		return err

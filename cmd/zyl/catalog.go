@@ -2,14 +2,19 @@
 package main
 
 import (
+	"archive/tar"
 	"archive/zip"
 	"encoding/json"
+	"errors"
 	"fmt"
 	sz "github.com/bodgit/sevenzip"
+	rar "github.com/nwaples/rardecode/v2"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
+	"zyl/internal/cab"
+	"zyl/internal/tarstream"
 	"zyl/internal/zipname"
 )
 
@@ -33,7 +38,25 @@ func writeCatalog(path string, cp uint) error {
 func encodeCatalog(path string, cp uint, input io.Reader, output io.Writer) error {
 	// Пустой каталог сериализуется как массив, который ожидает просмотрщик.
 	entries := []memberInfo{}
-	switch strings.ToLower(filepath.Ext(path)) {
+	format := tarstream.Format(path)
+	if format == "" {
+		format = strings.ToLower(filepath.Ext(path))
+	}
+	switch format {
+	case ".gz", ".xz", ".bz2", ".zst", ".lz4":
+		entry, err := singleMember(path)
+		if err != nil {
+			return err
+		}
+		entries = append(entries, entry)
+	case ".tar", ".tar.zst", ".tar.gz", ".tar.xz", ".tar.lz4", ".tar.bz2":
+		err := tarstream.Visit(path, func(h *tar.Header, _ io.Reader) error {
+			entries = append(entries, memberInfo{Name: h.Name, Size: uint64(h.Size), Directory: h.Typeflag == tar.TypeDir})
+			return nil
+		})
+		if err != nil {
+			return err
+		}
 	case ".zip":
 		// Читатель держит открытым файл архива до завершения работы с его центральным каталогом.
 		z, err := zip.OpenReader(path)
@@ -54,6 +77,43 @@ func encodeCatalog(path string, cp uint, input io.Reader, output io.Writer) erro
 		}
 		if len(entries) > 0 {
 			entries[0].AutoEncoding = zipname.DetectionLabel(z.File, detected)
+		}
+	case ".iso", ".dmg":
+		var err error
+		entries, err = engineCatalog(path)
+		if err != nil {
+			return err
+		}
+	case ".cab":
+		a, err := cab.Open(path)
+		if errors.Is(err, cab.ErrUnsupported) {
+			entries, err = engineCatalog(path)
+			if err != nil {
+				return err
+			}
+			break
+		}
+		if err != nil {
+			return err
+		}
+		defer a.Close()
+		for _, f := range a.Files {
+			entries = append(entries, memberInfo{Name: f.Name, Size: uint64(f.Size)})
+		}
+	case ".rar":
+		files, err := rar.List(path)
+		if errors.Is(err, rar.ErrArchiveEncrypted) {
+			pass, readErr := io.ReadAll(io.LimitReader(input, 65536))
+			if readErr != nil {
+				return readErr
+			}
+			files, err = rar.List(path, rar.Password(strings.TrimRight(string(pass), "\r\n")))
+		}
+		if err != nil {
+			return err
+		}
+		for _, f := range files {
+			entries = append(entries, memberInfo{Name: f.Name, Size: uint64(max(f.UnPackedSize, 0)), Directory: f.IsDir, Encrypted: f.Encrypted || f.HeaderEncrypted})
 		}
 	case ".7z":
 		// Ввод пароля ограничен по длине и остаётся вне командной строки.

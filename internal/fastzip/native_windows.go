@@ -51,6 +51,10 @@ var nativeWorkers = map[int]chan uintptr{6: make(chan uintptr, 8), 8: make(chan 
 func nativeAvailable() bool { return loadDeflate() != nil }
 
 func nativeEncode(src []byte, level int, continuation bool) []byte {
+	return nativeEncodeInto(src, level, continuation, nil)
+}
+
+func nativeEncodeInto(src []byte, level int, continuation bool, scratch []byte) []byte {
 	// Таблица нативных вызовов считается готовой после разрешения всех экспортов.
 	api := loadDeflate()
 	if api == nil || len(src) < 64 {
@@ -88,7 +92,10 @@ func nativeEncode(src []byte, level int, continuation bool) []byte {
 	// Верхнюю границу результата даёт сама библиотека.
 	bound, _, _ := api.bound.Call(handle, uintptr(len(src)))
 	// Выход имеет запас под завершение сегмента.
-	dst := make([]byte, int(bound)+6)
+	dst := scratch
+	if len(dst) == 0 {
+		dst = make([]byte, int(bound)+6)
+	}
 	// Для внутреннего сегмента и целой записи применяются разные точки входа.
 	proc := api.whole
 	if continuation {
@@ -102,5 +109,8 @@ func nativeEncode(src []byte, level int, continuation bool) []byte {
 		return nil
 	}
 	// Короткая копия не удерживает буфер размером с несжатый вход в очереди результатов.
+	if scratch != nil {
+		return dst[:size]
+	}
 	return append([]byte(nil), dst[:size]...)
 }

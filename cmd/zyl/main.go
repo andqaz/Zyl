@@ -2,17 +2,22 @@
 package main
 
 import (
+	"archive/tar"
 	"errors"
 	"flag"
 	"fmt"
+	rar "github.com/nwaples/rardecode/v2"
 	"io"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"zyl/internal/cab"
+	"zyl/internal/diskimage"
 	"zyl/internal/fastzip"
 	"zyl/internal/publish"
 	"zyl/internal/sevenzip"
+	"zyl/internal/tarstream"
 	"zyl/internal/zipname"
 )
 
@@ -30,7 +35,7 @@ func run(args []string) error {
 		return nil
 	}
 	if len(args) == 0 {
-		return fmt.Errorf("zyl pack [-j N] [-password] ИСТОЧНИК АРХИВ | extract [-j N] [-native] АРХИВ НОВАЯ_ПАПКА | add [-j N] АРХИВ КАТАЛОГ НОВЫЙ_АРХИВ | list [-cp N] АРХИВ | read [-cp N] АРХИВ ФАЙЛ | replace ZIP ЭЛЕМЕНТ ФАЙЛ НОВЫЙ_ZIP")
+		return fmt.Errorf("zyl compress ФАЙЛ СЖАТЫЙ_ФАЙЛ | decompress СЖАТЫЙ_ФАЙЛ НОВЫЙ_ФАЙЛ | pack [-j N] [-password] [-solid] ИСТОЧНИК АРХИВ | extract [-j N] [-native] АРХИВ НОВАЯ_ПАПКА | add [-j N] АРХИВ КАТАЛОГ НОВЫЙ_АРХИВ | list [-cp N] АРХИВ | read [-cp N] АРХИВ ФАЙЛ | replace ZIP ЭЛЕМЕНТ ФАЙЛ НОВЫЙ_ZIP")
 	}
 	if args[0] == "desktop-job" {
 		return desktopJob(args[1:])
@@ -75,7 +80,13 @@ func run(args []string) error {
 	}
 	// Параметры принадлежат одной подкоманде и не изменяют глобальный набор флагов.
 	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
-	if args[0] == "pack" {
+	if args[0] == "decompress" {
+		if len(args) != 3 {
+			return fmt.Errorf("zyl decompress СЖАТЫЙ_ФАЙЛ НОВЫЙ_ФАЙЛ")
+		}
+		return decompressFile(args[1], args[2], 0, nil)
+	}
+	if args[0] == "pack" || args[0] == "compress" {
 		// Процесс ожидает присоединения к Windows Job до создания файлов и запуска кодировщика.
 		if os.Getenv("ZYL_WAIT_FOR_OWNER") == "1" {
 			// Один байт подтверждает, что родитель успел включить процесс в задание Windows.
@@ -87,6 +98,7 @@ func run(args []string) error {
 		}
 		// Отчёты служат протоколом обмена с окном прогресса.
 		progress := flags.Bool("progress", false, "выводить прогресс упаковки")
+		solid := flags.Bool("solid", false, "объединить файлы в solid-блоки 7z")
 		// Уровень кодирования передаётся и собственному ZIP-пути, и внешнему архиватору.
 		level := flags.Int("level", 1, "уровень сжатия: 1, 5 или 9")
 		// Флаг разрешает запрос пароля. Сам секрет не попадает в аргументы этой команды.
@@ -106,7 +118,10 @@ func run(args []string) error {
 		if *level != 1 && *level != 5 && *level != 9 {
 			return fmt.Errorf("уровень сжатия должен быть 1, 5 или 9")
 		}
-		return pack(flags.Arg(0), flags.Arg(1), *password, *workers, *level, *progress)
+		if args[0] == "compress" && tarstream.SingleFormat(flags.Arg(1)) == "" {
+			return fmt.Errorf("ожидается .gz, .xz, .zst, .bz2 или .lz4")
+		}
+		return pack(flags.Arg(0), flags.Arg(1), *password, *workers, *level, *progress, *solid)
 	}
 	if args[0] != "list" && args[0] != "read" {
 		return fmt.Errorf("неизвестная команда %q", args[0])
@@ -128,6 +143,52 @@ func run(args []string) error {
 		return err
 	}
 	// Список ключей уточняется по режиму и кодовой странице.
+	if tarstream.SingleFormat(archive) != "" {
+		if read {
+			return readSingle(archive, flags.Arg(1), os.Stdout)
+		}
+		entry, err := singleMember(archive)
+		if err != nil {
+			return err
+		}
+		_, err = fmt.Fprintf(os.Stdout, "%12d  %q\n", entry.Size, entry.Name)
+		return err
+	}
+	if tarstream.Format(archive) != "" {
+		if read {
+			return tarstream.ReadMember(archive, flags.Arg(1), os.Stdout)
+		}
+		return tarstream.Visit(archive, func(h *tar.Header, _ io.Reader) error {
+			_, err := fmt.Fprintf(os.Stdout, "%12d  %q\n", h.Size, h.Name)
+			return err
+		})
+	}
+	if !read && strings.EqualFold(filepath.Ext(archive), ".cab") {
+		a, err := cab.Open(archive)
+		if err == nil {
+			defer a.Close()
+			for _, file := range a.Files {
+				if _, err := fmt.Fprintf(os.Stdout, "%12d  %q\n", file.Size, file.Name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		if !errors.Is(err, cab.ErrUnsupported) {
+			return err
+		}
+	}
+	if !read && strings.EqualFold(filepath.Ext(archive), ".rar") {
+		files, err := rar.List(archive)
+		if err == nil {
+			for _, f := range files {
+				if _, err := fmt.Fprintf(os.Stdout, "%12d  %q\n", f.UnPackedSize, f.Name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}
 	options := []string{"l", "-sccUTF-8"}
 	if !read && *cp == 0 && strings.EqualFold(filepath.Ext(archive), ".zip") {
 		// Только специальная ошибка требует повторной попытки через внешний декодер.
@@ -154,6 +215,24 @@ func run(args []string) error {
 		}
 		if member == "" || strings.HasPrefix(member, "@") {
 			return fmt.Errorf("неподдерживаемое имя элемента")
+		}
+		if diskimage.Supported(archive) {
+			// 7-Zip возвращает успех и пустой поток при отсутствии совпадений.
+			// Просмотрщик должен отличать этот случай от файла нулевой длины.
+			members, err := engineCatalog(archive)
+			if err != nil {
+				return err
+			}
+			found := false
+			for _, entry := range members {
+				if entry.Name == strings.ReplaceAll(member, "\\", "/") && !entry.Directory {
+					found = true
+					break
+				}
+			}
+			if !found {
+				return fmt.Errorf("файл отсутствует в образе: %s", member)
+			}
 		}
 		options = append(options, member)
 	}

@@ -49,6 +49,9 @@ func TestWindowsZIPDescriptorAndMetadata(t *testing.T) {
 			if err == nil {
 				t.Fatal("принят неверный CRC в дескрипторе")
 			}
+			if completed == 100 {
+				t.Fatal("ошибка CRC после сообщения о завершении")
+			}
 			continue
 		}
 		if err != nil {

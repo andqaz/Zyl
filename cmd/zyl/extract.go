@@ -7,10 +7,13 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strconv"
 	"strings"
+	"zyl/internal/diskimage"
 	"zyl/internal/publish"
 	"zyl/internal/sevenzip"
+	"zyl/internal/tarstream"
 	"zyl/internal/unpack"
 	"zyl/internal/zipname"
 )
@@ -37,6 +40,12 @@ func extractCommand(args []string) error {
 	if flags.NArg() != 2 || *workers < 0 || *workers > 8 {
 		return fmt.Errorf("zyl extract [-j 1..8] [-native] [-cp N] АРХИВ НОВАЯ_ПАПКА")
 	}
+	// Рабочий словарь RAR живёт всю операцию. Уменьшаем запас кучи для
+	// краткоживущих заголовков, сохраняя явную настройку среды пользователя.
+	if !*native && strings.EqualFold(filepath.Ext(flags.Arg(0)), ".rar") && os.Getenv("GOGC") == "" {
+		previous := debug.SetGCPercent(30)
+		defer debug.SetGCPercent(previous)
+	}
 	// Абсолютный путь не зависит от рабочего каталога декодера.
 	archive, err := filepath.Abs(flags.Arg(0))
 	if err != nil {
@@ -57,17 +66,43 @@ func extractCommand(args []string) error {
 	if err != nil {
 		return err
 	}
-	defer os.RemoveAll(stage)
-	builtIn := !*native && (*cp == 0 || (strings.EqualFold(filepath.Ext(archive), ".zip") && zipname.Supported(*cp)))
-	if builtIn {
+	defer func() { os.RemoveAll(stage) }()
+	builtIn := !diskimage.Supported(archive) && !*native && (*cp == 0 || (strings.EqualFold(filepath.Ext(archive), ".zip") && zipname.Supported(*cp)))
+	if format := tarstream.Format(archive); format != "" {
+		builtIn = true
+		var report func(int)
+		if *showProgress {
+			report = func(n int) { fmt.Fprintln(os.Stdout, "PROGRESS", n) }
+		}
+		err = tarstream.ExtractFile(archive, stage, *workers, report)
+	} else if builtIn {
 		// Пустой обработчик исключает подсчёт прогресса для обычного CLI.
 		var notify func(int)
 		if *showProgress {
 			notify = func(v int) { fmt.Fprintln(os.Stdout, "PROGRESS", v) }
 		}
-		err = unpack.ExtractProgressCodePage(archive, stage, *workers, notify, *cp)
+		if single := tarstream.SingleFormat(archive); single != "" {
+			name, nameErr := tarstream.SingleName(archive)
+			if nameErr != nil {
+				return nameErr
+			}
+			err = decompressFile(archive, filepath.Join(stage, name), *workers, notify)
+		} else {
+			err = unpack.ExtractProgressCodePage(archive, stage, *workers, notify, *cp)
+		}
 	}
 	if !builtIn || errors.Is(err, unpack.ErrNative) {
+		// Шифрование или ссылка могут встретиться после обычных записей RAR.
+		// Повторный декодер должен получить чистый каталог, особенно при ключе -aos.
+		if errors.Is(err, unpack.ErrNative) && strings.EqualFold(filepath.Ext(archive), ".rar") {
+			if err := os.RemoveAll(stage); err != nil {
+				return err
+			}
+			stage, err = os.MkdirTemp(filepath.Dir(target), ".zyl-extract-")
+			if err != nil {
+				return err
+			}
+		}
 		// Нативный декодер получает целевой рабочий каталог и лимит потоков.
 		opts := []string{"x", "-y", "-aos", sevenzip.ThreadOption(*workers), "-o" + stage}
 		if *showProgress {
@@ -89,7 +124,12 @@ func extractCommand(args []string) error {
 		return err
 	}
 	if *smart {
-		return publishSmart(stage, target, !*wrap)
+		err = publishSmart(stage, target, !*wrap)
+	} else {
+		err = publish.Move(stage, target)
 	}
-	return publish.Move(stage, target)
+	if err == nil && (tarstream.Format(archive) != "" || tarstream.SingleFormat(archive) != "") && *showProgress {
+		fmt.Fprintln(os.Stdout, "PROGRESS", 100)
+	}
+	return err
 }

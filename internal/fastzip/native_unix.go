@@ -14,6 +14,10 @@ var nativeCompressors = map[int]chan *C.struct_libdeflate_compressor{6: make(cha
 
 func nativeAvailable() bool { return true }
 func nativeEncode(src []byte, level int, continuation bool) []byte {
+	return nativeEncodeInto(src, level, continuation, nil)
+}
+
+func nativeEncodeInto(src []byte, level int, continuation bool, scratch []byte) []byte {
 	if len(src) < 64 {
 		return nil
 	}
@@ -44,16 +48,21 @@ func nativeEncode(src []byte, level int, continuation bool) []byte {
 		}
 	}()
 	n := C.size_t(len(src))
-	out := make([]byte, int(C.libdeflate_deflate_compress_bound(c, n))+6)
-	in, buf := unsafe.Pointer(&src[0]), unsafe.Pointer(&out[0])
+	out := scratch
+	if len(out) == 0 {
+		out = make([]byte, int(C.libdeflate_deflate_compress_bound(c, n))+6)
+	}
 	var size C.size_t
 	if continuation {
-		size = C.zyl_deflate_segment(c, in, n, buf, C.size_t(len(out)))
+		size = C.zyl_deflate_segment(c, unsafe.Pointer(&src[0]), n, unsafe.Pointer(&out[0]), C.size_t(len(out)))
 	} else {
-		size = C.libdeflate_deflate_compress(c, in, n, buf, C.size_t(len(out)))
+		size = C.libdeflate_deflate_compress(c, unsafe.Pointer(&src[0]), n, unsafe.Pointer(&out[0]), C.size_t(len(out)))
 	}
 	if size == 0 {
 		return nil
+	}
+	if scratch != nil {
+		return out[:size]
 	}
 	return append([]byte(nil), out[:size]...)
 }

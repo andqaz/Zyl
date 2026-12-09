@@ -13,7 +13,6 @@ import (
 	"zyl/internal/zipname"
 
 	sz "github.com/bodgit/sevenzip"
-	"github.com/klauspost/compress/flate"
 )
 
 type entry struct {
@@ -47,7 +46,7 @@ type catalog struct {
 	closer io.Closer
 }
 
-// ErrNative сообщает, что для архива нужен системный декодер, до записи первого файла.
+// ErrNative сообщает, что для архива нужен системный декодер, для полной распаковки в чистый рабочий каталог.
 var ErrNative = errors.New("требуется штатный декодер 7-Zip")
 
 func openCatalog(path string, cp uint) (*catalog, error) {
@@ -64,7 +63,7 @@ func openCatalog(path string, cp uint) (*catalog, error) {
 		if cp == 0 {
 			cp = zipname.Detect(z.File)
 		}
-		z.RegisterDecompressor(zip.Deflate, zipDecoder(z.File, func(r io.Reader) io.ReadCloser { return flate.NewReader(r) }))
+		z.RegisterDecompressor(zip.Deflate, zipDecoder(z.File, streamInflater))
 		for _, f := range z.File {
 			if f.Flags&1 != 0 || (f.Method != zip.Deflate && f.Method != zip.Store) {
 				z.Close()

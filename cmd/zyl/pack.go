@@ -6,12 +6,15 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"zyl/internal/cab"
+	"zyl/internal/diskimage"
 	"zyl/internal/fastzip"
 	"zyl/internal/publish"
 	"zyl/internal/sevenzip"
+	"zyl/internal/tarstream"
 )
 
-func pack(source, target string, password bool, workers, level int, progress bool) error {
+func pack(source, target string, password bool, workers, level int, progress, solid bool) error {
 	// Разрешаем путь до любых смен рабочих каталогов.
 	root, err := filepath.Abs(source)
 	if err != nil {
@@ -46,8 +49,28 @@ func pack(source, target string, password bool, workers, level int, progress boo
 	}
 	// Расширение конечного имени определяет контейнер.
 	format := strings.ToLower(filepath.Ext(target))
-	if format != ".zip" && format != ".7z" {
-		return fmt.Errorf("ожидается .zip или .7z")
+	tarFormat := tarstream.Format(target)
+	single := tarstream.SingleFormat(target)
+	if single != "" && (password || !info.Mode().IsRegular()) {
+		return fmt.Errorf("для этого формата нужен один обычный файл без пароля")
+	}
+	if tarFormat != "" {
+		format = tarFormat
+		if password {
+			return fmt.Errorf("TAR не поддерживает пароль")
+		}
+	}
+	if diskimage.Supported(target) && password {
+		return fmt.Errorf("образ диска не поддерживает пароль")
+	}
+	if format == ".cab" && password {
+		return fmt.Errorf("CAB не поддерживает пароль")
+	}
+	if solid && format != ".7z" {
+		return fmt.Errorf("-solid применяется только к 7z")
+	}
+	if !diskimage.Supported(target) && format != ".zip" && format != ".7z" && format != ".cab" && tarFormat == "" && single == "" {
+		return fmt.Errorf("ожидается .iso, .dmg, .gz, .xz, .zst, .bz2, .lz4, .cab, .zip, .7z, .tar, .tar.zst, .tar.gz (.tgz), .tar.xz (.txz), .tar.lz4 или .tar.bz2 (.tbz, .tbz2)")
 	}
 	if _, err = os.Lstat(target); err == nil {
 		return fmt.Errorf("архив уже существует")
@@ -62,7 +85,38 @@ func pack(source, target string, password bool, workers, level int, progress boo
 	defer os.RemoveAll(stage)
 	// Расширение кандидата должно совпадать с форматом результата.
 	temp := filepath.Join(stage, "archive"+format)
-	if format == ".zip" && !password {
+	if diskimage.Supported(target) {
+		var report func(int)
+		if progress {
+			report = func(n int) { fmt.Fprintln(os.Stdout, "PROGRESS", n) }
+		}
+		if err := diskimage.Create(root, temp, workers, report); err != nil {
+			return err
+		}
+	} else if single != "" || tarFormat != "" || format == ".cab" {
+		f, err := os.Create(temp)
+		if err != nil {
+			return err
+		}
+		var report func(int)
+		if progress {
+			report = func(n int) { fmt.Fprintln(os.Stdout, "PROGRESS", n) }
+		}
+		if single != "" {
+			err = tarstream.SingleFile(root, f, single, true, workers, level, report)
+		} else if format == ".cab" {
+			err = cab.Pack(root, f, workers, level, report)
+		} else {
+			err = tarstream.Pack(root, f, format, workers, level, report)
+		}
+		closeErr := f.Close()
+		if err != nil {
+			return err
+		}
+		if closeErr != nil {
+			return closeErr
+		}
+	} else if format == ".zip" && !password {
 		// Собственный ZIP-писатель завершает файл до публикации.
 		f, err := os.Create(temp)
 		if err != nil {
@@ -90,7 +144,7 @@ func pack(source, target string, password bool, workers, level int, progress boo
 			member = "." + string(filepath.Separator) + filepath.Base(root)
 		}
 		// Ошибка кодировщика оставляет назначение свободным, кандидат очистится при выходе.
-		if err := sevenzip.Pack7z(dir, temp, member, password, workers, level, progress); err != nil {
+		if err := sevenzip.Pack7z(dir, temp, member, password, workers, level, progress, solid); err != nil {
 			return err
 		}
 	} else {
@@ -116,5 +170,9 @@ func pack(source, target string, password bool, workers, level int, progress boo
 			return err
 		}
 	}
-	return publish.Move(temp, target)
+	err = publish.Move(temp, target)
+	if err == nil && (single != "" || tarFormat != "" || diskimage.Supported(target)) && progress {
+		fmt.Fprintln(os.Stdout, "PROGRESS", 100)
+	}
+	return err
 }

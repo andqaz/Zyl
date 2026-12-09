@@ -31,6 +31,12 @@ func ExtractProgressCodePage(path, dir string, workers int, progress func(int), 
 	if workers == 0 {
 		workers = min(8, runtime.GOMAXPROCS(0))
 	}
+	if strings.EqualFold(filepath.Ext(path), ".cab") {
+		return extractCab(path, dir, workers, progress)
+	}
+	if strings.EqualFold(filepath.Ext(path), ".rar") {
+		return extractRAR(path, dir, workers, progress)
+	}
 	// Открытый каталог содержит план очередей и владельца файлового дескриптора.
 	c, err := openCatalog(path, cp)
 	if err != nil {
@@ -61,7 +67,7 @@ func ExtractProgressCodePage(path, dir string, workers int, progress func(int), 
 	ctx, cancel := context.WithCancelCause(context.Background())
 	defer cancel(nil)
 	// Признак показывает, взял ли нативный путь ответственность за эти данные.
-	if handled, err := nativeStreams(ctx, cancel, path, root, c.groups, workers); handled {
+	if handled, err := nativeStreams(ctx, cancel, path, root, c.groups, workers, len(c.links) != 0); handled {
 		if err != nil {
 			return err
 		}
@@ -72,13 +78,15 @@ func ExtractProgressCodePage(path, dir string, workers int, progress func(int), 
 		var wg sync.WaitGroup
 		for range min(workers, len(c.groups)) {
 			wg.Go(func() {
+				var directory workerDirectory
+				defer directory.close()
 				for group := range jobs {
 					for _, e := range group {
 						if ctx.Err() != nil {
 							return
 						}
 						// Первая ошибка записи останавливает оставшихся работников.
-						if err := extractFile(root, e); err != nil {
+						if err := directory.extract(root, e); err != nil {
 							cancel(fmt.Errorf("%s: %w", e.name, err))
 							return
 						}
@@ -118,6 +126,9 @@ func ExtractProgressCodePage(path, dir string, workers int, progress func(int), 
 			}
 		}
 	}
+	if progress != nil {
+		progress(100)
+	}
 	return nil
 }
 
@@ -129,21 +140,7 @@ func localName(name string) (string, error) {
 	return filepath.Localize(name)
 }
 
-func extractFile(root *os.Root, e entry) error {
-	if !e.mode.IsRegular() {
-		return fmt.Errorf("ожидается обычный файл")
-	}
-	// Путь проверен и локализован относительно каталога назначения.
-	name, err := localName(e.name)
-	if err != nil {
-		return err
-	}
-	// Родитель создаётся относительно открытого корня до записи дочернего элемента.
-	if parent := filepath.Dir(name); parent != "." {
-		if err := root.MkdirAll(parent, 0755); err != nil {
-			return err
-		}
-	}
+func writeEntry(root *os.Root, name string, e entry) error {
 	// Поток одной записи открывается только при начале записи файла.
 	r, err := e.open()
 	if err != nil {
@@ -189,6 +186,9 @@ func extractFile(root *os.Root, e entry) error {
 var copyBuffers = sync.Pool{New: func() any { b := make([]byte, 256<<10); return &b }}
 
 func copyEntry(out io.Writer, r io.Reader, size uint64) (int64, error) {
+	if size >= 64<<20 {
+		return pipelineCopy(out, r)
+	}
 	if size < 1<<20 {
 		return io.Copy(out, r)
 	}

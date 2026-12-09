@@ -15,14 +15,15 @@ import (
 // Run выполняет операцию в dir, передавая стандартные потоки для паролей и потокового чтения.
 func Run(dir string, args ...string) error {
 	// Путь к обнаруженному системному кодировщику.
-	bin, err := systemEngine()
+	bin, err := FullEngine()
 	if err != nil {
 		return err
 	}
 	return execute(bin, dir, args)
 }
 
-func systemEngine() (string, error) {
+// FullEngine находит полный 7-Zip с поддержкой BZip2 и возвращает ошибку, если он недоступен.
+func FullEngine() (string, error) {
 	// Порядок поиска учитывает разные имена исполняемого файла 7-Zip.
 	candidates := []string{"7zz", "7z"}
 	if runtime.GOOS == "windows" {
@@ -50,11 +51,11 @@ func systemEngine() (string, error) {
 
 // Pack7z запускает поставляемый рядом с Zyl кодировщик LZMA2 с изменённым поиском совпадений.
 // В отсутствие нативной сборки используется установленный 7-Zip с тем же профилем.
-func Pack7z(dir, archive, member string, password bool, workers, level int, progress bool) error {
+func Pack7z(dir, archive, member string, password bool, workers, level int, progress, solid bool) error {
 	// Общие параметры LZMA2 дополняются ключами нужной операции.
-	args := profile(workers)
+	args := profile(workers, solid)
 	if level != 1 {
-		args = []string{"a", "-t7z", fmt.Sprintf("-mx=%d", level), "-m0=LZMA2", ThreadOption(workers), "-ms=off", "-mf=off", "-snl", "-spd"}
+		args = []string{"a", "-t7z", fmt.Sprintf("-mx=%d", level), "-m0=LZMA2", ThreadOption(workers), solidOption(solid), "-mf=off", "-snl", "-spd"}
 	}
 	if password {
 		args = append(args, "-p", "-mhe=on")
@@ -74,20 +75,28 @@ func ThreadOption(workers int) string {
 	return "-mmt=" + strconv.Itoa(workers)
 }
 
-func profile(workers int) []string {
-	return []string{"a", "-t7z", "-mx=1", "-m0=LZMA2:d=1m:fb=32:mf=hc4:a=0", ThreadOption(workers), "-ms=off", "-mf=off", "-snl", "-spd"}
+func solidOption(enabled bool) string {
+	if enabled {
+		return "-ms=on"
+	}
+	return "-ms=off"
+}
+
+func profile(workers int, solid bool) []string {
+	return []string{"a", "-t7z", "-mx=1", "-m0=LZMA2:d=1m:fb=32:mf=hc4:a=0", ThreadOption(workers), solidOption(solid), "-mf=off", "-snl", "-spd"}
 }
 
 func runBundled(dir string, args []string) error {
 	// Выбранный исполняемый модуль используется для этого запуска.
-	engine, err := bundledEngine()
+	engine, err := Encoder()
 	if err != nil {
 		return err
 	}
 	return execute(engine, dir, args)
 }
 
-func bundledEngine() (string, error) {
+// Encoder возвращает путь к поставляемому LZMA2-кодировщику или к доступному 7-Zip.
+func Encoder() (string, error) {
 	// Каталог самого Zyl не зависит от рабочего каталога терминала.
 	location, err := os.Executable()
 	if err != nil {
@@ -102,7 +111,7 @@ func bundledEngine() (string, error) {
 	engine := filepath.Join(filepath.Dir(location), name)
 	// Отсутствующий модуль допускает поиск другого кодировщика.
 	if _, err := os.Stat(engine); os.IsNotExist(err) {
-		return systemEngine()
+		return FullEngine()
 	} else if err != nil {
 		return "", err
 	}
@@ -112,10 +121,10 @@ func bundledEngine() (string, error) {
 // Decoder возвращает путь к системному декодеру с полным набором методов либо к поставляемому 7zr.
 func Decoder() (string, error) {
 	// Путь к обнаруженному системному кодировщику.
-	if bin, err := systemEngine(); err == nil {
+	if bin, err := FullEngine(); err == nil {
 		return bin, nil
 	}
-	return bundledEngine()
+	return Encoder()
 }
 
 // ReadArchive запускает чтение с полным системным набором кодеков или поставляемым декодером 7z.
@@ -142,7 +151,7 @@ func execute(engine, dir string, args []string) error {
 // Add7z формирует отдельный выходной архив. Существующие записи сохраняются при совпадении имени.
 func Add7z(dir, source, target string, password bool, workers int) error {
 	// Выбранный исполняемый модуль используется для этого запуска.
-	engine, err := bundledEngine()
+	engine, err := Encoder()
 	if err != nil {
 		return err
 	}
@@ -184,7 +193,7 @@ func Add7z(dir, source, target string, password bool, workers int) error {
 		}
 	}
 	// Общие параметры LZMA2 дополняются ключами нужной операции.
-	args := profile(workers)
+	args := profile(workers, false)
 	args = append(args, "-u-", "-up1q1r2x1y1z1w1!"+target)
 	if password {
 		args = append(args, "-p", "-mhe=on")

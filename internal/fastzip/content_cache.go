@@ -90,3 +90,9 @@ func (c *contentCache) encodeKey(src []byte, level int, key contentKey) []byte {
 	c.bytes += len(encoded)
 	return encoded
 }
+
+// EncodeDeflateBlock кодирует самостоятельный блок для MSZIP. При отсутствии
+// нативного кодека возвращает nil, чтобы контейнер выбрал переносимый Deflate.
+func EncodeDeflateBlock(data, scratch []byte, level int) []byte {
+	return nativeEncodeInto(data, level, false, scratch)
+}
