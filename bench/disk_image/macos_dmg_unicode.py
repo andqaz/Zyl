@@ -78,9 +78,9 @@ def run(zyl):
             compare(normalize(tree(src)), normalize(expected))
         finally:
             subprocess.run(["hdiutil", "detach", mount], check=True)
-        raw = root / "raw"
-        subprocess.run([engine, "x", "-y", "-o" + str(raw), image], check=True)
-        compare(expected, tree(raw / "ZYL"))
+        raw = root / "direct" / "ZYL"
+        subprocess.run([engine, "x", "-y", "-spe", "-o" + str(raw), image], check=True)
+        compare(expected, tree(raw))
         extracted = root / "out"
         subprocess.run([zyl, "extract", image, extracted], check=True)
         compare(expected, tree(extracted))
