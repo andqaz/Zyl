@@ -68,3 +68,11 @@ footer{flex-wrap:wrap;gap:3px 12px}
   #speed-overview .benchmark{font-size:14px}
   #speed-overview td,#speed-overview thead th:not(:first-child){padding-inline-start:.35em}
 }
+
+.formats{margin-top:1.25rem}
+.formats h3{margin:0 0 .4rem;font-size:1.1rem;color:var(--gold)}
+.formats dl{margin:0;font-size:1rem;line-height:1.4}
+.formats dl>div{display:grid;grid-template-columns:minmax(8rem,1fr) 2fr;gap:1rem;padding:.25rem 0;border-bottom:1px solid #a499aa44}
+.formats dt{color:#ded5de}
+.formats dd{margin:0}
+.scene:has(.formats)>div{max-height:100%;overflow-y:auto;padding:4px}
