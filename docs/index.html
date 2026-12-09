@@ -1,22 +1,18 @@
 <!doctype html>
 <!-- Четыре плана закреплены в общей перспективе. Дистанцию задаёт обычная прокрутка страницы. -->
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070611"><title>Zyl · ZIP / 7z</title><script src="entry.js"></script><link rel="icon" type="image/x-icon" href="assets/zyl-1.1.1.ico"><link rel="stylesheet" href="flight.css?v=app-icon"><script defer src="flight-copy.js"></script><script defer src="lightfield.js"></script><script defer src="flight.js?v=1.1.1"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070611"><title>Zyl · Archiver</title><script src="entry.js"></script><link rel="icon" type="image/x-icon" href="assets/zyl-1.1.1.ico"><link rel="stylesheet" href="flight.css?v=bench120"><script defer src="flight-copy.js?v=bench120"></script><script defer src="lightfield.js"></script><script defer src="benchmarks.js"></script><script defer src="flight.js?v=bench120"></script></head>
 <body><main id="route"><div id="cockpit">
 <canvas id="space" aria-hidden="true"></canvas><div class="shade"></div>
 <header><button id="home" aria-label="Zyl"><img class="app-icon" src="assets/zyl-1.1.1.png" width="40" height="40" alt="">Zyl</button><nav id="stations"></nav><div class="utilities"><label class="select-wrap"><select id="locale" aria-label="Язык / Тіл / Language"><option>EN</option><option>RU</option><option>KK</option></select></label></div></header>
 <div id="stage"><section class="scene"><div><h1>Zyl</h1><p data-copy="intro"></p><p class="detail" data-copy="platforms"></p><button class="action" id="launch"><span data-copy="launch"></span><b aria-hidden="true">↗</b></button></div></section>
-<section class="scene" inert><div><p class="over">ZIP · DEFLATE</p><h2 class="number"><span id="ratio"></span><em>×</em></h2><p data-copy="speed"></p>
-<table class="benchmark">
-  <caption data-copy="testFolder"></caption>
-  <thead><tr><th scope="col" data-copy="archiver"></th><th scope="col" data-copy="zipTime"></th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Zyl</th><td data-seconds="2.06"></td></tr>
-    <tr><th scope="row">7-Zip 26.06</th><td data-seconds="4.27"></td></tr>
-    <tr><th scope="row" data-copy="explorer"></th><td data-seconds="7.31"></td></tr>
-  </tbody>
-</table><a class="source" href="https://github.com/andqaz/Zyl/blob/v1.1.0/bench/zip-windows-103.json" data-copy="source"></a></div></section>
+<section class="scene" inert><div><label class="select-wrap"><select id="benchmark-case"></select></label>
+<h2 class="number"><span id="ratio"></span><em>×</em></h2><p id="benchmark-summary"></p>
+<table class="benchmark"><caption id="benchmark-context"></caption>
+<thead><tr><th scope="col" data-copy="archiver"></th><th scope="col" data-copy="elapsed"></th></tr></thead>
+<tbody id="benchmark-rows"></tbody></table>
+<a class="source" id="benchmark-report" data-copy="source"></a></div></section>
 <section class="scene" inert><div><p class="over">ZIP / 7z</p><h2 data-copy="quickActions"></h2><p data-copy="quickExtract"></p><p class="detail" data-copy="quickPack"></p></div></section>
-<section class="scene" inert><div><p class="over">ZYL / 1.2.0</p><h2 data-copy="arrival"></h2><div class="build"><label class="select-wrap"><select id="package" aria-describedby="compatibility"></select></label><a id="download" class="action"><span data-copy="download"></span><b aria-hidden="true">↓</b></a></div><p class="detail" id="compatibility" aria-live="polite"></p></div></section></div>
+<section class="scene" inert><div><p class="over">ZYL / 1.2.0</p><h2 data-copy="arrival"></h2><div class="build"><label class="select-wrap"><select id="package" aria-describedby="compatibility"></select></label><a id="download" class="action"><span data-copy="download"></span><b aria-hidden="true">↓</b></a></div><p class="detail" id="compatibility" aria-live="polite"></p><a class="source" href="https://github.com/andqaz/Zyl/blob/v1.2.0/LICENSE" data-copy="license"></a></div></section></div>
 <footer><small>© 2026 Andrey Komarov</small>
   <small class="origin" lang="en" translate="no">Made in <img src="assets/FlagKazakhstan-48.png" width="28" height="28" alt="Kazakhstan"> with <img src="assets/Heart-48.png" width="28" height="28" alt="love"></small>
 </footer></div></main></body></html>

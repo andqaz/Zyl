@@ -35,12 +35,7 @@
   function translate(){
     const c=flightCopy[lang];document.documentElement.lang=lang;$('locale').value=lang.toUpperCase();
     document.querySelectorAll('[data-copy]').forEach(el=>el.textContent=c[el.dataset.copy]);
-    const times=Array.from(document.querySelectorAll('[data-seconds]'),cell=>{
-      const seconds=Number(cell.dataset.seconds);
-      cell.textContent=seconds.toLocaleString(lang,{minimumFractionDigits:2})+' '+c.seconds;
-      return seconds;
-    });
-    $('ratio').textContent=(times[1]/times[0]).toLocaleString(lang,{maximumFractionDigits:2});
+    updateBenchmark(lang,c);
     $('package').setAttribute('aria-label',c.os);updatePackage();
     c.stops.forEach((name,i)=>{
       let button=$('stations').children[i];
@@ -72,6 +67,7 @@
     }
   }
   window.addEventListener('resize',()=>pickers.forEach(positionPicker));
+  $('benchmark-case').onchange=()=>updateBenchmark(lang,flightCopy[lang]);
   $('package').onchange=updatePackage;$('launch').onclick=()=>visit(1);$('home').onclick=()=>visit(0);
   $('locale').onchange=()=>{lang=$('locale').value.toLowerCase();translate();};
   reduced.addEventListener('change',e=>setMotion(!e.matches));
