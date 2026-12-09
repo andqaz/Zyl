@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   compare:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +27,8 @@ jobs:
         run: |
           (cd "$RUNNER_TEMP/reference" && go test -v ./internal/diskimage) > "$RUNNER_TEMP/baseline.log" 2>&1 || cat "$RUNNER_TEMP/baseline.log"
           go test -v ./internal/diskimage
+      - name: Verify native progress, checksum, mounting and single-file input
+        run: go test -v -run TestMacDMGProgressAndMount ./internal/diskimage
       - name: Cold pairs and mounted SHA-256 verification
         run: |
           python3 -m venv "$RUNNER_TEMP/py"
