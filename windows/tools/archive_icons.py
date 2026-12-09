@@ -1,13 +1,12 @@
 """Строит ICO для ресурсов Win32 и PNG для интерфейса из одной геометрии папки с молнией."""
 
 import colorsys
-import sys
 import io
 import struct
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
-
 
 SIZES = (
     16,
@@ -131,6 +130,12 @@ def write_assets(name, label, palette, kind):
     (ASSETS / (name + ".png")).write_bytes(frames[-1])
 
 
+def tone(hue, lightness):
+    """Возвращает цвет sRGB для светлого, среднего или тёмного слоя значка."""
+    rgb = colorsys.hls_to_rgb(int(hue) / 360, lightness, 0.62)
+    return tuple(round(255 * value) for value in rgb)
+
+
 if __name__ == "__main__":
     sys.path.insert(0, str(ASSETS.parents[2] / "shared"))
     from file_formats import formats
@@ -139,10 +144,6 @@ if __name__ == "__main__":
         if f.role == "alias":
             continue
 
-        def color(light):
-            rgb = colorsys.hls_to_rgb(int(f.hue) / 360, light, 0.62)
-            return tuple(round(255 * v) for v in rgb)
-
         kind = (
             "disc"
             if f.ext in ("iso", "dmg")
@@ -150,7 +151,7 @@ if __name__ == "__main__":
             if f.role == "single"
             else "archive"
         )
-        palette = (color(0.22), color(0.36), color(0.83))
+        palette = tuple(tone(f.hue, value) for value in (0.22, 0.36, 0.83))
         if f.role != "edit":
             write_assets(f.asset, f.ext.upper(), palette, kind)
         icons = ASSETS.parents[2] / "unix/icons/documents"

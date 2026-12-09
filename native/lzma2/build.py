@@ -39,6 +39,8 @@ def main():
         stock = compile_engine(bundle)
         shutil.copy2(stock, output / ("baseline-7zr" + stock.suffix))
         subprocess.run(["git", "apply", str(HERE / "encoder.patch")], cwd=src, check=True)
+        if os.name == "nt":
+            subprocess.run(["git", "apply", str(HERE / "windows-input.patch")], cwd=src, check=True)
         modified = compile_engine(bundle)
         shutil.copy2(modified, output / ("zyl-7zr" + modified.suffix))
         for name in ("License.txt", "copying.txt"):

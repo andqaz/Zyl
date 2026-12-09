@@ -1,0 +1,301 @@
+diff --git a/CPP/7zip/Archive/7z/7zUpdate.cpp b/CPP/7zip/Archive/7z/7zUpdate.cpp
+index 4551420..e8cf6e2 100644
+--- a/CPP/7zip/Archive/7z/7zUpdate.cpp
++++ b/CPP/7zip/Archive/7z/7zUpdate.cpp
+@@ -1,6 +1,9 @@
+ // 7zUpdate.cpp
+
+ #include "StdAfx.h"
++#if defined(_WIN32) && !defined(UNDER_CE)
++#include "../../Common/ZylInputOrder.h"
++#endif
+
+ #include "../../../../C/CpuArch.h"
+
+@@ -2730,6 +2733,17 @@ HRESULT Update(
+       */
+     }
+     
++#if defined(_WIN32) && !defined(UNDER_CE) && !defined(Z7_ST)
++    {
++      CMyComPtr<IZylInputOrder> order;
++      updateCallback->QueryInterface(IID_IZylInputOrder, (void **)&order);
++      if (order)
++      {
++        RINOK(order->SetInputOrder(&indices[0], numFiles, options.Method->NumThreads))
++      }
++    }
++#endif
++
+     for (i = 0; i < numFiles;)
+     {
+       UInt64 totalSize = 0;
+diff --git a/CPP/7zip/Common/ZylInputOrder.h b/CPP/7zip/Common/ZylInputOrder.h
+new file mode 100644
+index 0000000..ce32799
+--- /dev/null
++++ b/CPP/7zip/Common/ZylInputOrder.h
+@@ -0,0 +1,18 @@
++// Private ordering hint between the bundled 7z writer and its Windows disk callback.
++// An archive client without this interface continues opening inputs on demand.
++#ifndef ZYL_INPUT_ORDER_H
++#define ZYL_INPUT_ORDER_H
++#include "../IStream.h"
++
++static const GUID IID_IZylInputOrder =
++    {0x80ead642, 0x698b, 0x4494, {0xa0,0xc9,0xfe,0x6e,0x7c,0x42,0x67,0x14}};
++
++Z7_PURE_INTERFACES_BEGIN
++struct IZylInputOrder: public IUnknown
++{
++  virtual HRESULT STDMETHODCALLTYPE SetInputOrder(const UInt32 *indices, unsigned count, unsigned width) = 0;
++protected:
++  virtual ~IZylInputOrder() {}
++};
++Z7_PURE_INTERFACES_END
++#endif
+diff --git a/CPP/7zip/UI/Common/Update.cpp b/CPP/7zip/UI/Common/Update.cpp
+index e0a6293..35415f2 100644
+--- a/CPP/7zip/UI/Common/Update.cpp
++++ b/CPP/7zip/UI/Common/Update.cpp
+@@ -617,7 +617,7 @@ static HRESULT Compress(
+     RINOK(callback->SetNumItems(stat2))
+   }
+   
+-  CArchiveUpdateCallback *updateCallbackSpec = new CArchiveUpdateCallback;
++  CArchiveUpdateCallback *updateCallbackSpec = CArchiveUpdateCallback::Create();
+   CMyComPtr<IArchiveUpdateCallback> updateCallback(updateCallbackSpec);
+   
+   updateCallbackSpec->PreserveATime = options.PreserveATime;
+diff --git a/CPP/7zip/UI/Common/UpdateCallback.cpp b/CPP/7zip/UI/Common/UpdateCallback.cpp
+index bea31ce..9feb3cc 100644
+--- a/CPP/7zip/UI/Common/UpdateCallback.cpp
++++ b/CPP/7zip/UI/Common/UpdateCallback.cpp
+@@ -56,6 +56,12 @@ static NSynchronization::CCriticalSection g_CriticalSection;
+ bool InitLocalPrivileges();
+ #endif
+
++// Keep allocation with the implementation that owns the optional input window.
++CArchiveUpdateCallback *CArchiveUpdateCallback::Create()
++{
++  return new CArchiveUpdateCallback;
++}
++
+ CArchiveUpdateCallback::CArchiveUpdateCallback():
+     PreserveATime(false),
+     ShareForWrite(false),
+@@ -585,6 +591,18 @@ void CArchiveUpdateCallback::UpdateProcessedItemStatus(unsigned dirIndex)
+   }
+ }
+
++#if defined(_WIN32) && !defined(UNDER_CE)
++HRESULT STDMETHODCALLTYPE CArchiveUpdateCallback::SetInputOrder(const UInt32 *indices, unsigned count, unsigned width)
++{
++  COM_TRY_BEGIN
++  const bool enable = !Arc && !StdInMode && !PreserveATime && !ShareForWrite && !StoreHardLinks &&
++      width > 1 && count >= 16;
++  _inputs.SetOrder(indices, enable ? count : 0, width);
++  return S_OK;
++  COM_TRY_END
++}
++#endif
++
+ Z7_COM7F_IMF(CArchiveUpdateCallback::GetStream2(UInt32 index, ISequentialInStream **inStream, UInt32 mode))
+ {
+   COM_TRY_BEGIN
+@@ -647,6 +665,9 @@ Z7_COM7F_IMF(CArchiveUpdateCallback::GetStream2(UInt32 index, ISequentialInStrea
+     const CDirItem &di = DirItems->Items[(unsigned)up.DirIndex];
+     if (di.AreReparseData())
+     {
++      #ifdef _WIN32
++      if (mode == NUpdateNotifyOp::kAdd) _inputs.Skip(index);
++      #endif
+       /*
+       // we still need DeviceIoControlOut() instead of Read
+       if (!inStreamSpec->File.OpenReparse(path))
+@@ -666,7 +687,13 @@ Z7_COM7F_IMF(CArchiveUpdateCallback::GetStream2(UInt32 index, ISequentialInStrea
+     }
+     #endif // !defined(UNDER_CE)
+
+-    CInFileStream *inStreamSpec = new CInFileStream;
++    CInFileStream *inStreamSpec = NULL;
++#if defined(_WIN32) && !defined(UNDER_CE)
++    if (mode == NUpdateNotifyOp::kAdd)
++      inStreamSpec = _inputs.Take(index, *DirItems, *UpdatePairs);
++#endif
++    const bool alreadyOpen = inStreamSpec != NULL;
++    if (!alreadyOpen) inStreamSpec = new CInFileStream;
+     CMyComPtr<ISequentialInStream> inStreamLoc(inStreamSpec);
+
+    /*
+@@ -711,7 +738,7 @@ Z7_COM7F_IMF(CArchiveUpdateCallback::GetStream2(UInt32 index, ISequentialInStrea
+     inStreamSpec->Callback = this;
+     inStreamSpec->CallbackRef = index;
+
+-    if (!inStreamSpec->OpenShared(path, ShareForWrite))
++    if (!alreadyOpen && !inStreamSpec->OpenShared(path, ShareForWrite))
+     {
+       bool isOpen = false;
+       if (preserveATime)
+diff --git a/CPP/7zip/UI/Common/UpdateCallback.h b/CPP/7zip/UI/Common/UpdateCallback.h
+index 379b814..9c5fc4a 100644
+--- a/CPP/7zip/UI/Common/UpdateCallback.h
++++ b/CPP/7zip/UI/Common/UpdateCallback.h
+@@ -14,6 +14,10 @@
+ #include "../Common/UpdateProduce.h"
+
+ #include "OpenArchive.h"
++#if defined(_WIN32) && !defined(UNDER_CE)
++#include "../../Common/ZylInputOrder.h"
++#include "ZylInputBatch.h"
++#endif
+
+ struct CArcToDoStat
+ {
+@@ -77,6 +81,9 @@ struct CKeyKeyValPair
+
+ class CArchiveUpdateCallback Z7_final:
+   public IArchiveUpdateCallback2,
++#if defined(_WIN32) && !defined(UNDER_CE)
++  public IZylInputOrder,
++#endif
+   public IArchiveUpdateCallbackFile,
+   // public IArchiveUpdateCallbackArcProp,
+   public IArchiveExtractCallbackMessage2,
+@@ -90,6 +97,9 @@ class CArchiveUpdateCallback Z7_final:
+ {
+   Z7_COM_QI_BEGIN2(IArchiveUpdateCallback2)
+     Z7_COM_QI_ENTRY(IArchiveUpdateCallbackFile)
++#if defined(_WIN32) && !defined(UNDER_CE)
++    Z7_COM_QI_ENTRY(IZylInputOrder)
++#endif
+     // Z7_COM_QI_ENTRY(IArchiveUpdateCallbackArcProp)
+     Z7_COM_QI_ENTRY(IArchiveExtractCallbackMessage2)
+     Z7_COM_QI_ENTRY(IArchiveGetRawProps)
+@@ -114,6 +124,10 @@ class CArchiveUpdateCallback Z7_final:
+   Z7_IFACE_COM7_IMP(ICryptoGetTextPassword)
+
+
++#if defined(_WIN32) && !defined(UNDER_CE)
++  CZylInputBatch _inputs;
++  HRESULT STDMETHODCALLTYPE SetInputOrder(const UInt32 *indices, unsigned count, unsigned width) Z7_override;
++#endif
+   void UpdateProcessedItemStatus(unsigned dirIndex);
+
+ public:
+@@ -174,6 +188,7 @@ public:
+
+
+   CArchiveUpdateCallback();
++  static CArchiveUpdateCallback *Create();
+
+   bool IsDir(const CUpdatePair2 &up) const
+   {
+diff --git a/CPP/7zip/UI/Common/ZylInputBatch.h b/CPP/7zip/UI/Common/ZylInputBatch.h
+new file mode 100644
+index 0000000..776a7a4
+--- /dev/null
++++ b/CPP/7zip/UI/Common/ZylInputBatch.h
+@@ -0,0 +1,102 @@
++// Opens a bounded window of ordinary disk files using the Windows worker pool.
++// Only handles pass between threads. Archive callbacks, CRC and compression stay ordered.
++#ifndef ZYL_INPUT_BATCH_H
++#define ZYL_INPUT_BATCH_H
++
++#include "DirItem.h"
++#include "UpdateProduce.h"
++#include "../../Common/FileStreams.h"
++
++class CZylInputBatch
++{
++  enum { kMax = 8, kMaxInputSize = 4 << 20 };
++  struct CSlot
++  {
++    FString Path;
++    CInFileStream *Stream;
++    HANDLE Done;
++    bool Opened;
++    CSlot(): Stream(NULL), Done(NULL), Opened(false) {}
++    ~CSlot() { delete Stream; if (Done) CloseHandle(Done); }
++    void Clear() { delete Stream; Stream = NULL; Opened = false; }
++  };
++  CSlot _slots[kMax];
++  CRecordVector<UInt32> _order;
++  unsigned _first, _next, _end, _width;
++
++  static DWORD WINAPI OpenSlot(void *param)
++  {
++    CSlot &s = *(CSlot *)param;
++    try { s.Opened = s.Stream->OpenShared(s.Path, false); }
++    catch (...) { s.Opened = false; } // Retry on the foreground path with normal error reporting.
++    SetEvent(s.Done);
++    return 0;
++  }
++
++  void Fill(const CDirItems &dirs, const CRecordVector<CUpdatePair2> &pairs)
++  {
++    _first = _next;
++    unsigned count = MyMin(_width, _order.Size() - _next);
++    // Finish allocating before submitting anything so unwinding never races a worker.
++    for (unsigned i = 0; i < count; ++i)
++    {
++      CSlot &s = _slots[i];
++      s.Clear();
++      const CUpdatePair2 &u = pairs[_order[_next+i]];
++      if (u.DirIndex < 0 || !u.NewData || u.IsAnti) continue;
++      const CDirItem &item = dirs.Items[(unsigned)u.DirIndex];
++      // Do not hold later inputs locked while the encoder processes a large file.
++      if (item.Size > kMaxInputSize)
++      {
++        count = i == 0 ? 1 : i;
++        break;
++      }
++      if (item.IsDir() || item.AreReparseData() ||
++          (item.Attrib & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_OFFLINE))) continue;
++      if (!s.Done) s.Done = CreateEventW(NULL, FALSE, FALSE, NULL);
++      if (!s.Done) continue;
++      s.Path = dirs.GetPhyPath((unsigned)u.DirIndex);
++      s.Stream = new CInFileStream;
++    }
++    HANDLE pending[kMax];
++    DWORD n = 0;
++    for (unsigned i = 0; i < count; ++i)
++      if (_slots[i].Stream && QueueUserWorkItem(OpenSlot, &_slots[i], WT_TRANSFER_IMPERSONATION))
++        pending[n++] = _slots[i].Done;
++    if (n) WaitForMultipleObjects(n, pending, TRUE, INFINITE);
++    _end = _next + count;
++  }
++public:
++  CZylInputBatch(): _first(0), _next(0), _end(0), _width(0) {}
++
++  void SetOrder(const UInt32 *indices, unsigned count, unsigned width)
++  {
++    for (unsigned i = 0; i < kMax; ++i) _slots[i].Clear();
++    _width = MyMin(width, (unsigned)kMax);
++    _first = _next = _end = 0;
++    _order.ClearAndSetSize(count);
++    if (count) memcpy(&_order[0], indices, count * sizeof(*indices));
++  }
++
++  void Skip(UInt32 index)
++  {
++    if (_next < _order.Size() && _order[_next] == index)
++    {
++      if (_next == _end) ++_end;
++      ++_next;
++    }
++  }
++
++  // Caller takes ownership of a stream with no callback or COM references yet.
++  CInFileStream *Take(UInt32 index, const CDirItems &dirs, const CRecordVector<CUpdatePair2> &pairs)
++  {
++    if (_next == _order.Size() || _order[_next] != index) return NULL;
++    if (_next == _end) Fill(dirs, pairs);
++    CSlot &s = _slots[_next++ - _first];
++    if (!s.Opened) return NULL;
++    CInFileStream *stream = s.Stream;
++    s.Stream = NULL;
++    return stream;
++  }
++};
++#endif

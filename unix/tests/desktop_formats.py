@@ -2,9 +2,35 @@
 
 import hashlib
 import json
+import plistlib
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
+from xml.etree import ElementTree as ET
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared"))
+from file_formats import formats
+
+
+def check_icons(core):
+    """Проверяет соответствие реальным значкам в собранном пакете."""
+    types = [f for f in formats() if f.role != "alias"]
+    if sys.platform == "darwin":
+        contents = core.parent.parent
+        plist = plistlib.loads((contents / "Info.plist").read_bytes())
+        docs = {d["LSItemContentTypes"][0]: d for d in plist["CFBundleDocumentTypes"]}
+        for f in types:
+            asset = contents / "Resources" / docs[f.uti]["CFBundleTypeIconFile"]
+            assert asset.read_bytes()[:4] == b"icns"
+        return
+    share = core.parents[2] / "share"
+    xml = ET.parse(share / "mime/packages/io.github.andqaz.Zyl.xml")
+    for f in types:
+        icon = xml.find(f'.//{{*}}mime-type[@type="{f.mime}"]/{{*}}icon').get("name")
+        for size in (16, 32, 256):
+            asset = share / f"icons/hicolor/{size}x{size}/mimetypes/{icon}.png"
+            assert asset.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
 
 
 def job(core, *args):
@@ -23,6 +49,7 @@ def main():
         for p in Path("build/unix-release").rglob("zyl")
         if p.is_file() and not p.is_symlink()
     ).resolve()
+    check_icons(core)
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)
         src = root / "source"

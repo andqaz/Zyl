@@ -17,11 +17,13 @@ if (!(Test-Path "$source/.git")) {
 }
 git -C $source checkout --detach $revision
 if ($LASTEXITCODE) { throw '7-Zip revision' }
-$files = @('CPP/7zip/Archive/Zip/ZipIn.cpp','CPP/7zip/Archive/Zip/ZipItem.h')
+$files = @('CPP/7zip/Archive/Zip/ZipIn.cpp','CPP/7zip/Archive/Zip/ZipItem.h','CPP/7zip/Archive/Udf/UdfHandler.cpp')
 git -C $source restore --source=$revision -- $files
 if ($LASTEXITCODE) { throw '7-Zip sources' }
 git -C $source apply --unidiff-zero $patch
 if ($LASTEXITCODE) { throw 'ZIP descriptor patch' }
+git -C $source apply "$PSScriptRoot/udf-range.patch"
+if ($LASTEXITCODE) { throw 'UDF extent patch' }
 $finder = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
 $vs = & $finder -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 Import-Module "$vs/Common7/Tools/Microsoft.VisualStudio.DevShell.dll"

@@ -2,14 +2,14 @@
 Берёт расширения и идентификаторы из общего каталога графических интерфейсов.
 """
 
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "shared"))
-from file_formats import formats  # noqa: E402
+from file_formats import formats
 
 TYPES = formats()
 ASSETS = ROOT / "windows/Zyl.Desktop/Assets"
