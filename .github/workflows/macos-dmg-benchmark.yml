@@ -27,25 +27,6 @@ jobs:
         run: |
           (cd "$RUNNER_TEMP/reference" && go test -v ./internal/diskimage) > "$RUNNER_TEMP/baseline.log" 2>&1 || cat "$RUNNER_TEMP/baseline.log"
           go test -v ./internal/diskimage
-      - name: Compare Apple and Zyl UDIF metadata
-        continue-on-error: true
-        run: |
-          cd "$RUNNER_TEMP"
-          mkdir sample
-          echo sample > sample/example
-          ./zyl pack sample current.dmg
-          ./previous pack sample previous.dmg
-          hdiutil create -srcfolder sample -fs HFS+ -format UDRO -volname SAMPLE apple.dmg
-          hdiutil makehybrid -iso -joliet -o hybrid.iso sample
-          hdiutil convert hybrid.iso -format UDRO -o apple-iso.dmg
-          for img in current.dmg previous.dmg apple.dmg apple-iso.dmg; do
-            echo "$img"
-            hdiutil imageinfo "$img" || true
-            hdiutil verify "$img" || true
-            mkdir -p mounted
-            if hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/mounted" "$img"; then ls -l mounted; hdiutil detach mounted; fi
-            python3 -c 'import sys,plistlib,struct; d=open(sys.argv[1],"rb").read(); t=d[-512:]; o,n=struct.unpack_from(">QQ",t,216); b=plistlib.loads(d[o:o+n]); print([(i["Name"],i["Data"][:80].hex(),i["Data"][200:288].hex()) for i in b["resource-fork"]["blkx"]]); print(t.hex())' "$img"
-          done
       - name: Cold pairs and mounted SHA-256 verification
         run: |
           python3 -m venv "$RUNNER_TEMP/py"

@@ -1,76 +1,108 @@
-// Собирает несжатый UDIF через файловый дескриптор. Системный tar пишет
-// файловую систему непосредственно в будущий образ. CRC читается блоками
-// из того же файла, после чего к данным дописывается карта UDIF.
+// Создаёт несжатые образы HFS+ на macOS. makehybrid строит том напрямую из
+// дерева источника, convert оформляет UDIF. Публикуется только готовый образ.
 package diskimage
 
 import (
-	"hash/crc32"
-	"io"
-	"io/fs"
+	"bufio"
+	"bytes"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
-	"time"
+	"strconv"
+	"strings"
+	"zyl/internal/publish"
 )
 
-func writeDirectDMG(source string, file *os.File, report func(int)) error {
-	var estimate int64
+func createMacDMG(source, target string, report func(int)) error {
+	if _, err := os.Lstat(target); err == nil {
+		return os.ErrExist
+	} else if !os.IsNotExist(err) {
+		return err
+	}
+	src, err := filepath.Abs(source)
+	if err != nil {
+		return err
+	}
+	info, err := os.Stat(src)
+	if err != nil {
+		return err
+	}
+	stage, err := os.MkdirTemp(filepath.Dir(target), ".zyl-udro-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(stage)
+	if !info.IsDir() {
+		tree := filepath.Join(stage, "input")
+		if err := os.Mkdir(tree, 0700); err != nil {
+			return err
+		}
+		member := filepath.Join(tree, filepath.Base(src))
+		if err := os.Link(src, member); err != nil {
+			if output, err := exec.Command("/usr/bin/ditto", src, member).CombinedOutput(); err != nil {
+				return fmt.Errorf("copy DMG input: %w: %s", err, output)
+			}
+		}
+		src = tree
+	}
+	raw := filepath.Join(stage, "volume.iso")
+	image := filepath.Join(stage, "result.dmg")
+	if err := imageTask(report, 0, 80, "makehybrid", "-hfs", "-hfs-volume-name", "ZYL", "-o", raw, src); err != nil {
+		return err
+	}
+	if err := imageTask(report, 80, 99, "convert", raw, "-format", "UDRO", "-o", image); err != nil {
+		return err
+	}
+	return publish.Move(image, target)
+}
+
+// Переводит проценты hdiutil в диапазон этапа. stderr сохраняет исходную
+// диагностику утилиты, а статус завершения проверяется даже без вывода прогресса.
+func imageTask(report func(int), start, end int, args ...string) error {
 	if report != nil {
-		err := filepath.WalkDir(source, func(_ string, d fs.DirEntry, err error) error {
-			if err != nil || !d.Type().IsRegular() {
-				return err
-			}
-			info, err := d.Info()
-			if err == nil {
-				estimate += info.Size()
-			}
-			return err
-		})
-		if err != nil {
-			return err
-		}
+		args = append(args, "-puppetstrings")
 	}
-	if report == nil || estimate == 0 {
-		if err := writeUnixISO(source, file, nil); err != nil {
-			return err
+	cmd := exec.Command("/usr/bin/hdiutil", args...)
+	var diagnostic bytes.Buffer
+	cmd.Stderr = &diagnostic
+	if report == nil {
+		if err := cmd.Run(); err != nil {
+			return fmt.Errorf("hdiutil %s: %w: %s", args[0], err, diagnostic.String())
 		}
-	} else {
-		done := make(chan error, 1)
-		go func() { done <- writeUnixISO(source, file, nil) }()
-		ticker := time.NewTicker(100 * time.Millisecond)
-		defer ticker.Stop()
-		last := 0
-	copying:
-		for {
-			select {
-			case err := <-done:
-				if err != nil {
-					return err
-				}
-				break copying
-			case <-ticker.C:
-				if info, err := file.Stat(); err == nil {
-					percent := min(95, int(95*float64(info.Size())/float64(estimate)))
-					if percent > last {
-						report(percent)
-						last = percent
-					}
-				}
-			}
-		}
-		report(95)
+		return nil
 	}
-	size, err := file.Seek(0, io.SeekCurrent)
+	pipe, err := cmd.StdoutPipe()
 	if err != nil {
 		return err
 	}
-	checksum := crc32.NewIEEE()
-	reader := io.NewSectionReader(file, 0, size)
-	n, err := io.CopyBuffer(checksum, reader, make([]byte, 256<<10))
-	if err != nil {
+	if err := cmd.Start(); err != nil {
 		return err
 	}
-	if n != size {
-		return io.ErrUnexpectedEOF
+	scan := bufio.NewScanner(pipe)
+	last := start
+	for scan.Scan() {
+		if part, ok := strings.CutPrefix(strings.TrimSpace(scan.Text()), "PERCENT:"); ok {
+			if v, err := strconv.ParseFloat(strings.TrimSpace(part), 64); err == nil && v >= 0 && v <= 100 {
+				pct := start + int(float64(end-start)*v/100)
+				if pct > last {
+					report(pct)
+					last = pct
+				}
+			}
+		}
 	}
-	return finishUDIF(file, size, checksum.Sum32())
+	if scan.Err() != nil {
+		_ = pipe.Close()
+	}
+	if err := cmd.Wait(); err != nil {
+		return fmt.Errorf("hdiutil %s: %w: %s", args[0], err, diagnostic.String())
+	}
+	if err := scan.Err(); err != nil {
+		return err
+	}
+	if last < end {
+		report(end)
+	}
+	return nil
 }

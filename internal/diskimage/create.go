@@ -26,22 +26,14 @@ func Supported(path string) bool {
 // промежуточный файл при любой ошибке создания образа или записи его каталога.
 func Create(source, target string, workers int, report func(int)) error {
 	dmg := strings.EqualFold(filepath.Ext(target), ".dmg")
-	direct := dmg && runtime.GOOS == "darwin"
-	mode := os.O_WRONLY
-	if direct {
-		mode = os.O_RDWR
+	if dmg && runtime.GOOS == "darwin" {
+		return createMacDMG(source, target, report)
 	}
-	f, err := os.OpenFile(target, os.O_CREATE|os.O_EXCL|mode, 0600)
+	f, err := os.OpenFile(target, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
-	if direct {
-		if err := writeDirectDMG(source, f, report); err != nil {
-			return err
-		}
-		return f.Close()
-	}
 	var out io.Writer = f
 	checksum := crc32.NewIEEE()
 	if dmg {

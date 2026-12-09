@@ -8,6 +8,7 @@ import json
 import os
 import platform
 import random
+import shutil
 import subprocess
 import tempfile
 import time
@@ -81,6 +82,24 @@ def verify(image, mount, expected):
         subprocess.run(["hdiutil", "detach", mount], check=True)
 
 
+def verify_previous(image, expected):
+    """Прежние образы не подключались на macOS, их читает независимый 7-Zip."""
+    with tempfile.TemporaryDirectory() as path:
+        tool = shutil.which("7zz") or shutil.which("7z")
+        subprocess.run(
+            [tool, "x", "-y", "-o" + path, image], check=True, stdout=subprocess.DEVNULL
+        )
+        root = Path(path)
+        result = {
+            p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in root.rglob("*")
+            if p.is_file()
+        }
+        if result != expected:
+            raise ValueError("Previous DMG content differs")
+        return len(result)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("zyl", type=Path)
@@ -138,7 +157,9 @@ def main():
                         "seconds": seconds,
                         "peak_sampled_tree_rss": rss,
                         "bytes": image.stat().st_size,
-                        "verified": verify(image, mount, expected),
+                        "verified": verify_previous(image, expected)
+                        if tool == "previous"
+                        else verify(image, mount, expected),
                         "os": platform.platform(),
                     }
                     print(json.dumps(row), file=log, flush=True)
