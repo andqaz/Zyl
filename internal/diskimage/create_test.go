@@ -49,6 +49,10 @@ func TestImageRoundTrip(t *testing.T) {
 			if log, err := exec.Command(engine, "x", "-y", "-o"+out, image).CombinedOutput(); err != nil {
 				t.Fatalf("%v: %s", err, log)
 			}
+			// Полный 7-Zip представляет том HFS отдельным корневым каталогом.
+			if runtime.GOOS == "darwin" && format == "dmg" {
+				out = filepath.Join(out, "ZYL")
+			}
 			body, err := os.ReadFile(filepath.Join(out, sub, name))
 			if err != nil || !bytes.Equal(body, data) {
 				t.Fatalf("содержимое: %v", err)

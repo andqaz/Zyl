@@ -17,7 +17,20 @@ jobs:
       - run: go build -o "$RUNNER_TEMP/zyl" ./cmd/zyl
       - name: Compare Unicode paths and SHA-256 with the mounted DMG
         run: python3 bench/disk_image/macos_dmg_unicode.py "$RUNNER_TEMP/zyl" dmg-unicode.json
+      - name: Compare with the 7-Zip engine shipped in Zyl
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.1.1 -p '*macOS-arm64.dmg' -D "$RUNNER_TEMP/release"
+          mount="$RUNNER_TEMP/release-vol"
+          mkdir "$mount"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$RUNNER_TEMP/release/"*.dmg
+          cp "$(find "$mount" -type f -name 7zz -print -quit)" "$RUNNER_TEMP/7zz"
+          hdiutil detach "$mount"
+          export PATH="$RUNNER_TEMP:$PATH"
+          python3 bench/disk_image/macos_dmg_unicode.py "$RUNNER_TEMP/zyl" dmg-bundled.json
+          go test -run 'TestImageRoundTrip/dmg' ./internal/diskimage
       - uses: actions/upload-artifact@v4
         with:
           name: mounted-dmg-unicode
-          path: dmg-unicode.json
+          path: dmg-*.json

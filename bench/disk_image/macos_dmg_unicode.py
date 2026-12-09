@@ -85,6 +85,20 @@ def run(zyl):
         listing = json.loads(subprocess.check_output([zyl, "catalog", image]))
         if sorted(e["Name"] for e in listing) != sorted(expected):
             raise AssertionError(ascii(listing))
+        selected = ["Қазақша.txt;1", "decomposed", "中文", "Пустая"]
+        subset = {k: v for k, v in expected.items()
+                  if any(k == n or k.startswith(n + "/") for n in selected)}
+        manifest = root / "selection.json"
+        manifest.write_text(json.dumps([{"Name": n} for n in selected]), encoding="utf-8")
+        target = root / "selected"
+        target.mkdir()
+        with subprocess.Popen([zyl, "desktop-job", "selection", image, target, manifest],
+                              stdin=subprocess.PIPE) as child:
+            child.stdin.write(b"\n")
+            child.stdin.flush()
+            if child.wait(timeout=60):
+                raise RuntimeError("desktop selection failed")
+        compare(subset, tree(target))
         for name, digest in expected.items():
             if digest is not None:
                 data = subprocess.check_output([zyl, "read", "--", image, name])
