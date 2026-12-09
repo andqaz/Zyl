@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   paths:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -21,7 +21,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v1.1.1 -p '*macOS-arm64.dmg' -D "$RUNNER_TEMP/release"
+          gh release download v1.1.1 -p '*macOS-amd64.dmg' -D "$RUNNER_TEMP/release"
           mount="$RUNNER_TEMP/release-vol"
           mkdir "$mount"
           hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$RUNNER_TEMP/release/"*.dmg
