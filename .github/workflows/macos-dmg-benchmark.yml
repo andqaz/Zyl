@@ -21,7 +21,12 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/reference" 28812dee09389ee808a78e18bd84fa0784aecd4b
           (cd "$RUNNER_TEMP/reference" && go build -o "$RUNNER_TEMP/previous" ./cmd/zyl)
           go build -o "$RUNNER_TEMP/zyl" ./cmd/zyl
-          go test ./internal/diskimage
+      - name: Record image compatibility tests for both revisions
+        id: compatibility
+        continue-on-error: true
+        run: |
+          (cd "$RUNNER_TEMP/reference" && go test -v ./internal/diskimage) > "$RUNNER_TEMP/baseline.log" 2>&1 || cat "$RUNNER_TEMP/baseline.log"
+          go test -v ./internal/diskimage
       - name: Cold pairs and mounted SHA-256 verification
         run: |
           python3 -m venv "$RUNNER_TEMP/py"

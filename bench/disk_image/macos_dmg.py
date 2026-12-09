@@ -6,12 +6,12 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import platform
 import random
 import subprocess
 import tempfile
 import time
+from pathlib import Path
 
 import psutil
 
@@ -131,16 +131,16 @@ def main():
                     os.sync()
                     subprocess.run(["sudo", "-n", "/usr/sbin/purge"], check=True)
                     seconds, rss = measure(command)
-                    row = dict(
-                        series=series,
-                        pair=pair,
-                        tool=tool,
-                        seconds=seconds,
-                        peak_sampled_tree_rss=rss,
-                        bytes=image.stat().st_size,
-                        verified=verify(image, mount, expected),
-                        os=platform.platform(),
-                    )
+                    row = {
+                        "series": series,
+                        "pair": pair,
+                        "tool": tool,
+                        "seconds": seconds,
+                        "peak_sampled_tree_rss": rss,
+                        "bytes": image.stat().st_size,
+                        "verified": verify(image, mount, expected),
+                        "os": platform.platform(),
+                    }
                     print(json.dumps(row), file=log, flush=True)
                     print(json.dumps(row), flush=True)
                     image.unlink()
