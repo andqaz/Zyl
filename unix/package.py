@@ -12,10 +12,10 @@ import tempfile
 from pathlib import Path
 
 from codecs_build import build_codecs
-from document_types import TYPES, mac_documents, linux_documents
+from document_types import TYPES, linux_documents, mac_documents
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = "1.1.1"
+RELEASE = "1.2.0"
 
 
 def run(*cmd, **kwargs):

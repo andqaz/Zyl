@@ -1,15 +1,38 @@
-# Zyl
+# Zyl 1.2.0
 
 [Русский](https://andqaz.github.io/Zyl/?lang=ru) ·
 [Қазақша](https://andqaz.github.io/Zyl/kk.html) ·
 [English](https://andqaz.github.io/Zyl/en.html)
 
-Архиватор ZIP и 7z с переносимым ядром Go. В Windows x64 просмотр архивов,
+Архиватор с переносимым ядром Go. В Windows x64 просмотр архивов,
 настройки, окно прогресса и меню Проводника написаны на C++/Win32. Команды
 создания и распаковки из Проводника сразу запускают компактное окно Win32.
 [Замеры запуска и памяти](bench/progress-window.md).
 
-## Скачать Zyl 1.1.1
+## 1.2.0 · Форматы / Пішімдер / Formats
+
+**Поддерживаемые форматы**
+
+- Создание и распаковка архивов и образов: ZIP, 7z, TAR, TAR.GZ, TAR.XZ, TAR.ZST, TAR.BZ2, TAR.LZ4, CAB, ISO, DMG.
+- Сжатие и распаковка одного файла: GZ, XZ, ZST, BZ2, LZ4.
+- Короткие расширения TAR: .tgz, .txz, .tbz и .tbz2.
+- RAR можно просматривать и распаковывать. Редактирование содержимого и пакетное сохранение доступны для ZIP и 7z.
+
+**Қолдау көрсетілетін пішімдер**
+
+- Архивтер мен диск бейнелерін жасау және ашып шығару: ZIP, 7z, TAR, TAR.GZ, TAR.XZ, TAR.ZST, TAR.BZ2, TAR.LZ4, CAB, ISO, DMG.
+- Бір файлды сығу және ашып шығару: GZ, XZ, ZST, BZ2, LZ4.
+- TAR пішімінің қысқа кеңейтімдері: .tgz, .txz, .tbz және .tbz2.
+- RAR архивінің мазмұнын қарауға және файлдарын шығарып алуға болады. ZIP және 7z архивтерін өңдеп, бірнеше өзгерісті бір рет сақтауға болады.
+
+**Supported formats**
+
+- Create and extract archives and disk images: ZIP, 7z, TAR, TAR.GZ, TAR.XZ, TAR.ZST, TAR.BZ2, TAR.LZ4, CAB, ISO, DMG.
+- Compress and decompress a single file: GZ, XZ, ZST, BZ2, LZ4.
+- Short TAR extensions: .tgz, .txz, .tbz and .tbz2.
+- Browse and extract RAR archives. ZIP and 7z also support editing entries and saving several changes at once.
+
+## Скачать опубликованную версию Zyl 1.1.1
 
 | Система | Пакет |
 |---|---|
@@ -24,11 +47,11 @@
 
 ## Zyl 1.1.0 · Русский / Қазақша / English
 
-**Русский.** В macOS и Linux появились навигация по папкам, поиск и сортировка, выбор кодировки старых ZIP, редактирование отдельного файла и выборочная распаковка. В пакетном режиме можно добавить, удалить, заменить и переименовать элементы, затем нажать «Сохранить» один раз. Сейчас Zyl работает с ZIP и 7z. Поддержку новых форматов будем добавлять по мере готовности алгоритмов, когда сравнительные тесты на одинаковых данных и настройках подтвердят преимущество в скорости перед существующими решениями. [Что изменилось в Zyl 1.1.0](https://andqaz.github.io/Zyl/#release-110)
+**Русский.** В macOS и Linux появились навигация по папкам, поиск и сортировка, выбор кодировки старых ZIP, редактирование отдельного файла и выборочная распаковка. В пакетном режиме можно добавить, удалить, заменить и переименовать элементы, затем нажать «Сохранить» один раз. Поддержку новых форматов будем добавлять по мере готовности алгоритмов, когда сравнительные тесты на одинаковых данных и настройках подтвердят преимущество в скорости перед существующими решениями. [Что изменилось в Zyl 1.1.0](https://andqaz.github.io/Zyl/#release-110)
 
-**Қазақша.** macOS пен Linux жүйелерінде архив қалталарын ашуға, іздеуге, сұрыптауға, ескі ZIP файлдарының кодтамасын таңдауға, жеке файлды өңдеуге және таңдалған элементтерді шығаруға болады. Пакеттік режимде файлдарды қосып, жойып, ауыстырып немесе атауын өзгертіп, соңында барлығын бір рет сақтаңыз. Қазір Zyl ZIP және 7z пішімдерімен жұмыс істейді. Алгоритмдер дайын болғанда және бірдей деректер мен баптаулар арқылы жүргізілген сынақтар қолданыстағы шешімдерден жылдамырақ екенін көрсеткенде, жаңа пішімдерге қолдау қосамыз. [Zyl 1.1.0 нұсқасындағы өзгерістер](https://andqaz.github.io/Zyl/kk.html#release-110)
+**Қазақша.** macOS пен Linux жүйелерінде архив қалталарын ашуға, іздеуге, сұрыптауға, ескі ZIP файлдарының кодтамасын таңдауға, жеке файлды өңдеуге және таңдалған элементтерді шығаруға болады. Пакеттік режимде файлдарды қосып, жойып, ауыстырып немесе атауын өзгертіп, соңында барлығын бір рет сақтаңыз. Алгоритмдер дайын болғанда және бірдей деректер мен баптаулар арқылы жүргізілген сынақтар қолданыстағы шешімдерден жылдамырақ екенін көрсеткенде, жаңа пішімдерге қолдау қосамыз. [Zyl 1.1.0 нұсқасындағы өзгерістер](https://andqaz.github.io/Zyl/kk.html#release-110)
 
-**English.** The macOS and Linux viewers support folder navigation, search, sorting, legacy ZIP encodings, external file edits and selection extraction. In batch mode, queue additions, deletions, replacements and renames, then choose Save once. Zyl currently supports ZIP and 7z. We will add formats as their algorithms mature and benchmarks on identical inputs and settings show a speed advantage over existing solutions. [What changed in Zyl 1.1.0](https://andqaz.github.io/Zyl/en.html#release-110)
+**English.** The macOS and Linux viewers support folder navigation, search, sorting, legacy ZIP encodings, external file edits and selection extraction. In batch mode, queue additions, deletions, replacements and renames, then choose Save once. We will add formats as their algorithms mature and benchmarks on identical inputs and settings show a speed advantage over existing solutions. [What changed in Zyl 1.1.0](https://andqaz.github.io/Zyl/en.html#release-110)
 
 | Windows | macOS | Linux |
 |---|---|---|
@@ -141,6 +164,8 @@ Zyl проверяет стабильные релизы GitHub при запу�
 откройте параметры Windows на последней странице мастера. Нажмите F1 в главном
 окне для открытия автономной справки.
 
+Консольная сборка Windows x64 использует MSVC и 64-битный GCC (MinGW-w64)
+для Go в режиме c-shared. Расположите gcc в PATH перед запуском сборки.
 Для сборки установщика из исходников выполните `windows/Desktop/build.ps1`,
 затем `ISCC.exe windows/installer/Zyl.iss` (Inno Setup 6). Готовый установщик
 появится в `build/installer`.
@@ -171,7 +196,7 @@ libdeflate, действуют соответствующие лицензии �
 копия получает свободный номер перед расширением, например «Отчёт (2).pdf».
 
 В основном контекстном меню Windows 11 доступная команда зависит от выбора.
-Для ZIP и 7z «Посмотреть в Zyl» открывает список файлов. Для другого файла или
+Для поддерживаемых архивов «Посмотреть в Zyl» открывает список файлов. Для другого файла или
 папки «Сжать в Zyl» сразу запускает упаковку рядом с источником с
 настройками по умолчанию. Окно показывает обработанный процент, оставшееся
 время и ориентировочное время окончания. Кнопка отмены и закрытие окна
