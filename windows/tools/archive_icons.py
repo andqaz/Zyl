@@ -87,7 +87,14 @@ def render(label, palette, size, kind="archive"):
             rect(0.12, 0.71, 0.88, 0.97, 0.06, back)
         while draw.textlength(label, font=font) > width * size * scale * 0.85:
             font = font.font_variant(size=font.size - 1)
-        draw.text(point(0.5, 0.92), label, font=font, anchor="ms", fill="#ffffff")
+        centered = kind == "disc"
+        draw.text(
+            point(0.5 if centered else 0.065, 0.92),
+            label,
+            font=font,
+            anchor="ms" if centered else "ls",
+            fill="#ffffff",
+        )
     return image.resize((size, size), Image.Resampling.LANCZOS)
 
 
