@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	rar "github.com/nwaples/rardecode/v2"
+	"golang.org/x/text/unicode/norm"
 	"io"
 	"os"
 	"path/filepath"
@@ -224,12 +225,20 @@ func run(args []string) error {
 				return err
 			}
 			found := false
+			lookup := strings.ReplaceAll(member, "\\", "/")
+			if volume != "" {
+				lookup = norm.NFD.String(member)
+			}
 			for _, entry := range members {
-				if !entry.Directory && (entry.Name == member || (volume == "" && entry.Name == strings.ReplaceAll(member, "\\", "/"))) {
-					found = true
-					if volume != "" {
+				if entry.Directory {
+					continue
+				}
+				if volume != "" {
+					if norm.NFD.String(entry.Name) == lookup {
 						return readHFSMember(archive, volume+"/"+entry.Name)
 					}
+				} else if entry.Name == lookup {
+					found = true
 					break
 				}
 			}

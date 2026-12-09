@@ -29,7 +29,9 @@ def compare(expected, actual):
         changed = sorted(
             p for p in expected.keys() & actual.keys() if expected[p] != actual[p]
         )
-        raise AssertionError(ascii({"missing": missing, "extra": extra, "changed": changed}))
+        raise AssertionError(
+            ascii({"missing": missing, "extra": extra, "changed": changed})
+        )
 
 
 def run(zyl):
@@ -86,14 +88,21 @@ def run(zyl):
         if sorted(e["Name"] for e in listing) != sorted(expected):
             raise AssertionError(ascii(listing))
         selected = ["Қазақша.txt;1", "decomposed", "中文", "Пустая"]
-        subset = {k: v for k, v in expected.items()
-                  if any(k == n or k.startswith(n + "/") for n in selected)}
+        subset = {
+            k: v
+            for k, v in expected.items()
+            if any(k == n or k.startswith(n + "/") for n in selected)
+        }
         manifest = root / "selection.json"
-        manifest.write_text(json.dumps([{"Name": n} for n in selected]), encoding="utf-8")
+        manifest.write_text(
+            json.dumps([{"Name": n} for n in selected]), encoding="utf-8"
+        )
         target = root / "selected"
         target.mkdir()
-        with subprocess.Popen([zyl, "desktop-job", "selection", image, target, manifest],
-                              stdin=subprocess.PIPE) as child:
+        with subprocess.Popen(
+            [zyl, "desktop-job", "selection", image, target, manifest],
+            stdin=subprocess.PIPE,
+        ) as child:
             child.stdin.write(b"\n")
             child.stdin.flush()
             if child.wait(timeout=60):
@@ -103,6 +112,10 @@ def run(zyl):
             if digest is not None:
                 data = subprocess.check_output([zyl, "read", "--", image, name])
                 assert hashlib.sha256(data).hexdigest() == digest, ascii(name)
+                composed = unicodedata.normalize("NFC", name)
+                if composed != name:
+                    data = subprocess.check_output([zyl, "read", "--", image, composed])
+                    assert hashlib.sha256(data).hexdigest() == digest, ascii(composed)
         print(json.dumps(expected, ensure_ascii=False, indent=2))
         return expected
 
