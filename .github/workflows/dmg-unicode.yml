@@ -1,0 +1,36 @@
+# Проверяет имена внутри образа средствами macOS и штатным 7-Zip.
+name: DMG Unicode paths
+on:
+  push:
+    branches: [bench/dmg-unicode]
+permissions:
+  contents: read
+jobs:
+  paths:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go build -o "$RUNNER_TEMP/zyl" ./cmd/zyl
+      - name: Inspect mounted and extracted names
+        run: |
+          cd "$RUNNER_TEMP"
+          mkdir -p source/Қазақша source/empty
+          echo one > 'source/Қазақша.txt;1'
+          echo two > 'source/Қазақша/файл.txt;1'
+          for kind in native hybrid udf; do
+            case "$kind" in
+              native) ./zyl pack source native.dmg ;;
+              hybrid) hdiutil makehybrid -hfs -iso -joliet -udf -default-volume-name ZYL -o hybrid.iso source && hdiutil convert hybrid.iso -format UDRO -o hybrid.dmg ;;
+              udf) hdiutil makehybrid -udf -default-volume-name ZYL -o udf.iso source && hdiutil convert udf.iso -format UDRO -o udf.dmg ;;
+            esac
+            7zz l -slt "$kind.dmg" | grep -E '^(Type|Path) ='
+            7zz x -y "-oout-$kind" "$kind.dmg"
+            mkdir -p mounted
+            hdiutil attach -readonly -mountpoint "$RUNNER_TEMP/mounted" "$kind.dmg"
+            find mounted "out-$kind"
+            hdiutil detach mounted
+          done
