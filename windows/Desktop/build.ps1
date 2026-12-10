@@ -44,7 +44,7 @@ try {
   $sdk="$repo/build/zip-codecs-d3296e39e1f1f92c7b41c0c3848e65640428d42d"
   Push-Location "$sdk/CPP/7zip/UI/Console"
   try{
-   nmake /nologo PLATFORM=arm64 NO_ASM_GNU=1
+   nmake /nologo CC=cl.exe CXX=cl.exe PLATFORM=arm64 NO_ASM_GNU=1
    if($LASTEXITCODE){throw 'ARM64 7z console build'}
    Copy-Item arm64/7z.exe $output -Force
   }finally{Pop-Location}

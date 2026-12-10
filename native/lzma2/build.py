@@ -15,7 +15,7 @@ def compile_engine(bundle):
     """Собирает публичную конфигурацию Alone7z штатным makefile выбранной платформы."""
     if os.name == "nt":
         target = os.environ.get("VSCMD_ARG_TGT_ARCH", "x64")
-        options = ["PLATFORM="+target]
+        options = ["PLATFORM="+target, "CC=cl.exe", "CXX=cl.exe"]
         if target == "arm64" and not shutil.which("clang-cl"):
             options.append("NO_ASM_GNU=1")
         subprocess.run(["nmake", "/nologo", *options], cwd=bundle, check=True)

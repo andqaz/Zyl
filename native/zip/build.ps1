@@ -31,7 +31,7 @@ Import-Module "$vs/Common7/Tools/Microsoft.VisualStudio.DevShell.dll"
 Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments "-arch=$arch -host_arch=x64" | Out-Null
 Push-Location "$source/CPP/7zip/Bundles/Format7zF"
 try {
-    nmake /nologo "PLATFORM=$arch" NO_ASM_GNU=1
+    nmake /nologo CC=cl.exe CXX=cl.exe "PLATFORM=$arch" NO_ASM_GNU=1
     if ($LASTEXITCODE) { throw '7-Zip codec build' }
     Copy-Item "$arch/7z.dll" "$repo/build/zyl-7z.dll" -Force
 } finally { Pop-Location }
