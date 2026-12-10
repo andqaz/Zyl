@@ -7,7 +7,7 @@ $ErrorActionPreference='Stop'
 if(!$PublicKey){$PublicKey=Join-Path $PSScriptRoot 'release-key.xml'}
 # Проверка до подписи исключает выпуск пакета из кеша другой архитектуры.
 $machine=if($Architecture -eq 'arm64'){0xaa64}else{0x8664}
-foreach($binary in Get-ChildItem -LiteralPath $Source -Recurse -Include *.dll,*.exe){
+foreach($binary in Get-ChildItem -LiteralPath $Source -Recurse -File | Where-Object Extension -in '.dll','.exe'){
  $pe=[IO.File]::ReadAllBytes($binary.FullName)
  if([BitConverter]::ToUInt16($pe,[BitConverter]::ToInt32($pe,60)+4) -ne $machine){throw "Unexpected architecture: $($binary.Name)"}
 }
