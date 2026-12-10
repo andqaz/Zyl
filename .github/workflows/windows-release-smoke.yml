@@ -10,7 +10,28 @@ on:
 permissions:
   contents: read
 jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    # GitHub разрешает читать черновики только участникам с правом выпуска.
+    # Этот job скачивает файлы без выполнения кода из репозитория или пакета.
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch the Windows release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D package \
+            -p '*-Windows-x64.*' -p '*-Windows-arm64.*' -p '*-Windows-Setup-*.exe'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-candidate
+          path: package
+          retention-days: 1
   smoke:
+    needs: fetch
     strategy:
       fail-fast: false
       matrix:
@@ -19,19 +40,20 @@ jobs:
           - { os: windows-11-arm, arch: arm64 }
     runs-on: ${{ matrix.os }}
     env:
-      GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag }}
       ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-candidate
+          path: package
       - name: Verify update signature and exercise portable package
         shell: powershell
         run: |
           if ($env:TAG -notmatch '^v\d+\.\d+\.\d+$') { throw 'Invalid tag' }
           $version = $env:TAG.Substring(1)
           $base = "Zyl-$version-Windows-$env:ARCH"
-          gh release download $env:TAG -p "$base.*" -D package
-          if ($LASTEXITCODE) { throw 'Download failed' }
           $envelope = Get-Content "package/$base.json" -Raw | ConvertFrom-Json
           $bytes = [Convert]::FromBase64String($envelope.manifest)
           $key = New-Object Security.Cryptography.RSACryptoServiceProvider
@@ -60,8 +82,6 @@ jobs:
           $version=$env:TAG.Substring(1)
           $base="Zyl-$version-Windows-$env:ARCH"
           $setup="Zyl-$version-Windows-Setup-$env:ARCH.exe"
-          gh release download $env:TAG -p $setup -D package
-          if($LASTEXITCODE){throw 'Installer download'}
           $installed=Join-Path $env:RUNNER_TEMP 'Zyl-installed'
           $process=Start-Process "package/$setup" -ArgumentList "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /DIR=$installed" -WindowStyle Hidden -Wait -PassThru
           if($process.ExitCode -or (& "$installed/zyl.exe" --version) -ne "Zyl $version"){throw 'Installed launcher'}
