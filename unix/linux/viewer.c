@@ -478,7 +478,7 @@ static void activate(GtkApplication *app, gpointer unused) {
     gtk_box_pack_end(GTK_BOX(homePage), homeTools, FALSE, FALSE, 0);
     gtk_stack_add_named(GTK_STACK(contentStack), homePage, "home");
     gtk_stack_add_named(GTK_STACK(contentStack), scroll, "archive");
-    // ��������� ������ ������ ����������� ��� ���������� ���� ����� GDK.
+    // Подсветка перетаскивания рисуется без отдельного окна ввода GDK.
     g_signal_connect_after(contentStack, "draw", G_CALLBACK(draw_drop), NULL);
     gtk_drag_dest_set(contentStack, 0, targets, 1, GDK_ACTION_COPY);
     g_signal_connect(contentStack, "drag-motion", G_CALLBACK(hover_drop), NULL);
