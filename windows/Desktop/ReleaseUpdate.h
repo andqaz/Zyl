@@ -9,7 +9,13 @@
 #include <array>
 #include <memory>
 
-inline constexpr wchar_t ZylVersion[] = L"1.2.0";
+inline constexpr wchar_t ZylVersion[] = L"1.2.5";
+
+/// Сравнивает числовые компоненты версий. Некорректная запись вызывает исключение.
+bool IsNewerRelease(std::wstring_view candidate, std::wstring_view installed);
+
+/// Возвращает ключ перевода результата последней проверки без обращения к сети.
+const wchar_t *CachedVersionLabel(const fs::path &home);
 
 struct ReleaseInfo {
     std::wstring version, asset, digest;

@@ -2,6 +2,7 @@
 #include "Desktop.h"
 #include "../Progress/SystemAccent.h"
 #include <commctrl.h>
+#include <dwmapi.h>
 
 static COLORREF Surface(HWND parent)
 {
@@ -53,7 +54,7 @@ static void Paint(HWND box, HDC dc)
     COLORREF accent = (COLORREF)(ULONG_PTR)GetPropW(parent, L"ZylAccent");
     SetDCPenColor(dc, focus ? accent : dark ? RGB(78, 78, 78) : RGB(197, 197, 197));
     SetDCBrushColor(dc, Surface(parent));
-    RoundRect(dc, 0, 0, r.right, r.bottom, px(6), px(6));
+    RoundRect(dc, 0, 0, r.right, r.bottom, px(8), px(8));
     SetTextColor(dc, TextColor(parent));
     SetBkMode(dc, TRANSPARENT);
     SelectObject(dc, (HFONT)SendMessageW(box, WM_GETFONT, 0, 0));
@@ -106,6 +107,23 @@ static LRESULT CALLBACK Field(HWND box, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR
 void ThemeCombo(HWND box)
 {
     SetWindowSubclass(box, Field, 1, 0);
+    COMBOBOXINFO info{sizeof(info)};
+    if (GetComboBoxInfo(box, &info)) {
+        // Композитор рисует рамку вместе со сглаженными углами. Маска GDI
+        // обрезала собственную рамку списка и оставляла ступеньки на дуге.
+        HWND dialog = GetParent(box);
+        const bool contrast = GetPropW(dialog, L"ZylHC") != nullptr;
+        const auto corners = contrast ? DWMWCP_DEFAULT : DWMWCP_ROUNDSMALL;
+        const COLORREF border = contrast ? DWMWA_COLOR_DEFAULT :
+            GetPropW(dialog, L"ZylDark") ? RGB(78, 78, 78) : RGB(197, 197, 197);
+        // Список сам показывает строки. Дополнительный переход окна у композитора
+        // визуально отделяет появление рамки от появления содержимого.
+        const BOOL disableTransition = TRUE;
+        DwmSetWindowAttribute(info.hwndList, DWMWA_TRANSITIONS_FORCEDISABLED,
+                              &disableTransition, sizeof(disableTransition));
+        DwmSetWindowAttribute(info.hwndList, DWMWA_WINDOW_CORNER_PREFERENCE, &corners, sizeof(corners));
+        DwmSetWindowAttribute(info.hwndList, DWMWA_BORDER_COLOR, &border, sizeof(border));
+    }
     // Масштаб берём у конкретного окна: соседний монитор может иметь другой DPI.
     int h = MulDiv(23, GetDpiForWindow(box), 96);
     SendMessageW(box, CB_SETITEMHEIGHT, (WPARAM)-1, h);

@@ -32,7 +32,7 @@ func main() {
 
 func run(args []string) error {
 	if len(args) == 1 && args[0] == "--version" {
-		fmt.Println("Zyl 1.2.0")
+		fmt.Println("Zyl 1.2.5")
 		return nil
 	}
 	if len(args) == 0 {

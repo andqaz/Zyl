@@ -1,6 +1,7 @@
 // Навигация по виртуальным папкам архива. Системный ListView запрашивает строки по мере отображения.
 #include "ArchiveDrop.h"
 #include "UpdateWorkflow.h"
+#include "../Updater/UpdateRequest.h"
 #include "PendingChanges.h"
 #include "ArchiveExport.h"
 #include "ArchiveTools.h"
@@ -288,7 +289,7 @@ static void Labels(HWND w, Browser &b)
     SetDlgItemTextW(w, ID_DELETE, b.o.text(L"RemoveEntries").c_str());
     SetDlgItemTextW(w, ID_PROPERTIES, b.o.text(L"Properties").c_str());
     SetDlgItemTextW(w, ID_UP, L"↑");
-    SendDlgItemMessageW(w, ID_SEARCH, EM_SETCUEBANNER, 0, (LPARAM)b.o.text(L"Search").c_str());
+    SendDlgItemMessageW(w, ID_SEARCH, EM_SETCUEBANNER, TRUE, (LPARAM)b.o.text(L"Search").c_str());
     // Дескриптор списка принадлежит окну просмотрщика.
     auto list = GetDlgItem(w, ID_LIST);
     // Индекс относится к текущему порядку элементов в представлении.
@@ -694,10 +695,13 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             TOOLINFOW tool{sizeof(tool)};
             tool.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
             tool.hwnd = w;
-            tool.uId = reinterpret_cast<UINT_PTR>(GetDlgItem(w, ID_BATCH));
             tool.lpszText = LPSTR_TEXTCALLBACKW;
             SendMessageW(tip, TTM_SETMAXTIPWIDTH, 0, MulDiv(330, GetDpiForWindow(w), 96));
-            SendMessageW(tip, TTM_ADDTOOLW, 0, reinterpret_cast<LPARAM>(&tool));
+            for (int id : {ID_BATCH, ID_PREF, ID_HELP, ID_ABOUT})
+            {
+                tool.uId = reinterpret_cast<UINT_PTR>(GetDlgItem(w, id));
+                SendMessageW(tip, TTM_ADDTOOLW, 0, reinterpret_cast<LPARAM>(&tool));
+            }
             InitArchiveStatus(GetDlgItem(w, ID_STATUS));
             InitArchiveList(GetDlgItem(w, ID_LIST));
             RegisterArchiveDrop(
@@ -739,7 +743,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             Labels(w, *b);
             Layout(w);
             Render(w, *b);
-            if (b->initial.empty()) SetTimer(w, 4, 1500, nullptr);
+            if (b->initial.empty() || zylupdate::Managed(b->o.home)) SetTimer(w, 4, 1500, nullptr);
             PostMessageW(w, WM_APP, 0, 0);
             return TRUE;
         }
@@ -747,6 +751,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             return FALSE;
         if (msg == WM_TIMER && wp == 4 && !b->busy && !b->change && !b->closing && IsWindowEnabled(w)) {
             KillTimer(w, 4);
+            if (zylupdate::Managed(b->o.home)) { zylupdate::Request(b->o.home); return TRUE; }
             if (!b->updates.lookup.valid()) b->updates.StartAutomatic(b->o);
             if (b->updates.lookup.valid()) {
                 b->busy = true;
@@ -754,6 +759,10 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 b->busy = false;
                 if (b->updates.lookup.valid()) SetTimer(w, 4, 500, nullptr);
             }
+            return TRUE;
+        }
+        if (msg == WM_DRAWITEM && (wp == ID_ENCODING || wp == ID_SEARCH_FRAME)) {
+            DrawViewerField(w, *reinterpret_cast<DRAWITEMSTRUCT *>(lp));
             return TRUE;
         }
         if (msg == WM_DRAWITEM && wp >= ID_SEP1 && wp <= ID_SEP4) {
@@ -807,6 +816,13 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             if (hdr->code == TTN_GETDISPINFOW && hdr->idFrom == (UINT_PTR)GetDlgItem(w, ID_BATCH)) {
                 auto tip = reinterpret_cast<NMTTDISPINFOW *>(lp);
                 tip->lpszText = b->o.strings.at(L"BatchHint").data();
+                return TRUE;
+            }
+            if (hdr->code == TTN_GETDISPINFOW && (hdr->idFrom == (UINT_PTR)GetDlgItem(w, ID_PREF) ||
+                hdr->idFrom == (UINT_PTR)GetDlgItem(w, ID_HELP) || hdr->idFrom == (UINT_PTR)GetDlgItem(w, ID_ABOUT)))
+            {
+                auto *tip = reinterpret_cast<NMTTDISPINFOW *>(lp);
+                GetWindowTextW(reinterpret_cast<HWND>(hdr->idFrom), tip->szText, ARRAYSIZE(tip->szText));
                 return TRUE;
             }
             if (hdr->idFrom != ID_LIST)
@@ -1090,7 +1106,10 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 Load(w, *b, Pick(w, false, true));
                 break;
             case ID_PACK:
-                CreateArchive(w, b->o);
+                if (!b->change) {
+                    const auto saved = ComposeArchive(w, b->o);
+                    if (!saved.empty() && b->session.archive.empty()) Load(w, *b, saved);
+                }
                 break;
             case ID_MORE:
                 ShowMoreTools(w);
@@ -1126,7 +1145,10 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             }
             case ID_CHECK_UPDATE:
                 KillTimer(w, 4);
-                b->updates.Check(w, b->o, true);
+                if (zylupdate::Managed(b->o.home)) {
+                    zylupdate::Request(b->o.home,true);
+                    MessageBoxW(w,b->o.text(L"BackgroundCheck").c_str(),L"Zyl",MB_ICONINFORMATION);
+                } else b->updates.Check(w, b->o, true);
                 break;
             case ID_ABOUT:
                 ShowAbout(w, b->o);
@@ -1236,7 +1258,12 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                     Render(w, *b);
                 }
                 break;
+            case ID_SEARCH_FRAME:
+                SetFocus(GetDlgItem(w, ID_SEARCH));
+                break;
             case ID_SEARCH:
+                if (HIWORD(wp) == EN_SETFOCUS || HIWORD(wp) == EN_KILLFOCUS)
+                    InvalidateRect(GetDlgItem(w, ID_SEARCH_FRAME), nullptr, FALSE);
                 if (HIWORD(wp) == EN_CHANGE)
                     Render(w, *b, true);
                 break;

@@ -1,4 +1,4 @@
-Zyl 1.2.0 — Руководство пользователя
+Zyl 1.2.5 — Руководство пользователя
 Архиватор для Windows, macOS и Linux.
 
 Поддерживаемые форматы
@@ -120,7 +120,7 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 
 ------------------------------
 
-Zyl 1.2.0 — Пайдаланушы нұсқаулығы
+Zyl 1.2.5 — Пайдаланушы нұсқаулығы
 Windows, macOS және Linux жүйелеріне арналған архиватор.
 
 Қолдау көрсетілетін пішімдер
@@ -245,7 +245,7 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 
 ------------------------------
 
-Zyl 1.2.0 — User guide
+Zyl 1.2.5 — User guide
 An archiver for Windows, macOS and Linux.
 
 Supported formats

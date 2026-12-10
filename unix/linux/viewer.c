@@ -441,15 +441,15 @@ static void activate(GtkApplication *app, gpointer unused) {
 
     utility_menu();
     homeTools = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
-    for (int i = 0; i < 2; i++) {
-        const char *key = i ? "Settings" : "About";
-        GtkWidget *b = command_button(i ? "preferences-system-symbolic" : "help-about-symbolic",
-                                      G_CALLBACK(utility), (gpointer)key);
-        gtk_button_set_label(GTK_BUTTON(b), tr(key));
-        gtk_button_set_always_show_image(GTK_BUTTON(b), TRUE);
+    const char *utilityKeys[] = {"Settings", "HelpGuide", "About"};
+    const char *utilityIcons[] = {"preferences-system-symbolic", "help-browser-symbolic", "help-about-symbolic"};
+    for (guint i = 0; i < G_N_ELEMENTS(utilityKeys); i++) {
+        GtkWidget *b = command_button(utilityIcons[i], G_CALLBACK(utility), (gpointer)utilityKeys[i]);
+        gtk_button_set_relief(GTK_BUTTON(b), GTK_RELIEF_NONE);
+        gtk_widget_set_tooltip_text(b, tr(utilityKeys[i]));
+        atk_object_set_name(gtk_widget_get_accessible(b), tr(utilityKeys[i]));
         gtk_box_pack_start(GTK_BOX(homeTools), b, FALSE, FALSE, 0);
     }
-    gtk_header_bar_pack_end(GTK_HEADER_BAR(bar), homeTools);
     theme();
     newButton = gtk_menu_button_new();
     GtkWidget *menu = gtk_menu_new();
@@ -526,6 +526,11 @@ static void activate(GtkApplication *app, gpointer unused) {
     gtk_container_add(GTK_CONTAINER(overlay), scroll);
     welcomePanel = welcome_panel(icon);
     gtk_overlay_add_overlay(GTK_OVERLAY(overlay), welcomePanel);
+    gtk_widget_set_halign(homeTools, GTK_ALIGN_START);
+    gtk_widget_set_valign(homeTools, GTK_ALIGN_END);
+    gtk_widget_set_margin_start(homeTools, 8);
+    gtk_widget_set_margin_bottom(homeTools, 6);
+    gtk_overlay_add_overlay(GTK_OVERLAY(overlay), homeTools);
     gtk_overlay_add_overlay(GTK_OVERLAY(overlay), dropOverlay);
     gtk_overlay_set_overlay_pass_through(GTK_OVERLAY(overlay), dropOverlay, TRUE);
     g_signal_connect(dropOverlay, "draw", G_CALLBACK(draw_drop), NULL);
@@ -537,6 +542,7 @@ static void activate(GtkApplication *app, gpointer unused) {
     gtk_entry_set_visibility(GTK_ENTRY(password), FALSE);
     gtk_entry_set_placeholder_text(GTK_ENTRY(password), tr("OptionalPassword"));
     gtk_box_pack_start(GTK_BOX(footer), password, FALSE, FALSE, 0);
+    gtk_box_pack_end(GTK_BOX(footer), encoding, FALSE, FALSE, 0);
     status = gtk_label_new(tr("Choose"));
     gtk_label_set_ellipsize(GTK_LABEL(status), PANGO_ELLIPSIZE_END);
     gtk_box_pack_start(GTK_BOX(footer), status, TRUE, TRUE, 0);

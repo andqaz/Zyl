@@ -126,17 +126,29 @@ void LayoutArchive(HWND w)
     ShowWindow(GetDlgItem(w, ID_MORE), shown < count ? SW_SHOWNA : SW_HIDE);
     move(ID_MORE, x, px(5), moreWidth, px(53));
     move(ID_UP, margin, px(65), px(31), px(27));
-    const int encodingWidth = IsWindowVisible(GetDlgItem(w, ID_ENCODING)) ? px(189) : 0;
-    if (encodingWidth) move(ID_ENCODING, r.right-margin-px(350)-encodingWidth, px(65), encodingWidth-px(5), px(27));
-    move(ID_PATH, margin + px(40), px(69), std::max(0, width - px(395) - encodingWidth), px(22));
+    const int encodingWidth = (GetWindowLongPtrW(GetDlgItem(w, ID_ENCODING), GWL_STYLE) & WS_VISIBLE) ? std::min(px(214), int(r.right / 2)) : 0;
+    move(ID_PATH, margin + px(40), px(69), std::max(0, width - px(395)), px(22));
     move(ID_BATCH, r.right - margin - px(350), px(65), px(140), px(27));
-    move(ID_SEARCH, r.right - margin - px(205), px(65), px(205), px(27));
+    int searchLeft = r.right - margin - px(205);
+    move(ID_SEARCH_FRAME, searchLeft, px(65), px(205), px(27));
+    HDC searchDC = GetDC(w);
+    auto previousFont = SelectObject(searchDC, (HFONT)SendDlgItemMessageW(w, ID_SEARCH, WM_GETFONT, 0, 0));
+    TEXTMETRICW metrics{};
+    GetTextMetricsW(searchDC, &metrics);
+    SelectObject(searchDC, previousFont);
+    ReleaseDC(w, searchDC);
+    int textHeight = std::min(int(metrics.tmHeight), px(27));
+    move(ID_SEARCH, searchLeft + px(9), px(65) + (px(27) - textHeight) / 2,
+         px(205) - 2 * px(9), textHeight);
     // Эта координата разделяет таблицу и строку состояния.
     int statusTop = r.bottom - px(28);
-    move(ID_LIST, 0, px(100), r.right, std::max(0, statusTop - px(100)));
-    move(ID_STATUS, 0, statusTop, r.right, px(28));
+    const int listTop = px(100);
+    move(ID_LIST, 0, listTop, r.right, std::max(0, statusTop - listTop));
+    int statusWidth = r.right - encodingWidth;
+    move(ID_STATUS, 0, statusTop, statusWidth, px(28));
+    if (encodingWidth) move(ID_ENCODING, statusWidth, statusTop, encodingWidth, px(28));
     // Последняя секция занимает остаток клиентской ширины.
-    int parts[] = {r.right / 3, 2 * r.right / 3, -1};
+    int parts[] = {statusWidth / 3, 2 * statusWidth / 3, -1};
     SendDlgItemMessageW(w, ID_STATUS, SB_SETPARTS, 3, (LPARAM)parts);
     // Колонки переразмещаются после изменения размера таблицы.
     auto list = GetDlgItem(w, ID_LIST);

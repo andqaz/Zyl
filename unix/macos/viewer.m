@@ -139,12 +139,13 @@ static BOOL editablePath(NSString *path) {
     _progress.minValue = 0;
     _progress.maxValue = 100;
     _cancel = [NSButton buttonWithTitle:[self word:@"Cancel"] target:self action:@selector(cancel:)];
-    NSStackView *footer = [NSStackView stackViewWithViews:@[ _password, _status, _progress ]];
+    NSStackView *nav = [self navigation];
+    NSStackView *footer = [NSStackView stackViewWithViews:@[ _password, _status, _progress, _encoding ]];
     [_window.contentView addSubview:_cancel];
     _cancel.translatesAutoresizingMaskIntoConstraints = NO;
     footer.spacing = 10;
     NSView *body = _window.contentView;
-    NSStackView *nav = [self navigation];
+
     _navigation = nav;
     nav.hidden = YES;
     for (NSView *view in @[ scroll, footer, nav ]) {
@@ -153,8 +154,8 @@ static BOOL editablePath(NSString *path) {
     }
     _homeUtilities = [self homeUtilities];
     [body addSubview:_homeUtilities];
-    [_homeUtilities.topAnchor constraintEqualToAnchor:body.topAnchor constant:8].active = YES;
-    [_homeUtilities.trailingAnchor constraintEqualToAnchor:body.trailingAnchor constant:-12].active = YES;
+    [_homeUtilities.bottomAnchor constraintEqualToAnchor:scroll.bottomAnchor constant:-6].active = YES;
+    [_homeUtilities.leadingAnchor constraintEqualToAnchor:body.leadingAnchor constant:12].active = YES;
     NSView *welcome = [self welcomePanel];
     _list.welcomePanel = welcome;
     [body addSubview:welcome];

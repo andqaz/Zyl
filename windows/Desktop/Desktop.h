@@ -50,6 +50,8 @@ void Release(Session &);
 void ShowAbout(HWND owner, const Options &options);
 
 /// Заполняет вкладки текущего диалога локализованными названиями.
+/// Обновляет локализованный статус и значок по локальным данным агента.
+void RefreshSettingsUpdate(HWND dialog, const Options &options);
 void InitSettingsPages(HWND, const Options &);
 /// Показывает поля выбранной вкладки, сохраняя введённые на других страницах значения.
 void SelectSettingsPage(HWND);
@@ -70,6 +72,10 @@ void ApplyExplorerMenu(const Options &options);
 void StartProgress(HWND, const Options &, const wchar_t *, const fs::path &, const fs::path &output = {},
                    const std::wstring &password = {});
 
+// Возвращает выбранный путь нового архива или пустой путь при отмене системного диалога.
+fs::path PickArchiveDestination(HWND, const Options &, const fs::path &suggested, const wchar_t *extension,
+                                const std::vector<std::wstring> &sources);
+
 fs::path Pick(HWND, bool folder, bool archives);
 
 void ApplyTheme(HWND, const Options &);
@@ -78,7 +84,10 @@ bool IsDark(const Options &);
 
 std::wstring WindowText(HWND);
 
-void CreateArchive(HWND, const Options &);
+/// Возвращает подготовленную операцию или пустой указатель при отмене.
+std::shared_ptr<Operation> ConfigureArchive(HWND, const Options &, const std::vector<std::wstring> &paths);
+/// Открывает черновик и возвращает опубликованный архив после успешного сохранения.
+fs::path ComposeArchive(HWND owner, const Options &options);
 #include "Ids.h"
 
 // Показывает или скрывает приветствие и размещает команды в зависимости от открытого архива.

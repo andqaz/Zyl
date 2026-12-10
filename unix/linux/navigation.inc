@@ -148,6 +148,6 @@ static GtkWidget *navigation(void) {
     encoding = gtk_combo_box_text_new();
     gtk_widget_set_no_show_all(encoding, TRUE);
     g_signal_connect(encoding, "changed", G_CALLBACK(encoding_changed), NULL);
-    gtk_box_pack_end(GTK_BOX(box), encoding, FALSE, FALSE, 0);
+
     return box;
 }

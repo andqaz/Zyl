@@ -25,12 +25,15 @@
 
 - (NSView *)homeUtilities {
     NSMutableArray *buttons = [NSMutableArray array];
-    for (NSString *key in @[ @"About", @"Settings" ]) {
+    for (NSString *key in @[ @"Settings", @"HelpGuide", @"About" ]) {
         NSButton *b = [NSButton buttonWithTitle:[self word:key] target:self action:@selector(homeUtility:)];
         b.identifier = key;
-        b.image = [NSImage imageWithSystemSymbolName:[key isEqual:@"About"] ? @"info.circle" : @"gearshape"
+        b.image = [NSImage imageWithSystemSymbolName:[key isEqual:@"About"] ? @"info.circle" : ([key isEqual:@"HelpGuide"] ? @"questionmark.circle" : @"gearshape")
                             accessibilityDescription:nil];
-        b.imagePosition = NSImageLeft;
+        b.imagePosition = NSImageOnly;
+        b.bordered = NO;
+        b.toolTip = [self word:key];
+        [b setAccessibilityLabel:b.toolTip];
         [buttons addObject:b];
     }
     NSStackView *row = [NSStackView stackViewWithViews:buttons];

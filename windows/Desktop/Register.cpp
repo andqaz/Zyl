@@ -1,4 +1,5 @@
 // Регистрирует команды и типы ZIP и 7z для текущего пользователя Windows.
+#include "../Updater/UpdateRequest.h"
 #include "../../shared/formats.h"
 #include "Desktop.h"
 #include "ExplorerPackage.h"
@@ -26,8 +27,8 @@ static void RemoveValue(const std::wstring &key, const std::wstring &name)
 void RegisterTypes(const Options &o, bool zip, bool seven, bool others)
 {
     // Пути регистрации привязаны к классам текущего пользователя и исполняемым файлам Zyl.
-    std::wstring c = L"Software\\Classes\\", exe = (o.home / L"Zyl.Desktop.exe").wstring(),
-                 p = L"\"" + (o.home / L"Zyl.Progress.exe").wstring() + L"\"";
+    std::wstring c = L"Software\\Classes\\", exe = (zylupdate::InstallRoot(o.home) / L"Zyl.Desktop.exe").wstring(),
+                 p = L"\"" + (zylupdate::InstallRoot(o.home) / L"Zyl.Progress.exe").wstring() + L"\"";
     for (const auto &type : zylFormats)
     {
         const auto ext = type.ext;
@@ -77,8 +78,8 @@ void ApplyExplorerMenu(const Options &o)
 {
     SyncExplorerPackage(o);
     // Пути регистрации привязаны к классам текущего пользователя и исполняемым файлам Zyl.
-    std::wstring c = L"Software\\Classes\\", exe = (o.home / L"Zyl.Desktop.exe").wstring(),
-                 p = L"\"" + (o.home / L"Zyl.Progress.exe").wstring() + L"\"";
+    std::wstring c = L"Software\\Classes\\", exe = (zylupdate::InstallRoot(o.home) / L"Zyl.Desktop.exe").wstring(),
+                 p = L"\"" + (zylupdate::InstallRoot(o.home) / L"Zyl.Progress.exe").wstring() + L"\"";
     for (const auto &type : zylFormats)
     {
         const auto ext = type.ext;

@@ -1,5 +1,8 @@
 // Команды просмотрщика для выбора кодировки старого ZIP и ввода нового имени записи.
+#include "../Progress/ButtonSize.h"
 #include "Desktop.h"
+#include "../Progress/FieldLayout.h"
+#include "ArchiveTools.h"
 #include "PopupTheme.h"
 #include "../Progress/UpdateInputs.h"
 
@@ -18,6 +21,15 @@ std::wstring AutoLabel(const Options &options, const std::wstring &encoding)
 
 struct RenameInput { const Options &options; std::wstring name; };
 
+void LayoutRenameField(HWND dialog)
+{
+    RECT area{};
+    GetWindowRect(GetDlgItem(dialog, ID_NAME_FRAME), &area);
+    MapWindowPoints(nullptr, dialog, reinterpret_cast<POINT *>(&area), 2);
+    InflateRect(&area, -MulDiv(8, GetDpiForWindow(dialog), 96), 0);
+    CenterFieldText(GetDlgItem(dialog, ID_NEW_NAME), area);
+}
+
 INT_PTR CALLBACK RenameDialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 {
     auto input = reinterpret_cast<RenameInput *>(GetWindowLongPtrW(w, DWLP_USER));
@@ -28,10 +40,25 @@ INT_PTR CALLBACK RenameDialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         SetDlgItemTextW(w, ID_NEW_NAME, input->name.c_str());
         SetDlgItemTextW(w, IDCANCEL, input->options.text(L"Cancel").c_str());
         ApplyTheme(w, input->options);
+        LayoutDialogButtons(w, {IDOK, IDCANCEL});
+        LayoutRenameField(w);
         SetFocus(GetDlgItem(w, ID_NEW_NAME));
         SendDlgItemMessageW(w, ID_NEW_NAME, EM_SETSEL, 0, -1);
         return FALSE;
     }
+    if (msg == WM_DPICHANGED) PostMessageW(w, WM_APP, 0, 0);
+    if (msg == WM_APP) { LayoutRenameField(w); return TRUE; }
+    if (msg == WM_DRAWITEM && wp == ID_NAME_FRAME) {
+        DrawViewerField(w, *reinterpret_cast<DRAWITEMSTRUCT *>(lp));
+        return TRUE;
+    }
+    if (msg == WM_COMMAND && LOWORD(wp) == ID_NAME_FRAME) {
+        SetFocus(GetDlgItem(w, ID_NEW_NAME));
+        return TRUE;
+    }
+    if (msg == WM_COMMAND && LOWORD(wp) == ID_NEW_NAME &&
+        (HIWORD(wp) == EN_SETFOCUS || HIWORD(wp) == EN_KILLFOCUS))
+        InvalidateRect(GetDlgItem(w, ID_NAME_FRAME), nullptr, FALSE);
     if (msg == WM_COMMAND && LOWORD(wp) == IDOK) {
         auto name = WindowText(GetDlgItem(w, ID_NEW_NAME));
         try {
@@ -70,7 +97,7 @@ unsigned PickEncoding(HWND w, unsigned page, const std::wstring &automatic, cons
                     encodings[i].page ? encodings[i].name : autoLabel.c_str());
     RECT anchor{};
     GetWindowRect(GetDlgItem(w, ID_ENCODING), &anchor);
-    auto selected = TrackArchivePopup(w, menu, {anchor.left, anchor.bottom});
+    auto selected = TrackArchivePopup(w, menu, {anchor.right, anchor.top}, TPM_RIGHTALIGN | TPM_BOTTOMALIGN, true);
     DestroyMenu(menu);
     return selected && selected <= std::size(encodings) ? encodings[selected-1].page : page;
 }

@@ -1,5 +1,5 @@
-; Устанавливает нативную сборку для текущего пользователя. Регистрацией оболочки управляет Zyl.Desktop.
-#define Version "1.2.0"
+﻿; Устанавливает нативную сборку для текущего пользователя. Регистрацией оболочки управляет Zyl.Desktop.
+#define Version "1.2.5"
 [Setup]
 AppId=AndreyKomarov.Zyl
 AppName=Zyl
@@ -41,15 +41,20 @@ Name: formats; Description: "TAR, GZ, XZ, ZST, BZ2, LZ4, RAR, CAB, ISO, DMG"; Gr
 Name: seven; Description: "7z (.7z)"; GroupDescription: "{cm:Associations}"
 Name: menu; Description: "{cm:Menu}"
 
+[Dirs]
+Name: "{app}\update-state"
+
 [Files]
-Source: "..\..\build\Zyl.Native\*.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\..\build\Zyl.Native\*.dll"; Excludes: "Zyl.Shell.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\build\Zyl.Native\*"; Excludes: "Identity\*,Zyl.Shell.dll"; DestDir: "{app}\versions\{#Version}"; Flags: ignoreversion recursesubdirs
+Source: "..\..\build\desktop-win32\updater\gui.exe"; DestDir: "{app}"; DestName: "Zyl.Desktop.exe"; Flags: ignoreversion
+Source: "..\..\build\desktop-win32\updater\gui.exe"; DestDir: "{app}"; DestName: "Zyl.Progress.exe"; Flags: ignoreversion
+Source: "..\..\build\desktop-win32\updater\console.exe"; DestDir: "{app}"; DestName: "zyl.exe"; Flags: ignoreversion
+Source: "..\Updater\worker.ps1"; DestDir: "{app}\updater"; Flags: ignoreversion
+Source: "..\Updater\Stop-Agent.ps1"; DestDir: "{app}\updater"; Flags: ignoreversion
+Source: "..\Updater\Transfer.ps1"; DestDir: "{app}\updater"; Flags: ignoreversion
+Source: "..\Updater\release-key.xml"; DestDir: "{app}\updater"; Flags: ignoreversion
 Source: "..\..\build\Zyl.Native\Zyl.Shell.dll"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: StageShell
-Source: "..\..\build\Zyl.Native\*.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\..\build\Zyl.Native\Assets\*"; DestDir: "{app}\Assets"; Flags: ignoreversion
-Source: "..\..\build\Zyl.Native\Languages\*.json"; DestDir: "{app}\Languages"; Flags: ignoreversion
 Source: "..\..\build\Zyl.Native\Identity\*"; DestDir: "{app}\Identity"; Flags: ignoreversion recursesubdirs
-Source: "..\..\build\Zyl.Native\help\*"; DestDir: "{app}\help"; Flags: ignoreversion
 
 [Icons]
 Name: "{userprograms}\Zyl"; Filename: "{app}\Zyl.Desktop.exe"
@@ -58,6 +63,8 @@ Name: "{userprograms}\Zyl"; Filename: "{app}\Zyl.Desktop.exe"
 Filename: "ms-settings:defaultapps"; Description: "{cm:Defaults}"; Flags: shellexec postinstall unchecked skipifsilent; Tasks: zip or seven or formats
 
 [UninstallDelete]
+Type: filesandordirs; Name: "{app}\versions"
+Type: filesandordirs; Name: "{app}\update-state"
 Type: files; Name: "{app}\Zyl.Shell.dll.*.previous"
 ; При регистрации внешнего пакета Windows создаёт этот каталог рядом с манифестом.
 Type: filesandordirs; Name: "{app}\Identity\microsoft.system.package.metadata"
@@ -130,20 +137,66 @@ begin
     RaiseException(Format('Zyl Explorer integration (%d)', [Code]));
 end;
 
+procedure RemoveLegacyCopies(Relative: String);
+var
+  Item: TFindRec;
+  Source, Old: String;
+begin
+  Source := ExpandConstant('{app}\versions\{#Version}\') + Relative;
+  Old := ExpandConstant('{app}\') + Relative;
+  if FindFirst(Source + '*', Item) then begin
+    try
+      repeat
+        if (Item.Name <> '.') and (Item.Name <> '..') then begin
+          if (Item.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0 then begin
+            if (Relative <> '') or (Item.Name = 'Assets') or
+               (Item.Name = 'Languages') or (Item.Name = 'help') then begin
+              RemoveLegacyCopies(Relative + Item.Name + '\');
+              RemoveDir(Old + Item.Name);
+            end;
+          end else if (Relative <> '') or
+            ((CompareText(Item.Name, 'Zyl.Desktop.exe') <> 0) and
+             (CompareText(Item.Name, 'Zyl.Progress.exe') <> 0) and
+             (CompareText(Item.Name, 'zyl.exe') <> 0) and
+             (CompareText(Item.Name, 'Zyl.Shell.dll') <> 0)) then
+            DeleteFile(Old + Item.Name);
+        end;
+      until not FindNext(Item);
+    finally
+      FindClose(Item);
+    end;
+  end;
+end;
+
 procedure CurStepChanged(Step: TSetupStep);
 begin
   if Step = ssInstall then
     KeepIntegration := (ExpandConstant('{param:ZYLUPDATE|0}') = '1') and
                        FileExists(ExpandConstant('{app}\unins000.exe'));
-  if Step = ssDone then InstallCompleted := True;
+  if Step = ssPostInstall then begin
+    if not SaveStringToFile(ExpandConstant('{app}\update-state\in-use'), '', True) or
+       not SaveStringToFile(ExpandConstant('{app}\update-state\archive-work'), '', True) or
+       not SaveStringToFile(ExpandConstant('{app}\update-state\active'), '{#Version}', False) then
+      RaiseException('Cannot initialize the update state');
+  end;
+  if Step = ssDone then begin
+    InstallCompleted := True;
+    RemoveLegacyCopies('');
+  end;
   if (Step = ssPostInstall) and KeepIntegration then ApplyIntegration('labels');
   if (Step = ssPostInstall) and not KeepIntegration then
     ApplyIntegration(TaskFlag('zip') + ' ' + TaskFlag('seven') + ' ' + TaskFlag('menu') + ' ' + TaskFlag('formats'));
 end;
 
 procedure CurUninstallStepChanged(Step: TUninstallStep);
+var
+  Code: Integer;
 begin
   if Step = usUninstall then begin
+    if not Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+      '-NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "' + ExpandConstant('{app}\updater\Stop-Agent.ps1') + '"',
+      ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then
+      RaiseException('Could not stop the update agent');
     ApplyIntegration('stop');
     ApplyIntegration('0 0 remove');
   end;

@@ -1,4 +1,5 @@
 // Формирует команды упаковки и распаковки, очищает рабочий каталог и публикует результат одним переименованием.
+#include "../Updater/UpdateRequest.h"
 #include "../../shared/formats.h"
 #include "Operation.h"
 #include "ExtractMerge.h"
@@ -47,6 +48,7 @@ static fs::path Publish(const fs::path &candidate, fs::path target, bool file)
 
 void Execute(HWND window, Operation &op)
 {
+    zylupdate::ArchiveWork updateActivity(op.options.home);
     // Рабочий каталог удерживается до публикации или очистки при ошибке.
     fs::path stage;
     try
@@ -180,7 +182,12 @@ void Execute(HWND window, Operation &op)
                 candidate = entries->path();
                 target = parent / candidate.filename();
             }
-            if (op.create)
+            if (op.create && op.destinationMode != Operation::Destination::Automatic) {
+                DWORD flags = op.destinationMode == Operation::Destination::Replace ? MOVEFILE_REPLACE_EXISTING : 0;
+                if (!MoveFileExW(candidate.c_str(), target.c_str(), flags))
+                    throw std::system_error(GetLastError(), std::system_category());
+                op.published = target;
+            } else if (op.create)
                 op.published = Publish(candidate, target, true);
             else
                 PublishExtracted(window, op, candidate, target, false);

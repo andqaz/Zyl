@@ -1,4 +1,5 @@
 // Согласует регистрацию COM-обработчика Windows 11 с выбранными командами Проводника.
+#include "../Updater/UpdateRequest.h"
 #include "ExplorerPackage.h"
 #include <future>
 #include <shlwapi.h>
@@ -40,7 +41,7 @@ void SyncExplorerPackage(const Options &options)
         // Одной включённой команды достаточно для сохранения регистрации пакета.
         bool wanted = options.browseMenu || options.createMenu || options.extractMenu;
         // Манифест идентичности хранится рядом с внешними файлами приложения.
-        auto manifest = options.home / L"Identity" / L"AppxManifest.xml";
+        auto manifest = zylupdate::InstallRoot(options.home) / L"Identity" / L"AppxManifest.xml";
         for (auto package : manager.FindPackagesForUser(L"", L"Zyl.Explorer_0t36pspsekb6c"))
         {
             if (!wanted)
@@ -61,7 +62,7 @@ void SyncExplorerPackage(const Options &options)
             // Указываем каталог исполняемых файлов отдельно от манифеста.
             RegisterPackageOptions registration;
             registration.DeveloperMode(true);
-            registration.ExternalLocationUri(FileUri(options.home));
+            registration.ExternalLocationUri(FileUri(zylupdate::InstallRoot(options.home)));
             Check(manager.RegisterPackageByUriAsync(FileUri(manifest), registration).get());
         }
     }).get();

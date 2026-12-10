@@ -1,5 +1,6 @@
 // Получает метаданные через WinHTTP и проверяет официальный установщик до передачи Inno Setup.
 #include "ReleaseUpdate.h"
+#include "../Updater/UpdateRequest.h"
 #include "Process.h"
 #include <winhttp.h>
 #include <winrt/Windows.Data.Json.h>
@@ -61,6 +62,34 @@ void Get(const wchar_t *host, const std::wstring &path, uint64_t limit,
 }
 }
 
+bool IsNewerRelease(std::wstring_view candidate, std::wstring_view installed)
+{
+    return Version(candidate) > Version(installed);
+}
+
+const wchar_t *CachedVersionLabel(const fs::path &home)
+{
+    const auto state = zylupdate::InstallRoot(home) / L"update-state";
+    std::wstring latest;
+    const wchar_t *key = L"AboutStatusUnknown";
+    if (std::wifstream(state / L"latest-version") >> latest)
+    {
+        try {
+            key = IsNewerRelease(latest, ZylVersion) ? L"AboutStatusAvailable" : L"AboutStatusCurrent";
+        } catch (const std::runtime_error &) {
+            // Повреждённая или недописанная метка не подтверждает актуальность версии.
+        }
+    }
+    else
+    {
+        std::string status;
+        std::ifstream(state / L"status") >> status;
+        if (status == "current" || status == "activated") key = L"AboutStatusCurrent";
+        if (status == "ready" || status == "downloading") key = L"AboutStatusAvailable";
+    }
+    return key;
+}
+
 ReleaseInfo ParseRelease(const std::wstring &json, std::wstring_view installed)
 {
     using namespace winrt::Windows::Data::Json;
@@ -70,7 +99,7 @@ ReleaseInfo ParseRelease(const std::wstring &json, std::wstring_view installed)
     if (!tag.starts_with(L"v")) throw std::runtime_error("Invalid release tag");
     ReleaseInfo info;
     info.version = tag.substr(1);
-    if (Version(info.version) <= Version(installed)) return {};
+    if (!IsNewerRelease(info.version, installed)) return {};
     info.asset = L"Zyl-" + info.version + L"-Setup-x64.exe";
     for (auto value : release.GetNamedArray(L"assets")) {
         auto asset = value.GetObject();

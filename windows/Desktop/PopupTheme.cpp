@@ -3,6 +3,7 @@
 #include "PopupTheme.h"
 #include "ArchiveTools.h"
 #include <oleacc.h>
+#include <dwmapi.h>
 #include <vector>
 
 namespace
@@ -20,13 +21,35 @@ struct MenuRow
     // Глиф рисуется шрифтом системных значков.
     HFONT iconFont{};
 };
+// У HMENU нет постоянного HWND. Оформляем системное окно при первом показе,
+ // пока управление находится внутри TrackPopupMenuEx на потоке просмотрщика.
+LRESULT CALLBACK RoundPopup(int code, WPARAM wp, LPARAM lp)
+{
+    if (code == HC_ACTION) {
+        const auto &event = *reinterpret_cast<CWPSTRUCT *>(lp);
+        if (event.message == WM_WINDOWPOSCHANGING &&
+            (reinterpret_cast<WINDOWPOS *>(event.lParam)->flags & SWP_SHOWWINDOW)) {
+            wchar_t cls[32]{};
+            GetClassNameW(event.hwnd, cls, 32);
+            if (!wcscmp(cls, L"#32768")) {
+                const auto corners = DWMWCP_ROUNDSMALL;
+                DwmSetWindowAttribute(event.hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, &corners, sizeof(corners));
+            }
+        }
+    }
+    return CallNextHookEx(nullptr, code, wp, lp);
+}
 } // namespace
 
-UINT TrackArchivePopup(HWND owner, HMENU menu, POINT position)
+UINT TrackArchivePopup(HWND owner, HMENU menu, POINT position, UINT alignment, bool rounded)
 {
     // Точка показа общая для системного и оформленного меню.
     auto show = [&] {
-        return TrackPopupMenuEx(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON, position.x, position.y, owner, nullptr);
+        auto hook = rounded && !GetPropW(owner, L"ZylHC") ?
+            SetWindowsHookExW(WH_CALLWNDPROC, RoundPopup, nullptr, GetCurrentThreadId()) : nullptr;
+        auto result = TrackPopupMenuEx(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON | alignment | (rounded ? TPM_NOANIMATION : 0), position.x, position.y, owner, nullptr);
+        if (hook) UnhookWindowsHookEx(hook);
+        return result;
     };
     if (GetPropW(owner, L"ZylHC"))
         return show();

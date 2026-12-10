@@ -1,7 +1,10 @@
 // Отображает сведения о Zyl в нативном диалоге. Использует общий профиль оформления,
 // системный контрол ссылки и значок из ресурсов приложения.
+#include "../Progress/ButtonSize.h"
 #include "../Progress/resource.h"
 #include "ReleaseUpdate.h"
+#include "../Updater/UpdateRequest.h"
+
 #include <commctrl.h>
 #include <dwmapi.h>
 #include <shellapi.h>
@@ -9,7 +12,6 @@
 
 namespace
 {
-// Версия, которую увидит пользователь при обращении в поддержку.
 
 // Адрес одинаков для всех локализаций и для активации ссылки с клавиатуры.
 constexpr wchar_t github[] = L"https://github.com/andqaz/Zyl";
@@ -22,6 +24,15 @@ const wchar_t *ProjectPage(const Options &options)
     if (options.language == "en")
         return L"https://andqaz.github.io/Zyl/en.html";
     return L"https://andqaz.github.io/Zyl/";
+}
+
+// Окно читает локальный результат агента и соблюдает суточный интервал сетевых проверок.
+void RefreshVersion(HWND dialog, const Options &options)
+{
+    auto caption = options.text(L"AboutVersion") + L" " + ZylVersion;
+    caption += L" (" + options.text(CachedVersionLabel(options.home)) + L")";
+    if (WindowText(GetDlgItem(dialog, ID_ABOUT_VERSION)) != caption)
+        SetDlgItemTextW(dialog, ID_ABOUT_VERSION, caption.c_str());
 }
 
 void LayoutAbout(HWND dialog)
@@ -66,9 +77,9 @@ INT_PTR CALLBACK AboutProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         SetWindowLongPtrW(w, DWLP_USER, lp);
         SetWindowTextW(w, options->text(L"About").c_str());
         SetDlgItemTextW(w, ID_ABOUT_INFO, options->text(L"AboutInfo").c_str());
-        SetDlgItemTextW(w, ID_ABOUT_VERSION, (options->text(L"AboutVersion") + L" " + ZylVersion).c_str());
+        RefreshVersion(w, *options);
+        if (zylupdate::Managed(options->home)) SetTimer(w, 1, 2000, nullptr);
         SetDlgItemTextW(w, ID_ABOUT_LICENSE, options->text(L"AboutLicense").c_str());
-        SetDlgItemTextW(w, ID_CHECK_UPDATE, options->text(L"CheckUpdates").c_str());
         ApplyTheme(w, *options);
         // Адрес помещаем и в разметку SysLink: так он доступен средствам автоматизации интерфейса.
         const auto links = std::wstring(L"<a href=\"") + ProjectPage(*options) + L"\">" +
@@ -81,6 +92,7 @@ INT_PTR CALLBACK AboutProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         for (link.iLink = 0; link.iLink < 2; ++link.iLink)
             SendDlgItemMessageW(w, ID_ABOUT_GITHUB, LM_SETITEM, 0, (LPARAM)&link);
         LayoutAbout(w);
+        LayoutDialogButtons(w, {IDOK}, ButtonAlign::Center);
         SetFocus(GetDlgItem(w, IDOK));
         return FALSE;
     }
@@ -124,9 +136,8 @@ INT_PTR CALLBACK AboutProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             return TRUE;
         }
     }
-    if (msg == WM_COMMAND && LOWORD(wp) == ID_CHECK_UPDATE) {
-        PostMessageW(GetParent(w), WM_COMMAND, ID_CHECK_UPDATE, 0);
-        EndDialog(w, IDOK);
+    if (msg == WM_TIMER && wp == 1) {
+        RefreshVersion(w, *options);
         return TRUE;
     }
     if (msg == WM_CLOSE || (msg == WM_COMMAND && (LOWORD(wp) == IDOK || LOWORD(wp) == IDCANCEL)))

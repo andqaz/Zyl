@@ -1,4 +1,6 @@
 // Настройки Проводника сохраняются в том же профиле, который читает окно прогресса.
+#include "../Progress/ButtonSize.h"
+#include "../Updater/UpdateRequest.h"
 #include "../../shared/formats.h"
 #include "Desktop.h"
 #include <commctrl.h>
@@ -108,12 +110,25 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             CheckDlgButton(w, ID_SMART, o->smart ? BST_CHECKED : BST_UNCHECKED);
             items(ID_LANG, {L"Русский", L"Қазақша", L"English"}, o->language == "ru" ? 0 : o->language == "kk" ? 1 : 2);
             items(ID_THEME, {o->text(L"SystemTheme"), o->text(L"Light"), o->text(L"Dark")}, o->theme);
+            auto state=zylupdate::InstallRoot(o->home)/L"update-state";
+            SetDlgItemTextW(w,ID_AUTO_UPDATE,o->text(L"AutoUpdate").c_str());
+            EnableWindow(GetDlgItem(w,ID_AUTO_UPDATE),zylupdate::Managed(o->home));
+            CheckDlgButton(w,ID_AUTO_UPDATE,zylupdate::Managed(o->home) && !fs::exists(state/L"disabled"));
+            SetDlgItemTextW(w, ID_UPDATE_HINT, o->text(L"UpdateScheduleHint").c_str());
+            RefreshSettingsUpdate(w, *o);
+            SetTimer(w, 1, 2000, nullptr);
             InitSettingsPages(w, *o);
             ApplyTheme(w, *o);
+            LayoutDialogButtons(w, {IDOK, IDCANCEL});
+            LayoutDialogButtons(w, {ID_ASSOC}, ButtonAlign::Left);
             return TRUE;
         }
         if (msg == WM_NOTIFY && ((NMHDR *)lp)->idFrom == ID_SETTINGS_TABS && ((NMHDR *)lp)->code == TCN_SELCHANGE) {
             SelectSettingsPage(w);
+            return TRUE;
+        }
+        if (msg == WM_TIMER && wp == 1 && o && IsWindowVisible(GetDlgItem(w, ID_UPDATE_STATE))) {
+            RefreshSettingsUpdate(w, *o);
             return TRUE;
         }
         if (msg == WM_DRAWITEM && wp == ID_SETTINGS_TABS) {
@@ -179,6 +194,11 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 // Порядок кодов совпадает с порядком видимых названий языков.
                 const char *languages[] = {"ru", "kk", "en"};
                 Write(o->profile / L"language", languages[SendDlgItemMessageW(w, ID_LANG, CB_GETCURSEL, 0, 0)]);
+                if(zylupdate::Managed(o->home)) {
+                    auto disabled=zylupdate::InstallRoot(o->home)/L"update-state/disabled";
+                    if(IsDlgButtonChecked(w,ID_AUTO_UPDATE)==BST_CHECKED) fs::remove(disabled);
+                    else Write(disabled,"1");
+                }
                 *o = LoadOptions();
                 if (o->language != previous.language) RefreshExplorerLabels(*o);
             }

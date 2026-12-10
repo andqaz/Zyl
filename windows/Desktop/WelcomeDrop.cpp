@@ -16,7 +16,7 @@ DropZone UpdateDropZones(HWND owner, POINTL screen, bool active, bool archives, 
         if (layer && previous != DropZone::Hidden)
         {
             ShowWindow(layer, SW_HIDE);
-            for (int id : {ID_WELCOME, ID_HINT, ID_BRAND, ID_OPEN, ID_PACK, ID_ABOUT, ID_PREF})
+            for (int id : {ID_WELCOME, ID_HINT, ID_BRAND, ID_OPEN, ID_PACK, ID_PREF, ID_HELP, ID_ABOUT})
                 ShowWindow(GetDlgItem(owner, id), SW_SHOWNA);
         }
         return DropZone::Hidden;
@@ -31,7 +31,7 @@ DropZone UpdateDropZones(HWND owner, POINTL screen, bool active, bool archives, 
     const auto zone = HitDropZone(cursor.x, bounds.right, archives);
     if (layer && previous == DropZone::Hidden)
     {
-        for (int id : {ID_WELCOME, ID_HINT, ID_BRAND, ID_OPEN, ID_PACK, ID_ABOUT, ID_PREF})
+        for (int id : {ID_WELCOME, ID_HINT, ID_BRAND, ID_OPEN, ID_PACK, ID_PREF, ID_HELP, ID_ABOUT})
             ShowWindow(GetDlgItem(owner, id), SW_HIDE);
         SetWindowPos(layer, HWND_TOP, 0, 0, bounds.right, bounds.bottom, SWP_SHOWWINDOW | SWP_NOACTIVATE);
     }

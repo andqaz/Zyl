@@ -1,7 +1,9 @@
 // Показывает вопрос о совпадении имён в UI-потоке окна прогресса. Ответ и флажок
 // передаются только текущей операции, без изменения пользовательского профиля.
+#include "ButtonSize.h"
 #include "ExtractMerge.h"
 #include "resource.h"
+#include <algorithm>
 #include <dwmapi.h>
 #include <uxtheme.h>
 
@@ -14,6 +16,60 @@ struct DialogState
     // Ответ записывается в запрос, который ожидает рабочий поток.
     ConflictPrompt &prompt;
 };
+
+// Штатный многострочный Edit переносит даже длинное имя без пробелов.
+// Измеряем его реальные строки после установки ширины и шрифта. Прокрутка
+// нужна лишь тогда, когда путь целиком выше рабочей области монитора.
+void LayoutConflict(HWND dialog)
+{
+    auto px = [dpi = GetDpiForWindow(dialog)](int n) { return MulDiv(n, dpi, 96); };
+    const int margin = px(13), gap = px(12);
+    RECT client{}, window{};
+    GetClientRect(dialog, &client);
+    GetWindowRect(dialog, &window);
+    int width = client.right - 2 * margin;
+    int chrome = window.bottom - window.top - client.bottom;
+    HWND field = GetDlgItem(dialog, ID_CONFLICT_PATH);
+    HDC dc = GetDC(field);
+    auto old = SelectObject(dc, (HFONT)SendMessageW(field, WM_GETFONT, 0, 0));
+    TEXTMETRICW metrics{};
+    GetTextMetricsW(dc, &metrics);
+    SelectObject(dc, old);
+    ReleaseDC(field, dc);
+    int line = metrics.tmHeight;
+    MoveWindow(field, margin, margin, width, line + px(2), FALSE);
+    ShowScrollBar(field, SB_VERT, FALSE);
+    SendMessageW(field, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, 0);
+    const int lines = static_cast<int>(SendMessageW(field, EM_GETLINECOUNT, 0, 0));
+    const int checkHeight = std::max(line, px(20));
+    LayoutDialogButtons(dialog, {ID_REPLACE_FILE, ID_SKIP_FILE, ID_KEEP_BOTH});
+    RECT button{};
+    GetWindowRect(GetDlgItem(dialog, ID_KEEP_BOTH), &button);
+    int buttonHeight = button.bottom - button.top;
+    int fixed = chrome + margin * 2 + gap * 2 + checkHeight + buttonHeight;
+    MONITORINFO monitor{sizeof(monitor)};
+    GetMonitorInfoW(MonitorFromWindow(dialog, MONITOR_DEFAULTTONEAREST), &monitor);
+    RECT work = monitor.rcWork;
+    int wanted = lines * line + px(2);
+    int pathHeight = std::min(wanted, std::max(line, int(work.bottom - work.top) - fixed));
+    int height = fixed + pathHeight;
+    int top = std::clamp(int(window.top + (window.bottom - window.top - height) / 2),
+                         int(work.top), std::max(int(work.top), int(work.bottom) - height));
+    SetWindowPos(dialog, nullptr, window.left, top, window.right - window.left, height, SWP_NOZORDER | SWP_NOACTIVATE);
+    MoveWindow(field, margin, margin, width, pathHeight, TRUE);
+    ShowScrollBar(field, SB_VERT, wanted > pathHeight);
+    int y = margin + pathHeight + gap;
+    MoveWindow(GetDlgItem(dialog, ID_APPLY_ALL), margin, y, width, checkHeight, TRUE);
+    y += checkHeight + gap;
+    int right = client.right - margin;
+    for (int id : {ID_KEEP_BOTH, ID_SKIP_FILE, ID_REPLACE_FILE}) {
+        HWND control = GetDlgItem(dialog, id);
+        GetWindowRect(control, &button);
+        int buttonWidth = button.right - button.left;
+        MoveWindow(control, right - buttonWidth, y, buttonWidth, buttonHeight, TRUE);
+        right -= buttonWidth + px(8);
+    }
+}
 
 INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 {
@@ -33,6 +89,7 @@ INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                                {ID_APPLY_ALL, L"ConflictAll"}})
             SetDlgItemTextW(w, id, o.text(key).c_str());
         EnableWindow(GetDlgItem(w, ID_REPLACE_FILE), state->prompt.canReplace);
+        LayoutConflict(w);
         // Признак передаётся оконному менеджеру для оформления заголовка.
         BOOL dark = FALSE;
         DwmGetWindowAttribute(GetParent(w), DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
@@ -44,6 +101,8 @@ INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         SetFocus(GetDlgItem(w, ID_SKIP_FILE));
         return FALSE;
     }
+    if (msg == WM_DPICHANGED) PostMessageW(w, WM_APP, 0, 0);
+    if (msg == WM_APP) { LayoutConflict(w); return TRUE; }
     if (!state)
         return FALSE;
     if (msg == WM_CTLCOLORDLG || msg == WM_CTLCOLORSTATIC || msg == WM_CTLCOLORBTN)

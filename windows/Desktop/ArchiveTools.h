@@ -24,6 +24,9 @@ bool DrawArchiveTool(HWND window, NMCUSTOMDRAW &draw);
 /// Открывает меню для строки или свободной области списка в экранных координатах.
 void ShowArchiveMenu(HWND window, POINT at, const Options &options);
 
+/// Рисует рамку поиска или переключатель кодировки в палитре просмотрщика.
+void DrawViewerField(HWND window, const DRAWITEMSTRUCT &item);
+
 /// Подключает оформление к стандартной строке состояния Win32.
 void InitArchiveStatus(HWND status);
 

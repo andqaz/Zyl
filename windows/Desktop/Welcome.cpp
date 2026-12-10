@@ -5,8 +5,8 @@ void Welcome(HWND w, bool empty, const Options &o)
 {
     for (int id : {ID_WELCOME, ID_HINT, ID_BRAND, ID_ABOUT})
         ShowWindow(GetDlgItem(w, id), empty ? SW_SHOWNA : SW_HIDE);
-    for (int id : {ID_LIST, ID_PATH, ID_SEARCH, ID_UP, ID_FILE, ID_SAVE, ID_EXTRACT, ID_TEST, ID_STATUS, ID_PROPERTIES,
-                   ID_ADD, ID_DELETE, ID_MORE, ID_BATCH, ID_HELP, ID_SEP1, ID_SEP2, ID_SEP3, ID_SEP4})
+    for (int id : {ID_LIST, ID_PATH, ID_SEARCH, ID_SEARCH_FRAME, ID_UP, ID_FILE, ID_SAVE, ID_EXTRACT, ID_TEST, ID_STATUS, ID_PROPERTIES,
+                   ID_ADD, ID_DELETE, ID_MORE, ID_BATCH, ID_SEP1, ID_SEP2, ID_SEP3, ID_SEP4})
         ShowWindow(GetDlgItem(w, id), empty ? SW_HIDE : SW_SHOWNA);
     if (empty) ShowWindow(GetDlgItem(w, ID_ENCODING), SW_HIDE);
     if (!empty)
@@ -26,8 +26,15 @@ void Welcome(HWND w, bool empty, const Options &o)
     };
     SetDlgItemTextW(w, ID_WELCOME, o.text(L"Choose").c_str());
     SetDlgItemTextW(w, ID_HINT, o.text(L"DropArchive").c_str());
-    move(ID_PREF, r.right - px(148), px(14), px(134), px(34));
-    move(ID_ABOUT, r.right - px(300), px(14), px(146), px(34));
+    const int side = px(36);
+    const int inset = px(12);
+    int x = inset;
+    for (int id : {ID_PREF, ID_HELP, ID_ABOUT})
+    {
+        ShowWindow(GetDlgItem(w, id), SW_SHOWNA);
+        move(id, x, r.bottom - inset - side, side, side);
+        x += side + px(4);
+    }
     move(ID_BRAND, cx - px(64) / 2, cy - px(110), px(64), px(64));
     move(ID_WELCOME, px(12), cy - px(34), r.right - px(24), px(44));
     move(ID_HINT, px(12), cy + px(17), r.right - px(24), px(28));

@@ -1,6 +1,11 @@
 // Системные диалоги выбора файла и папки, запуск прогресса и создание архива с паролем.
+#include "../Progress/ButtonSize.h"
+#include "../Updater/UpdateRequest.h"
 #include "../../shared/formats.h"
 #include "Desktop.h"
+#include "ArchiveDrop.h"
+#include "ArchiveTools.h"
+#include "../Progress/PasswordVisibility.h"
 #include "../Progress/RedirectChild.h"
 #include <winrt/base.h>
 #include <shobjidl.h>
@@ -55,7 +60,7 @@ void StartProgress(HWND, const Options &o, const wchar_t *mode, const fs::path &
                    const std::wstring &password)
 {
     // Операция запускается в отдельном нативном процессе прогресса.
-    auto exe = o.home / L"Zyl.Progress.exe";
+    auto exe = zylupdate::InstallRoot(o.home) / L"Zyl.Progress.exe";
     // Пути должны сохраниться при разборе аргументов Windows.
     auto quoted = [](const fs::path &p) {
         // Временное представление хранится до завершения текущего вызова.
@@ -110,8 +115,39 @@ struct CreateState
     // Локализация и параметры разделяются с окном-владельцем.
     const Options &o;
     // Выбранный объект станет исходником создаваемого архива.
-    fs::path source;
+    const std::vector<std::wstring> &paths;
+    std::shared_ptr<Operation> operation;
 };
+
+// Высота ComboBox зависит от DPI и системного шрифта. Рамку пароля
+// привязываем к фактическому полю, а строку ввода центрируем внутри рамки.
+static void AlignPasswordField(HWND dialog)
+{
+    HWND combo = GetDlgItem(dialog, ID_FORMAT);
+    RECT format{}, frame{};
+    GetWindowRect(combo, &format);
+    GetWindowRect(GetDlgItem(dialog, ID_PASSWORD_FRAME), &frame);
+    MapWindowPoints(nullptr, dialog, reinterpret_cast<POINT *>(&format), 2);
+    MapWindowPoints(nullptr, dialog, reinterpret_cast<POINT *>(&frame), 2);
+    const int height = format.bottom - format.top;
+    const int width = format.right - format.left;
+    MoveWindow(GetDlgItem(dialog, ID_PASSWORD_FRAME), format.left, frame.top, width, height, TRUE);
+    passwordVisibility::Layout(dialog, {format.left, frame.top, format.right, frame.top + height});
+}
+
+static void UpdateFormatControls(HWND dialog)
+{
+    auto row = SendDlgItemMessageW(dialog, ID_FORMAT, CB_GETCURSEL, 0, 0);
+    auto index = SendDlgItemMessageW(dialog, ID_FORMAT, CB_GETITEMDATA, row, 0);
+    if (index < 0 || size_t(index) >= ZYL_FORMAT_COUNT) return;
+    std::wstring_view ext = zylFormats[index].ext;
+    InvalidateRect(GetDlgItem(dialog, ID_FORMAT_ICON), nullptr, TRUE);
+    bool password = ext == L"zip" || ext == L"7z";
+    if (!password) SetDlgItemTextW(dialog, ID_SECRET, L"");
+    EnableWindow(GetDlgItem(dialog, ID_REVEAL), password);
+    EnableWindow(GetDlgItem(dialog, ID_SECRET), password);
+    EnableWindow(GetDlgItem(dialog, ID_LEVEL), ext != L"tar" && ext != L"iso" && ext != L"dmg");
+}
 
 static INT_PTR CALLBACK CreateProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 {
@@ -126,11 +162,11 @@ static INT_PTR CALLBACK CreateProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             // Локализация и параметры разделяются с окном-владельцем.
             auto &o = s->o;
             SetWindowTextW(w, o.text(L"NewArchive").c_str());
-            for (auto [id, key] : {std::pair{ID_FILE, L"PickFile"},
-                                   {ID_PICKDIR, L"PickFolder"},
+            for (auto [id, key] : {std::pair{ID_PATH, L"SaveArchiveHint"},
                                    {402, L"Format"},
                                    {403, L"OptionalPassword"},
-                                   {IDOK, L"Create"},
+                                   {404, L"Level"},
+                                   {IDOK, L"ToolSave"},
                                    {IDCANCEL, L"Cancel"}})
                 SetDlgItemTextW(w, id, o.text(key).c_str());
             for (size_t i = 0; i < ZYL_FORMAT_COUNT; ++i) {
@@ -140,9 +176,61 @@ static INT_PTR CALLBACK CreateProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 SendDlgItemMessageW(w, ID_FORMAT, CB_SETITEMDATA, row, i);
                 if (&type == zylDefaultFormat(o.format)) SendDlgItemMessageW(w,ID_FORMAT,CB_SETCURSEL,row,0);
             }
-            EnableWindow(GetDlgItem(w,116), o.format < 2);
+            for (auto key : {L"Fast", L"Normal", L"Maximum"})
+                SendDlgItemMessageW(w, ID_LEVEL, CB_ADDSTRING, 0, (LPARAM)o.text(key).c_str());
+            SendDlgItemMessageW(w, ID_LEVEL, CB_SETCURSEL, o.level, 0);
+            passwordVisibility::Set(w, s->o, false);
+            UpdateFormatControls(w);
             ApplyTheme(w, o);
-            EnableWindow(GetDlgItem(w, IDOK), FALSE);
+            LayoutDialogButtons(w, {IDOK, IDCANCEL});
+            AlignPasswordField(w);
+
+            return TRUE;
+        }
+        if (msg == WM_DPICHANGED) PostMessageW(w, WM_APP, 0, 0);
+        if (msg == WM_APP) {
+            ThemeCombo(GetDlgItem(w, ID_FORMAT));
+            ThemeCombo(GetDlgItem(w, ID_LEVEL));
+            AlignPasswordField(w);
+            return TRUE;
+        }
+        if (msg == WM_COMMAND && LOWORD(wp) == ID_REVEAL && HIWORD(wp) == BN_CLICKED) {
+            passwordVisibility::Set(w, s->o, SendDlgItemMessageW(w, ID_SECRET, EM_GETPASSWORDCHAR, 0, 0) != 0);
+            return TRUE;
+        }
+        if (msg == WM_DRAWITEM && wp == ID_REVEAL) {
+            bool dark = GetPropW(w, L"ZylDark") && !GetPropW(w, L"ZylHC");
+            passwordVisibility::Draw(w, *reinterpret_cast<DRAWITEMSTRUCT *>(lp),
+                dark ? RGB(47,47,47) : GetSysColor(COLOR_WINDOW),
+                dark ? RGB(240,240,240) : GetSysColor(COLOR_WINDOWTEXT));
+            return TRUE;
+        }
+        if (msg == WM_DRAWITEM && wp == ID_FORMAT_ICON) {
+            const auto &item = *reinterpret_cast<DRAWITEMSTRUCT *>(lp);
+            auto bg = GetPropW(w,L"ZylHC") ? GetSysColor(COLOR_BTNFACE) :
+                      GetPropW(w,L"ZylDark") ? RGB(32,33,35) : RGB(249,249,249);
+            auto previous = SetDCBrushColor(item.hDC, bg);
+            FillRect(item.hDC, &item.rcItem, (HBRUSH)GetStockObject(DC_BRUSH));
+            SetDCBrushColor(item.hDC, previous);
+            auto row = SendDlgItemMessageW(w, ID_FORMAT, CB_GETCURSEL, 0, 0);
+            auto i = SendDlgItemMessageW(w, ID_FORMAT, CB_GETITEMDATA, row, 0);
+            if (i >= 0 && size_t(i) < ZYL_FORMAT_COUNT) {
+                int side = std::min(item.rcItem.right, item.rcItem.bottom);
+                auto icon = (HICON)LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(zylFormats[i].icon),
+                                               IMAGE_ICON, side, side, LR_SHARED);
+                DrawIconEx(item.hDC, 0, 0, icon, side, side, 0, nullptr, DI_NORMAL);
+            }
+            return TRUE;
+        }
+        if (msg == WM_DRAWITEM && wp == ID_PASSWORD_FRAME) {
+            DrawViewerField(w, *reinterpret_cast<DRAWITEMSTRUCT *>(lp));
+            return TRUE;
+        }
+        if (msg == WM_COMMAND && LOWORD(wp) == ID_SECRET &&
+            (HIWORD(wp) == EN_SETFOCUS || HIWORD(wp) == EN_KILLFOCUS))
+            InvalidateRect(GetDlgItem(w, ID_PASSWORD_FRAME), nullptr, FALSE);
+        if (msg == WM_COMMAND && LOWORD(wp) == ID_PASSWORD_FRAME) {
+            SetFocus(GetDlgItem(w, ID_SECRET));
             return TRUE;
         }
         // Возвращаем общую кисть темы для контрола.
@@ -154,40 +242,45 @@ static INT_PTR CALLBACK CreateProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             int id = LOWORD(wp);
             if (id == ID_FORMAT && HIWORD(wp) == CBN_SELCHANGE)
             {
-                const bool supportsPassword = SendDlgItemMessageW(w, ID_FORMAT, CB_GETCURSEL, 0, 0) < 2;
-                if (!supportsPassword) SetDlgItemTextW(w, 116, L"");
-                EnableWindow(GetDlgItem(w, 116), supportsPassword);
-                return TRUE;
-            }
-            if (id == ID_FILE || id == ID_PICKDIR)
-            {
-                // Отмена выбора возвращает пустой путь.
-                auto path = Pick(w, id == ID_PICKDIR, false);
-                if (!path.empty())
-                {
-                    s->source = path;
-                    SetDlgItemTextW(w, ID_PATH, path.c_str());
-                    EnableWindow(GetDlgItem(w, IDOK), TRUE);
-                }
+                passwordVisibility::Set(w, s->o, false);
+                UpdateFormatControls(w);
                 return TRUE;
             }
             if (id == IDOK)
             {
-                // Предложенное имя зависит от того, выбран ли файл или папка.
-                auto name = fs::is_directory(s->source) ? s->source.filename() : s->source.stem();
+                if (s->paths.empty()) return TRUE;
+                const fs::path source = s->paths.front();
                 // Конечное имя учитывает выбранный формат.
                 const auto format = SendDlgItemMessageW(w, ID_FORMAT, CB_GETCURSEL, 0, 0);
                 auto index = SendDlgItemMessageW(w, ID_FORMAT, CB_GETITEMDATA, format, 0);
                 if (index < 0 || size_t(index) >= ZYL_FORMAT_COUNT) return TRUE;
                 const auto &type = zylFormats[index];
                 const bool single = !wcscmp(type.role,L"single");
-                if (single && !fs::is_regular_file(s->source)) {
+                if (single && (s->paths.size() != 1 || !fs::is_regular_file(source))) {
                     MessageBoxW(w, s->o.text(L"SingleFileOnly").c_str(), L"Zyl", MB_OK);
                     return TRUE;
                 }
-                if (single) name = s->source.filename();
-                auto dest = s->source.parent_path() / (name.wstring() + L"." + type.ext);
-                StartProgress(w, s->o, L"create", s->source, dest, WindowText(GetDlgItem(w, 116)));
+                auto op = std::make_shared<Operation>();
+                op->options = s->o;
+                op->options.level = int(SendDlgItemMessageW(w, ID_LEVEL, CB_GETCURSEL, 0, 0));
+                op->create = true;
+                op->source = source;
+                op->password = WindowText(GetDlgItem(w, ID_SECRET));
+                if (s->paths.size() == 1) {
+                    auto name = single || fs::is_directory(source) ? source.filename() : source.stem();
+                    op->output = source.parent_path() / (name.wstring() + L"." + type.ext);
+                } else {
+                    auto parent = source.parent_path();
+                    auto name = parent.filename().wstring();
+                    op->output = parent / ((name.empty() ? L"Archive" : name) + std::wstring(L".") + type.ext);
+                    op->selected = s->paths;
+                }
+                auto destination = PickArchiveDestination(w, s->o, op->output, type.ext, s->paths);
+                if (destination.empty()) return TRUE;
+                op->output = std::move(destination);
+                op->destinationMode = fs::exists(op->output) ? Operation::Destination::Replace :
+                                                              Operation::Destination::Exact;
+                s->operation = std::move(op);
             }
             if (id == IDOK || id == IDCANCEL)
             {
@@ -203,9 +296,10 @@ static INT_PTR CALLBACK CreateProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
     return FALSE;
 }
 
-void CreateArchive(HWND owner, const Options &o)
+std::shared_ptr<Operation> ConfigureArchive(HWND owner, const Options &o, const std::vector<std::wstring> &paths)
 {
     // Временное представление хранится до завершения текущего вызова.
-    CreateState s{o};
+    CreateState s{o, paths};
     DialogBoxParamW(nullptr, MAKEINTRESOURCEW(ID_CREATE), owner, CreateProc, (LPARAM)&s);
+    return s.operation;
 }

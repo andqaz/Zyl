@@ -23,3 +23,6 @@
 #define ID_KEEP_BOTH 124
 #define ID_APPLY_ALL 125
 #define WM_ZYL_CONFLICT (WM_APP + 5)
+
+#define ID_REVEAL 474
+#define ID_UNLOCK_FRAME 476

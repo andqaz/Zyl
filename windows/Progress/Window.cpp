@@ -1,4 +1,5 @@
 // Окно прогресса Win32 с системными контролами, темой Windows, доступным текстом и отменой через Job Object.
+#include "ButtonSize.h"
 #include "../../shared/formats.h"
 #include "Operation.h"
 #include "ExtractMerge.h"
@@ -136,6 +137,7 @@ static INT_PTR CALLBACK Dialog(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         Label(w, ID_TIME, op.options.text(L"Scanning"));
         Label(w, ID_PERCENT, L"…");
         Label(w, IDCANCEL, op.options.text(L"Cancel"));
+        LayoutDialogButtons(w, {IDCANCEL});
         // Масштаб берём у конкретного окна: соседний монитор может иметь другой DPI.
         const int dpi = GetDpiForWindow(w);
         v->heading = CreateFontW(-MulDiv(15, dpi, 72), 0, 0, 0, FW_SEMIBOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0,

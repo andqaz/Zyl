@@ -68,7 +68,7 @@ void ShowArchiveMenu(HWND window, POINT at, const Options &options)
     if (!selected)
         append(ID_TEST, L"TestArchive", true);
     // Ноль означает закрытие меню без выбора.
-    int command = TrackArchivePopup(window, menu, at);
+    int command = TrackArchivePopup(window, menu, at, TPM_LEFTALIGN | TPM_TOPALIGN, true);
     DestroyMenu(menu);
     if (command == ID_SELECT_ALL)
     {

@@ -21,6 +21,8 @@ struct Operation
     bool test = false, verified = false, create = false, needsPassword = false;
     // Путь входа, запрошенное назначение и фактическое имя после разрешения конфликтов.
     fs::path source, output, published;
+    // Проводник подбирает свободное имя. После «Сохранить как» используем точный путь.
+    enum class Destination { Automatic, Exact, Replace } destinationMode = Destination::Automatic;
     // Пароль для дочернего процесса и отдельное сообщение об ошибке для интерфейса.
     std::wstring password, error;
     // Вид изменения определяет, как интерпретировать выбранные имена.

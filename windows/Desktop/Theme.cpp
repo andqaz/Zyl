@@ -64,6 +64,39 @@ INT_PTR Palette(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 {
     if (msg == WM_DRAWITEM && ((DRAWITEMSTRUCT *)lp)->CtlType == ODT_COMBOBOX)
         return ComboItem(w, *(DRAWITEMSTRUCT *)lp);
+    if (msg == WM_NOTIFY && !GetPropW(w, L"ZylArchive") && GetDlgItem(w, ID_WELCOME))
+    {
+        const auto &header = *reinterpret_cast<NMHDR *>(lp);
+        if (header.code == NM_CUSTOMDRAW && (header.idFrom == ID_PREF || header.idFrom == ID_HELP || header.idFrom == ID_ABOUT))
+        {
+            const auto &draw = *reinterpret_cast<NMCUSTOMDRAW *>(lp);
+            if (draw.dwDrawStage == CDDS_PREPAINT)
+            {
+                const bool contrast = GetPropW(w, L"ZylHC") != nullptr;
+                const bool dark = GetPropW(w, L"ZylDark") != nullptr;
+                const int saved = SaveDC(draw.hdc);
+                SetDCBrushColor(draw.hdc, contrast ? GetSysColor(COLOR_3DFACE) : dark ? RGB(32,33,35) : RGB(249,249,249));
+                FillRect(draw.hdc, &draw.rc, (HBRUSH)GetStockObject(DC_BRUSH));
+                SetBkMode(draw.hdc, TRANSPARENT);
+                SetTextColor(draw.hdc, (draw.uItemState & (CDIS_HOT | CDIS_SELECTED)) ?
+                    (contrast ? GetSysColor(COLOR_HIGHLIGHT) : (COLORREF)(ULONG_PTR)GetPropW(w, L"ZylAccent")) :
+                    contrast ? GetSysColor(COLOR_BTNTEXT) : dark ? RGB(244,246,247) : RGB(28,30,32));
+                auto font = CreateFontW(-MulDiv(19, GetDpiForWindow(w), 96), 0, 0, 0, FW_NORMAL, 0, 0, 0,
+                    DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Segoe Fluent Icons");
+                SelectObject(draw.hdc, font);
+                RECT box = draw.rc;
+                if (draw.uItemState & CDIS_SELECTED) OffsetRect(&box, 0, 1);
+                wchar_t glyph = ArchiveGlyph((UINT)header.idFrom);
+                DrawTextW(draw.hdc, &glyph, 1, &box, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+                if ((draw.uItemState & CDIS_FOCUS) && !(SendMessageW(w, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS))
+                    DrawFocusRect(draw.hdc, &box);
+                RestoreDC(draw.hdc, saved);
+                DeleteObject(font);
+                SetWindowLongPtrW(w, DWLP_MSGRESULT, CDRF_SKIPDEFAULT);
+                return TRUE;
+            }
+        }
+    }
     if (GetPropW(w, L"ZylHC"))
         return FALSE;
     // Признак выбирает палитру для конкретного окна.
@@ -155,41 +188,26 @@ INT_PTR Palette(HWND w, UINT msg, WPARAM wp, LPARAM lp)
     {
         // Идентификатор ресурса определяет назначение кнопки.
         const int id = (int)d->hdr.idFrom;
-        // У действий верхнего ряда значок расположен сбоку от подписи.
-        const bool horizontal = id == ID_ABOUT || id == ID_PREF;
-        // Код символа соответствует системному шрифту Fluent.
-        wchar_t glyph = horizontal ? (id == ID_PREF ? 0xe713 : 0xe946) : (id == ID_OPEN ? 0xe838 : 0xe710);
+        wchar_t glyph = id == ID_OPEN ? 0xe838 : 0xe710;
         // Масштаб берём у конкретного окна: соседний монитор может иметь другой DPI.
         int dpi = GetDpiForWindow(w);
         // Метрики масштабируются относительно стандартных 96 DPI.
         auto px = [&](int v) { return MulDiv(v, dpi, 96); };
         // Область или ресурс значка выбирается при оформлении текущего элемента.
         RECT icon = r;
-        // Измеренная ширина подписи нужна для центрирования вместе со значком.
-        SIZE label{};
-        GetTextExtentPoint32W(dc, text.c_str(), (int)text.size(), &label);
-        if (horizontal)
-        {
-            icon.left += std::max(0L, (r.right - r.left - label.cx - px(26)) / 2);
-            icon.right = icon.left + px(20);
-            r.left = icon.right + px(6);
-        }
-        else
-        {
-            icon.top += px(6);
-            icon.bottom = icon.top + px(28);
-            r.top = icon.bottom;
-            r.bottom -= px(4);
-        }
+        icon.top += px(6);
+        icon.bottom = icon.top + px(28);
+        r.top = icon.bottom;
+        r.bottom -= px(4);
         // Шрифт GDI создаётся для текущего оформления. Его время жизни должно охватывать все операции рисования.
-        auto font = CreateFontW(-px(horizontal ? 16 : 23), 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0,
+        auto font = CreateFontW(-px(23), 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0,
                                 CLEARTYPE_QUALITY, 0, L"Segoe Fluent Icons");
         // Прежний объект понадобится восстановить, прежде чем освободить заменивший его ресурс.
         auto old = SelectObject(dc, font);
         DrawTextW(dc, &glyph, 1, &icon, DT_VCENTER | DT_CENTER | DT_SINGLELINE);
         SelectObject(dc, old);
         DeleteObject(font);
-        DrawTextW(dc, text.c_str(), -1, &r, DT_VCENTER | DT_SINGLELINE | (horizontal ? DT_LEFT : DT_CENTER));
+        DrawTextW(dc, text.c_str(), -1, &r, DT_VCENTER | DT_SINGLELINE | DT_CENTER);
     }
     else
         DrawTextW(dc, text.c_str(), -1, &r, DT_VCENTER | DT_SINGLELINE | DT_CENTER);

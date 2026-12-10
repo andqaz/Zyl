@@ -32,7 +32,7 @@
 #define ID_THEME 325
 #define ID_LANG 326
 #define ID_ASSOC 327
-#define ID_PICKDIR 328
+#define ID_PASSWORD_FRAME 472
 
 #define ID_WELCOME 330
 #define ID_HINT 331
@@ -70,3 +70,12 @@
 #define ID_RENAME 358
 #define ID_RENAME_DIALOG 205
 #define ID_NEW_NAME 359
+#define ID_NAME_FRAME 475
+#define ID_SEARCH_FRAME 360
+#define ID_AUTO_UPDATE 361
+#define ID_UPDATE_STATE 362
+#define ID_UPDATE_SYMBOL 470
+#define ID_UPDATE_HINT 471
+
+#define ID_DRAFT 206
+#define ID_FORMAT_ICON 473

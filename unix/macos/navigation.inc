@@ -123,5 +123,5 @@
     _batchToggle =
         [NSButton checkboxWithTitle:[self word:@"BatchMode"] target:self action:@selector(toggleBatch:)];
     _batchToggle.toolTip = [self word:@"BatchHint"];
-    return [NSStackView stackViewWithViews:@[ up, _pathLabel, _batchToggle, _encoding, _search ]];
+    return [NSStackView stackViewWithViews:@[ up, _pathLabel, _batchToggle, _search ]];
 }

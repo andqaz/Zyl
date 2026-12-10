@@ -1,6 +1,9 @@
 // Страницы нативного диалога настроек используют общие контролы профиля.
 // Переключение меняет только видимость: значения всех страниц читаются при нажатии OK.
 #include "Desktop.h"
+#include "ReleaseUpdate.h"
+#include "../Updater/UpdateRequest.h"
+#include <fstream>
 #include <commctrl.h>
 
 namespace {
@@ -11,7 +14,8 @@ constexpr struct Page {
     {L"Appearance", {408, ID_THEME, 409, ID_LANG}},
     {L"PackTab", {402, ID_FORMAT, 403, ID_LEVEL, 404, ID_PACKJ}},
     {L"ExtractDefaults", {ID_SMART, 406, ID_UNPACKJ, 411, ID_CONFLICT_POLICY}},
-    {L"ExplorerTab", {410, ID_MENU_BROWSE, ID_MENU_EXTRACT, ID_MENU_CREATE, ID_ASSOC}}
+    {L"ExplorerTab", {410, ID_MENU_BROWSE, ID_MENU_EXTRACT, ID_MENU_CREATE, ID_ASSOC}},
+    {L"UpdatesTab", {ID_AUTO_UPDATE, ID_UPDATE_STATE, ID_UPDATE_SYMBOL, ID_UPDATE_HINT}}
 };
 // Стандартная подложка SysTabControl32 остаётся светлой даже для owner-draw вкладок.
 // Рисуем полосу целиком, оставляя контролу хит-тест, клавиатуру и UI Automation.
@@ -53,6 +57,26 @@ void SelectSettingsPage(HWND dialog)
             if (id) ShowWindow(GetDlgItem(dialog, id), i == selected ? SW_SHOWNA : SW_HIDE);
 }
 
+void RefreshSettingsUpdate(HWND dialog, const Options &options)
+{
+    std::ifstream stream(zylupdate::InstallRoot(options.home) / L"update-state/status");
+    std::string phase;
+    stream >> phase;
+    const std::wstring_view version = CachedVersionLabel(options.home);
+    const bool available = version == L"AboutStatusAvailable";
+    const bool current = version == L"AboutStatusCurrent";
+    std::wstring label = options.text(available ? L"AboutStatusAvailable" :
+                                      current ? L"UpdateState_current" : L"AboutStatusUnknown");
+    if (phase == "checking" || phase == "downloading" || phase == "ready" || phase == "failed")
+        label = options.text((L"UpdateState_" + Wide(phase)).c_str());
+    const wchar_t *symbol = available ? L"↻" : phase == "failed" ? L"!" :
+                            phase == "checking" ? L"…" : current ? L"✓" : L"";
+    if (WindowText(GetDlgItem(dialog, ID_UPDATE_STATE)) != label)
+        SetDlgItemTextW(dialog, ID_UPDATE_STATE, label.c_str());
+    if (WindowText(GetDlgItem(dialog, ID_UPDATE_SYMBOL)) != symbol)
+        SetDlgItemTextW(dialog, ID_UPDATE_SYMBOL, symbol);
+}
+
 void InitSettingsPages(HWND dialog, const Options &options)
 {
     HWND tabs = GetDlgItem(dialog, ID_SETTINGS_TABS);
@@ -63,6 +87,17 @@ void InitSettingsPages(HWND dialog, const Options &options)
         item.mask = TCIF_TEXT;
         item.pszText = label.data();
         TabCtrl_InsertItem(tabs, i, &item);
+    }
+    HWND tips = CreateWindowExW(WS_EX_TOPMOST, TOOLTIPS_CLASSW, nullptr, WS_POPUP | TTS_ALWAYSTIP | TTS_NOPREFIX,
+                                0, 0, 0, 0, dialog, nullptr, GetModuleHandleW(nullptr), nullptr);
+    TOOLINFOW tool{sizeof(tool)};
+    tool.hwnd = dialog;
+    tool.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
+    auto hint = options.text(L"WorkersHint");
+    tool.lpszText = hint.data();
+    for (int id : {ID_PACKJ, ID_UNPACKJ}) {
+        tool.uId = reinterpret_cast<UINT_PTR>(GetDlgItem(dialog, id));
+        SendMessageW(tips, TTM_ADDTOOLW, 0, reinterpret_cast<LPARAM>(&tool));
     }
     SelectSettingsPage(dialog);
 }

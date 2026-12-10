@@ -14,5 +14,5 @@ bool IsDroppedArchive(const std::wstring &name);
 /// Возвращает полные пути всех файлов CF_HDROP, сохраняя имена Unicode.
 std::vector<std::wstring> ReadDrop(HDROP drop);
 
-/// Выбирает несколько файлов через стандартный диалог Windows.
-std::vector<std::wstring> PickInputs(HWND owner);
+/// Возвращает выделенные пути. Подпись включает подтверждение папок и смешанного выбора.
+std::vector<std::wstring> PickInputs(HWND owner, const wchar_t *selectionLabel = nullptr);

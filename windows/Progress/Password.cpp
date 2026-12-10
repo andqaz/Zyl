@@ -1,6 +1,15 @@
 // Запрашивает пароль в модальном диалоге перед повторным запуском распаковки.
+#include "ButtonSize.h"
 #include "Operation.h"
-#include "resource.h"
+#include "PasswordVisibility.h"
+
+static void LayoutPassword(HWND dialog)
+{
+    RECT frame{};
+    GetWindowRect(GetDlgItem(dialog, ID_UNLOCK_FRAME), &frame);
+    MapWindowPoints(nullptr, dialog, reinterpret_cast<POINT *>(&frame), 2);
+    passwordVisibility::Layout(dialog, frame);
+}
 
 static INT_PTR CALLBACK Password(HWND dlg, UINT msg, WPARAM wp, LPARAM lp)
 {
@@ -10,10 +19,43 @@ static INT_PTR CALLBACK Password(HWND dlg, UINT msg, WPARAM wp, LPARAM lp)
     {
         op = reinterpret_cast<Operation *>(lp);
         SetWindowLongPtrW(dlg, DWLP_USER, lp);
+        passwordVisibility::Set(dlg, op->options, false);
         SetWindowTextW(dlg, op->options.text(L"Pass").c_str());
         SetDlgItemTextW(dlg, ID_PROMPT, op->options.text(L"PasswordHint").c_str());
         SetDlgItemTextW(dlg, IDOK, op->options.text(L"Unlock").c_str());
         SetDlgItemTextW(dlg, IDCANCEL, op->options.text(L"Cancel").c_str());
+        LayoutPassword(dlg);
+        LayoutDialogButtons(dlg, {IDOK, IDCANCEL});
+        return TRUE;
+    }
+    if (msg == WM_DPICHANGED) PostMessageW(dlg, WM_APP, 0, 0);
+    if (msg == WM_APP) { LayoutPassword(dlg); return TRUE; }
+    if (msg == WM_DRAWITEM && wp == ID_UNLOCK_FRAME) {
+        const auto &item = *reinterpret_cast<DRAWITEMSTRUCT *>(lp);
+        auto dc = item.hDC;
+        int saved = SaveDC(dc);
+        FillRect(dc, &item.rcItem, GetSysColorBrush(COLOR_BTNFACE));
+        SelectObject(dc, GetSysColorBrush(COLOR_WINDOW));
+        SelectObject(dc, GetStockObject(DC_PEN));
+        SetDCPenColor(dc, GetSysColor(GetFocus() == GetDlgItem(dlg, ID_SECRET) ? COLOR_HIGHLIGHT : COLOR_WINDOWFRAME));
+        int diameter = MulDiv(10, GetDpiForWindow(dlg), 96);
+        RoundRect(dc, 0, 0, item.rcItem.right, item.rcItem.bottom, diameter, diameter);
+        RestoreDC(dc, saved);
+        return TRUE;
+    }
+    if (msg == WM_COMMAND && LOWORD(wp) == ID_UNLOCK_FRAME) {
+        SetFocus(GetDlgItem(dlg, ID_SECRET));
+        return TRUE;
+    }
+    if (msg == WM_COMMAND && LOWORD(wp) == ID_SECRET &&
+        (HIWORD(wp) == EN_SETFOCUS || HIWORD(wp) == EN_KILLFOCUS))
+        InvalidateRect(GetDlgItem(dlg, ID_UNLOCK_FRAME), nullptr, FALSE);
+    if (msg == WM_DRAWITEM && wp == ID_REVEAL) {
+        passwordVisibility::Draw(dlg, *reinterpret_cast<DRAWITEMSTRUCT *>(lp), GetSysColor(COLOR_WINDOW), GetSysColor(COLOR_WINDOWTEXT));
+        return TRUE;
+    }
+    if (msg == WM_COMMAND && LOWORD(wp) == ID_REVEAL && HIWORD(wp) == BN_CLICKED) {
+        passwordVisibility::Set(dlg, op->options, SendDlgItemMessageW(dlg, ID_SECRET, EM_GETPASSWORDCHAR, 0, 0) != 0);
         return TRUE;
     }
     if (msg == WM_COMMAND && (LOWORD(wp) == IDOK || LOWORD(wp) == IDCANCEL))

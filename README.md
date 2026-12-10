@@ -1,4 +1,4 @@
-# Zyl 1.2.0
+# Zyl 1.2.5
 
 [English](#english) · [Русский](#русский) · [Қазақша](#қазақша)
 
@@ -10,9 +10,9 @@ Zyl is a native archiver for Windows, macOS and Linux. Open a disk image to retr
 
 | System | Package |
 |---|---|
-| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-Setup-x64.exe) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-macOS-amd64.dmg) |
-| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-linux-arm64.deb) |
+| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Setup-x64.exe) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-amd64.dmg) |
+| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-arm64.deb) |
 
 ### Supported formats
 
@@ -66,7 +66,7 @@ Earlier Windows benchmark, Zyl 1.0.3, one folder with 2,270 files (333.44 MiB). 
    can now launch Zyl normally. This exception applies only to Zyl. Gatekeeper
    stays enabled.
 
-[Zyl release on GitHub](https://github.com/andqaz/Zyl/releases/tag/v1.2.0) · [Apple’s guide](https://support.apple.com/en-us/102445)
+[Zyl release on GitHub](https://github.com/andqaz/Zyl/releases/tag/v1.2.5) · [Apple’s guide](https://support.apple.com/en-us/102445)
 
 [Help](docs/help/en.html) · [Version history](https://github.com/andqaz/Zyl/releases)
 
@@ -86,9 +86,9 @@ Zyl — архиватор для Windows, macOS и Linux с нативным и
 
 | Система | Пакет |
 |---|---|
-| Windows x64 | [Установщик EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-Setup-x64.exe) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-macOS-amd64.dmg) |
-| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-linux-arm64.deb) |
+| Windows x64 | [Установщик EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Setup-x64.exe) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-amd64.dmg) |
+| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-arm64.deb) |
 
 ### Поддерживаемые форматы
 
@@ -144,7 +144,7 @@ Zyl — архиватор для Windows, macOS и Linux с нативным и
    «Открыть». В дальнейшем запускайте Zyl обычным способом. Разрешение
    действует только для Zyl, защита Gatekeeper остаётся включённой.
 
-[Выпуск Zyl на GitHub](https://github.com/andqaz/Zyl/releases/tag/v1.2.0) · [Инструкция Apple](https://support.apple.com/ru-ru/102445)
+[Выпуск Zyl на GitHub](https://github.com/andqaz/Zyl/releases/tag/v1.2.5) · [Инструкция Apple](https://support.apple.com/ru-ru/102445)
 
 [Справка](docs/help/ru.html) · [История версий](https://github.com/andqaz/Zyl/releases)
 
@@ -197,11 +197,11 @@ SanDisk Extreme 55DD с NTFS. Порядок программ менялся в 
 
 ### Приложение для Windows
 
-[Скачать установщик Zyl 1.2.0 для Windows x64](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-Setup-x64.exe)
-· [Изменения версии](https://github.com/andqaz/Zyl/releases/tag/v1.2.0) ·
+[Скачать установщик Zyl 1.2.5 для Windows x64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Setup-x64.exe)
+· [Изменения версии](https://github.com/andqaz/Zyl/releases/tag/v1.2.5) ·
 [Примеры команд zyl.exe](readme.txt)
 
-Установите 1.2.0 поверх опубликованной 1.0.3 вручную. Проверка обновлений появилась после выпуска 1.0.3.
+Установите 1.2.5 поверх опубликованной 1.0.3 вручную. Проверка обновлений появилась после выпуска 1.0.3.
 
 Zyl проверяет стабильные релизы GitHub при запуске главного окна раз в сутки.
 Для ручной проверки выберите «О программе» → «Проверить обновления». После
@@ -446,9 +446,9 @@ Zyl — Windows, macOS және Linux жүйелеріне арналған ар
 
 | Жүйе | Пакет |
 |---|---|
-| Windows x64 | [EXE орнатқышы](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-Setup-x64.exe) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-macOS-amd64.dmg) |
-| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.0/Zyl-1.2.0-linux-arm64.deb) |
+| Windows x64 | [EXE орнатқышы](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Setup-x64.exe) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-amd64.dmg) |
+| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-arm64.deb) |
 
 ### Қолдау көрсетілетін пішімдер
 
@@ -504,7 +504,7 @@ Windows жүйесіндегі бұрынғы сынақта Zyl 1.0.3 нұсқ�
    басыңыз. Келесі жолы Zyl қолданбасын әдеттегідей аша аласыз. Рұқсат тек Zyl
    үшін беріледі, Gatekeeper қорғанысы қосулы қалады.
 
-[GitHub-тағы Zyl шығарылымы](https://github.com/andqaz/Zyl/releases/tag/v1.2.0) · [Apple нұсқаулығы](https://support.apple.com/en-us/102445)
+[GitHub-тағы Zyl шығарылымы](https://github.com/andqaz/Zyl/releases/tag/v1.2.5) · [Apple нұсқаулығы](https://support.apple.com/en-us/102445)
 
 [Анықтама](docs/help/kk.html) · [Нұсқалар тарихы](https://github.com/andqaz/Zyl/releases)
 

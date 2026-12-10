@@ -41,5 +41,6 @@ try {
  $identity=New-Item -ItemType Directory -Force "$output/Identity/Assets"
  Copy-Item "$output/Assets/Zyl.png" $identity -Force
  Copy-Item windows/Shell/AppxManifest.xml "$output/Identity" -Force
+ & "$repo/windows/Updater/build.ps1" -Objects $objects.FullName
  $output.FullName
 }finally{Pop-Location}
