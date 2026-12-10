@@ -13,6 +13,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "../update_session.h"
+#include "../ui_language.h"
 
 static GtkWidget *window, *bar, *cancel, *password, *progress, *status, *extract, *verify, *openButton,
     *newButton, *addButton, *removeButton, *viewButton, *propertiesButton, *settingsButton;
@@ -538,13 +539,7 @@ int main(int argc, char **argv) {
     load_settings();
     g_autofree char *updateDirPath = g_build_filename(g_get_user_cache_dir(),"zyl-updates",NULL);
     if (g_mkdir_with_parents(updateDirPath,0700)==0) begin_update_session(updateDirPath);
-    const char *lang = "en", *locale = g_get_language_names()[0];
-    if (g_str_has_prefix(locale, "ru"))
-        lang = "ru";
-    else if (g_str_has_prefix(locale, "kk"))
-        lang = "kk";
-    if (strcmp(g_getenv("ZYL_LANGUAGE"), "System"))
-        lang = g_getenv("ZYL_LANGUAGE");
+    const char *lang = zyl_ui_language(g_getenv("ZYL_LANGUAGE"), g_get_language_names()[0]);
     language = g_intern_string(lang);
     g_autofree char *file = g_strdup_printf("%s/Languages/%s.json", home, lang);
     translations = json_parser_new();

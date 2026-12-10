@@ -9,6 +9,7 @@
 #include <errno.h>
 #include <unistd.h>
 #include "../update_session.h"
+#include "../ui_language.h"
 
 #include "../../shared/formats.h"
 static NSArray<NSString *> *archiveExtensions(void) {
@@ -71,15 +72,12 @@ static BOOL editablePath(NSString *path) {
 
 - (void)applicationDidFinishLaunching:(NSNotification *)note {
     NSBundle *bundle = NSBundle.mainBundle;
-    NSString *locale =
-        [NSBundle preferredLocalizationsFromArray:@[ @"en", @"kk", @"ru" ]].firstObject ?: @"en";
     NSURL *cache = [NSFileManager.defaultManager URLsForDirectory:NSCachesDirectory inDomains:NSUserDomainMask].firstObject;
     NSURL *updateDir = [cache URLByAppendingPathComponent:@"zyl-updates"];
     if ([NSFileManager.defaultManager createDirectoryAtURL:updateDir withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0700} error:nil])
         begin_update_session(updateDir.path.fileSystemRepresentation);
     [self loadPreferences];
-    if (strcmp(getenv("ZYL_LANGUAGE"), "System"))
-        locale = @(getenv("ZYL_LANGUAGE"));
+    NSString *locale = @(zyl_ui_language(getenv("ZYL_LANGUAGE"), NSLocale.preferredLanguages.firstObject.UTF8String));
     _language = locale;
     NSURL *url = [bundle URLForResource:locale withExtension:@"json" subdirectory:@"Languages"];
     NSData *data = [NSData dataWithContentsOfURL:url];

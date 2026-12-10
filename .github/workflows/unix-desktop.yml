@@ -40,6 +40,8 @@ jobs:
           fi
           sudo apt-get -o Acquire::http::Timeout=10 -o Acquire::https::Timeout=10 update -qq
           sudo apt-get -o Acquire::http::Timeout=10 -o Acquire::https::Timeout=10 install -y libgtk-3-dev libjson-glib-dev xvfb xdotool python3-nautilus gir1.2-nautilus-4.0
+      - name: Check system language and fallback
+        run: cc -Wall -Werror unix/tests/ui_language.c -o "$RUNNER_TEMP/ui-language" && "$RUNNER_TEMP/ui-language"
       - run: go test ./cmd/... ./internal/...
       - uses: actions/cache@v4
         with:

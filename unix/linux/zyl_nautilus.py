@@ -2,6 +2,7 @@
 
 import configparser
 import os
+import re
 import subprocess
 
 from gi.repository import GLib, GObject, Nautilus
@@ -21,7 +22,7 @@ class ZylActions(GObject.GObject, Nautilus.MenuProvider):
             return []
         lang = prefs.get("Desktop", "ZYL_LANGUAGE", fallback="System")
         if lang == "System":
-            lang = GLib.get_language_names()[0][:2]
+            lang = re.split(r"[-_.@]", GLib.get_language_names()[0], maxsplit=1)[0]
         labels = {
             "ru": ["Посмотреть в Zyl", "Извлечь с Zyl", "Сжать в Zyl"],
             "kk": ["Zyl арқылы қарау", "Zyl арқылы шығару", "Zyl арқылы сығу"],
