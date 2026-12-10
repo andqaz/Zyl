@@ -11,6 +11,7 @@ for format in zip 7z; do
     (cd "$work/in" && "$app/Contents/MacOS/7zz" a "-t$format" "$archive" . >/dev/null)
     open -W -n -a "$app" "$archive"
     cmp "$work/in/Отчёт №1.txt" "$work/Отчёт №1.txt"
+    mv "$work/Отчёт №1.txt" "$work/verified-$format.txt"
 done
 # Проверяем исходный пользовательский сценарий на закреплённом публичном выпуске.
 curl -fsSL --retry 3 https://github.com/noah-nuebling/mac-mouse-fix/releases/download/3.1.0/MacMouseFixApp.zip -o "$work/MacMouseFixApp.zip"

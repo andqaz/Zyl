@@ -37,10 +37,13 @@ def main():
     """Сверяет восстановленные байты и проверяет закрытие запущенной операции."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        source=root/"исходник.txt"
+        source=root/"inputs"/"исходник.txt"
+        source.parent.mkdir()
         source.write_bytes(b"Zyl Win32 progress\n"*120)
         for ext in ("zip","7z"):
-            archive=root/("archive-"+ext+"."+ext)
+            dest=root/ext
+            dest.mkdir()
+            archive=dest/("archive-"+ext+"."+ext)
             subprocess.run([install/"zyl.exe","pack","-password",source,archive],
                            input=b"Zyl-check-17\n",stdout=subprocess.DEVNULL,check=True)
             with subprocess.Popen([install/"Zyl.Progress.exe","extract",archive]) as process:
@@ -57,7 +60,7 @@ def main():
                     raise
                 if code!=0:
                     raise RuntimeError(f"{ext} exit {code}")
-            assert (root/archive.stem/source.name).read_bytes()==source.read_bytes()
+            assert (dest/source.name).read_bytes()==source.read_bytes()
             print("OK encrypted",ext,flush=True)
         archive=root/"cancel.zip"
         block=b"0123456789abcdef"*65536
