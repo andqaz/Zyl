@@ -26,7 +26,7 @@ const flightCopy = {
  archives:"Архивы",
  singleFiles:"Отдельные файлы",
  diskImages:"Образы дисков",
- readOnly:"Просмотр и извлечение",intro:'Бесплатный архиватор с открытым исходным кодом.',launch:'Начать полёт',arrival:'Скачать Zyl',download:'Скачать',stops:['Архиватор','Скорость','Функции','Скачать'],os:'Система и архитектура'},
+ readOnly:"Просмотр и извлечение",intro:'Бесплатный архиватор с открытым исходным кодом.',next:'Продолжить',launch:'Начать полёт',arrival:'Скачать Zyl',download:'Скачать',stops:['Архиватор','Скорость','Функции','Скачать'],os:'Система и архитектура'},
  kk:{explorer:"Windows жетектеушісі",
  supported:"Қолдау көрсетілетін нұсқалар",
  archiver:"Архиватор",
@@ -53,7 +53,7 @@ const flightCopy = {
  archives:"Архивтер",
  singleFiles:"Жеке файлдар",
  diskImages:"Диск бейнелері",
- readOnly:"Қарау және шығару",intro:'Бастапқы коды ашық, тегін архиватор.',launch:'Ұшуды бастау',arrival:'Zyl жүктеп алу',download:'Жүктеп алу',stops:['Архиватор','Жылдамдық','Мүмкіндіктер','Жүктеу'],os:'Жүйе және архитектура'},
+ readOnly:"Қарау және шығару",intro:'Бастапқы коды ашық, тегін архиватор.',next:'Жалғастыру',launch:'Ұшуды бастау',arrival:'Zyl жүктеп алу',download:'Жүктеп алу',stops:['Архиватор','Жылдамдық','Мүмкіндіктер','Жүктеу'],os:'Жүйе және архитектура'},
  en:{explorer:"Windows File Explorer",
  supported:"Supported versions",
  archiver:"Archiver",
@@ -80,5 +80,5 @@ const flightCopy = {
  archives:"Archives",
  singleFiles:"Single files",
  diskImages:"Disk images",
- readOnly:"Browse and extract",intro:'A free, open-source file archiver.',launch:'Start flight',arrival:'Download Zyl',download:'Download',stops:['Archiver','Speed','Features','Download'],os:'System and architecture'}
+ readOnly:"Browse and extract",intro:'A free, open-source file archiver.',next:'Continue',launch:'Start flight',arrival:'Download Zyl',download:'Download',stops:['Archiver','Speed','Features','Download'],os:'System and architecture'}
 };

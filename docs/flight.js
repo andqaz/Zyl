@@ -81,7 +81,7 @@
   }
   window.addEventListener('resize',()=>pickers.forEach(positionPicker));
   $('benchmark-case').onchange=()=>updateBenchmark(lang,flightCopy[lang]);
-  $('package').onchange=updatePackage;$('launch').onclick=()=>visit(1);$('home').onclick=()=>visit(0);
+  $('package').onchange=updatePackage;$('home').onclick=()=>visit(0);
   $('locale').onchange=()=>{
     lang=$('locale').value.toLowerCase();
     translate();
@@ -102,5 +102,9 @@
     if(dest!==undefined){e.preventDefault();visit(dest);}else if(['Escape','ArrowUp','ArrowDown'].includes(e.key))stop();
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+  scenes.forEach((scene, index) => {
+    const next = scene.querySelector('.flight-next');
+    if (next) next.onclick = () => visit(index + 1);
+  });
   translate();setMotion(motion);
 })();
