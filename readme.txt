@@ -57,10 +57,7 @@ Shift и выберите «Извлечь выбранное…» в конте
 клавишей F1 в главном окне. Удаление доступно через список установленных
 приложений Windows.
 
-Zyl проверяет стабильные релизы GitHub при запуске главного окна раз в сутки.
-Для ручной проверки выберите «О программе» → «Проверить обновления». После
-вашего согласия Zyl скачает установщик, проверит SHA-256 и запустит установку
-при закрытии окна. Мастер обновляет установленную копию Windows.
+На вкладке «Обновления» в настройках можно отключить фоновую проверку и посмотреть её статус. Zyl проверяет выпуски не чаще раза в 24 часа, загружает новую версию и переключается на неё после завершения работы.
 
 Для старых ZIP режим «Авто» определяет кодировку по именам файлов.
 В окне ZIP выберите «Кодировка», если старые имена отображаются неверно. Выбор
@@ -181,10 +178,7 @@ Zyl қолданбасын «Бастау» мәзірінен іске қосы
 терезеде F1 пернесі анықтаманы ашады. Бағдарламаны Windows жүйесіндегі
 орнатылған қолданбалар тізімінен жоюға болады.
 
-Zyl негізгі терезе ашылғанда GitHub-тағы тұрақты шығарылымдарды тәулігіне бір
-рет тексереді. Қолмен тексеру үшін бағдарлама туралы терезеде «Жаңартуларды
-тексеру» түймесін басыңыз. Келісім берсеңіз, Zyl орнатушыны жүктеп, SHA-256
-мәнін тексереді және терезе жабылғанда Windows нұсқасын жаңартады.
+Баптаулардағы «Жаңартулар» қойындысында автоматты тексеруді қосуға немесе өшіруге және оның күйін көруге болады. Zyl жаңа нұсқаны 24 сағатта бір реттен жиі тексермейді. Жүктелген нұсқа жұмысты аяқтағаннан кейін іске қосылады.
 
 Ескі ZIP архивтерінде «Авто» режимі кодтауды файл атаулары бойынша анықтайды.
 ZIP терезесінде ескі атаулар қате көрінсе, «Кодтау» мәзірін ашыңыз. Таңдау осы
@@ -299,10 +293,7 @@ menu requires Developer Mode. Otherwise use the extended menu. Change
 language, theme and file conflict handling in Zyl settings. Press F1 in the
 main window for help. Remove Zyl through Windows Installed apps.
 
-When the main window opens, Zyl checks GitHub for stable releases once a day.
-To check manually, choose About and then Check for updates. With your
-approval, Zyl downloads the installer, verifies its SHA-256 and updates the
-installed Windows copy when the window closes.
+In Settings → Updates you can turn background updates on or off and see the last check’s status. Zyl checks at most once every 24 hours. It downloads the new version and activates it after you finish using Zyl.
 
 For older ZIP archives, Auto detects the encoding from the file names.
 In a ZIP window, use Encoding if older names display incorrectly. The

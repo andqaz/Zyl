@@ -273,13 +273,18 @@ static void create(GtkWidget *item, gpointer folder) {
         const char *levels[]={"1","5","9"};
         for (int i=0;i<3;i++) gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(level),levels[i],levels[i]);
         gtk_combo_box_set_active_id(GTK_COMBO_BOX(level),g_getenv("ZYL_LEVEL"));
-        GtkWidget *fields[]={combo,level,secret};
+        GtkWidget *icon=gtk_image_new();
+        gtk_grid_attach(GTK_GRID(grid),icon,0,0,1,1);
+        gtk_grid_attach(GTK_GRID(grid),gtk_label_new(tr("SaveArchiveHint")),1,0,1,1);
+        GtkWidget *fields[]={combo,level,secret,icon};
+        g_signal_connect(combo,"changed",G_CALLBACK(draft_format_changed),fields);
+        draft_format_changed(GTK_COMBO_BOX(combo),fields);
         const char *labels[]={"Format","Level","OptionalPassword"};
         for (int i=0;i<3;i++) {
             GtkWidget *label=gtk_label_new(tr(labels[i]));
             gtk_widget_set_halign(label,GTK_ALIGN_START);
-            gtk_grid_attach(GTK_GRID(grid),label,0,i,1,1);
-            gtk_grid_attach(GTK_GRID(grid),fields[i],1,i,1,1);
+            gtk_grid_attach(GTK_GRID(grid),label,0,i+1,1,1);
+            gtk_grid_attach(GTK_GRID(grid),fields[i],1,i+1,1,1);
         }
         gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(dialog))),grid);
         gtk_widget_show_all(dialog);

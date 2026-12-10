@@ -44,7 +44,7 @@ static void update_preference(int enabled) {
 static int update_due(void) {
     struct stat st;
     char path[PATH_MAX];
-    if (updateLease < 0 || strcmp(getenv("ZYL_AUTO_UPDATE"),"Enabled") || !update_path(path,"last-check")) return 0;
+    if (geteuid() == 0 || updateLease < 0 || strcmp(getenv("ZYL_AUTO_UPDATE"),"Enabled") || !update_path(path,"last-check")) return 0;
     return stat(path,&st) ? errno == ENOENT : difftime(time(NULL),st.st_mtime) >= 86400;
 }
 

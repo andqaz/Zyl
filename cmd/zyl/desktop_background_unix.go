@@ -6,10 +6,8 @@ package main
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"syscall"
@@ -18,7 +16,18 @@ import (
 
 // backgroundUpdate загружает проверенный пакет и дожидается закрытия окон.
 // Ошибка сети или установки сохраняется для страницы настроек.
-func backgroundUpdate(dir, target string) (err error) {
+func backgroundUpdate(dir, target string) error {
+	return runBackgroundUpdate(&http.Client{Timeout: 3 * time.Minute}, dir, target, installBackgroundPackage)
+}
+
+func installBackgroundPackage(pkg, target, tag, digest string) error {
+	if runtime.GOOS == "darwin" {
+		return installMacUpdate([]string{pkg, target, tag, digest})
+	}
+	return activateDeb(pkg, tag)
+}
+
+func runBackgroundUpdate(client *http.Client, dir, target string, install func(string, string, string, string) error) (err error) {
 	lock, err := os.OpenFile(filepath.Join(dir, "worker"), os.O_CREATE|os.O_RDWR, 0600)
 	if err != nil {
 		return err
@@ -48,7 +57,6 @@ func backgroundUpdate(dir, target string) (err error) {
 		}
 	}()
 	state("checking")
-	client := &http.Client{Timeout: 3 * time.Minute}
 	release, asset, err := latestAsset(client)
 	if err != nil {
 		return err
@@ -64,7 +72,12 @@ func backgroundUpdate(dir, target string) (err error) {
 	}
 	defer os.RemoveAll(stage)
 	pkg := filepath.Join(stage, asset.Name)
-	if err = downloadAsset(client, asset, pkg); err != nil {
+	work, err := os.OpenFile(filepath.Join(dir, "work"), os.O_CREATE|os.O_RDWR, 0600)
+	if err != nil {
+		return err
+	}
+	defer work.Close()
+	if err = downloadAsset(client, asset, pkg, work); err != nil {
 		return err
 	}
 	state("ready")
@@ -75,7 +88,7 @@ func backgroundUpdate(dir, target string) (err error) {
 	defer activity.Close()
 	for {
 		if _, e := os.Stat(filepath.Join(dir, "disabled")); e == nil {
-			state("ready")
+			state("idle")
 			return nil
 		}
 		err = syscall.Flock(int(activity.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
@@ -87,14 +100,7 @@ func backgroundUpdate(dir, target string) (err error) {
 		}
 		time.Sleep(time.Second)
 	}
-	if runtime.GOOS == "darwin" {
-		err = installMacUpdate([]string{pkg, target, release.Tag, asset.Digest})
-	} else {
-		output, e := exec.Command("/usr/bin/pkexec", "/usr/bin/apt-get", "-y", "install", pkg).CombinedOutput()
-		if e != nil {
-			err = fmt.Errorf("install: %w: %s", e, output)
-		}
-	}
+	err = install(pkg, target, release.Tag, asset.Digest)
 	if err == nil {
 		state("activated")
 	}

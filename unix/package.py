@@ -113,9 +113,13 @@ def main():
             "DEBIAN",
         ]:
             (package / name).mkdir(parents=True, exist_ok=True)
-        link = package / "usr/bin/zyl"
-        if not link.exists():
-            link.symlink_to("../lib/zyl/zyl")
+        launcher = (ROOT / "unix/linux/launch.sh").read_text().replace("@VERSION@", RELEASE)
+        for name in ("zyl","zyl-viewer"):
+            entry = package / "usr/bin" / name
+            if entry.is_symlink():
+                entry.unlink()
+            entry.write_text(launcher)
+            entry.chmod(0o755)
         shutil.copy2(
             ROOT / "unix/linux/io.github.andqaz.Zyl.desktop",
             package / "usr/share/applications",

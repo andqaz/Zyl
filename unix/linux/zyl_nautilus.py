@@ -46,4 +46,4 @@ class ZylActions(GObject.GObject, Nautilus.MenuProvider):
 
     @staticmethod
     def _launch(item, action, paths):
-        subprocess.Popen(["/usr/lib/zyl/Zyl", "--" + action, *paths], close_fds=True)
+        subprocess.Popen(["/usr/bin/zyl-viewer", "--" + action, *paths], close_fds=True)

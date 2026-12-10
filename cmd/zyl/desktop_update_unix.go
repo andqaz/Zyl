@@ -94,7 +94,7 @@ func fetchUpdate(client *http.Client, args []string) error {
 	if len(args) != 2 || asset.Name == "" || release.Tag != args[0] {
 		return fmt.Errorf("release changed")
 	}
-	return downloadAsset(client, asset, args[1])
+	return downloadAsset(client, asset, args[1], nil)
 }
 
 func latestAsset(client *http.Client) (unixRelease, releaseAsset, error) {
@@ -117,7 +117,7 @@ func latestAsset(client *http.Client) (unixRelease, releaseAsset, error) {
 	return release, asset, nil
 }
 
-func downloadAsset(client *http.Client, asset releaseAsset, target string) error {
+func downloadAsset(client *http.Client, asset releaseAsset, target string, work *os.File) error {
 	response, err := client.Get(asset.URL)
 	if err != nil {
 		return err
@@ -131,7 +131,11 @@ func downloadAsset(client *http.Client, asset releaseAsset, target string) error
 		return err
 	}
 	hash := sha256.New()
-	n, err := io.Copy(io.MultiWriter(f, hash), io.LimitReader(response.Body, asset.Size+1))
+	var source io.Reader = response.Body
+	if work != nil {
+		source = idleReader{source, work}
+	}
+	n, err := io.Copy(io.MultiWriter(f, hash), io.LimitReader(source, asset.Size+1))
 	closeErr := f.Close()
 	if err != nil {
 		return err

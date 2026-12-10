@@ -103,6 +103,14 @@
         [pages addObject:[NSMutableArray array]];
     for (size_t i = 0; i < ZYL_PREF_COUNT; i++) {
         const ZylPreference *p = &preferences[i];
+        if (p->group==Updates) {
+            NSButton *check=[NSButton checkboxWithTitle:[self word:@(p->label)] target:nil action:NULL];
+            check.state=!strcmp(getenv(p->env),"Enabled")?NSControlStateValueOn:NSControlStateValueOff;
+            check.toolTip=[self word:@"UpdateScheduleHint"];
+            [fields addObject:check];
+            [pages[Updates] addObject:@[check]];
+            continue;
+        }
         NSPopUpButton *field = [NSPopUpButton new];
         for (int j = 0; p->values[j]; j++) {
             NSString *v = @(p->values[j]);
@@ -140,7 +148,8 @@
                     return;
                 for (size_t i = 0; i < ZYL_PREF_COUNT; i++) {
                     NSPopUpButton *field = fields[i];
-                    [NSUserDefaults.standardUserDefaults setObject:field.selectedItem.representedObject
+                    NSString *value=preferences[i].group==Updates ? ([(NSButton *)fields[i] state]==NSControlStateValueOn?@"Enabled":@"Disabled") : field.selectedItem.representedObject;
+                    [NSUserDefaults.standardUserDefaults setObject:value
                                                             forKey:@(preferences[i].env)];
                 }
                 [self loadPreferences];

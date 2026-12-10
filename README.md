@@ -4,6 +4,10 @@
 
 ## English
 
+Choose Create archive and add files and folders to the draft, or drag them into the list. Choose Save, select the format and compression level, and enter a password for ZIP or 7z if needed. The system save dialog lets you choose the name and destination.
+
+In Settings → Updates you can turn background updates on or off and see the last check’s status. Zyl checks at most once every 24 hours. It downloads the new version and activates it after you finish using Zyl. On Linux, updates apply to your user account. On macOS, run Zyl from a writable Applications folder after ejecting the DMG.
+
 Zyl is a native archiver for Windows, macOS and Linux. Open a disk image to retrieve one file, unpack a project, or queue several edits to a ZIP or 7z archive and save it once. The desktop app and command line share the same archive engine.
 
 ### Download
@@ -79,6 +83,10 @@ Earlier Windows benchmark, Zyl 1.0.3, one folder with 2,270 files (333.44 MiB). 
 The macOS and Linux viewers support folder navigation, search, sorting, legacy ZIP encodings, external file edits and selection extraction. In batch mode, queue additions, deletions, replacements and renames, then choose Save once. We will add formats as their algorithms mature and benchmarks on identical inputs and settings show a speed advantage over existing solutions. [What changed in Zyl 1.1.0](https://andqaz.github.io/Zyl/en.html#release-110)
 
 ## Русский
+
+Нажмите «Создать архив». Добавьте файлы и папки в черновик или перетащите их в список. Нажмите «Сохранить», выберите формат и уровень сжатия. Для ZIP и 7z можно задать пароль. В системном окне сохранения укажите имя и папку назначения.
+
+На вкладке «Обновления» в настройках можно отключить фоновую проверку и посмотреть её статус. Zyl проверяет выпуски не чаще раза в 24 часа, загружает новую версию и переключается на неё после завершения работы. В Linux обновления действуют для текущего пользователя. В macOS сначала скопируйте Zyl в доступную для записи папку Applications и извлеките DMG.
 
 Zyl — архиватор для Windows, macOS и Linux с нативным интерфейсом. В нём можно достать один файл из образа диска, распаковать проект или внести несколько правок в ZIP или 7z и сохранить архив один раз. Командная строка и графический интерфейс используют общее ядро.
 
@@ -203,10 +211,7 @@ SanDisk Extreme 55DD с NTFS. Порядок программ менялся в 
 
 Установите 1.2.5 поверх опубликованной 1.0.3 вручную. Проверка обновлений появилась после выпуска 1.0.3.
 
-Zyl проверяет стабильные релизы GitHub при запуске главного окна раз в сутки.
-Для ручной проверки выберите «О программе» → «Проверить обновления». После
-вашего согласия Zyl скачает установщик, проверит SHA-256 и запустит установку
-при закрытии окна. Мастер обновляет установленную копию Windows.
+На вкладке «Обновления» в настройках можно отключить фоновую проверку и посмотреть её статус. Zyl проверяет выпуски не чаще раза в 24 часа, загружает новую версию и переключается на неё после завершения работы.
 
 Мастер устанавливает программу для текущего пользователя. ZIP, 7z и команды
 Проводника выбираются отдельно. Чтобы назначить Zyl приложением по умолчанию,
@@ -439,6 +444,10 @@ Compress-Archive также включён запуск PowerShell.
 </details>
 
 ## Қазақша
+
+«Архив жасау» пәрменін таңдаңыз. Файлдар мен қалталарды тізімге қосыңыз немесе сүйреп әкеліңіз. «Сақтау» түймесін басып, пішім мен сығу деңгейін таңдаңыз. ZIP пен 7z үшін құпиясөз қоюға болады. Сақтау терезесінде архив атауы мен қалтасын көрсетіңіз.
+
+Баптаулардағы «Жаңартулар» қойындысында автоматты тексеруді қосуға немесе өшіруге және оның күйін көруге болады. Zyl жаңа нұсқаны 24 сағатта бір реттен жиі тексермейді. Жүктелген нұсқа жұмысты аяқтағаннан кейін іске қосылады. Linux жүйесінде жаңарту ағымдағы пайдаланушыға қолданылады. macOS жүйесінде Zyl қолданбасын жазуға рұқсат берілген Applications қалтасына көшіріп, DMG дискісін ажыратыңыз.
 
 Zyl — Windows, macOS және Linux жүйелеріне арналған архиватор. Диск бейнесінен бір файлды шығарып алуға, жобаны толық ашуға немесе ZIP пен 7z архивіне бірнеше өзгеріс енгізіп, бәрін бір рет сақтауға болады. Графикалық интерфейс пен пәрмен жолы бір архивтеу ядросын пайдаланады.
 

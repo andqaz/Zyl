@@ -22,7 +22,14 @@ import (
 	"zyl/internal/zipname"
 )
 
+var operationLease func([]string) func()
+
 func main() {
+	if operationLease != nil {
+		if release := operationLease(os.Args[1:]); release != nil {
+			defer release()
+		}
+	}
 	// Ошибка команды попадает в stderr и превращается в ненулевой код процесса.
 	if err := run(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, err)

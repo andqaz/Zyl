@@ -31,6 +31,7 @@ static BOOL editablePath(NSString *path) {
 
 @implementation Viewer {
     NSWindow *_window;
+    __weak NSAlert *_draftOptions;
     NSView *_homeUtilities, *_navigation;
     NSTableHeaderView *_columnHeader;
     ZylTable *_list;
@@ -322,6 +323,21 @@ static BOOL editablePath(NSString *path) {
                   }];
 }
 
+- (void)draftFormatChanged:(NSPopUpButton *)formats {
+    NSGridView *grid=(NSGridView *)formats.superview;
+    while (grid && ![grid isKindOfClass:NSGridView.class]) grid=(NSGridView *)grid.superview;
+    ZylSecret *secret=(ZylSecret *)[grid cellAtColumnIndex:1 rowIndex:2].contentView;
+    NSString *ext=formats.titleOfSelectedItem;
+    secret.enabled=[@[@"zip",@"7z"] containsObject:ext];
+    if (!secret.enabled) secret.stringValue=@"";
+    [(NSControl *)[grid cellAtColumnIndex:1 rowIndex:1].contentView setEnabled:![@[@"tar",@"iso",@"dmg"] containsObject:ext]];
+    const ZylFormat *format=zylFormatForPath([[@"draft." stringByAppendingString:ext] UTF8String]);
+    if (format) {
+        NSImage *icon=[[NSImage alloc] initWithContentsOfURL:[NSBundle.mainBundle URLForResource:@(format->asset) withExtension:@"png"]];
+        if (icon) _draftOptions.icon=icon;
+    }
+}
+
 - (void)create:(id)sender {
     if (_job.pid)
         return;
@@ -388,6 +404,10 @@ static BOOL editablePath(NSString *path) {
     grid.rowSpacing=8;
     [grid setFrameSize:grid.fittingSize];
     options.accessoryView=grid;
+    _draftOptions=options;
+    formats.target=self;
+    formats.action=@selector(draftFormatChanged:);
+    [self draftFormatChanged:formats];
     [options addButtonWithTitle:[self word:@"Create"]];
     [options addButtonWithTitle:[self word:@"Cancel"]];
     if (options.runModal != NSAlertFirstButtonReturn) return;

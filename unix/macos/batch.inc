@@ -195,7 +195,8 @@
         NSAlert *a = [NSAlert new];
         a.messageText = [self word:@"RenameEntry"];
         NSTextField *field = [NSTextField textFieldWithString:name.lastPathComponent];
-        field.frame = NSMakeRect(0, 0, 300, 24);
+        field.bezelStyle=NSTextFieldRoundedBezel;
+          field.frame = NSMakeRect(0, 0, 300, 24);
         a.accessoryView = field;
         [a addButtonWithTitle:[self word:@"RenameEntry"]];
         [a addButtonWithTitle:[self word:@"Cancel"]];

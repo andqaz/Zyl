@@ -28,6 +28,22 @@ static void draft_drop(GtkWidget *w,GdkDragContext *ctx,gint x,gint y,GtkSelecti
     gtk_drag_finish(ctx,uris && uris[0],FALSE,time);
 }
 
+static void draft_format_changed(GtkComboBox *combo,gpointer data) {
+    GtkWidget **fields=data;
+    const char *ext=gtk_combo_box_get_active_id(combo);
+    gboolean encrypt=!strcmp(ext,"zip") || !strcmp(ext,"7z");
+    if (!encrypt) gtk_entry_set_text(GTK_ENTRY(fields[2]),"");
+    gtk_widget_set_sensitive(fields[2],encrypt);
+    gtk_widget_set_sensitive(fields[1],strcmp(ext,"tar") && strcmp(ext,"dmg") && strcmp(ext,"iso"));
+    g_autofree char *filename=g_strconcat("draft.",ext,NULL);
+    const ZylFormat *format=zylFormatForPath(filename);
+    if (format) {
+        g_autofree char *asset=g_strdup_printf("%s/%s.png",home,format->asset);
+        g_autoptr(GdkPixbuf) icon=gdk_pixbuf_new_from_file_at_scale(asset,36,36,TRUE,NULL);
+        gtk_image_set_from_pixbuf(GTK_IMAGE(fields[3]),icon);
+    }
+}
+
 static gboolean draft_sources(GPtrArray *paths) {
     GtkWidget *dialog=gtk_dialog_new_with_buttons(tr("NewArchive"),GTK_WINDOW(window),GTK_DIALOG_MODAL,
         tr("PickFile"),1,tr("PickFolder"),2,tr("ToolDelete"),3,tr("Cancel"),GTK_RESPONSE_CANCEL,tr("ToolSave"),GTK_RESPONSE_ACCEPT,NULL);

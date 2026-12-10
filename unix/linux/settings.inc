@@ -47,6 +47,13 @@ static void settings_dialog(void) {
         const ZylPreference *p = &preferences[i];
         GtkWidget *grid = pages[p->group];
         int line = row[p->group]++;
+        if (p->group==Updates) {
+            fields[i]=gtk_check_button_new_with_label(tr(p->label));
+            gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(fields[i]),!strcmp(g_getenv(p->env),"Enabled"));
+            gtk_widget_set_tooltip_text(fields[i],tr("UpdateScheduleHint"));
+            gtk_grid_attach(GTK_GRID(grid),fields[i],0,line,2,1);
+            continue;
+        }
         fields[i] = gtk_combo_box_text_new();
         gtk_grid_attach(GTK_GRID(grid), gtk_label_new(tr(p->label)), 0, line, 1, 1);
         gtk_grid_attach(GTK_GRID(grid), fields[i], 1, line, 1, 1);
@@ -61,7 +68,7 @@ static void settings_dialog(void) {
     gtk_widget_show_all(tabs);
     if (gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_OK) {
         for (size_t i = 0; i < ZYL_PREF_COUNT; i++) {
-            const char *v = gtk_combo_box_get_active_id(GTK_COMBO_BOX(fields[i]));
+            const char *v = preferences[i].group==Updates ? (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(fields[i]))?"Enabled":"Disabled") : gtk_combo_box_get_active_id(GTK_COMBO_BOX(fields[i]));
             g_setenv(preferences[i].env, v, TRUE);
             g_key_file_set_string(prefs, "Desktop", preferences[i].env, v);
         }

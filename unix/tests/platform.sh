@@ -42,7 +42,7 @@ if [[ "$(uname)" == Linux ]]; then
     [[ -d "$framework/Resources" && -x "$framework/Sparkle" && -L "$framework/Versions/Current" ]]
     xvfb-run -a /usr/bin/python3 unix/tests/nautilus_actions.py
     xvfb-run -a bash -ec '
-      /usr/lib/zyl/Zyl "$1" &
+      /usr/bin/zyl-viewer "$1" &
       pid=$!
       trap "kill $pid 2>/dev/null || true" EXIT
       for i in {1..100}; do
