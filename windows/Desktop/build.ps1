@@ -36,7 +36,17 @@ try {
  Copy-Item docs/help $output -Recurse -Force
  Copy-Item LICENSE "$output/LICENSE.txt" -Force
  Copy-Item build/zyl-7zr.exe,build/zyl-deflate.dll,build/libdeflate-COPYING.txt,build/7zip-*.txt $output -Force
- Copy-Item "$SevenZip/7z.exe" $output -Force
+ if($env:VSCMD_ARG_TGT_ARCH -eq 'arm64'){
+  # Собираем консольный клиент из той же ревизии, что и DLL кодеков.
+  $sdk="$repo/build/zip-codecs-d3296e39e1f1f92c7b41c0c3848e65640428d42d"
+  Push-Location "$sdk/CPP/7zip/UI/Console"
+  try{
+   nmake /nologo PLATFORM=arm64 NO_ASM_GNU=1
+   if($LASTEXITCODE){throw 'ARM64 7z console build'}
+   Copy-Item arm64/7z.exe $output -Force
+  }finally{Pop-Location}
+  $SevenZip="$sdk/DOC"
+ }else{Copy-Item "$SevenZip/7z.exe" $output -Force}
  Copy-Item build/zyl-7z.dll "$output/7z.dll" -Force
  Copy-Item native/zip/udf-range.patch "$output/7zip-Zyl-UDF-patch.txt" -Force
  Copy-Item native/zip/stream-descriptor.patch "$output/7zip-Zyl-ZIP64-patch.txt" -Force

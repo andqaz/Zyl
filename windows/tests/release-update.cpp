@@ -9,7 +9,7 @@ int wmain(int argc, wchar_t **argv)
     try {
         if (argc != 2) return 2;
         winrt::init_apartment();
-        std::wstring json = LR"({"draft":false,"prerelease":false,"tag_name":"v1.10.0","assets":[{"name":"Zyl-1.10.0-Setup-x64.exe","size":5,"digest":"sha256:)";
+        std::wstring json = LR"({"draft":false,"prerelease":false,"tag_name":"v1.10.0","assets":[{"name":"Zyl-1.10.0-Windows-Setup-x64.exe","size":5,"digest":"sha256:)";
         json += std::wstring(64, L'a') + LR"("}]})";
         if (ParseRelease(json, L"1.9.9").version != L"1.10.0" ||
             !ParseRelease(json, L"1.10.0").version.empty() || !ParseRelease(json, L"2.0.0").version.empty()) return 3;

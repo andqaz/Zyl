@@ -66,7 +66,7 @@ function updateBenchmark(lang, copy) {
   const summary = {en:'Zyl speedup over '+competitor, ru:'Ускорение Zyl относительно '+competitor,
     kk:competitor+' бағдарламасымен салыстырғандағы Zyl жылдамдығы'};
   document.getElementById('benchmark-summary').textContent = summary[lang];
-  document.getElementById('benchmark-context').textContent = 'Zyl 1.2.0 · '+(sample.os || 'Windows x64')+' · '+copy[sample.input || 'mixed'];
+  document.getElementById('benchmark-context').textContent = (sample.format.includes('1.0.3') ? 'Zyl 1.0.3 · ' : 'Zyl 1.2.0 · ')+(sample.os || 'Windows x64')+' · '+copy[sample.input || 'mixed'];
   document.getElementById('benchmark-report').href = 'https://github.com/andqaz/Zyl/blob/v1.2.0/bench/'+sample.report;
 
   const rows = [['Zyl',sample.zyl],[competitor,sample.other],...(sample.extra || [])];
