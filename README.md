@@ -21,12 +21,16 @@ Zyl is a free, open-source file archiver for Windows, macOS and Linux, released 
 
 ### Performance
 
-| Format | Operation | Zyl | 7-Zip 26.06 | Input |
-|---|---|---:|---:|---|
-| [TAR.BZ2](bench/tar-bz2-block-order.md) | Create | 3.449 s | 4.871 s | 2,000 files |
-| [TAR.BZ2](bench/tar-bz2-block-order.md) | Extract | 2.101 s | 2.603 s | 2,000 files |
-| [TAR.ZST](bench/tar-zst-extract-memory.md) | Extract | 0.570 s | 0.949 s | 2,000 files |
-| [ISO / UDF](bench/disk_image/windows10-udf.md) | Extract | 24.623 s | 35.874 s | 908 files |
+| Format | Operation | Zyl | 7-Zip 26.06 | Windows File Explorer | Input |
+| --- | --- | ---: | ---: | ---: | --- |
+| [TAR.BZ2](bench/tar-bz2-block-order.md) | Create | 3.449 s | 4.871 s | — | 2,000 files |
+| [TAR.BZ2](bench/tar-bz2-block-order.md) | Extract | 2.101 s | 2.603 s | — | 2,000 files |
+| [TAR.ZST](bench/tar-zst-extract-7zip-explorer.md) | Extract | 0.491 s | 0.923 s | 0.800 s | 2,000 files |
+| [TAR.GZ](bench/tar-gz-mixed.md) | Extract | 0.587 s | 0.943 s | 0.867 s | 2,000 files |
+| [ISO (mixed files)](bench/disk_image/results.md) | Extract | 1.789 s | 3.331 s | 6.257 s | 2,000 files |
+| [ISO / UDF](bench/disk_image/windows10-udf.md) | Extract | 24.623 s | 35.874 s | — | 908 files |
+
+Times are medians from eight runs per tool. A dash means Explorer was not timed in that series. For TAR archives, Explorer timing starts at confirmation in the Extract All wizard. For the mixed ISO, it measures copying from the mounted image and excludes mounting time.
 
 ![Median time to create and extract TAR.BZ2](bench/tar-bz2-time.png)
 
@@ -83,12 +87,16 @@ Zyl — бесплатный архиватор с открытым исходн
 
 ### Производительность
 
-| Формат | Операция | Zyl | 7-Zip 26.06 | Набор |
-|---|---|---:|---:|---|
-| [TAR.BZ2](bench/tar-bz2-block-order.md) | Создание | 3,449 с | 4,871 с | 2 000 файлов |
-| [TAR.BZ2](bench/tar-bz2-block-order.md) | Распаковка | 2,101 с | 2,603 с | 2 000 файлов |
-| [TAR.ZST](bench/tar-zst-extract-memory.md) | Распаковка | 0,570 с | 0,949 с | 2 000 файлов |
-| [ISO / UDF](bench/disk_image/windows10-udf.md) | Распаковка | 24,623 с | 35,874 с | 908 файлов |
+| Формат | Операция | Zyl | 7-Zip 26.06 | Проводник Windows | Набор |
+| --- | --- | ---: | ---: | ---: | --- |
+| [TAR.BZ2](bench/tar-bz2-block-order.md) | Создание | 3,449 с | 4,871 с | — | 2 000 файлов |
+| [TAR.BZ2](bench/tar-bz2-block-order.md) | Распаковка | 2,101 с | 2,603 с | — | 2 000 файлов |
+| [TAR.ZST](bench/tar-zst-extract-7zip-explorer.md) | Распаковка | 0,491 с | 0,923 с | 0,800 с | 2 000 файлов |
+| [TAR.GZ](bench/tar-gz-mixed.md) | Распаковка | 0,587 с | 0,943 с | 0,867 с | 2 000 файлов |
+| [ISO (смешанные файлы)](bench/disk_image/results.md) | Распаковка | 1,789 с | 3,331 с | 6,257 с | 2 000 файлов |
+| [ISO / UDF](bench/disk_image/windows10-udf.md) | Распаковка | 24,623 с | 35,874 с | — | 908 файлов |
+
+В таблице приведены медианы восьми запусков каждой программы. Прочерк означает, что в этой серии время Проводника не измеряли. Для TAR отсчёт начинался после подтверждения в мастере «Извлечь всё». Для ISO со смешанными файлами измеряли копирование с подключённого образа, без времени на подключение.
 
 ![Медианное время создания и распаковки TAR.BZ2](bench/tar-bz2-time-ru.png)
 
@@ -145,12 +153,16 @@ Zyl — Windows, macOS және Linux жүйелеріне арналған те
 
 ### Өнімділік
 
-| Пішім | Әрекет | Zyl | 7-Zip 26.06 | Деректер |
-|---|---|---:|---:|---|
-| [TAR.BZ2](bench/tar-bz2-block-order.md) | Жасау | 3,449 с | 4,871 с | 2 000 файл |
-| [TAR.BZ2](bench/tar-bz2-block-order.md) | Шығару | 2,101 с | 2,603 с | 2 000 файл |
-| [TAR.ZST](bench/tar-zst-extract-memory.md) | Шығару | 0,570 с | 0,949 с | 2 000 файл |
-| [ISO / UDF](bench/disk_image/windows10-udf.md) | Шығару | 24,623 с | 35,874 с | 908 файл |
+| Пішім | Әрекет | Zyl | 7-Zip 26.06 | Windows файл жетектеушісі | Деректер |
+| --- | --- | ---: | ---: | ---: | --- |
+| [TAR.BZ2](bench/tar-bz2-block-order.md) | Жасау | 3,449 с | 4,871 с | — | 2 000 файл |
+| [TAR.BZ2](bench/tar-bz2-block-order.md) | Шығару | 2,101 с | 2,603 с | — | 2 000 файл |
+| [TAR.ZST](bench/tar-zst-extract-7zip-explorer.md) | Шығару | 0,491 с | 0,923 с | 0,800 с | 2 000 файл |
+| [TAR.GZ](bench/tar-gz-mixed.md) | Шығару | 0,587 с | 0,943 с | 0,867 с | 2 000 файл |
+| [ISO (аралас файлдар)](bench/disk_image/results.md) | Шығару | 1,789 с | 3,331 с | 6,257 с | 2 000 файл |
+| [ISO / UDF](bench/disk_image/windows10-udf.md) | Шығару | 24,623 с | 35,874 с | — | 908 файл |
+
+Кестеде әр бағдарлама үшін сегіз іске қосудың медианасы берілген. Сызықша сол сынақта Windows файл жетектеушісінің уақыты өлшенбегенін білдіреді. TAR архивтерінде уақыт «Барлығын шығару» терезесіндегі растаудан бастап өлшенді. Аралас файлдары бар ISO үшін жалғанған кескіннен көшіру уақыты ғана есептелді.
 
 ![TAR.BZ2 жасау және шығару уақытының медианасы](bench/tar-bz2-time-kk.png)
 
