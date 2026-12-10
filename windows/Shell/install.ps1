@@ -12,7 +12,7 @@ if (!(Test-Path -LiteralPath $installed) -or (Get-Item -LiteralPath $installed).
     $build = New-Item -ItemType Directory -Force (Join-Path $PSScriptRoot "../../build/shell")
     Push-Location $build.FullName
     try {
-        cl.exe /nologo /utf-8 /std:c++17 /EHsc /O2 /MT /LD "$PSScriptRoot/ExplorerCommand.cpp" /link /OUT:Zyl.Shell.dll "/DEF:$PSScriptRoot/ExplorerCommand.def" shell32.lib ole32.lib shlwapi.lib advapi32.lib runtimeobject.lib
+        cl.exe /nologo /utf-8 /std:c++20 /EHsc /O2 /MT /LD "$PSScriptRoot/ExplorerCommand.cpp" /link /OUT:Zyl.Shell.dll "/DEF:$PSScriptRoot/ExplorerCommand.def" shell32.lib ole32.lib shlwapi.lib advapi32.lib runtimeobject.lib oleaut32.lib
         if ($LASTEXITCODE) { throw "Ошибка сборки Zyl.Shell.dll" }
         Copy-Item -LiteralPath "Zyl.Shell.dll" -Destination $Destination -Force
     } finally { Pop-Location }

@@ -1,6 +1,7 @@
 // Команды Проводника Windows 11. Оболочка получает только подпись и путь, а упаковка работает в отдельном процессе.
 #include "../../shared/formats.h"
 #include <memory>
+#include "SelectionLaunch.h"
 #include <shlwapi.h>
 #include <shobjidl.h>
 #include <string>
@@ -25,12 +26,14 @@ static HRESULT DesktopPath(std::wstring &path)
 }
 
 // Обе команды используют общие правила выбора и безопасного запуска нативного процесса.
-template <class Command, bool Extract>
+template <class Command, bool Extract, bool AlwaysCreate = false>
 class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplorerCommand>
 {
     static bool IsArchive(IShellItemArray *items)
     {
         // Объект выбора Проводника остаётся в пространстве имён оболочки до запроса пути.
+        DWORD count = 0;
+        if (AlwaysCreate || !items || FAILED(items->GetCount(&count)) || count != 1) return false;
         ComPtr<IShellItem> item;
         if (!items || FAILED(items->GetItemAt(0, &item)))
             return false;
@@ -53,7 +56,7 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         if (Extract)
             return L"Software\\Classes\\SystemFileAssociations\\.zip\\shell\\Zyl.Extract";
         return archive ? L"Software\\Classes\\SystemFileAssociations\\.zip\\shell\\Zyl.Browse"
-                       : L"Software\\Classes\\Directory\\shell\\Zyl.Create";
+                       : L"Software\\Classes\\AllFilesystemObjects\\shell\\Zyl.Create";
     }
 
   public:
@@ -105,7 +108,7 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
     {
         // Команда учитывает количество выбранных объектов.
         DWORD count = 0;
-        *state = items && SUCCEEDED(items->GetCount(&count)) && count == 1 ? ECS_ENABLED : ECS_HIDDEN;
+        *state = items && SUCCEEDED(items->GetCount(&count)) && count && (!Extract || count == 1) ? ECS_ENABLED : ECS_HIDDEN;
         if (*state == ECS_ENABLED)
         {
             // Отдельная ветка соответствует конкретной команде.
@@ -125,7 +128,16 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         // Объект выбора Проводника остаётся в пространстве имён оболочки до запроса пути.
         ComPtr<IShellItem> item;
         // Код результата COM сохраняет различие между отказом и успешным ответом S_FALSE.
-        HRESULT hr = items->GetItemAt(0, &item);
+        DWORD count;
+        HRESULT hr = items->GetCount(&count);
+        if (FAILED(hr) || !count || (Extract && count != 1)) return E_INVALIDARG;
+        if (count > 1) {
+            std::wstring exe;
+            if (FAILED(hr = DesktopPath(exe))) return hr;
+            exe.replace(exe.find_last_of(L'\\') + 1, std::wstring::npos, L"Zyl.Progress.exe");
+            return LaunchSelection(items, exe);
+        }
+        hr = items->GetItemAt(0, &item);
         if (FAILED(hr))
             return hr;
         // Полный путь выделен Shell API.
@@ -186,6 +198,9 @@ class __declspec(uuid("f270b181-90e4-4fe9-9411-b32ac22813c6")) ExtractCommand fi
     : public ShellCommand<ExtractCommand, true>
 {
 };
+class __declspec(uuid("512ae58e-ef59-4bd1-8476-1b45bd5d930f")) CreateCommand final
+    : public ShellCommand<CreateCommand, false, true> {};
+CoCreatableClass(CreateCommand);
 CoCreatableClass(ArchiveCommand);
 CoCreatableClass(ExtractCommand);
 

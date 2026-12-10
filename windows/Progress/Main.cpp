@@ -1,5 +1,7 @@
 // Точка входа Win32. Подготавливает тему, изоляцию процесса и возвращает выбранный путь окну просмотра.
 #include "Operation.h"
+#include "ShellSelection.h"
+#include "../../shared/formats.h"
 #include <winrt/base.h>
 #include <commctrl.h>
 #include <shellapi.h>
@@ -21,26 +23,36 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
         // Собственные строки переживают освобождение массива оболочки.
         std::vector<std::wstring> argv(args, args + count);
         LocalFree(args);
-        if (count < 3 || (argv[1] != L"create" && argv[1] != L"extract" && argv[1] != L"test"))
+        const bool selection = count == 4 && argv[1] == L"create-selection";
+        if (!selection && (count < 3 || (argv[1] != L"create" && argv[1] != L"extract" && argv[1] != L"test")))
             return 1;
         // Задание полностью подготовлено перед созданием окна прогресса.
         Operation op;
         op.test = argv[1] == L"test";
-        op.create = argv[1] == L"create";
-        op.source = fs::absolute(argv[2]);
-        if (count >= 4 && argv[3] != L"--password")
-            op.output = fs::absolute(argv[3]);
-        if (count >= 4 && argv.back() == L"--password")
-        {
-            // Входной поток может содержать пароль от просмотрщика.
-            std::string bytes;
-            std::getline(std::cin, bytes);
-            if (!bytes.empty() && bytes.back() == '\r')
-                bytes.pop_back();
-            op.password = Wide(bytes);
-            SecureZeroMemory(bytes.data(), bytes.size());
-        }
+        op.create = selection || argv[1] == L"create";
         op.options = LoadOptions();
+        if (selection) {
+            op.selected = ReadShellSelection(argv[2], argv[3]);
+            op.source = op.selected.front();
+            const auto parent = op.source.parent_path();
+            auto name = parent.filename().wstring();
+            if (name.empty() || parent == parent.root_path()) name = op.options.text(L"ArchiveBaseName");
+            op.output = parent / (name + L"." + zylDefaultFormat(op.options.format)->ext);
+        } else {
+            op.source = fs::absolute(argv[2]);
+            if (count >= 4 && argv[3] != L"--password")
+                op.output = fs::absolute(argv[3]);
+            if (count >= 4 && argv.back() == L"--password")
+            {
+                // Входной поток может содержать пароль от просмотрщика.
+                std::string bytes;
+                std::getline(std::cin, bytes);
+                if (!bytes.empty() && bytes.back() == '\r')
+                    bytes.pop_back();
+                op.password = Wide(bytes);
+                SecureZeroMemory(bytes.data(), bytes.size());
+            }
+        }
         InitJob(op);
         // Регистрация класса progress bar должна предшествовать созданию диалога.
         INITCOMMONCONTROLSEX controls{sizeof(controls), ICC_PROGRESS_CLASS | ICC_STANDARD_CLASSES};

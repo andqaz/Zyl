@@ -21,7 +21,7 @@ try {
  Push-Location $objects
  try {cl.exe /nologo /utf-8 /std:c++20 /EHsc /O2 /MT /DUNICODE /D_UNICODE /DNOMINMAX $sources desktop.res /link /SUBSYSTEM:WINDOWS "/OUT:$output/Zyl.Desktop.exe" /MANIFEST:EMBED "/MANIFESTINPUT:$repo/windows/Zyl.Desktop/app.manifest" "/MANIFESTDEPENDENCY:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'" user32.lib gdi32.lib shell32.lib shlwapi.lib dwmapi.lib comctl32.lib ole32.lib uuid.lib windowsapp.lib advapi32.lib uxtheme.lib
  if($LASTEXITCODE){throw "Win32 desktop build"}
- cl.exe /nologo /utf-8 /std:c++17 /EHsc /O2 /MT /LD "$repo/windows/Shell/ExplorerCommand.cpp" /link "/OUT:$objects/Zyl.Shell.dll" "/DEF:$repo/windows/Shell/ExplorerCommand.def" shell32.lib ole32.lib shlwapi.lib advapi32.lib runtimeobject.lib
+ cl.exe /nologo /utf-8 /std:c++20 /EHsc /O2 /MT /LD "$repo/windows/Shell/ExplorerCommand.cpp" /link "/OUT:$objects/Zyl.Shell.dll" "/DEF:$repo/windows/Shell/ExplorerCommand.def" shell32.lib ole32.lib shlwapi.lib advapi32.lib runtimeobject.lib oleaut32.lib
  if($LASTEXITCODE){throw "Shell extension build"}
  Copy-Item "$objects/Zyl.Shell.dll" $output -Force
  }finally{Pop-Location}

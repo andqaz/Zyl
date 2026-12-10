@@ -111,18 +111,21 @@ void ApplyExplorerMenu(const Options &o)
         Put(k, L"Icon", exe);
         Put(k + L"\\command", nullptr, L"\"" + exe + L"\" browse \"%1\"");
     }
-    for (auto kind : {L"*", L"Directory"})
-    {
-        // Ветка команды формируется для соответствующего типа объекта.
-        auto k = c + kind + L"\\shell\\Zyl.Create";
-        if (!o.createMenu)
-        {
-            DropVerb(k);
-            continue;
-        }
-        Put(k, nullptr, o.text(L"CreateVerb"));
-        Put(k, L"Icon", exe);
-        Put(k + L"\\command", nullptr, p + L" create \"%1\"");
+    // Общий класс даёт Проводнику одну команду даже при смешанном выделении.
+    for (auto kind : {L"*", L"Directory"}) DropVerb(c + kind + L"\\shell\\Zyl.Create");
+    const std::wstring clsid = L"{512ae58e-ef59-4bd1-8476-1b45bd5d930f}";
+    auto server = c + L"CLSID\\" + clsid;
+    auto verb = c + L"AllFilesystemObjects\\shell\\Zyl.Create";
+    if (o.createMenu) {
+        Put(server + L"\\InprocServer32", nullptr, (zylupdate::InstallRoot(o.home) / L"Zyl.Shell.dll").wstring());
+        Put(server + L"\\InprocServer32", L"ThreadingModel", L"Apartment");
+        Put(verb, nullptr, o.text(L"CreateVerb"));
+        Put(verb, L"Icon", exe);
+        Put(verb, L"MultiSelectModel", L"Player");
+        Put(verb, L"ExplorerCommandHandler", clsid);
+    } else {
+        DropVerb(verb);
+        DropVerb(server);
     }
     // Классические команды должны быть доступны даже при отказе службы AppX.
     SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
@@ -159,7 +162,6 @@ void RefreshExplorerLabels(const Options &o)
         update(prefix + L"Browse", L"BrowseVerb");
         update(prefix + L"Extract", L"ExtractVerb");
     }
-    for (auto kind : {L"*", L"Directory"})
-        update(std::wstring(kind) + L"\\shell\\Zyl.Create", L"CreateVerb");
+    update(L"AllFilesystemObjects\\shell\\Zyl.Create", L"CreateVerb");
     SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
 }

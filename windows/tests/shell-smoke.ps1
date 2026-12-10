@@ -61,9 +61,13 @@ try {
     }
     foreach ($kind in "*","Directory") {
         $item = if ($kind -eq "*") { "$root/Қазақ.txt" } else { $root.FullName }
-        $p = Start-Verb "$kind\shell\Zyl.Create" $item
-        $started += $p
-        if(!$p.WaitForExit(10000) -or $p.ExitCode){throw "Автоматическая упаковка не завершилась"}
+        $shell = New-Object -ComObject Shell.Application
+        $folder = $shell.Namespace([IO.Path]::GetDirectoryName($item))
+        $folder.ParseName([IO.Path]::GetFileName($item)).InvokeVerb('Zyl.Create')
+        for ($attempt=0; $attempt -lt 100; $attempt++) {
+            if ((Test-Path ([IO.Path]::ChangeExtension($item,".zip"))) -or (Test-Path ([IO.Path]::ChangeExtension($item,".7z")))) { break }
+            Start-Sleep -Milliseconds 100
+        }
         if(!(Test-Path ([IO.Path]::ChangeExtension($item,".zip"))) -and !(Test-Path ([IO.Path]::ChangeExtension($item,".7z")))){throw "Архив отсутствует"}
         Write-Output "OK create archive ($kind)"
     }

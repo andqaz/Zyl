@@ -20,9 +20,10 @@ $source=New-Item -ItemType Directory (Join-Path ([IO.Path]::GetTempPath()) ("Zyl
 $file=Join-Path $source.FullName "Zyl-menu-proof.txt"
 "Тексеру" | Set-Content -LiteralPath $file
 
-function Invoke-VisibleCommand([string]$filename,[string]$label) {
+function Invoke-VisibleCommand([string]$filename,[string]$label,[string]$alsoSelect) {
     $item=$window.Document.Folder.ParseName($filename)
     $window.Document.SelectItem($item,29)
+    if ($alsoSelect) { $window.Document.SelectItem($window.Document.Folder.ParseName($alsoSelect), 1) }
     [void][MenuInput]::SetForegroundWindow([intptr]$window.HWND)
     Start-Sleep -Milliseconds 300
     $view=[System.Windows.Automation.AutomationElement]::FromHandle([intptr]$window.HWND)
@@ -71,7 +72,7 @@ try {
     }
     if(!$window){throw 'Окно Проводника не открылось'}
     $registry='HKCU:\Software\Classes'
-    $create=(Get-Item "$registry/Directory/shell/Zyl.Create").GetValue('')
+    $create=(Get-Item "$registry/AllFilesystemObjects/shell/Zyl.Create").GetValue('')
     $browse=(Get-Item "$registry/SystemFileAssociations/.zip/shell/Zyl.Browse").GetValue('')
     $extract=(Get-Item "$registry/SystemFileAssociations/.zip/shell/Zyl.Extract").GetValue('')
     Invoke-VisibleCommand ([IO.Path]::GetFileName($file)) $create
@@ -118,6 +119,18 @@ try {
     Copy-Item -LiteralPath $file -Destination $folder.FullName
     $window.Refresh()
     Start-Sleep -Milliseconds 400
+    Invoke-VisibleCommand $folder.Name $create ([IO.Path]::GetFileName($file))
+    foreach($attempt in 1..60) {
+        Start-Sleep -Milliseconds 150
+        $combined=Get-ChildItem $source.FullName -File | Where-Object BaseName -eq $source.Name | Select-Object -First 1
+        if ($combined) {break}
+    }
+    if (!$combined) {throw 'Для смешанного выделения не создан общий архив'}
+    $contents = & "$env:ProgramFiles/7-Zip/7z.exe" l -slt $combined.FullName
+    foreach ($member in 'Zyl-menu-proof.txt','ZylFolder\Zyl-menu-proof.txt') {
+        if ("Path = $member" -notin $contents) {throw "Отсутствует $member"}
+    }
+    Write-Output 'Проверен общий архив файла и папки'
     Invoke-VisibleCommand $folder.Name $create
     foreach($attempt in 1..40){
         Start-Sleep -Milliseconds 200
