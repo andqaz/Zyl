@@ -73,6 +73,6 @@ with tempfile.TemporaryDirectory() as work:
     assert not provider.get_file_items([Selection(root)])
     assert len(actions) == 3
     actions[1].emit("activate")
-    out = root / "packed/document.txt"
+    out = root / "document.txt"
     wait_for(out.is_file)
-    assert out.read_bytes() == b"Zyl"
+    assert out.read_bytes() == b"Zyl" and not (root / "packed").exists()
