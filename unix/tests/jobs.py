@@ -64,12 +64,15 @@ with tempfile.TemporaryDirectory() as td:
     archive = base / (package.name + ".zip")
     run_job("pack", package, archive)
     package.write_bytes(b"existing package")
-    occupied = base / (package.name + " (2)")
+    run_job("extract", archive, package)
+    output = package.with_suffix("")
+    assert (output / package.name).read_bytes() == b"archived package"
+    occupied = base / (output.name + " (2)")
     occupied.mkdir()
     run_job("extract", archive, package)
     assert package.read_bytes() == b"existing package"
     assert not list(occupied.iterdir())
-    assert (base / (package.name + " (3)") / package.name).read_bytes() == b"archived package"
+    assert (base / (output.name + " (3)") / package.name).read_bytes() == b"archived package"
     with (src / "large.bin").open("wb") as file:
         file.truncate(256 << 20)
     target = base / "cancel.zip"

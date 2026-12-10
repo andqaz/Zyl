@@ -62,12 +62,24 @@ func selectionCommand(archive, dest, manifest, stage, cp, volume string) ([]stri
 	return append(args, "--", archive), nil
 }
 
-func mergeExtract(stage, target string, selected bool, answers <-chan string, stop <-chan struct{}) error {
+func mergeExtract(stage, target, source string, selected bool, answers <-chan string, stop <-chan struct{}) error {
 	entries, err := os.ReadDir(stage)
 	if err != nil {
 		return err
 	}
-	if !selected && os.Getenv("ZYL_ROOT") != "UseArchiveName" && len(entries) == 1 && entries[0].IsDir() {
+	separateFolder := false
+	base := filepath.Base(target)
+	if !selected && base == strings.TrimSuffix(filepath.Base(source), filepath.Ext(source)) {
+		ext := filepath.Ext(base)
+		stem := strings.TrimSuffix(base, ext)
+		matchesFile := len(entries) == 1 && !entries[0].IsDir() && entries[0].Name() == base
+		if ext != "" && stem != "" && stem != "." && stem != ".." &&
+			(matchesFile || strings.EqualFold(ext, ".deb") || strings.EqualFold(ext, ".tar")) {
+			target = filepath.Join(filepath.Dir(target), stem)
+			separateFolder = true
+		}
+	}
+	if !selected && !separateFolder && os.Getenv("ZYL_ROOT") != "UseArchiveName" && len(entries) == 1 && entries[0].IsDir() {
 		target = filepath.Join(filepath.Dir(target), entries[0].Name())
 		stage = filepath.Join(stage, entries[0].Name())
 	}
@@ -84,7 +96,7 @@ func mergeExtract(stage, target string, selected bool, answers <-chan string, st
 		} else if errors.Is(err, fs.ErrExist) || errors.Is(err, unix.ENOTDIR) {
 			// При распаковке package.deb.zip имя будущего каталога может
 			// принадлежать исходному DEB. Публикуем дерево под свободным именем.
-			if info, statErr := os.Lstat(target); statErr == nil && info.Mode().IsRegular() {
+			if info, statErr := os.Lstat(target); separateFolder || (statErr == nil && info.Mode().IsRegular()) {
 				for i := 2; ; i++ {
 					select {
 					case <-stop:

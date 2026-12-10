@@ -252,7 +252,7 @@ func desktopJob(args []string) error {
 		if err != nil {
 			return err
 		}
-		return mergeExtract(candidate, args[2], mode == "selection", answers, stopped)
+		return mergeExtract(candidate, args[2], source, mode == "selection", answers, stopped)
 	}
 	return nil
 }
