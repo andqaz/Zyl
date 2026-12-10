@@ -37,8 +37,8 @@ ru.Defaults=Выбрать приложения по умолчанию в па�
 
 [Tasks]
 Name: archives; Description: "ZIP, 7z, RAR"; GroupDescription: "{cm:Associations}"
-Name: images; Description: "ISO, DMG"; GroupDescription: "{cm:Associations}"
-Name: formats; Description: "TAR, GZ, XZ, ZST, BZ2, LZ4, CAB"; GroupDescription: "{cm:Associations}"
+Name: images; Description: "ISO, DMG"; GroupDescription: "{cm:Associations}"; Flags: unchecked checkedonce
+Name: formats; Description: "TAR, GZ, XZ, ZST, BZ2, LZ4, CAB"; GroupDescription: "{cm:Associations}"; Flags: unchecked checkedonce
 Name: menu; Description: "{cm:Menu}"
 
 [Dirs]
