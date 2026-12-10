@@ -4,12 +4,13 @@
 
 int main(int argc, const char *argv[]) {
     @autoreleasepool {
-        if (argc != 4) return 2;
+        if (argc < 4) return 2;
         [NSApplication sharedApplication];
         NSPasteboard *board = [NSPasteboard pasteboardWithUniqueName];
-        NSURL *file = [NSURL fileURLWithPath:@(argv[1])];
-        [board writeObjects:@[file]];
-        [board setPropertyList:@[file.path] forType:NSFilenamesPboardType];
+        NSMutableArray<NSURL *> *files = [NSMutableArray arrayWithObject:[NSURL fileURLWithPath:@(argv[1])]];
+        for (int i = 4; i < argc; ++i) [files addObject:[NSURL fileURLWithPath:@(argv[i])]];
+        [board writeObjects:files];
+        [board setPropertyList:[files valueForKey:@"path"] forType:NSFilenamesPboardType];
         BOOL accepted = NSPerformService(@(argv[2]), board);
         if (!accepted) NSLog(@"AppKit could not invoke %@", @(argv[2]));
         // Службы без возвращаемого значения могут доставить запрос уже после

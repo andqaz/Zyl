@@ -43,6 +43,14 @@ if [[ ! -f "$work/service/Отчёт №1.txt" ]]; then
     exit 1
 fi
 cmp "$work/in/Отчёт №1.txt" "$work/service/Отчёт №1.txt"
+mkdir -p "$work/Selection/Folder"
+printf 'one' > "$work/Selection/a.txt"
+printf 'two' > "$work/Selection/Folder/b.txt"
+touch "$work/Selection/skip.txt"
+"$work/service-test" "$work/Selection/a.txt" "Compress with Zyl" "$work/Selection/Selection.zip" "$work/Selection/Folder"
+[[ "$(unzip -p "$work/Selection/Selection.zip" Folder/b.txt)" == two ]]
+[[ "$(unzip -p "$work/Selection/Selection.zip" a.txt)" == one ]]
+if unzip -Z1 "$work/Selection/Selection.zip" | grep -Fxq skip.txt; then exit 1; fi
 project="$work/one.posobie.kz"
 bin=node_modules/.bin/autoprefixer
 target=../autoprefixer/bin/autoprefixer

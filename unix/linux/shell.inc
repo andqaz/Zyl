@@ -72,6 +72,15 @@ static void handle_paths(char **paths, int count, const char *action) {
     zyl_clear(&packFiles);
     g_autofree char *dir = g_path_get_dirname(paths[0]);
     g_autofree char *name = g_path_get_basename(count == 1 ? paths[0] : dir);
+    if (count > 1) {
+        g_autoptr(GFile) parent = g_file_new_for_path(dir);
+        g_autoptr(GMount) mount = g_file_find_enclosing_mount(parent, NULL, NULL);
+        g_autoptr(GFile) root = mount ? g_mount_get_root(mount) : NULL;
+        if (!strcmp(dir, "/") || (root && g_file_equal(parent, root))) {
+            g_free(name);
+            name = g_strdup(tr("ArchiveBaseName"));
+        }
+    }
     g_autofree char *base = g_build_filename(dir, name, NULL), *target = NULL;
     for (int i = 1;; i++) {
         g_free(target);

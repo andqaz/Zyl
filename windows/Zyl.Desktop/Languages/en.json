@@ -47,6 +47,7 @@
   "DraftHint": "Add files and folders or drag them here, then choose Save.",
   "SaveArchiveHint": "Choose a format and settings, then save your archive.",
   "DiscardDraft": "Discard the selected files and close this draft?",
+  "ArchiveBaseName": "New archive",
   "NewArchive": "Create archive",
   "Format": "Format",
   "File": "File",

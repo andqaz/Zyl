@@ -55,6 +55,16 @@ with tempfile.TemporaryDirectory() as work:
     wait_for(archive.is_file)
     with zipfile.ZipFile(archive) as z:
         assert z.read("document.txt") == b"Zyl"
+    folder = root / "Вложенная папка"
+    folder.mkdir()
+    (folder / "ещё.txt").write_bytes(b"two")
+    provider.get_file_items([Selection(src), Selection(folder)])[0].emit("activate")
+    combined = root / (root.name + ".zip")
+    wait_for(combined.is_file)
+    with zipfile.ZipFile(combined) as z:
+        assert z.read("document.txt") == b"Zyl"
+        assert z.read("Вложенная папка/ещё.txt") == b"two"
+        assert archive.name not in z.namelist()
     archive = archive.rename(root / "packed.zip")
     src.unlink()
     actions = provider.get_file_items([Selection(archive)])

@@ -39,6 +39,11 @@
     }
     NSURL *first = files.firstObject, *parent = first.URLByDeletingLastPathComponent;
     NSString *name = files.count == 1 ? first.lastPathComponent : parent.lastPathComponent;
+    if (files.count > 1) {
+        NSNumber *volumeRoot = nil;
+        [parent getResourceValue:&volumeRoot forKey:NSURLIsVolumeKey error:nil];
+        if (volumeRoot.boolValue || [parent.path isEqualToString:@"/"]) name = [self word:@"ArchiveBaseName"];
+    }
     NSString *target = nil;
     for (int i = 1;; i++) {
         NSString *leaf = i == 1 ? name : [NSString stringWithFormat:@"%@ (%d)", name, i];
