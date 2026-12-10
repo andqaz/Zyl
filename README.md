@@ -4,19 +4,13 @@
 
 ## English
 
-Choose Create archive and add files and folders to the draft, or drag them into the list. Choose Save, select the format and compression level, and enter a password for ZIP or 7z if needed. The system save dialog lets you choose the name and destination.
+Zyl is a free, open-source file archiver for Windows, macOS and Linux, released under the MIT license. It creates and extracts archives, compresses individual files, and opens disk images for selective extraction. Its native desktop interface and command-line tool share the same Go archive engine.
 
-In Settings → Updates you can turn background updates on or off and see the last check’s status. Zyl checks at most once every 24 hours. It downloads the new version and activates it after you finish using Zyl. On Linux, updates apply to your user account. On macOS, run Zyl from a writable Applications folder after ejecting the DMG.
+### Archive engine
 
-Zyl is a native archiver for Windows, macOS and Linux. Open a disk image to retrieve one file, unpack a project, or queue several edits to a ZIP or 7z archive and save it once. The desktop app and command line share the same archive engine.
-
-### Download
-
-| System | Package |
-|---|---|
-| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Setup-x64.exe) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-amd64.dmg) |
-| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-arm64.deb) |
+- **ZIP and 7z.** Zyl uses Deflate for ZIP and LZMA2 for 7z. The ZIP encoder can compress separate files in parallel or split a large file into blocks, then write the blocks in order as a single ZIP entry.
+- **Archive editing.** Additions, renames and deletions in ZIP and 7z can be committed in one save. For older ZIP files, Zyl detects the filename encoding and uses it for both browsing and extraction.
+- **Desktop integration.** The Win32, AppKit and GTK interfaces integrate with File Explorer, Finder and Nautilus respectively. Background updates are checked at most once every 24 hours and take effect after active work finishes.
 
 ### Supported formats
 
@@ -56,47 +50,29 @@ Earlier Windows benchmark, Zyl 1.0.3, one folder with 2,270 files (333.44 MiB). 
 
 [ZIP measurements](bench/zip-windows-103.json)
 
-### Install and open Zyl for the first time on macOS 27
+### Download
 
-1. Download the DMG from the official Zyl release. Choose arm64 for an Apple
-   M-series chip or amd64 for an Intel processor. To check your Mac, open the
-   Apple menu  and choose About This Mac.
-2. Open the DMG in Finder and drag Zyl into Applications. Once copying
-   finishes, eject the disk image and double-click Zyl in Applications.
-3. If macOS says Apple could not verify Zyl, dismiss the alert with Done. Open
-   Apple menu  → System Settings → Privacy & Security. In the Security
-   section, find the message naming Zyl and click Open Anyway.
-4. Confirm with your password or Touch ID if prompted, then click Open. You
-   can now launch Zyl normally. This exception applies only to Zyl. Gatekeeper
-   stays enabled.
-
-[Zyl release on GitHub](https://github.com/andqaz/Zyl/releases/tag/v1.2.5) · [Apple’s guide](https://support.apple.com/en-us/102445)
-
-[Help](docs/help/en.html) · [Version history](https://github.com/andqaz/Zyl/releases)
+| System | Package |
+|---|---|
+| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Setup-x64.exe) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-amd64.dmg) |
+| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-arm64.deb) |
 
 | Windows | macOS | Linux |
 |---|---|---|
 | ![Windows](docs/archive.png) | ![macOS](docs/macos-archive.png) | ![Linux](docs/linux-archive.png) |
 
-### Zyl 1.1.0
-
-The macOS and Linux viewers support folder navigation, search, sorting, legacy ZIP encodings, external file edits and selection extraction. In batch mode, queue additions, deletions, replacements and renames, then choose Save once. We will add formats as their algorithms mature and benchmarks on identical inputs and settings show a speed advantage over existing solutions. [What changed in Zyl 1.1.0](https://andqaz.github.io/Zyl/en.html#release-110)
+[User guide](https://andqaz.github.io/Zyl/help/en.html) · [Installation and command-line reference](readme.txt) · [Release notes](https://github.com/andqaz/Zyl/releases)
 
 ## Русский
 
-Нажмите «Создать архив». Добавьте файлы и папки в черновик или перетащите их в список. Нажмите «Сохранить», выберите формат и уровень сжатия. Для ZIP и 7z можно задать пароль. В системном окне сохранения укажите имя и папку назначения.
+Zyl — бесплатный архиватор с открытым исходным кодом для Windows, macOS и Linux. Он создаёт и распаковывает архивы, сжимает отдельные файлы и позволяет извлекать выбранные файлы из образов дисков. Графическое приложение и консольная утилита используют общее ядро на Go. Исходный код распространяется по лицензии MIT.
 
-На вкладке «Обновления» в настройках можно отключить фоновую проверку и посмотреть её статус. Zyl проверяет выпуски не чаще раза в 24 часа, загружает новую версию и переключается на неё после завершения работы. В Linux обновления действуют для текущего пользователя. В macOS сначала скопируйте Zyl в доступную для записи папку Applications и извлеките DMG.
+### Как устроен архиватор
 
-Zyl — архиватор для Windows, macOS и Linux с нативным интерфейсом. В нём можно достать один файл из образа диска, распаковать проект или внести несколько правок в ZIP или 7z и сохранить архив один раз. Командная строка и графический интерфейс используют общее ядро.
-
-### Скачать
-
-| Система | Пакет |
-|---|---|
-| Windows x64 | [Установщик EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Setup-x64.exe) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-amd64.dmg) |
-| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-arm64.deb) |
+- **ZIP и 7z.** Для ZIP используется Deflate, для 7z — LZMA2. При упаковке в ZIP ядро может сжимать несколько файлов параллельно. Крупный файл оно обрабатывает по блокам, затем записывает их в исходном порядке как одну запись ZIP.
+- **Редактирование архивов.** Добавление, переименование и удаление файлов в ZIP и 7z можно объединить в одно сохранение. Для старых ZIP программа определяет кодировку имён и применяет её как при просмотре, так и при распаковке.
+- **Интеграция с системой.** Интерфейсы на Win32, AppKit и GTK поддерживают команды Проводника, Finder и Nautilus соответственно. Фоновая проверка обновлений выполняется не чаще раза в 24 часа. Новая версия вступает в работу после завершения текущих операций.
 
 ### Поддерживаемые форматы
 
@@ -136,328 +112,29 @@ Zyl — архиватор для Windows, macOS и Linux с нативным и
 
 [Замеры ZIP](bench/zip-windows-103.json)
 
-### Установка и первый запуск Zyl в macOS 27
+### Скачать
 
-1. Скачайте DMG из официального выпуска Zyl. Для Mac с чипом Apple серии M
-   выберите arm64, для Mac с процессором Intel — amd64. Тип процессора указан
-   в меню  → «Об этом Mac».
-2. Откройте DMG в Finder и перетащите Zyl в папку «Программы». Когда
-   копирование закончится, извлеките образ и дважды нажмите Zyl в папке
-   «Программы».
-3. Если macOS сообщает, что Apple не удалось проверить Zyl, закройте
-   предупреждение кнопкой «Готово». Откройте  → «Системные настройки» →
-   «Конфиденциальность и безопасность». В разделе безопасности найдите
-   сообщение именно о Zyl и нажмите «Всё равно открыть» (Open Anyway).
-4. Подтвердите действие паролем или Touch ID, если потребуется, и нажмите
-   «Открыть». В дальнейшем запускайте Zyl обычным способом. Разрешение
-   действует только для Zyl, защита Gatekeeper остаётся включённой.
-
-[Выпуск Zyl на GitHub](https://github.com/andqaz/Zyl/releases/tag/v1.2.5) · [Инструкция Apple](https://support.apple.com/ru-ru/102445)
-
-[Справка](docs/help/ru.html) · [История версий](https://github.com/andqaz/Zyl/releases)
+| Система | Пакет |
+|---|---|
+| Windows x64 | [Установщик EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Setup-x64.exe) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-amd64.dmg) |
+| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-arm64.deb) |
 
 | Windows | macOS | Linux |
 |---|---|---|
 | ![Windows](docs/archive.png) | ![macOS](docs/macos-archive.png) | ![Linux](docs/linux-archive.png) |
 
-### Zyl 1.1.0
-
-В macOS и Linux появились навигация по папкам, поиск и сортировка, выбор кодировки старых ZIP, редактирование отдельного файла и выборочная распаковка. В пакетном режиме можно добавить, удалить, заменить и переименовать элементы, затем нажать «Сохранить» один раз. Поддержку новых форматов будем добавлять по мере готовности алгоритмов, когда сравнительные тесты на одинаковых данных и настройках подтвердят преимущество в скорости перед существующими решениями. [Что изменилось в Zyl 1.1.0](https://andqaz.github.io/Zyl/#release-110)
-
-<details>
-
-<summary>Техническая документация, команды и предыдущие тесты</summary>
-
-### Сравнение ZIP в Windows
-
-Снимок рабочей папки Zyl с исходниками и результатами сборки — 2 270 файлов,
-157 каталогов, 333,44 МиБ. В таблице приведены медианы трёх прогонов на
-Windows 11 Pro x64 (сборка 26300), Intel Core Ultra 9 285K и внешнем SSD
-SanDisk Extreme 55DD с NTFS. Порядок программ менялся в каждом прогоне.
-
-| Программа | Создание ZIP, с | Распаковка общего ZIP, с | Размер созданного ZIP, МиБ |
-|---|---:|---:|---:|
-| Zyl 1.0.3 | 2,06 | 3,73 | 116,49 |
-| 7-Zip 26.06 x64 | 4,27 | 5,80 | 117,04 |
-| Проводник Windows, «Сжатые ZIP-папки» | 7,31 | 14,65 | 120,56 |
-
-**Создание.** Zyl и 7-Zip использовали ZIP Deflate, уровень 5 и лимит 8
-потоков. У Проводника использовались штатные настройки обработчика ZIP. Для
-общего набора исключены `.git` и пустые каталоги, одно имя файла в тестовой
-копии приведено к ASCII. Содержимое каждого созданного ZIP сверялось с
-исходным деревом.
-
-**Распаковка.** Все программы извлекали один и тот же ZIP размером 122 730 247
-байт, заранее созданный 7-Zip, каждый раз в новую папку. После каждого прогона
-проверялись имена, каталоги и SHA-256 всех файлов. Проверка не входила в
-замер.
-
-**Границы измерения.** Для Zyl и 7-Zip учитывалось время от запуска консольной
-команды до её завершения. Проводник вызывался через `Shell.Application`: от
-начала операции до появления полного результата, без запуска PowerShell и
-навигации по меню. Файловый кеш между прогонами не очищался. Например,
-распаковка Zyl на этом SSD заняла от 1,54 до 4,32 с. Время от щелчка
-пользователя в этот тест не входит.
-
-[Все прогоны и размеры в байтах](bench/zip-windows-103.json) ·
-[Сценарий сравнения](bench/zip_windows_comparison.py) ·
-[Вызов ZIP-обработчика Проводника](bench/explorer_zip_io.ps1)
-
-### Приложение для Windows
-
-[Скачать установщик Zyl 1.2.5 для Windows x64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Setup-x64.exe)
-· [Изменения версии](https://github.com/andqaz/Zyl/releases/tag/v1.2.5) ·
-[Примеры команд zyl.exe](readme.txt)
-
-Установите 1.2.5 поверх опубликованной 1.0.3 вручную. Проверка обновлений появилась после выпуска 1.0.3.
-
-На вкладке «Обновления» в настройках можно отключить фоновую проверку и посмотреть её статус. Zyl проверяет выпуски не чаще раза в 24 часа, загружает новую версию и переключается на неё после завершения работы.
-
-Мастер устанавливает программу для текущего пользователя. ZIP, 7z и команды
-Проводника выбираются отдельно. Чтобы назначить Zyl приложением по умолчанию,
-откройте параметры Windows на последней странице мастера. Нажмите F1 в главном
-окне для открытия автономной справки.
-
-Консольная сборка Windows x64 использует MSVC и 64-битный GCC (MinGW-w64)
-для Go в режиме c-shared. Расположите gcc в PATH перед запуском сборки.
-Для сборки установщика из исходников выполните `windows/Desktop/build.ps1`,
-затем `ISCC.exe windows/installer/Zyl.iss` (Inno Setup 6). Готовый установщик
-появится в `build/installer`.
-
-Оригинальный код Zyl распространяется по [лицензии MIT](LICENSE). Для
-включённых компонентов и изменений стороннего кода, в том числе 7-Zip и
-libdeflate, действуют соответствующие лицензии этих проектов.
-
-Запустите `windows/install.ps1` из PowerShell. Скрипт собирает приложение,
-устанавливает его в `%LOCALAPPDATA%\Programs\Zyl`, добавляет ярлык в меню
-«Пуск» и регистрирует команды Проводника. Готовая переносимая папка находится
-в `build/Zyl.Native`, главное окно запускается через `Zyl.Desktop.exe`. Для
-сборки нужны Go, MSVC x64, Windows SDK, 7-Zip x64 и собранные кодеки либо
-инструменты их сборки. Полный декодер 7-Zip включается в поставку. При
-обновлении старый управляемый интерфейс сохраняется вне каталога программы в
-профиле Zyl.
-
-В разделе «Настройки» доступны системная, светлая и тёмная темы, русский,
-казахский и английский языки, формат и уровень сжатия, число потоков упаковки
-и распаковки и обработка корневой папки. Параметры сохраняются для текущего
-пользователя. Кнопка выбора приложения открывает параметры Windows, где можно
-назначить Zyl для .zip и .7z.
-
-При полной и выборочной распаковке в Windows одноимённые папки объединяются. В
-«Настройки → Распаковка → Если файл существует» можно выбрать «Спрашивать»,
-«Заменить», «Пропустить» или «Сохранить оба». Флажок «Применить ко всем»
-запоминает решение до конца текущей операции. При сохранении обоих файлов
-копия получает свободный номер перед расширением, например «Отчёт (2).pdf».
-
-В основном контекстном меню Windows 11 доступная команда зависит от выбора.
-Для поддерживаемых архивов «Посмотреть в Zyl» открывает список файлов. Для другого файла или
-папки «Сжать в Zyl» сразу запускает упаковку рядом с источником с
-настройками по умолчанию. Окно показывает обработанный процент, оставшееся
-время и ориентировочное время окончания. Кнопка отмены и закрытие окна
-останавливают ядро и дочерние кодировщики. На обычной отмене временные данные
-очищаются. Регистрация локальной сборки использует пакет с внешним
-расположением и требует включённого режима разработчика Windows. Для сборки
-расширения нужен MSVC x64. Чтобы отредактировать запись, откройте её,
-сохраните файл во внешнем редакторе и нажмите «Сохранить в архив» в Zyl. До
-завершения работы держите окно просмотра открытым. Копия открытой записи
-хранится в отдельной рабочей папке в %TEMP%. Обновлённый архив публикуется
-после проверки записи. В solid-архиве 7z может потребоваться повторное сжатие
-блока.
-
-Двойной щелчок при назначенном Zyl открывает компактное окно распаковки. Общая
-корневая папка извлекается рядом с архивом, а для нескольких корневых
-элементов создаётся папка с именем архива. Если имя занято, добавляется
-числовой суффикс. На уровне CLI за этот сценарий отвечают флаги
-`extract -smart -progress`. Параметр `-wrap` вместе с `-smart` всегда
-использует имя архива. Для выбора уровня упаковки передайте `pack -level 1`,
-`5` или `9`.
-
-### Запуск
-
-```powershell
-build/zyl.exe pack C:\Data\Photos C:\Data\photos.zip
-build/zyl.exe pack C:\Data\backup.img C:\Data\backup.7z
-build/zyl.exe pack -password C:\Data\Notes C:\Data\notes.7z
-build/zyl.exe add -j 8 C:\Data\photos.zip C:\Data\NewPhotos C:\Data\photos-updated.zip
-build/zyl.exe extract -j 8 C:\Data\backup.7z C:\Data\Restored
-build/zyl.exe list C:\Data\photos.zip
-build/zyl.exe read C:\Data\notes.7z "план.txt"
-build/zyl.exe replace photos.zip "альбом/описание.txt" новое-описание.txt photos-edited.zip
-```
-
-Команда pack принимает каталог и упаковывает его содержимое, включая вложенные
-каталоги. Для обоих форматов также можно передать один обычный файл. Выходной
-архив должен находиться снаружи. Публикация готового результата использует
-переименование на целевом томе с защитой существующего имени (MoveFileEx,
-renameat2 или renameatx_np). Существующий архив защищён от перезаписи.
-Символические ссылки в собственном ZIP-режиме отклоняются.
-
-ZIP с обычными методами Store и Deflate создаётся и читается непосредственно
-ядром Go. Команда list читает центральный каталог. Команда read выводит байты
-выбранного файла в stdout, что позволяет передать их приложению без
-промежуточной распаковки всего архива. Для двоичных данных используйте
-потребителя с бинарным потоком. Команда replace создаёт отдельный обновлённый
-ZIP и переносит остальные элементы в сжатом виде. Она поддерживает замену
-незашифрованного обычного файла с однозначным именем Unicode.
-
-Для упаковки 7z используется соседний с исполняемым файлом Zyl модуль zyl-7zr.
-При его отсутствии используется системный кодировщик с тем же профилем. Чтение
-7z использует системный 7-Zip или соседний zyl-7zr. Для зашифрованного ZIP и
-старых кодировок нужен установленный 7-Zip (7zz или 7z в PATH, в Windows также
-проверяется стандартный каталог установки). ZIP с паролем использует AES-256.
-Для 7z с паролем включено шифрование заголовков. Пароль запрашивает 7-Zip
-через стандартный ввод. Новые имена записываются в Unicode. Для старого ZIP
-кодовая страница задаётся явно, например `zyl list -cp 866 old.zip`.
-Содержимое файлов передаётся побайтно.
-
-### Добавление и распаковка
-
-Команда `extract [-j 1..8] АРХИВ НОВАЯ_ПАПКА` записывает данные в рабочий
-каталог рядом с назначением. После проверки размера, контрольных сумм и
-завершения всех работников каталог получает заказанное имя одним
-переименованием. На диске создаётся один экземпляр распакованного дерева.
-Родительская папка должна существовать, имя назначения должно быть свободно.
-
-ZIP обрабатывается по записям. Для 7z Zyl читает каталог через bodgit/sevenzip
-и распределяет целые независимые потоки между работниками. Записи одного
-solid-потока сохраняют порядок. На наборах от 8 МиБ с подходящими именами Zyl
-использует нативные декодеры 7-Zip. Файловые данные идут через каналы ОС
-непосредственно к писателю назначения. Временные служебные списки содержат
-только имена. При одном solid-потоке декодеру доступен весь выбранный бюджет
-потоков, возможность параллельного декодирования зависит от кодека и границ
-сброса словаря. Встроенный путь предназначен для обычных файлов и каталогов.
-Он восстанавливает байты, права обычных файлов и время изменения. Для
-специальных метаданных, зашифрованных архивов и нестандартных методов
-предусмотрен `extract -native` через установленный 7-Zip. Параметр `-cp 866`
-выбирает кодовую страницу старого ZIP.
-
-Команда `add [-j 1..8] ИСХОДНЫЙ_АРХИВ КАТАЛОГ НОВЫЙ_АРХИВ` создаёт отдельную
-версию. Перенос существующих сжатых данных в новый файл требует чтения и
-записи этих данных. Архив сразу формируется на целевом томе. В ZIP предыдущие
-записи копируются в сжатом виде, добавляемые файлы используют параллельный
-Deflate. В обоих форматах совпадение имени обычного файла сохраняет прежнюю
-версию из исходного архива. Штатный кодировщик распределяет потоки внутри
-подходящих блоков LZMA2; занятость ядер зависит от размеров файлов. Для
-дополнения зашифрованного 7z используйте `add -password`. Добавление к
-зашифрованному ZIP в этой версии недоступно.
-
-При перетаскивании из 7-Zip в Проводник Windows архиватор отдаёт оболочке
-временные распакованные файлы, и Проводник копирует их к месту назначения. Zyl
-получает путь назначения до начала операции.
-[Описание 7-Zip](https://www.7-zip.org/faq.html)
-
-[Результаты замеров ввода-вывода](bench/archive-io-report.md)
-
-### Алгоритм
-
-В окне просмотра Windows команда «Добавить файлы» принимает несколько файлов.
-Можно также перетащить файлы и папки из Проводника на свободное место списка
-или на строку нужной папки. Для извлечения перетащите выбранные элементы
-обратно в Проводник. Содержимое передаётся потоками прямо в место назначения.
-Команда «Удалить из архива» работает с несколькими выбранными элементами и
-запрашивает подтверждение.
-
-Просмотрщик обновляет обычные и защищённые паролем ZIP и 7z в фоне. Добавление
-учитывает настройку числа потоков. При совпадении имени файла операция
-останавливается. Новая версия архива формируется рядом с исходной и заменяет
-её после проверки. Для этого на диске требуется место под новую версию.
-Обновление solid-архива 7z может потребовать повторного сжатия затронутого
-блока.
-
-Для обычных файлов Zyl использует ZIP Deflate (8). Windows x64 поставляется с
-модулем zyl-deflate.dll на основе libdeflate 1.25. При его отсутствии
-используется переносимый кодировщик Go. Записи каталогов не содержат данных.
-Переключатель `pack -j 1` задаёт последовательную обработку тем же кодом. При
-одинаковых входных файлах и метаданных параллельная и последовательная
-упаковка должны выдавать побайтово одинаковый ZIP.
-
-До восьми файлов размером до 8 МиБ обрабатываются параллельно. Для более
-крупного файла ядро разбивает поток на блоки по 1 МиБ, сжимает их параллельно
-и записывает в исходном порядке в одну стандартную запись Deflate. Даже один
-большой файл может загрузить несколько ядер. История совпадений начинается
-заново на каждой границе блока, что иногда увеличивает размер. В Windows
-нативный кодировщик формирует выровненные по байтам нефинальные блоки. Обычный
-профиль использует однопроходный поиск пути по стоимости кодов для буферов от
-512 КиБ. В рамках одной упаковки кеш до 48 МиБ повторно использует сжатые
-блоки и записи с одинаковым SHA-256; каждый файл по-прежнему записывается в
-стандартный ZIP отдельно. Для сборки модуля нужны CMake и MSVC x64.
-[Замеры на папке Zyl](bench/zip-ratio-report.md). Профиль 7z использует
-быстрый LZMA2 и независимые блоки файлов для выборочного чтения.
-
-### Нативный LZMA2
-
-В основу модуля положен Alone7z из 7-Zip 26.06. Локальный патч ускоряет
-определение длины совпадений и обновление цепочки HC4 на однообразных
-участках. При многопоточном сжатии каждый работник также запоминает результат
-для одного однородного блока размером от 1 МиБ. Перед повторным использованием
-результата проверяются все байты, длина и значение заполнителя. Кеш
-сбрасывается для каждого нового потока и занимает до 4 КиБ на активного
-работника. Для частично совпадающих блоков работает обычный кодировщик. При
-чтении целиком однородной страницы в 1 МиБ модуль вычисляет ту же CRC-32 через
-преобразование регистра CRC для повторяющегося байта. Проверка однородности
-охватывает всю страницу.
-
-Профиль использует LZMA2 с поиском HC4, словарём 1 МиБ, 32 fast bytes, быстрым
-парсером и лимитом в восемь потоков. Solid и предварительные фильтры
-выключены. Шифрование 7z по-прежнему доступно через `-password`.
-
-Из x64 Developer Command Prompt for Visual Studio выполните
-`python native/lzma2/build.py`. Скрипт скачает зафиксированный коммит, соберёт
-контрольный 7zr и применит [патч](native/lzma2/encoder.patch) для сборки
-zyl-7zr. На Unix скрипт использует штатный makefile.gcc. Рядом с компонентом
-сохраняются исходные тексты лицензий.
-[Исходники 7-Zip 26.06](https://github.com/ip7z/7zip/tree/d3296e39e1f1f92c7b41c0c3848e65640428d42d)
-
-Для повторения замеров на Windows выполните
-`python bench/lzma2.py --go "ПУТЬ_К_GO_SDK"`. Для проверки файла на 5 ГиБ и
-папки на 2 ГиБ добавьте
-`--multi-gib --rounds 3 --output bench/lzma2-large-results.json`. Стенд
-запускает настоящий Zyl pack, проверяет каждый архив установленным 7-Zip и
-сравнивает SHA-256 архива и распакованных файлов.
-[Замеры LZMA2](bench/lzma2-report.md)
-
-### Сборка и проверки
-
-```powershell
-go build -o build/zyl.exe ./cmd/zyl
-go vet ./...
-go test ./...
-python bench/compatibility.py
-python bench/benchmark.py --go-src "$(go env GOROOT)/src" --output bench/windows-results.json
-```
-
-Стенд benchmark.py измеряет запуск и упаковку, меняет порядок программ по
-воспроизводимой перестановке и выполняет пять раундов. Каждый успешный архив
-распаковывается через 7-Zip. Стенд сверяет имена и SHA-256 всех файлов,
-проверяет фактический метод записей ZIP и 7z и сравнивает SHA-256 целых ZIP
-между двумя режимами Zyl. Для PowerShell Compress-Archive используется
-Fastest, для 7-Zip ZIP — Deflate с уровнем 1. Значения уровней у разных
-реализаций имеют разный смысл, поэтому сравнивается также размер. Для 7z обе
-команды используют уровень 1 с отключённым solid-сжатием. Кеш ОС между
-запусками не очищается. Замер ZIP-папки Проводника включает запуск PowerShell,
-вызов Shell.Application и ожидание готовности с интервалом 50 мс. Для
-Compress-Archive также включён запуск PowerShell.
-
-Для старых solid-архивов 7z задержка выборочного чтения зависит от размещения
-записи внутри блока.
-
-</details>
+[Справка](https://andqaz.github.io/Zyl/help/ru.html) · [Установка и консольные команды](readme.txt) · [История выпусков](https://github.com/andqaz/Zyl/releases)
 
 ## Қазақша
 
-«Архив жасау» пәрменін таңдаңыз. Файлдар мен қалталарды тізімге қосыңыз немесе сүйреп әкеліңіз. «Сақтау» түймесін басып, пішім мен сығу деңгейін таңдаңыз. ZIP пен 7z үшін құпиясөз қоюға болады. Сақтау терезесінде архив атауы мен қалтасын көрсетіңіз.
+Zyl — Windows, macOS және Linux жүйелеріне арналған тегін, бастапқы коды ашық архиватор. Ол архивтерді жасайды және ашады, жеке файлдарды сығады, диск кескінінен таңдалған файлдарды шығарады. Графикалық қолданба мен командалық жол құралы Go тілінде жазылған ортақ архивтеу ядросын пайдаланады. Бастапқы код MIT лицензиясы бойынша таратылады.
 
-Баптаулардағы «Жаңартулар» қойындысында автоматты тексеруді қосуға немесе өшіруге және оның күйін көруге болады. Zyl жаңа нұсқаны 24 сағатта бір реттен жиі тексермейді. Жүктелген нұсқа жұмысты аяқтағаннан кейін іске қосылады. Linux жүйесінде жаңарту ағымдағы пайдаланушыға қолданылады. macOS жүйесінде Zyl қолданбасын жазуға рұқсат берілген Applications қалтасына көшіріп, DMG дискісін ажыратыңыз.
+### Архивтеу ядросы
 
-Zyl — Windows, macOS және Linux жүйелеріне арналған архиватор. Диск бейнесінен бір файлды шығарып алуға, жобаны толық ашуға немесе ZIP пен 7z архивіне бірнеше өзгеріс енгізіп, бәрін бір рет сақтауға болады. Графикалық интерфейс пен пәрмен жолы бір архивтеу ядросын пайдаланады.
-
-### Жүктеп алу
-
-| Жүйе | Пакет |
-|---|---|
-| Windows x64 | [EXE орнатқышы](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Setup-x64.exe) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-amd64.dmg) |
-| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-arm64.deb) |
+- **ZIP және 7z.** Zyl ZIP үшін Deflate, ал 7z үшін LZMA2 алгоритмін қолданады. ZIP жасағанда бірнеше файлды қатар сыға алады. Үлкен файлды блоктарға бөліп сығады да, оларды бастапқы ретімен бір ZIP жазбасына біріктіреді.
+- **Архивті өңдеу.** ZIP және 7z архивтеріне файл қосу, атауын өзгерту және жою нәтижелерін бір рет сақтауға болады. Ескі ZIP архивтеріндегі файл атауларының кодталуын Zyl өзі анықтайды. Сол кодтау архивті қарағанда да, файлдарды шығарғанда да қолданылады.
+- **Жүйемен біріктіру.** Win32, AppKit және GTK негізіндегі интерфейстер Windows файл жетектеушісімен, Finder және Nautilus бағдарламаларымен жұмыс істейді. Zyl жаңартуларды фондық режимде 24 сағатта бір реттен жиі тексермейді. Жаңа нұсқа ағымдағы жұмыс аяқталғаннан кейін іске қосылады.
 
 ### Қолдау көрсетілетін пішімдер
 
@@ -497,30 +174,16 @@ Windows жүйесіндегі бұрынғы сынақта Zyl 1.0.3 нұсқ�
 
 [ZIP өлшемдері](bench/zip-windows-103.json)
 
-### macOS 27 жүйесіне Zyl орнату және алғаш рет ашу
+### Жүктеп алу
 
-1. DMG файлын Zyl жобасының GitHub-тағы ресми шығарылымынан жүктеңіз. Apple M
-   сериялы чипі бар Mac үшін arm64, Intel процессоры бар Mac үшін amd64
-   нұсқасын таңдаңыз. Чип түрін  → About This Mac мәзірінен көре аласыз.
-2. Finder ішінде DMG файлын ашып, Zyl қолданбасын Applications қалтасына
-   сүйреп апарыңыз. Көшіру аяқталғанда диск бейнесін шығарып, Applications
-   қалтасындағы Zyl белгішесін екі рет басыңыз.
-3. Егер macOS жүйесі Apple компаниясы Zyl қолданбасын тексере алмағанын
-   хабарласа, Done түймесімен ескертуді жабыңыз.  → System Settings → Privacy
-   & Security бөліміне өтіңіз. Қауіпсіздік бөліміндегі Zyl туралы хабардың
-   жанынан Open Anyway түймесін басыңыз.
-4. Сұралса, құпиясөз немесе Touch ID арқылы растаңыз да, Open түймесін
-   басыңыз. Келесі жолы Zyl қолданбасын әдеттегідей аша аласыз. Рұқсат тек Zyl
-   үшін беріледі, Gatekeeper қорғанысы қосулы қалады.
-
-[GitHub-тағы Zyl шығарылымы](https://github.com/andqaz/Zyl/releases/tag/v1.2.5) · [Apple нұсқаулығы](https://support.apple.com/en-us/102445)
-
-[Анықтама](docs/help/kk.html) · [Нұсқалар тарихы](https://github.com/andqaz/Zyl/releases)
+| Жүйе | Пакет |
+|---|---|
+| Windows x64 | [EXE орнатқышы](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Setup-x64.exe) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-amd64.dmg) |
+| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-arm64.deb) |
 
 | Windows | macOS | Linux |
 |---|---|---|
 | ![Windows](docs/archive.png) | ![macOS](docs/macos-archive.png) | ![Linux](docs/linux-archive.png) |
 
-### Zyl 1.1.0
-
-macOS пен Linux жүйелерінде архив қалталарын ашуға, іздеуге, сұрыптауға, ескі ZIP файлдарының кодтамасын таңдауға, жеке файлды өңдеуге және таңдалған элементтерді шығаруға болады. Пакеттік режимде файлдарды қосып, жойып, ауыстырып немесе атауын өзгертіп, соңында барлығын бір рет сақтаңыз. Алгоритмдер дайын болғанда және бірдей деректер мен баптаулар арқылы жүргізілген сынақтар қолданыстағы шешімдерден жылдамырақ екенін көрсеткенде, жаңа пішімдерге қолдау қосамыз. [Zyl 1.1.0 нұсқасындағы өзгерістер](https://andqaz.github.io/Zyl/kk.html#release-110)
+[Анықтама](https://andqaz.github.io/Zyl/help/kk.html) · [Орнату және командалық жол](readme.txt) · [Шығарылымдар тарихы](https://github.com/andqaz/Zyl/releases)
