@@ -6,6 +6,8 @@
 
 Zyl is a free, open-source file archiver for Windows, macOS and Linux, released under the MIT license. It creates and extracts archives, compresses individual files, and opens disk images for selective extraction. Its native desktop interface and command-line tool share the same Go archive engine.
 
+Windows screenshots: [Start window](docs/screenshots/en/01-welcome.png) · [Archive contents](docs/screenshots/en/02-project-archive.png) · [Creating an archive](docs/screenshots/en/03-creating-archive.png)
+
 ### Archive engine
 
 - **ZIP and 7z.** Zyl uses Deflate for ZIP and LZMA2 for 7z. The ZIP encoder can compress separate files in parallel or split a large file into blocks, then write the blocks in order as a single ZIP entry.
@@ -72,6 +74,8 @@ Earlier Windows benchmark, Zyl 1.0.3, one folder with 2,270 files (333.44 MiB). 
 
 Zyl — бесплатный архиватор с открытым исходным кодом для Windows, macOS и Linux. Он создаёт и распаковывает архивы, сжимает отдельные файлы и позволяет извлекать выбранные файлы из образов дисков. Графическое приложение и консольная утилита используют общее ядро на Go. Исходный код распространяется по лицензии MIT.
 
+Скриншоты Windows на английском: [Главное окно](docs/screenshots/en/01-welcome.png) · [Содержимое архива](docs/screenshots/en/02-project-archive.png) · [Создание архива](docs/screenshots/en/03-creating-archive.png)
+
 ### Как устроен архиватор
 
 - **ZIP и 7z.** Для ZIP используется Deflate, для 7z — LZMA2. При упаковке в ZIP ядро может сжимать несколько файлов параллельно. Крупный файл оно обрабатывает по блокам, затем записывает их в исходном порядке как одну запись ZIP.
@@ -137,6 +141,8 @@ Zyl — бесплатный архиватор с открытым исходн
 ## Қазақша
 
 Zyl — Windows, macOS және Linux жүйелеріне арналған тегін, бастапқы коды ашық архиватор. Ол архивтерді жасайды және ашады, жеке файлдарды сығады, диск кескінінен таңдалған файлдарды шығарады. Графикалық қолданба мен командалық жол құралы Go тілінде жазылған ортақ архивтеу ядросын пайдаланады. Бастапқы код MIT лицензиясы бойынша таратылады.
+
+Windows интерфейсі ағылшын тілінде: [Басты терезе](docs/screenshots/en/01-welcome.png) · [Архив мазмұны](docs/screenshots/en/02-project-archive.png) · [Архив жасау](docs/screenshots/en/03-creating-archive.png)
 
 ### Архивтеу ядросы
 
