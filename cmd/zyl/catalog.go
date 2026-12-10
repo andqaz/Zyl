@@ -124,6 +124,10 @@ func encodeCatalog(path string, cp uint, input io.Reader, output io.Writer) erro
 		// Пароль может понадобиться ещё до получения имён записей 7z.
 		z, err := sz.OpenReaderWithPassword(path, strings.TrimRight(string(pass), "\r\n"))
 		if err != nil {
+			var readErr *sz.ReadError
+			if errors.As(err, &readErr) && readErr.Encrypted {
+				return fmt.Errorf("encrypted 7z header: %w", err)
+			}
 			return err
 		}
 		defer z.Close()
