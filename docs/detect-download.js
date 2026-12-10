@@ -6,7 +6,7 @@ async function detectDownload(navigatorInfo) {
   const agent = navigatorInfo.userAgent || '';
   if (hints?.mobile || /Android|iPhone|iPad|CrOS/i.test(agent) ||
       (/Mac/i.test(platform) && navigatorInfo.maxTouchPoints > 1)) return null;
-  if (/Win/i.test(platform)) return 'Setup-x64.exe';
+  if (/Win/i.test(platform)) return 'Windows-Setup-x64.exe';
 
   const mac = /Mac/i.test(platform);
   if (!mac && !/Linux/i.test(platform)) return null;

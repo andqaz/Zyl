@@ -58,7 +58,7 @@ Earlier Windows benchmark, Zyl 1.0.3, one folder with 2,270 files (333.44 MiB). 
 
 | System | Package |
 |---|---|
-| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Setup-x64.exe) |
+| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Windows-Portable-x64.zip) |
 | macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-amd64.dmg) |
 | Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-arm64.deb) |
 
@@ -124,7 +124,7 @@ Zyl — бесплатный архиватор с открытым исходн
 
 | Система | Пакет |
 |---|---|
-| Windows x64 | [Установщик EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Setup-x64.exe) |
+| Windows x64 | [Установщик EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Windows-Portable-x64.zip) |
 | macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-amd64.dmg) |
 | Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-arm64.deb) |
 
@@ -190,7 +190,7 @@ Windows жүйесіндегі бұрынғы сынақта Zyl 1.0.3 нұсқ�
 
 | Жүйе | Пакет |
 |---|---|
-| Windows x64 | [EXE орнатқышы](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Setup-x64.exe) |
+| Windows x64 | [EXE орнатқышы](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-Windows-Portable-x64.zip) |
 | macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-macOS-amd64.dmg) |
 | Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-linux-arm64.deb) |
 
