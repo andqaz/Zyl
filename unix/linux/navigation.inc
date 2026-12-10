@@ -100,6 +100,23 @@ static gboolean populate(const char *json) {
     if (!json || !json_parser_load_from_data(parser, json, -1, NULL) ||
         !JSON_NODE_HOLDS_ARRAY(json_parser_get_root(parser)))
         return FALSE;
+    JsonArray *rows = json_node_get_array(json_parser_get_root(parser));
+    if (!*password_for(pending)) {
+        for (guint i = 0; i < json_array_get_length(rows); ++i) {
+            JsonObject *row = json_array_get_object_element(rows, i);
+            if (!json_object_get_boolean_member_with_default(row, "Encrypted", FALSE))
+                continue;
+            if (!request_password(pending)) {
+                cancelled = TRUE;
+                return FALSE;
+            }
+            break;
+        }
+    }
+    if (g_strcmp0(pending, password_path)) {
+        g_clear_object(&archive_password);
+        g_clear_pointer(&password_path, g_free);
+    }
     if (allRows)
         json_array_unref(allRows);
     allRows = json_array_ref(json_node_get_array(json_parser_get_root(parser)));

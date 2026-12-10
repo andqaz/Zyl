@@ -19,10 +19,10 @@ static void next_archive(void) {
     start("extract", file, target);
 }
 
-static void pack_paths(char **paths, int count, const char *target) {
+static void pack_paths(char **paths, int count, const char *target, const char *secret) {
     zyl_clear(&packFiles);
     if (count == 1) {
-        start("pack", paths[0], target);
+        start_with_password("pack", paths[0], target, NULL, secret);
         return;
     }
     int err = 0;
@@ -36,7 +36,7 @@ static void pack_paths(char **paths, int count, const char *target) {
         message(g_strerror(err));
         return;
     }
-    start("pack-list", packFiles.manifest, target);
+    start_with_password("pack-list", packFiles.manifest, target, NULL, secret);
 }
 
 static void handle_paths(char **paths, int count, const char *action) {
@@ -90,7 +90,7 @@ static void handle_paths(char **paths, int count, const char *action) {
             break;
     }
     show_quick("pack", target);
-    pack_paths(paths, count, target);
+    pack_paths(paths, count, target, "");
 }
 
 static void received(GtkWidget *w, GdkDragContext *ctx, gint x, gint y, GtkSelectionData *data, guint info,

@@ -37,7 +37,8 @@ static void sync_queue(void) {
     gtk_widget_set_sensitive(undoButton, queue.count > 0);
     gtk_widget_set_sensitive(saveButton, queue.count > 0);
     g_autofree char *caption = g_strdup_printf("%s (%zu)", tr("ToolSave"), queue.count);
-    gtk_button_set_label(GTK_BUTTON(saveButton), caption);
+    gtk_widget_set_tooltip_text(saveButton, caption);
+    atk_object_set_name(gtk_widget_get_accessible(saveButton), caption);
     gtk_widget_set_sensitive(openButton, !job.pid && !queue.count);
 }
 

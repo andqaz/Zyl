@@ -51,8 +51,8 @@ static GtkWidget *archive_toolbar(void) {
             continue;
         }
         GtkButton *b = GTK_BUTTON(button);
-        gtk_button_set_label(b, tr(items[i].key));
-        gtk_button_set_image_position(b, GTK_POS_TOP);
+        gtk_widget_set_tooltip_text(button, tr(items[i].key));
+        atk_object_set_name(gtk_widget_get_accessible(button), tr(items[i].key));
         gtk_button_set_always_show_image(b, TRUE);
         gtk_button_set_relief(b, GTK_RELIEF_NONE);
         gtk_box_pack_start(GTK_BOX(line), button, FALSE, FALSE, 0);

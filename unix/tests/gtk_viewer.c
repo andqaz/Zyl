@@ -22,6 +22,30 @@ static void capture(const char *name) {
         exit(5);
 }
 
+static unsigned password_prompts;
+
+// Вводит пароль только в появившийся модальный диалог, как при обычном открытии.
+static gboolean answer_password(gpointer unused) {
+    GList *windows = gtk_window_list_toplevels();
+    for (GList *it = windows; it; it = it->next) {
+        GtkWidget *d = it->data;
+        if (!GTK_IS_DIALOG(d) || !gtk_widget_get_mapped(d) ||
+            g_strcmp0(gtk_window_get_title(GTK_WINDOW(d)), tr("Pass"))) continue;
+        GtkWidget *box = gtk_dialog_get_content_area(GTK_DIALOG(d));
+        GList *fields = gtk_container_get_children(GTK_CONTAINER(box));
+        for (GList *f = fields; f; f = f->next) {
+            if (!GTK_IS_ENTRY(f->data)) continue;
+            gtk_entry_set_text(GTK_ENTRY(f->data), "fixture");
+            ++password_prompts;
+            gtk_dialog_response(GTK_DIALOG(d), GTK_RESPONSE_OK);
+            break;
+        }
+        g_list_free(fields);
+    }
+    g_list_free(windows);
+    return G_SOURCE_CONTINUE;
+}
+
 static gboolean verify_queue(gpointer unused) {
     static int saved = 0, attempts = 0;
     if (++attempts > 200)
@@ -55,7 +79,7 @@ static gboolean verify_queue(gpointer unused) {
     }
     if (!archive && !job.pid && window) {
         capture("welcome.png");
-        gtk_entry_set_text(GTK_ENTRY(password), "fixture");
+        if (pending) return G_SOURCE_CONTINUE;
         start("catalog", g_getenv("ZYL_TEST_ARCHIVE"), NULL);
     }
     if (!archive || job.pid)
@@ -66,6 +90,9 @@ static gboolean verify_queue(gpointer unused) {
     g_autofree char *entry = NULL;
     gtk_tree_model_get(GTK_TREE_MODEL(model), &row, 1, &entry, -1);
     if (!strcmp(entry, "Құжаттар")) {
+        GtkAdjustment *width = gtk_scrolled_window_get_hadjustment(GTK_SCROLLED_WINDOW(commandRow));
+        if (password_prompts != 1 || gtk_adjustment_get_upper(width) > gtk_adjustment_get_page_size(width) + 1)
+            exit(13);
         capture("archive.png");
         open_folder(entry);
         return G_SOURCE_CONTINUE;
@@ -146,6 +173,7 @@ int main(int argc, char **argv) {
         g_timeout_add(150, click_home_button, NULL);
         g_timeout_add(100, check_home_dialog, NULL);
     } else {
+        g_timeout_add(50, answer_password, NULL);
         g_timeout_add(100, verify_queue, NULL);
     }
     argv[1] = NULL;

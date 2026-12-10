@@ -15,7 +15,7 @@
 #include "../update_session.h"
 #include "../ui_language.h"
 
-static GtkWidget *window, *bar, *cancel, *password, *progress, *status, *extract, *verify, *openButton,
+static GtkWidget *window, *bar, *cancel, *progress, *status, *extract, *verify, *openButton,
     *newButton, *addButton, *removeButton, *viewButton, *propertiesButton, *settingsButton;
 static GtkListStore *model;
 static GtkWidget *commandRow, *navigationRow, *homeTools;
@@ -52,6 +52,7 @@ static void message(const char *detail) {
 static void start(const char *, const char *, const char *);
 static char *choose(GtkFileChooserAction, const char *, const char *, gboolean);
 static void start_member(const char *, const char *, const char *, const char *);
+static void start_with_password(const char *, const char *, const char *, const char *, const char *);
 static void extract_selection(void);
 #include "password.inc"
 #include "draft.inc"
@@ -120,7 +121,6 @@ static gboolean tick(gpointer unused) {
     gtk_widget_set_sensitive(openButton, TRUE);
     gtk_widget_set_sensitive(newButton, TRUE);
     gtk_widget_set_sensitive(verify, archive != NULL);
-    gtk_widget_set_sensitive(password, TRUE);
     gtk_widget_set_sensitive(extract, archive != NULL);
     gtk_widget_hide(progress);
     gtk_widget_hide(cancel);
@@ -157,22 +157,13 @@ static gboolean tick(gpointer unused) {
         show_update(releaseInfo, downloaded);
     else if (!ok && !cancelled && !(checked && silentUpdate)) {
         g_autofree char *errText = g_ascii_strdown(details ? details : "", -1);
-        if (strstr(errText, "password") || strstr(errText, "encrypted") || strstr(errText, "checksum")) {
-            GtkWidget *d =
-                gtk_dialog_new_with_buttons(tr("PasswordHint"), GTK_WINDOW(window), GTK_DIALOG_MODAL,
-                                            tr("Cancel"), GTK_RESPONSE_CANCEL, "OK", GTK_RESPONSE_OK, NULL);
-            GtkWidget *field = password_field();
-            gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(d))), field);
-            gtk_entry_set_activates_default(GTK_ENTRY(field), TRUE);
-            gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_OK);
-            gtk_widget_show(field);
-            if (gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_OK) {
-                gtk_entry_set_text(GTK_ENTRY(password), gtk_entry_get_text(GTK_ENTRY(field)));
+        if (strstr(errText, "password") || strstr(errText, "encrypted") || strstr(errText, "парол")) {
+            if (request_password(pending)) {
                 g_autofree char *m = g_strdup(operation), *src = g_strdup(pending),
                                 *dest = g_strdup(lastTarget), *member = g_strdup(lastMember);
                 start_member(m, src, dest, member);
             }
-            gtk_widget_destroy(d);
+            else if (compact) gtk_widget_destroy(window);
         } else
             message(details && *details ? details : tr("Error"));
     }
@@ -182,9 +173,13 @@ static gboolean tick(gpointer unused) {
 }
 
 static void start_member(const char *mode, const char *source, const char *target, const char *member) {
+    start_with_password(mode, source, target, member, password_for(source));
+}
+
+static void start_with_password(const char *mode, const char *source, const char *target, const char *member, const char *secret) {
     if (job.pid)
         return;
-    int err = zyl_start(&job, core, mode, source, target, member, gtk_entry_get_text(GTK_ENTRY(password)));
+    int err = zyl_start(&job, core, mode, source, target, member, secret);
     if (err) {
         message(g_strerror(err));
         return;
@@ -203,7 +198,6 @@ static void start_member(const char *mode, const char *source, const char *targe
     gtk_widget_set_sensitive(newButton, FALSE);
     gtk_widget_set_sensitive(extract, FALSE);
     gtk_widget_set_sensitive(verify, FALSE);
-    gtk_widget_set_sensitive(password, FALSE);
     gtk_progress_bar_set_text(GTK_PROGRESS_BAR(progress), "");
     gtk_widget_show(progress);
     gtk_widget_show(cancel);
@@ -420,7 +414,6 @@ static void activate(GtkApplication *app, gpointer unused) {
     gtk_widget_set_sensitive(verify, FALSE);
 
     extract = action("go-down-symbolic", "Extract", G_CALLBACK(unpack));
-    gtk_button_set_label(GTK_BUTTON(extract), tr("Extract"));
     gtk_widget_set_sensitive(extract, FALSE);
 
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
@@ -489,9 +482,6 @@ static void activate(GtkApplication *app, gpointer unused) {
     GtkWidget *footer = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     gtk_container_set_border_width(GTK_CONTAINER(footer), 8);
     gtk_box_pack_end(GTK_BOX(box), footer, FALSE, FALSE, 0);
-    password = password_field();
-    gtk_entry_set_placeholder_text(GTK_ENTRY(password), tr("OptionalPassword"));
-    gtk_box_pack_start(GTK_BOX(footer), password, FALSE, FALSE, 0);
     gtk_box_pack_end(GTK_BOX(footer), encoding, FALSE, FALSE, 0);
     status = gtk_label_new(tr("Choose"));
     gtk_label_set_ellipsize(GTK_LABEL(status), PANGO_ELLIPSIZE_END);
@@ -559,6 +549,8 @@ int main(int argc, char **argv) {
     zyl_clear(&selectionPlan);
     zyl_free_copies(&copies);
     daily_update(NULL);
+    g_clear_object(&archive_password);
+    g_free(password_path);
     g_object_unref(app);
     return code;
 }

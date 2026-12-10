@@ -58,15 +58,10 @@ static void create(GtkWidget *item, gpointer folder) {
           choose(GTK_FILE_CHOOSER_ACTION_SAVE, tr("Create"), suggested, FALSE);
       if (target) {
         g_autofree char *oldLevel = g_strdup(g_getenv("ZYL_LEVEL"));
-        g_autofree char *oldPass =
-            g_strdup(gtk_entry_get_text(GTK_ENTRY(password)));
         g_setenv("ZYL_LEVEL", gtk_combo_box_get_active_id(GTK_COMBO_BOX(level)),
                  TRUE);
-        gtk_entry_set_text(GTK_ENTRY(password),
-                           gtk_entry_get_text(GTK_ENTRY(secret)));
         show_quick("pack", target);
-        pack_paths((char **)paths->pdata, paths->len, target);
-        gtk_entry_set_text(GTK_ENTRY(password), oldPass);
+        pack_paths((char **)paths->pdata, paths->len, target, gtk_entry_get_text(GTK_ENTRY(secret)));
         g_setenv("ZYL_LEVEL", oldLevel, TRUE);
       }
     }
