@@ -32,6 +32,10 @@ func installMacUpdate(args []string) error {
 	if err != nil || id != "io.github.andqaz.Zyl" {
 		return fmt.Errorf("invalid installed bundle")
 	}
+	installed, err := check(bundle, "CFBundleShortVersionString")
+	if err != nil || installed != unixVersion {
+		return fmt.Errorf("installed version changed before activation")
+	}
 	f, err := os.Open(pkg)
 	if err != nil {
 		return err

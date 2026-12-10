@@ -43,7 +43,14 @@ static void extract_selection(void) {
 static void ask_conflict(void) {
     GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(window), GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION,
                                           GTK_BUTTONS_NONE, "%s", tr("ConflictCaption"));
-    gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s", job.conflict);
+    GtkWidget *path=gtk_label_new(job.conflict);
+    gtk_label_set_line_wrap(GTK_LABEL(path),TRUE);
+    gtk_label_set_line_wrap_mode(GTK_LABEL(path),PANGO_WRAP_WORD_CHAR);
+    gtk_label_set_max_width_chars(GTK_LABEL(path),64);
+    gtk_label_set_selectable(GTK_LABEL(path),TRUE);
+    gtk_widget_set_halign(path,GTK_ALIGN_START);
+    gtk_box_pack_start(GTK_BOX(gtk_message_dialog_get_message_area(GTK_MESSAGE_DIALOG(d))),path,FALSE,FALSE,4);
+    gtk_widget_show(path);
     const char *choices[] = {"ConflictReplace", "ConflictSkip", "ConflictBoth"};
     for (int i = 0; i < 3; i++)
         gtk_dialog_add_button(GTK_DIALOG(d), tr(choices[i]), i + 1);

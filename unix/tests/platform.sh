@@ -34,6 +34,7 @@ check_cancel() {
 }
 if [[ "$(uname)" == Linux ]]; then
     sudo apt-get install -y ./build/unix-release/*.deb
+    ZYL_TEST_DEB="$(realpath ./build/unix-release/*.deb)" go test -count=1 -ldflags="-X main.unixVersion=1.2.4" -run="^TestActivatePackagedDeb$" ./cmd/zyl
     python3 unix/tests/jobs.py /usr/lib/zyl/zyl
     curl -fsSL --retry 3 https://github.com/noah-nuebling/mac-mouse-fix/releases/download/3.1.0/MacMouseFixApp.zip -o "$fixture/MacMouseFixApp.zip"
     (cd "$fixture" && echo 'afee98a91e86b287cc28c652fddefeeb02e17573af0e666d1ffa542f1025308f  MacMouseFixApp.zip' | sha256sum -c -)

@@ -53,5 +53,4 @@ Run `bash unix/tests/platform.sh` on a target OS after packaging. It tests the
 installed CLI, native UI, encrypted batch saving and cancellation, all three
 collision choices, legacy names and ZIP64. macOS additionally exercises a
 bundle upgrade in a disposable directory. Finder Services and Nautilus are the
-supported file-manager integrations. Installing a Linux update uses the system
-authorization agent and apt.
+supported file-manager integrations. Automatic Linux updates install the verified DEB payload under the user’s data directory. The system launcher selects it when it is newer than the installed DEB. A manual system package upgrade uses apt.

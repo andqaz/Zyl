@@ -190,6 +190,7 @@ static void edit_action(GtkWidget *b, gpointer key) {
                                                        GTK_DIALOG_MODAL, tr("Cancel"), GTK_RESPONSE_CANCEL,
                                                        tr("RenameEntry"), GTK_RESPONSE_OK, NULL);
             GtkWidget *field = gtk_entry_new();
+            gtk_container_set_border_width(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(d))),10);
             g_autofree char *leaf = g_path_get_basename(name);
             gtk_entry_set_text(GTK_ENTRY(field), leaf);
             gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(d))), field);

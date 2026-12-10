@@ -122,7 +122,11 @@
         [fields addObject:field];
         [pages[p->group] addObject:@[ [NSTextField labelWithString:[self word:@(p->label)]], field ]];
     }
-    [pages[Updates] addObject:@[[NSTextField labelWithString:[self word:@(update_status())]]]];
+    NSString *state=@(update_status());
+    NSString *symbol=[state isEqual:@"UpdateState_current"] || [state isEqual:@"UpdateState_activated"] ? @"checkmark.circle" : @"arrow.clockwise";
+    NSImageView *indicator=[NSImageView imageViewWithImage:[NSImage imageWithSystemSymbolName:symbol accessibilityDescription:nil]];
+    NSStackView *updateRow=[NSStackView stackViewWithViews:@[indicator,[NSTextField labelWithString:[self word:state]]]];
+    [pages[Updates] addObject:@[updateRow]];
     NSTabView *tabs = [[NSTabView alloc] initWithFrame:NSMakeRect(0, 0, 510, 210)];
     for (int g = 0; g < PreferenceGroupCount; ++g) {
         NSTabViewItem *tab = [[NSTabViewItem alloc] initWithIdentifier:@(g)];
