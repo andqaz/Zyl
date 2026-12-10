@@ -17,6 +17,9 @@ func TestActivatePackagedDeb(t *testing.T) {
 	if pkg == "" {
 		t.Skip("requires built DEB")
 	}
+	currentVersion := unixVersion
+	unixVersion = "1.2.4"
+	t.Cleanup(func() { unixVersion = currentVersion })
 	root := t.TempDir()
 	t.Setenv("XDG_DATA_HOME", root)
 	base := filepath.Join(root, "zyl", "versions")
