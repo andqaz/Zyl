@@ -58,6 +58,18 @@ with tempfile.TemporaryDirectory() as td:
             before = archive.read_bytes()
             run_job("pack", src, archive, password=secret, success=False)
             assert archive.read_bytes() == before
+    # Имя папки распаковки совпадает с уже скачанным пакетом.
+    package = base / "Zyl-1.2.6-linux-amd64.deb"
+    package.write_bytes(b"archived package")
+    archive = base / (package.name + ".zip")
+    run_job("pack", package, archive)
+    package.write_bytes(b"existing package")
+    occupied = base / (package.name + " (2)")
+    occupied.mkdir()
+    run_job("extract", archive, package)
+    assert package.read_bytes() == b"existing package"
+    assert not list(occupied.iterdir())
+    assert (base / (package.name + " (3)") / package.name).read_bytes() == b"archived package"
     with (src / "large.bin").open("wb") as file:
         file.truncate(256 << 20)
     target = base / "cancel.zip"

@@ -81,7 +81,23 @@ func mergeExtract(stage, target string, selected bool, answers <-chan string, st
 		}
 		if err = publish.Move(stage, target); err == nil {
 			return nil
-		} else if !errors.Is(err, fs.ErrExist) {
+		} else if errors.Is(err, fs.ErrExist) || errors.Is(err, unix.ENOTDIR) {
+			// При распаковке package.deb.zip имя будущего каталога может
+			// принадлежать исходному DEB. Публикуем дерево под свободным именем.
+			if info, statErr := os.Lstat(target); statErr == nil && info.Mode().IsRegular() {
+				for i := 2; ; i++ {
+					select {
+					case <-stop:
+						return fmt.Errorf("cancelled")
+					default:
+					}
+					next := fmt.Sprintf("%s (%d)", target, i)
+					if moveErr := publish.Move(stage, next); !errors.Is(moveErr, fs.ErrExist) {
+						return moveErr
+					}
+				}
+			}
+		} else {
 			return err
 		}
 	}
