@@ -95,7 +95,7 @@ static void handle_paths(char **paths, int count, const char *action) {
 
 static void received(GtkWidget *w, GdkDragContext *ctx, gint x, gint y, GtkSelectionData *data, guint info,
                      guint time, gpointer unused) {
-    if (gtk_drag_get_source_widget(ctx) == w) {
+    if (gtk_drag_get_source_widget(ctx) == list) {
         gtk_drag_finish(ctx, FALSE, FALSE, time);
         return;
     }
@@ -112,7 +112,7 @@ static void received(GtkWidget *w, GdkDragContext *ctx, gint x, gint y, GtkSelec
     }
     dropKnown = TRUE;
     dropArchives = archives;
-    gtk_widget_queue_draw(dropOverlay);
+    gtk_widget_queue_draw(contentStack);
     if (!dropRequested) {
         g_ptr_array_free(files, TRUE);
         return;

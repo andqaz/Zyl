@@ -56,6 +56,9 @@ if [[ "$(uname)" == Linux ]]; then
     for icon in Zyl Zip SevenZip; do ln -s "/usr/lib/zyl/$icon.png" "$fixture/$icon.png"; done
     ln -s /usr/lib/zyl/Languages "$fixture/Languages"
     ln -s /usr/lib/zyl/zyl "$fixture/zyl"
+    for action in open create about; do
+        ZYL_TEST_HOME="$action" GTK_USE_PORTAL=0 timeout 15s xvfb-run -a "$fixture/gtk-check" "$fixture/check.zip"
+    done
     check_cancel xvfb-run -a "$fixture/gtk-check"
     make_encrypted_gui_archives /usr/lib/zyl/7zz
     for archive in "$fixture/ui.zip" "$fixture/ui.7z"; do xvfb-run -a "$fixture/gtk-check" "$archive"; done

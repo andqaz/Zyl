@@ -1,6 +1,6 @@
 // Системные цвета GTK используются для контуров зон и текста. Обычные файлы
 // занимают всю область, архивы разделяют её на извлечение и создание.
-static GtkWidget *dropOverlay;
+static GtkWidget *contentStack;
 static GtkWidget *welcomePanel;
 static gboolean overDrop, dropKnown, dropArchives, dropRequested;
 static gint dropX;
@@ -42,7 +42,7 @@ static gboolean draw_drop(GtkWidget *w, cairo_t *cr, gpointer unused) {
 }
 
 static gboolean hover_drop(GtkWidget *w, GdkDragContext *ctx, gint x, gint y, guint time, gpointer unused) {
-    if (job.pid || gtk_drag_get_source_widget(ctx) == w)
+    if (job.pid || gtk_drag_get_source_widget(ctx) == list)
         return FALSE;
     if (!overDrop) {
         overDrop = TRUE;
@@ -51,7 +51,7 @@ static gboolean hover_drop(GtkWidget *w, GdkDragContext *ctx, gint x, gint y, gu
         gtk_drag_get_data(w, ctx, gdk_atom_intern_static_string("text/uri-list"), time);
     }
     dropX = x;
-    gtk_widget_queue_draw(dropOverlay);
+    gtk_widget_queue_draw(contentStack);
     gdk_drag_status(ctx, GDK_ACTION_COPY, time);
     return TRUE;
 }
@@ -59,12 +59,12 @@ static gboolean hover_drop(GtkWidget *w, GdkDragContext *ctx, gint x, gint y, gu
 static void leave_drop(GtkWidget *w, GdkDragContext *ctx, guint time, gpointer unused) {
     overDrop = FALSE;
     gtk_widget_set_visible(welcomePanel, !archive);
-    gtk_widget_queue_draw(dropOverlay);
+    gtk_widget_queue_draw(contentStack);
 }
 
 static gboolean accept_drop(GtkWidget *w, GdkDragContext *ctx, gint x, gint y, guint time,
                             gpointer unused) {
-    if (job.pid || gtk_drag_get_source_widget(ctx) == w)
+    if (job.pid || gtk_drag_get_source_widget(ctx) == list)
         return FALSE;
     dropRequested = TRUE;
     gtk_drag_get_data(w, ctx, gdk_atom_intern_static_string("text/uri-list"), time);

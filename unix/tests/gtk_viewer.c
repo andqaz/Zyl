@@ -98,11 +98,56 @@ static gboolean verify_queue(gpointer unused) {
     return G_SOURCE_CONTINUE;
 }
 
+// Проверяет пользовательский щелчок по кнопке, включая маршрутизацию события через GDK.
+static gboolean click_home_button(gpointer unused) {
+    if (!window || !gtk_widget_get_mapped(welcomePanel))
+        return G_SOURCE_CONTINUE;
+    const char *action = g_getenv("ZYL_TEST_HOME");
+    GList *rows = gtk_container_get_children(GTK_CONTAINER(welcomePanel));
+    GtkContainer *buttons = GTK_CONTAINER(!strcmp(action, "about") ? homeTools : g_list_last(rows)->data);
+    GList *children = gtk_container_get_children(buttons);
+    GtkWidget *target = g_list_nth_data(children, !strcmp(action, "about") ? 2 : !strcmp(action, "create"));
+    int x, y, ox, oy;
+    if (!gtk_widget_translate_coordinates(target, window, gtk_widget_get_allocated_width(target)/2,
+                                          gtk_widget_get_allocated_height(target)/2, &x, &y))
+        exit(10);
+    gdk_window_get_origin(gtk_widget_get_window(window), &ox, &oy);
+    g_autofree char *command = g_strdup_printf("xdotool mousemove %d %d click 1", ox+x, oy+y);
+    g_list_free(rows);
+    g_list_free(children);
+    if (!g_spawn_command_line_sync(command, NULL, NULL, NULL, NULL))
+        exit(11);
+    return G_SOURCE_REMOVE;
+}
+
+// Диалог должен появиться от нажатия мышью. В «О программе» проверяем загруженный логотип.
+static gboolean check_home_dialog(gpointer unused) {
+    const char *action = g_getenv("ZYL_TEST_HOME");
+    GList *windows = gtk_window_list_toplevels();
+    for (GList *it = windows; it; it = it->next) {
+        GtkWidget *d = it->data;
+        if (!gtk_widget_get_mapped(d) || !GTK_IS_DIALOG(d)) continue;
+        if (!strcmp(action, "about") && GTK_IS_ABOUT_DIALOG(d)) {
+            GdkPixbuf *logo = gtk_about_dialog_get_logo(GTK_ABOUT_DIALOG(d));
+            exit(logo && gdk_pixbuf_get_width(logo) == 64 ? 0 : 12);
+        }
+        if (!strcmp(action, "open") && GTK_IS_FILE_CHOOSER(d)) exit(0);
+        if (!strcmp(action, "create") && !g_strcmp0(gtk_window_get_title(GTK_WINDOW(d)), tr("NewArchive"))) exit(0);
+    }
+    g_list_free(windows);
+    return G_SOURCE_CONTINUE;
+}
+
 int main(int argc, char **argv) {
     if (argc != 2)
         return 1;
     g_setenv("ZYL_TEST_ARCHIVE", argv[1], TRUE);
-    g_timeout_add(100, verify_queue, NULL);
+    if (g_getenv("ZYL_TEST_HOME")) {
+        g_timeout_add(150, click_home_button, NULL);
+        g_timeout_add(100, check_home_dialog, NULL);
+    } else {
+        g_timeout_add(100, verify_queue, NULL);
+    }
     argv[1] = NULL;
     return zyl_application_main(1, argv);
 }
