@@ -54,3 +54,34 @@ jobs:
             & app/zyl.exe extract "sample.$extension" "out-$extension"
             if ($LASTEXITCODE -or (Get-FileHash "out-$extension/sample.txt").Hash -ne (Get-FileHash sample.txt).Hash) { throw 'Extraction' }
           }
+      - name: Verify installer and update activation
+        shell: powershell
+        run: |
+          $version=$env:TAG.Substring(1)
+          $base="Zyl-$version-Windows-$env:ARCH"
+          $setup="Zyl-$version-Windows-Setup-$env:ARCH.exe"
+          gh release download $env:TAG -p $setup -D package
+          if($LASTEXITCODE){throw 'Installer download'}
+          $installed=Join-Path $env:RUNNER_TEMP 'Zyl-installed'
+          $process=Start-Process "package/$setup" -ArgumentList "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /DIR=$installed" -WindowStyle Hidden -Wait -PassThru
+          if($process.ExitCode -or (& "$installed/zyl.exe" --version) -ne "Zyl $version"){throw 'Installed launcher'}
+          $root=New-Item -Type Directory "$env:RUNNER_TEMP/Zyl-update-test"
+          Copy-Item "$installed/updater","$installed/Identity" $root -Recurse
+          $state=New-Item -Type Directory "$root/update-state"
+          New-Item -Type Directory "$root/versions" | Out-Null
+          [IO.File]::WriteAllText("$state/active",'0.0.1')
+          New-Item -Type File "$state/archive-work","$state/in-use" | Out-Null
+          Copy-Item "package/$base.zip" $state
+          $testEnvelope=Get-Content "package/$base.json" -Raw | ConvertFrom-Json
+          $testBase=$base
+          # Черновик заменяет только сетевой источник. Подпись, распаковку и
+          # активацию версии проверяет агент из установленного пакета.
+          function Invoke-RestMethod($Uri,$Headers,$TimeoutSec){
+            if($Uri -eq 'https://api.github.com/repos/andqaz/Zyl/releases/latest'){
+              return @{tag_name=$env:TAG;draft=$false;prerelease=$false;assets=@([pscustomobject]@{name="$testBase.json"},[pscustomobject]@{name="$testBase.zip"})}
+            }
+            if($Uri -eq "https://github.com/andqaz/Zyl/releases/download/$env:TAG/$testBase.json"){return $testEnvelope}
+            throw "Unexpected update URL: $Uri"
+          }
+          & "$root/updater/worker.ps1" -Manual
+          if((Get-Content "$state/active" -Raw).Trim() -ne $version){throw "Update activation failed"}
