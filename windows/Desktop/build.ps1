@@ -2,6 +2,9 @@
 param([string]$Go="go",[string]$SevenZip="$env:ProgramFiles/7-Zip",[switch]$Store)
 $ErrorActionPreference="Stop"
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
+$arch=if($env:VSCMD_ARG_TGT_ARCH -eq 'arm64'){'arm64'}else{'x64'}
+$goArch=if($arch -eq 'arm64'){'arm64'}else{'amd64'}
+if((& $Go env GOARCH) -ne $goArch){throw "Go and MSVC must target the same architecture: GOARCH=$goArch"}
 $variant=if($Store){"Store.Native"}else{"Zyl.Native"}
 $defines=@()
 if($Store){$defines+="/DZYL_STORE_BUILD"}

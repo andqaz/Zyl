@@ -1,10 +1,16 @@
-﻿# Подписывает пакет Windows ключом текущего пользователя в Windows CAPI.
+# Подписывает пакет Windows ключом текущего пользователя в Windows CAPI.
 # Публичный ключ установщика должен совпадать с ключом выпуска.
 param([Parameter(Mandatory)][version]$Version,[Parameter(Mandatory)][string]$Source,
  [Parameter(Mandatory)][string]$Output,[string]$KeyContainer='Zyl.Windows.Release.v1',
  [ValidateSet('x64','arm64')][string]$Architecture='x64',[string]$PublicKey,[switch]$Initialize)
 $ErrorActionPreference='Stop'
 if(!$PublicKey){$PublicKey=Join-Path $PSScriptRoot 'release-key.xml'}
+# Проверка до подписи исключает выпуск пакета из кеша другой архитектуры.
+$machine=if($Architecture -eq 'arm64'){0xaa64}else{0x8664}
+foreach($binary in Get-ChildItem -LiteralPath $Source -Recurse -Include *.dll,*.exe){
+ $pe=[IO.File]::ReadAllBytes($binary.FullName)
+ if([BitConverter]::ToUInt16($pe,[BitConverter]::ToInt32($pe,60)+4) -ne $machine){throw "Unexpected architecture: $($binary.Name)"}
+}
 $params=New-Object Security.Cryptography.CspParameters
 $params.ProviderType=24
 $params.KeyContainerName=$KeyContainer

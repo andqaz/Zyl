@@ -30,3 +30,16 @@ Inno Setup один раз устанавливает точки входа Пр
 отдельным ключом через параметры `-KeyContainer`, `-PublicKey` и
 `-Initialize`. Адрес локального сервера подставляется только в тестовую копию
 агента. Рабочая установка всегда читает релизы andqaz/Zyl.
+
+## Windows ARM64
+
+Используйте отдельный чистый каталог исходников для каждой архитектуры. Для
+кросс-сборки ARM64 на x64 запустите MSVC с `-arch=arm64 -host_arch=x64`,
+задайте `GOARCH=arm64` и укажите в `CC` путь к
+`aarch64-w64-mingw32-clang.exe` из LLVM-MinGW. Затем выполните
+`windows/Desktop/build.ps1`, соберите Inno Setup с `/DTargetArch=arm64`
+и передайте `-Architecture arm64` в `windows/Updater/package.ps1`.
+Установленный агент определяет архитектуру по манифесту интеграции Проводника.
+
+Для Store выполните `windows/Store/build.ps1` в обоих каталогах и передайте
+полученные MSIX в `windows/Store/bundle.ps1 -X64 ... -Arm64 ...`.
