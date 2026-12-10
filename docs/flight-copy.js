@@ -1,6 +1,6 @@
 /* Короткие подписи маршрута и доступные имена элементов навигации. */
 const flightCopy = {
- ru:{explorer:"Проводник Windows",
+ ru:{chooseBuild:"Выберите сборку",explorer:"Проводник Windows",
  supported:"Поддерживаемые версии",
  archiver:"Архиватор",
  seconds:"с",
@@ -27,7 +27,7 @@ const flightCopy = {
  singleFiles:"Отдельные файлы",
  diskImages:"Образы дисков",
  readOnly:"Просмотр и извлечение",intro:'Бесплатный архиватор с открытым исходным кодом.',next:'Продолжить',launch:'Начать полёт',arrival:'Скачать Zyl',download:'Скачать',stops:['Архиватор','Скорость','Функции','Скачать'],os:'Система и архитектура'},
- kk:{explorer:"Windows жетектеушісі",
+ kk:{chooseBuild:"Нұсқаны таңдаңыз",explorer:"Windows жетектеушісі",
  supported:"Қолдау көрсетілетін нұсқалар",
  archiver:"Архиватор",
  seconds:"с",
@@ -54,7 +54,7 @@ const flightCopy = {
  singleFiles:"Жеке файлдар",
  diskImages:"Диск бейнелері",
  readOnly:"Қарау және шығару",intro:'Бастапқы коды ашық, тегін архиватор.',next:'Жалғастыру',launch:'Ұшуды бастау',arrival:'Zyl жүктеп алу',download:'Жүктеп алу',stops:['Архиватор','Жылдамдық','Мүмкіндіктер','Жүктеу'],os:'Жүйе және архитектура'},
- en:{explorer:"Windows File Explorer",
+ en:{chooseBuild:"Choose a build",explorer:"Windows File Explorer",
  supported:"Supported versions",
  archiver:"Archiver",
  seconds:"s",

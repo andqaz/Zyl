@@ -85,3 +85,12 @@ footer{flex-wrap:wrap;gap:3px 12px}
     65% { transform: translate(3px, -3px); }
   }
 }
+
+#download[aria-disabled="true"] { opacity: .65; }
+@media (prefers-reduced-motion: no-preference) {
+  .scene:not([inert]) #download[href] { animation: download-pulse 2.8s ease-in-out infinite; }
+  @keyframes download-pulse {
+    0%, 100% { box-shadow: 0 0 12px #eb995a26; }
+    50% { box-shadow: 0 0 0 4px #ffc58d36, 0 0 28px #fbb77a66; }
+  }
+}

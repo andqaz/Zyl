@@ -59,11 +59,31 @@
   }
   function setMotion(value){motion=value;lightfield.motion(value);render();}
   packages.forEach(([name,file])=>$('package').add(new Option(name,file)));
-  $('package').selectedIndex=/Mac/.test(navigator.platform)?1:/Linux/.test(navigator.platform)?3:0;
+  const packageField = $('package');
+  const placeholder = new Option('', '');
+  placeholder.disabled = true;
+  packageField.prepend(placeholder);
+  packageField.value = '';
+  detectDownload(navigator).then(file => {
+    if (file && !packageField.value) {
+      packageField.value = file;
+      updatePackage();
+    }
+  });
   function updatePackage(){
-    const version=packages[$('package').selectedIndex][2];
-    $('compatibility').textContent=flightCopy[lang].supported+' · '+version;
-    $('download').href='https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-'+$('package').value;
+    const c = flightCopy[lang];
+    placeholder.text = c.chooseBuild;
+    const selected = packages.find(([, file]) => file === packageField.value);
+    const download = $('download');
+    if (!selected) {
+      $('compatibility').textContent = '';
+      download.removeAttribute('href');
+      download.setAttribute('aria-disabled', 'true');
+      return;
+    }
+    download.removeAttribute('aria-disabled');
+    $('compatibility').textContent = c.supported + ' · ' + selected[2];
+    download.href = 'https://github.com/andqaz/Zyl/releases/download/v1.2.5/Zyl-1.2.5-' + selected[1];
   }
   // Выпадающий список находится в верхнем слое браузера, а сцена использует
   // перспективу. Координаты поля снимаем в системе координат окна.
