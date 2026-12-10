@@ -1,0 +1,87 @@
+# Проверяет опубликованные для тестирования сборки на нативных Windows-раннерах.
+# Для чернового выпуска доступ к файлам даёт токен только для чтения.
+name: Windows release smoke
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+permissions:
+  contents: read
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, arch: x64 }
+          - { os: windows-11-arm, arch: arm64 }
+    runs-on: ${{ matrix.os }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify update signature and exercise portable package
+        shell: powershell
+        run: |
+          if ($env:TAG -notmatch '^v\d+\.\d+\.\d+$') { throw 'Invalid tag' }
+          $version = $env:TAG.Substring(1)
+          $base = "Zyl-$version-Windows-$env:ARCH"
+          gh release download $env:TAG -p "$base.*" -D package
+          if ($LASTEXITCODE) { throw 'Download failed' }
+          $envelope = Get-Content "package/$base.json" -Raw | ConvertFrom-Json
+          $bytes = [Convert]::FromBase64String($envelope.manifest)
+          $key = New-Object Security.Cryptography.RSACryptoServiceProvider
+          $key.FromXmlString((Get-Content windows/Updater/release-key.xml -Raw))
+          if (!$key.VerifyData($bytes,'SHA256',[Convert]::FromBase64String($envelope.signature))) { throw 'Signature' }
+          $metadata = [Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json
+          if ($metadata.asset -cne "$base.zip" -or $metadata.version -cne $version -or
+              $metadata.sha256 -ne (Get-FileHash "package/$base.zip").Hash) { throw 'Payload mismatch' }
+          Expand-Archive "package/$base.zip" -DestinationPath app
+          $machine = if ($env:ARCH -eq 'arm64') { 0xaa64 } else { 0x8664 }
+          foreach ($file in Get-ChildItem app -Recurse -Include *.exe,*.dll) {
+            $pe = [IO.File]::ReadAllBytes($file.FullName)
+            if ([BitConverter]::ToUInt16($pe, [BitConverter]::ToInt32($pe,60)+4) -ne $machine) { throw $file.Name }
+          }
+          if ((& app/zyl.exe --version) -ne "Zyl $version") { throw 'CLI version' }
+          Set-Content sample.txt 'Zyl archive round trip' -Encoding UTF8
+          foreach ($extension in 'zip','7z') {
+            & app/zyl.exe pack sample.txt "sample.$extension"
+            if ($LASTEXITCODE) { throw 'Compression' }
+            & app/zyl.exe extract "sample.$extension" "out-$extension"
+            if ($LASTEXITCODE -or (Get-FileHash "out-$extension/sample.txt").Hash -ne (Get-FileHash sample.txt).Hash) { throw 'Extraction' }
+          }
+      - name: Verify installer and update activation
+        shell: powershell
+        run: |
+          $version=$env:TAG.Substring(1)
+          $base="Zyl-$version-Windows-$env:ARCH"
+          $setup="Zyl-$version-Windows-Setup-$env:ARCH.exe"
+          gh release download $env:TAG -p $setup -D package
+          if($LASTEXITCODE){throw 'Installer download'}
+          $installed=Join-Path $env:RUNNER_TEMP 'Zyl-installed'
+          $process=Start-Process "package/$setup" -ArgumentList "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /DIR=$installed" -WindowStyle Hidden -Wait -PassThru
+          if($process.ExitCode -or (& "$installed/zyl.exe" --version) -ne "Zyl $version"){throw 'Installed launcher'}
+          $root=New-Item -Type Directory "$env:RUNNER_TEMP/Zyl-update-test"
+          Copy-Item "$installed/updater","$installed/Identity" $root -Recurse
+          $state=New-Item -Type Directory "$root/update-state"
+          New-Item -Type Directory "$root/versions" | Out-Null
+          [IO.File]::WriteAllText("$state/active",'0.0.1')
+          New-Item -Type File "$state/archive-work","$state/in-use" | Out-Null
+          Copy-Item "package/$base.zip" $state
+          $testEnvelope=Get-Content "package/$base.json" -Raw | ConvertFrom-Json
+          $testBase=$base
+          # Черновик заменяет только сетевой источник. Подпись, распаковку и
+          # активацию версии проверяет агент из установленного пакета.
+          function Invoke-RestMethod($Uri,$Headers,$TimeoutSec){
+            if($Uri -eq 'https://api.github.com/repos/andqaz/Zyl/releases/latest'){
+              return @{tag_name=$env:TAG;draft=$false;prerelease=$false;assets=@([pscustomobject]@{name="$testBase.json"},[pscustomobject]@{name="$testBase.zip"})}
+            }
+            if($Uri -eq "https://github.com/andqaz/Zyl/releases/download/$env:TAG/$testBase.json"){return $testEnvelope}
+            throw "Unexpected update URL: $Uri"
+          }
+          & "$root/updater/worker.ps1" -Manual
+          if((Get-Content "$state/active" -Raw).Trim() -ne $version){throw "Update activation failed"}
