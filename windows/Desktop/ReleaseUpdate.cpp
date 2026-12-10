@@ -100,7 +100,12 @@ ReleaseInfo ParseRelease(const std::wstring &json, std::wstring_view installed)
     ReleaseInfo info;
     info.version = tag.substr(1);
     if (!IsNewerRelease(info.version, installed)) return {};
-    info.asset = L"Zyl-" + info.version + L"-Setup-x64.exe";
+#ifdef _M_ARM64
+    constexpr auto installer = L"-Windows-Setup-arm64.exe";
+#else
+    constexpr auto installer = L"-Windows-Setup-x64.exe";
+#endif
+    info.asset = L"Zyl-" + info.version + installer;
     for (auto value : release.GetNamedArray(L"assets")) {
         auto asset = value.GetObject();
         if (asset.GetNamedString(L"name") != info.asset) continue;
@@ -115,7 +120,7 @@ ReleaseInfo ParseRelease(const std::wstring &json, std::wstring_view installed)
         info.size = uint64_t(size);
         return info;
     }
-    throw std::runtime_error("Missing Windows x64 installer");
+    throw std::runtime_error("Missing Windows installer");
 }
 
 ReleaseInfo FindRelease(std::wstring_view installed)

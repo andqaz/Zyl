@@ -1,5 +1,13 @@
 ; Устанавливает нативную сборку для текущего пользователя. Регистрацией оболочки управляет Zyl.Desktop.
 #define Version "1.2.7"
+#ifndef TargetArch
+#define TargetArch "x64"
+#endif
+#if TargetArch == "arm64"
+#define AllowedArch "arm64"
+#else
+#define AllowedArch "x64compatible"
+#endif
 [Setup]
 AppId=AndreyKomarov.Zyl
 AppName=Zyl
@@ -10,8 +18,8 @@ AppPublisherURL=https://github.com/andqaz/Zyl
 DefaultDirName={localappdata}\Programs\Zyl
 DisableDirPage=yes
 PrivilegesRequired=lowest
-ArchitecturesAllowed=x64compatible
-ArchitecturesInstallIn64BitMode=x64compatible
+ArchitecturesAllowed={#AllowedArch}
+ArchitecturesInstallIn64BitMode={#AllowedArch}
 MinVersion=10.0
 WizardStyle=modern
 ChangesAssociations=yes
@@ -19,7 +27,7 @@ CloseApplications=no
 SetupIconFile=..\Zyl.Desktop\Assets\Zyl.ico
 UninstallDisplayIcon={app}\Zyl.Desktop.exe
 OutputDir=..\..\build\installer
-OutputBaseFilename=Zyl-{#Version}-Setup-x64
+OutputBaseFilename=Zyl-{#Version}-Setup-{#TargetArch}
 Compression=lzma2
 SolidCompression=yes
 

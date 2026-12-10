@@ -14,7 +14,9 @@ try {
         Copy-Item -LiteralPath "$native/$name" -Destination $stage -Recurse
     }
     Copy-Item "$native/*.txt" $stage
-    Copy-Item "$PSScriptRoot/AppxManifest.xml" $stage
+    $arch=if($env:VSCMD_ARG_TGT_ARCH -eq 'arm64'){'arm64'}else{'x64'}
+    $manifest=[IO.File]::ReadAllText("$PSScriptRoot/AppxManifest.xml").Replace('ProcessorArchitecture="x64"',('ProcessorArchitecture="{0}"' -f $arch))
+    [IO.File]::WriteAllText("$stage/AppxManifest.xml",$manifest)
     Add-Type -AssemblyName System.Drawing
     $image = [Drawing.Image]::FromFile("$stage/Assets/Zyl.png")
     try {
@@ -32,7 +34,7 @@ try {
         Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
     if (!$sdk) { throw "Требуется MakeAppx из Windows SDK" }
     $version = ([xml](Get-Content "$stage/AppxManifest.xml" -Raw)).Package.Identity.Version
-    $package = "$destination/Zyl-$version-Store-x64.msix"
+    $package = "$destination/Zyl-$version-Store-$arch.msix"
     & $sdk.FullName pack /d $stage.FullName /p $package /o
     if ($LASTEXITCODE) { throw "Ошибка упаковки MSIX" }
     Get-Item $package

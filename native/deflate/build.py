@@ -26,7 +26,7 @@ def main():
         subprocess.run(["git", "fetch", "-q", "--depth=1", "https://github.com/ebiggers/libdeflate.git", REVISION], cwd=source, check=True)
         subprocess.run(["git", "checkout", "-q", "--detach", REVISION], cwd=source, check=True)
         subprocess.run(["git", "apply", HERE / "segment.patch"], cwd=source, check=True)
-        subprocess.run(["cmake", "-S", source, "-B", obj, "-G", generator, "-A", "x64",
+        subprocess.run(["cmake", "-S", source, "-B", obj, "-G", generator, "-A", os.environ.get("VSCMD_ARG_TGT_ARCH", "x64"),
                         "-DLIBDEFLATE_BUILD_GZIP=OFF", "-DLIBDEFLATE_BUILD_STATIC_LIB=OFF"], check=True)
         subprocess.run(["cmake", "--build", obj, "--config", "Release", "--parallel"], check=True)
         shutil.copy2(obj / "Release/deflate.dll", OUTPUT / "zyl-deflate.dll")

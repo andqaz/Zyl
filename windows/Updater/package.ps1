@@ -2,7 +2,7 @@
 # Публичный ключ установщика должен совпадать с ключом выпуска.
 param([Parameter(Mandatory)][version]$Version,[Parameter(Mandatory)][string]$Source,
  [Parameter(Mandatory)][string]$Output,[string]$KeyContainer='Zyl.Windows.Release.v1',
- [string]$PublicKey,[switch]$Initialize)
+ [ValidateSet('x64','arm64')][string]$Architecture='x64',[string]$PublicKey,[switch]$Initialize)
 $ErrorActionPreference='Stop'
 if(!$PublicKey){$PublicKey=Join-Path $PSScriptRoot 'release-key.xml'}
 $params=New-Object Security.Cryptography.CspParameters
@@ -16,7 +16,7 @@ try {
  if([IO.File]::ReadAllText($PublicKey) -ne $public){throw 'Release key mismatch'}
  if($Version.ToString() -notmatch '^\d+\.\d+\.\d+$'){throw 'Expected three version components'}
  $outDir=[IO.Directory]::CreateDirectory($Output).FullName
- $base="Zyl-$Version-Windows-x64"
+ $base="Zyl-$Version-Windows-$Architecture"
  $zip=Join-Path $outDir "$base.zip"
  Add-Type -AssemblyName System.IO.Compression.FileSystem
  [IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path $Source).Path,$zip)

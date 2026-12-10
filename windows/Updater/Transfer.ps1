@@ -8,7 +8,13 @@ function Get-PackageHash($path) {
 }
 
 function Get-ReleaseManifest($release,$version) {
- $base="Zyl-$version-Windows-x64"
+ $architecture='x64'
+ $identity=Join-Path $root 'Identity/AppxManifest.xml'
+ if(Test-Path -LiteralPath $identity){
+  $architecture=([xml][IO.File]::ReadAllText($identity)).Package.Identity.ProcessorArchitecture
+  if($architecture -notin 'arm64','x64'){throw 'Unknown installed architecture'}
+ }
+ $base="Zyl-$version-Windows-$architecture"
  if(!($release.assets.name -contains "$base.json") -or !($release.assets.name -contains "$base.zip")){throw 'Missing Windows update package'}
  $url="$downloadBase/v$version/$base"
  $envelope=Invoke-RestMethod "$url.json" -TimeoutSec 25

@@ -2,7 +2,7 @@
    Ручное управление прерывает автополёт, сохраняя положение камеры. */
 (() => {
   const $=id=>document.getElementById(id), scenes=[...document.querySelectorAll('.scene')];
-  const packages=[['Windows x64 · EXE','Windows-Setup-x64.exe','Windows 10 / 11'],['macOS · Apple Silicon · DMG','macOS-arm64.dmg','macOS 13+'],['macOS · Intel · DMG','macOS-amd64.dmg','macOS 13+'],['Linux x86-64 · DEB','linux-amd64.deb','Ubuntu 24.04 LTS'],['Linux ARM64 · DEB','linux-arm64.deb','Ubuntu 24.04 LTS']];
+  const packages=[['Windows x64 · EXE','Windows-Setup-x64.exe','Windows 10 / 11'],['macOS · Apple Silicon · DMG','macOS-arm64.dmg','macOS 13+'],['macOS · Intel · DMG','macOS-amd64.dmg','macOS 13+'],['Linux x86-64 · DEB','linux-amd64.deb','Ubuntu 24.04 LTS'],['Linux ARM64 · DEB','linux-arm64.deb','Ubuntu 24.04 LTS'],['Windows ARM64 · EXE','Windows-Setup-arm64.exe','Windows 11 ARM64']];
   const languageKey='zyl.site.language';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   function supportedLanguage(tag){

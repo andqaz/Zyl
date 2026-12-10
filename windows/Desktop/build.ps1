@@ -45,7 +45,9 @@ try {
  if ($Store) { return }
  $identity=New-Item -ItemType Directory -Force "$output/Identity/Assets"
  Copy-Item "$output/Assets/Zyl.png" $identity -Force
- Copy-Item windows/Shell/AppxManifest.xml "$output/Identity" -Force
+ $manifest=[IO.File]::ReadAllText("$repo/windows/Shell/AppxManifest.xml")
+ if($env:VSCMD_ARG_TGT_ARCH -eq 'arm64'){$manifest=$manifest.Replace('ProcessorArchitecture="x64"','ProcessorArchitecture="arm64"')}
+ [IO.File]::WriteAllText("$output/Identity/AppxManifest.xml",$manifest)
  & "$repo/windows/Updater/build.ps1" -Objects $objects.FullName
  $output.FullName
 }finally{Pop-Location}

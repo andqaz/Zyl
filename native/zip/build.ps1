@@ -24,13 +24,14 @@ git -C $source apply --unidiff-zero $patch
 if ($LASTEXITCODE) { throw 'ZIP descriptor patch' }
 git -C $source apply "$PSScriptRoot/udf-range.patch"
 if ($LASTEXITCODE) { throw 'UDF extent patch' }
+$arch = if ($env:VSCMD_ARG_TGT_ARCH) { $env:VSCMD_ARG_TGT_ARCH } else { 'x64' }
 $finder = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
 $vs = & $finder -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 Import-Module "$vs/Common7/Tools/Microsoft.VisualStudio.DevShell.dll"
-Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64' | Out-Null
+Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments "-arch=$arch -host_arch=x64" | Out-Null
 Push-Location "$source/CPP/7zip/Bundles/Format7zF"
 try {
-    nmake /nologo PLATFORM=x64
+    nmake /nologo "PLATFORM=$arch" NO_ASM_GNU=1
     if ($LASTEXITCODE) { throw '7-Zip codec build' }
-    Copy-Item x64/7z.dll "$repo/build/zyl-7z.dll" -Force
+    Copy-Item "$arch/7z.dll" "$repo/build/zyl-7z.dll" -Force
 } finally { Pop-Location }

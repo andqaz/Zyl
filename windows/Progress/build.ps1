@@ -1,11 +1,12 @@
 # Собирает клиент прогресса без .NET и WinUI. Требуются MSVC x64 и Windows SDK.
 param([Parameter(Mandatory)][string]$Destination)
 $ErrorActionPreference='Stop'
+$arch=if($env:VSCMD_ARG_TGT_ARCH){$env:VSCMD_ARG_TGT_ARCH}else{'x64'}
 $finder="${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
 $vs=& $finder -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 if(!$vs){throw 'Требуется MSVC x64'}
 Import-Module "$vs/Common7/Tools/Microsoft.VisualStudio.DevShell.dll"
-Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments "-arch=x64 -host_arch=x64"|Out-Null
+Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments "-arch=$arch -host_arch=x64"|Out-Null
 $build=New-Item -ItemType Directory -Force "$PSScriptRoot/../../build/progress-win32"
 Push-Location $PSScriptRoot
 try{
