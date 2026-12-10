@@ -52,6 +52,8 @@ static void start(const char *, const char *, const char *);
 static char *choose(GtkFileChooserAction, const char *, const char *, gboolean);
 static void start_member(const char *, const char *, const char *, const char *);
 static void extract_selection(void);
+#include "password.inc"
+#include "draft.inc"
 #include "batch.inc"
 #include "extraction.inc"
 static gboolean silentUpdate;
@@ -73,7 +75,7 @@ static gboolean tick(gpointer unused) {
             char text[96];
             zyl_progress_text(&job, text, sizeof(text));
             gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(quickBar), job.percent / 100.);
-            gtk_progress_bar_set_text(GTK_PROGRESS_BAR(quickBar), text);
+            gtk_label_set_text(GTK_LABEL(quickValue),text);
         }
     }
     if (job.conflict[0])
@@ -159,8 +161,7 @@ static gboolean tick(gpointer unused) {
             GtkWidget *d =
                 gtk_dialog_new_with_buttons(tr("PasswordHint"), GTK_WINDOW(window), GTK_DIALOG_MODAL,
                                             tr("Cancel"), GTK_RESPONSE_CANCEL, "OK", GTK_RESPONSE_OK, NULL);
-            GtkWidget *field = gtk_entry_new();
-            gtk_entry_set_visibility(GTK_ENTRY(field), FALSE);
+            GtkWidget *field = password_field();
             gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(d))), field);
             gtk_entry_set_activates_default(GTK_ENTRY(field), TRUE);
             gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_OK);
@@ -249,19 +250,8 @@ static void open_archive(GtkWidget *button, gpointer unused) {
 }
 
 static void create(GtkWidget *item, gpointer folder) {
-    GtkFileChooserNative *picker = gtk_file_chooser_native_new(
-        tr(folder ? "PickFolder" : "PickFile"), GTK_WINDOW(window),
-        folder ? GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER : GTK_FILE_CHOOSER_ACTION_OPEN, NULL, NULL);
-    gtk_file_chooser_set_select_multiple(GTK_FILE_CHOOSER(picker), TRUE);
     GPtrArray *paths = g_ptr_array_new_with_free_func(g_free);
-    if (gtk_native_dialog_run(GTK_NATIVE_DIALOG(picker)) == GTK_RESPONSE_ACCEPT) {
-        GSList *files = gtk_file_chooser_get_filenames(GTK_FILE_CHOOSER(picker));
-        for (GSList *n = files; n; n = n->next)
-            g_ptr_array_add(paths, n->data);
-        g_slist_free(files);
-    }
-    g_object_unref(picker);
-    if (paths->len) {
+    if (draft_sources(paths)) {
         g_autofree char *parent = g_path_get_dirname(paths->pdata[0]),
                         *name = g_path_get_basename(paths->len == 1 ? paths->pdata[0] : parent);
         GtkWidget *dialog = gtk_dialog_new_with_buttons(tr("Format"), GTK_WINDOW(window), GTK_DIALOG_MODAL,
@@ -276,13 +266,37 @@ static void create(GtkWidget *item, gpointer folder) {
         }
         gtk_combo_box_set_active(GTK_COMBO_BOX(combo), 0);
         gtk_combo_box_set_active_id(GTK_COMBO_BOX(combo), g_getenv("ZYL_FORMAT"));
-        gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(dialog))), combo);
+        GtkWidget *grid=gtk_grid_new(), *level=gtk_combo_box_text_new(), *secret=password_field();
+        gtk_container_set_border_width(GTK_CONTAINER(grid),12);
+        gtk_grid_set_row_spacing(GTK_GRID(grid),8);
+        gtk_grid_set_column_spacing(GTK_GRID(grid),12);
+        const char *levels[]={"1","5","9"};
+        for (int i=0;i<3;i++) gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(level),levels[i],levels[i]);
+        gtk_combo_box_set_active_id(GTK_COMBO_BOX(level),g_getenv("ZYL_LEVEL"));
+        GtkWidget *fields[]={combo,level,secret};
+        const char *labels[]={"Format","Level","OptionalPassword"};
+        for (int i=0;i<3;i++) {
+            GtkWidget *label=gtk_label_new(tr(labels[i]));
+            gtk_widget_set_halign(label,GTK_ALIGN_START);
+            gtk_grid_attach(GTK_GRID(grid),label,0,i,1,1);
+            gtk_grid_attach(GTK_GRID(grid),fields[i],1,i,1,1);
+        }
+        gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(dialog))),grid);
         gtk_widget_show_all(dialog);
         if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT) {
             const char *ext = gtk_combo_box_get_active_id(GTK_COMBO_BOX(combo));
             g_autofree char *suggested = g_strconcat(name, ".", ext, NULL);
             g_autofree char *target = choose(GTK_FILE_CHOOSER_ACTION_SAVE, tr("Create"), suggested, FALSE);
-            if (target) pack_paths((char **)paths->pdata, paths->len, target);
+            if (target) {
+                g_autofree char *oldLevel=g_strdup(g_getenv("ZYL_LEVEL"));
+                g_autofree char *oldPass=g_strdup(gtk_entry_get_text(GTK_ENTRY(password)));
+                g_setenv("ZYL_LEVEL",gtk_combo_box_get_active_id(GTK_COMBO_BOX(level)),TRUE);
+                gtk_entry_set_text(GTK_ENTRY(password),gtk_entry_get_text(GTK_ENTRY(secret)));
+                show_quick("pack",target);
+                pack_paths((char **)paths->pdata, paths->len, target);
+                gtk_entry_set_text(GTK_ENTRY(password),oldPass);
+                g_setenv("ZYL_LEVEL",oldLevel,TRUE);
+            }
         }
         gtk_widget_destroy(dialog);
     }
@@ -452,19 +466,7 @@ static void activate(GtkApplication *app, gpointer unused) {
         gtk_box_pack_start(GTK_BOX(homeTools), b, FALSE, FALSE, 0);
     }
     theme();
-    newButton = gtk_menu_button_new();
-    GtkWidget *menu = gtk_menu_new();
-    gtk_button_set_image(GTK_BUTTON(newButton),
-                         gtk_image_new_from_icon_name("list-add-symbolic", GTK_ICON_SIZE_BUTTON));
-    gtk_widget_set_tooltip_text(newButton, tr("Create"));
-    atk_object_set_name(gtk_widget_get_accessible(newButton), tr("Create"));
-    for (int i = 0; i < 2; i++) {
-        GtkWidget *item = gtk_menu_item_new_with_label(tr(i ? "PickFolder" : "PickFile"));
-        g_signal_connect(item, "activate", G_CALLBACK(create), GINT_TO_POINTER(i));
-        gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
-    }
-    gtk_widget_show_all(menu);
-    gtk_menu_button_set_popup(GTK_MENU_BUTTON(newButton), menu);
+    newButton = action("list-add-symbolic", "Create", G_CALLBACK(create));
 
     verify = action("emblem-ok-symbolic", "TestArchive", G_CALLBACK(test_archive));
     gtk_widget_set_sensitive(verify, FALSE);
@@ -508,6 +510,7 @@ static void activate(GtkApplication *app, gpointer unused) {
     gtk_tree_view_insert_column_with_attributes(GTK_TREE_VIEW(list), -1, tr("Size"),
                                                 gtk_cell_renderer_text_new(), "text", 2, NULL);
     gtk_tree_view_column_set_sort_column_id(gtk_tree_view_get_column(GTK_TREE_VIEW(list), 2), 5);
+    for (int col=3;col<=5;col++) gtk_tree_sortable_set_sort_func(GTK_TREE_SORTABLE(model),col,archive_sort,GINT_TO_POINTER(col),NULL);
     gtk_tree_sortable_set_sort_column_id(GTK_TREE_SORTABLE(model), 3, GTK_SORT_ASCENDING);
     GtkTargetEntry targets[] = {{"text/uri-list", 0, 0}};
     gtk_drag_source_set(list, GDK_BUTTON1_MASK, targets, 1, GDK_ACTION_COPY);
@@ -539,8 +542,7 @@ static void activate(GtkApplication *app, gpointer unused) {
     GtkWidget *footer = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     gtk_container_set_border_width(GTK_CONTAINER(footer), 8);
     gtk_box_pack_end(GTK_BOX(box), footer, FALSE, FALSE, 0);
-    password = gtk_entry_new();
-    gtk_entry_set_visibility(GTK_ENTRY(password), FALSE);
+    password = password_field();
     gtk_entry_set_placeholder_text(GTK_ENTRY(password), tr("OptionalPassword"));
     gtk_box_pack_start(GTK_BOX(footer), password, FALSE, FALSE, 0);
     gtk_box_pack_end(GTK_BOX(footer), encoding, FALSE, FALSE, 0);

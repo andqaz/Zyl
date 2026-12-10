@@ -22,6 +22,8 @@ static BOOL editablePath(NSString *path) {
     return type && !strcmp(type->role, "edit");
 }
 
+#include "password.inc"
+#include "draft.inc"
 #include "drop.inc"
 @interface Viewer : NSObject <NSApplicationDelegate, NSWindowDelegate, NSTableViewDataSource,
                               NSTableViewDelegate, NSToolbarDelegate>
@@ -32,8 +34,8 @@ static BOOL editablePath(NSString *path) {
     NSView *_homeUtilities, *_navigation;
     NSTableHeaderView *_columnHeader;
     ZylTable *_list;
-    NSSecureTextField *_password;
-    NSTextField *_status;
+    ZylSecret *_password;
+    NSTextField *_status, *_quickValue;
     NSProgressIndicator *_progress;
     NSButton *_cancel, *_batchToggle;
     BOOL _scheduledSave;
@@ -136,7 +138,8 @@ static BOOL editablePath(NSString *path) {
     NSScrollView *scroll = [NSScrollView new];
     scroll.hasVerticalScroller = YES;
     scroll.documentView = _list;
-    _password = [NSSecureTextField new];
+    _password = [ZylSecret new];
+    _password.eye.toolTip=[self word:@"ShowPassword"];
     _password.placeholderString = [self word:@"OptionalPassword"];
     _status = [NSTextField labelWithString:[self word:@"Choose"]];
     _status.lineBreakMode = NSLineBreakByTruncatingMiddle;
@@ -322,44 +325,89 @@ static BOOL editablePath(NSString *path) {
 - (void)create:(id)sender {
     if (_job.pid)
         return;
-    NSOpenPanel *input = [NSOpenPanel openPanel];
-    input.canChooseDirectories = YES;
-    input.allowsMultipleSelection = YES;
-    input.canChooseFiles = YES;
-    [input beginSheetModalForWindow:_window
-                  completionHandler:^(NSModalResponse answer) {
-                    if (answer != NSModalResponseOK)
-                        return;
-                    NSArray<NSURL *> *files = input.URLs;
-                    NSString *source = files.count == 1
-                                           ? files.firstObject.path
-                                           : files.firstObject.URLByDeletingLastPathComponent.path;
-                    BOOL directory = NO;
-                    [NSFileManager.defaultManager fileExistsAtPath:source isDirectory:&directory];
-                    NSPopUpButton *formats = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(0,0,240,28) pullsDown:NO];
-                    for (size_t i = 0; i < ZYL_FORMAT_COUNT; ++i) {
-                        const ZylFormat *type = &zylFormats[i];
-                        if (!strcmp(type->role,"alias") || !strcmp(type->role,"view") ||
-                            (!strcmp(type->role,"single") && (files.count != 1 || directory))) continue;
-                        [formats addItemWithTitle:@(type->ext)];
-                    }
-                    [formats selectItemWithTitle:@(getenv("ZYL_FORMAT"))];
-                    NSAlert *options = [NSAlert new];
-                    options.messageText = [self word:@"Format"];
-                    options.accessoryView = formats;
-                    [options addButtonWithTitle:[self word:@"Create"]];
-                    [options addButtonWithTitle:[self word:@"Cancel"]];
-                    if (options.runModal != NSAlertFirstButtonReturn) return;
-                    NSSavePanel *output = [NSSavePanel savePanel];
-                    output.nameFieldStringValue =
-                        [source.lastPathComponent stringByAppendingPathExtension:formats.titleOfSelectedItem];
-                    output.directoryURL = files.firstObject.URLByDeletingLastPathComponent;
-                    [output beginSheetModalForWindow:self->_window
-                                   completionHandler:^(NSModalResponse choice) {
-                                     if (choice == NSModalResponseOK)
-                                         [self packFiles:files target:output.URL.path];
-                                   }];
-                  }];
+    ZylDraftTable *table=[ZylDraftTable new];
+    table.files=[NSMutableArray array];
+    table.dataSource=table;
+    table.delegate=table;
+    NSTableColumn *col=[[NSTableColumn alloc] initWithIdentifier:@"Name"];
+    col.title=[self word:@"Name"];
+    col.width=440;
+    [table addTableColumn:col];
+    [table registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
+    NSScrollView *scroll=[[NSScrollView alloc] initWithFrame:NSMakeRect(0,0,460,220)];
+    scroll.hasVerticalScroller=YES;
+    scroll.documentView=table;
+    NSAlert *draft=[NSAlert new];
+    draft.messageText=[self word:@"NewArchive"];
+    draft.informativeText=[self word:@"DraftHint"];
+    draft.accessoryView=scroll;
+    table.saveButton=[draft addButtonWithTitle:[self word:@"ToolSave"]];
+    table.saveButton.enabled=NO;
+    [draft addButtonWithTitle:[self word:@"AddFiles"]];
+    [draft addButtonWithTitle:[self word:@"ToolDelete"]];
+    [draft addButtonWithTitle:[self word:@"Cancel"]];
+    for (;;) {
+        NSModalResponse result=draft.runModal;
+        if (result==NSAlertFirstButtonReturn && table.files.count) break;
+        if (result==NSAlertSecondButtonReturn) {
+            NSOpenPanel *input=[NSOpenPanel openPanel];
+            input.canChooseDirectories=YES;
+            input.canChooseFiles=YES;
+            input.allowsMultipleSelection=YES;
+            if (input.runModal==NSModalResponseOK) [table addURLs:input.URLs];
+        } else if (result==NSAlertThirdButtonReturn) {
+            if (table.selectedRow>=0) [table.files removeObjectAtIndex:table.selectedRow];
+            [table addURLs:@[]];
+        } else return;
+    }
+    NSArray<NSURL *> *files=[table.files copy];
+    NSString *source = files.count == 1
+                           ? files.firstObject.path
+                           : files.firstObject.URLByDeletingLastPathComponent.path;
+    BOOL directory = NO;
+    [NSFileManager.defaultManager fileExistsAtPath:source isDirectory:&directory];
+    NSPopUpButton *formats = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(0,0,240,28) pullsDown:NO];
+    for (size_t i = 0; i < ZYL_FORMAT_COUNT; ++i) {
+        const ZylFormat *type = &zylFormats[i];
+        if (!strcmp(type->role,"alias") || !strcmp(type->role,"view") ||
+            (!strcmp(type->role,"single") && (files.count != 1 || directory))) continue;
+        [formats addItemWithTitle:@(type->ext)];
+    }
+    [formats selectItemWithTitle:@(getenv("ZYL_FORMAT"))];
+    NSAlert *options = [NSAlert new];
+    options.messageText = [self word:@"Format"];
+    NSPopUpButton *levels=[NSPopUpButton new];
+    [levels addItemsWithTitles:@[@"1",@"5",@"9"]];
+    [levels selectItemWithTitle:@(getenv("ZYL_LEVEL"))];
+    ZylSecret *secret=[ZylSecret new];
+    secret.eye.toolTip=[self word:@"ShowPassword"];
+    NSGridView *grid=[NSGridView gridViewWithViews:@[
+        @[[NSTextField labelWithString:[self word:@"Format"]],formats],
+        @[[NSTextField labelWithString:[self word:@"Level"]],levels],
+        @[[NSTextField labelWithString:[self word:@"OptionalPassword"]],secret]]];
+    grid.rowSpacing=8;
+    [grid setFrameSize:grid.fittingSize];
+    options.accessoryView=grid;
+    [options addButtonWithTitle:[self word:@"Create"]];
+    [options addButtonWithTitle:[self word:@"Cancel"]];
+    if (options.runModal != NSAlertFirstButtonReturn) return;
+    NSSavePanel *output = [NSSavePanel savePanel];
+    output.nameFieldStringValue =
+        [source.lastPathComponent stringByAppendingPathExtension:formats.titleOfSelectedItem];
+    output.directoryURL = files.firstObject.URLByDeletingLastPathComponent;
+    [output beginSheetModalForWindow:self->_window
+                   completionHandler:^(NSModalResponse choice) {
+                     if (choice == NSModalResponseOK)
+                         {
+                             NSString *previous=@(getenv("ZYL_LEVEL"));
+                             NSString *password=self->_password.stringValue;
+                             setenv("ZYL_LEVEL",levels.titleOfSelectedItem.UTF8String,1);
+                             self->_password.stringValue=secret.stringValue;
+                             [self packFiles:files target:output.URL.path];
+                             self->_password.stringValue=password;
+                             setenv("ZYL_LEVEL",previous.UTF8String,1);
+                         }
+                   }];
 }
 
 - (void)extract:(id)sender {
@@ -453,7 +501,10 @@ static BOOL editablePath(NSString *path) {
         if (_job.percent < 0)
             [_quickBar startAnimation:nil];
         else
-            _quickBar.doubleValue = _job.percent;
+            {
+                _quickBar.doubleValue = _job.percent;
+                _quickValue.stringValue=[NSString stringWithFormat:@"%d %%",_job.percent];
+            }
     }
     if (_job.conflict[0])
         [self askConflict];
@@ -579,7 +630,8 @@ static BOOL editablePath(NSString *path) {
             [lower containsString:@"checksum"]) {
             NSAlert *a = [NSAlert new];
             a.messageText = [self word:@"PasswordHint"];
-            NSSecureTextField *field = [[NSSecureTextField alloc] initWithFrame:NSMakeRect(0, 0, 300, 24)];
+            ZylSecret *field=[[ZylSecret alloc] initWithFrame:NSMakeRect(0,0,300,26)];
+            field.eye.toolTip=[self word:@"ShowPassword"];
             a.accessoryView = field;
             [a addButtonWithTitle:@"OK"];
             [a addButtonWithTitle:[self word:@"Cancel"]];

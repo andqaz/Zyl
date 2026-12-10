@@ -74,6 +74,7 @@
     if ([key isEqual:@"About"]) {
         [NSApp orderFrontStandardAboutPanelWithOptions:@{
             NSAboutPanelOptionApplicationName : @"Zyl",
+            NSAboutPanelOptionApplicationVersion : [NSString stringWithFormat:@"%@ (%@)", [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"],[self word:@(update_status())]],
             @"Copyright" : @"Copyright © 2026 Andrey Komarov · MIT"
         }];
         return;
@@ -113,7 +114,7 @@
         [fields addObject:field];
         [pages[p->group] addObject:@[ [NSTextField labelWithString:[self word:@(p->label)]], field ]];
     }
-    [pages[Updates] addObject:@[[NSTextField labelWithString:[self word:@(update_status())]]];
+    [pages[Updates] addObject:@[[NSTextField labelWithString:[self word:@(update_status())]]]];
     NSTabView *tabs = [[NSTabView alloc] initWithFrame:NSMakeRect(0, 0, 510, 210)];
     for (int g = 0; g < PreferenceGroupCount; ++g) {
         NSTabViewItem *tab = [[NSTabViewItem alloc] initWithIdentifier:@(g)];

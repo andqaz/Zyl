@@ -1,7 +1,7 @@
 // Компактная страница для действий файлового менеджера. Она использует ту же
 // операцию и тот же канал отмены, что и полное окно просмотра.
 static gboolean compact;
-static GtkWidget *pages, *quickPage, *quickIcon, *quickTitle, *quickName, *quickBar, *quickCancel;
+static GtkWidget *pages, *quickPage, *quickIcon, *quickTitle, *quickName, *quickBar, *quickValue, *quickCancel;
 
 static void quick_stop(GtkWidget *button, gpointer unused) {
     cancelled = TRUE;
@@ -29,8 +29,12 @@ static GtkWidget *make_quick(void) {
     gtk_box_pack_start(GTK_BOX(labels), quickName, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box), top, FALSE, FALSE, 0);
     quickBar = gtk_progress_bar_new();
-    gtk_progress_bar_set_show_text(GTK_PROGRESS_BAR(quickBar), TRUE);
-    gtk_box_pack_start(GTK_BOX(box), quickBar, FALSE, FALSE, 0);
+    GtkWidget *meter=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,8);
+    quickValue=gtk_label_new("");
+    gtk_widget_set_valign(quickBar,GTK_ALIGN_CENTER);
+    gtk_box_pack_start(GTK_BOX(meter),quickBar,TRUE,TRUE,0);
+    gtk_box_pack_end(GTK_BOX(meter),quickValue,FALSE,FALSE,0);
+    gtk_box_pack_start(GTK_BOX(box),meter,FALSE,FALSE,0);
     quickCancel = gtk_button_new_with_label(tr("Cancel"));
     gtk_widget_set_halign(quickCancel, GTK_ALIGN_END);
     g_signal_connect(quickCancel, "clicked", G_CALLBACK(quick_stop), NULL);

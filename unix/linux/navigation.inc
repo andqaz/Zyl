@@ -4,6 +4,23 @@
 static GtkWidget *searchField, *pathLabel, *encoding;
 static gboolean changingEncoding;
 
+static gint archive_sort(GtkTreeModel *tree,GtkTreeIter *a,GtkTreeIter *b,gpointer data) {
+    int col=GPOINTER_TO_INT(data);
+    gint64 asize,bsize;
+    gtk_tree_model_get(tree,a,5,&asize,-1);
+    gtk_tree_model_get(tree,b,5,&bsize,-1);
+    GtkSortType direction=GTK_SORT_ASCENDING;
+    gtk_tree_sortable_get_sort_column_id(GTK_TREE_SORTABLE(tree),NULL,&direction);
+    if ((asize<0)!=(bsize<0)) return (asize<0?-1:1)*(direction==GTK_SORT_ASCENDING?1:-1);
+    if (col==5 && asize!=bsize) return asize<bsize?-1:1;
+    if (col==5) col=3;
+    g_autofree char *an=NULL,*bn=NULL;
+    gtk_tree_model_get(tree,a,col,&an,-1);
+    gtk_tree_model_get(tree,b,col,&bn,-1);
+    g_autofree char *ak=g_utf8_collate_key_for_filename(an?an:"",-1),*bk=g_utf8_collate_key_for_filename(bn?bn:"",-1);
+    return strcmp(ak,bk);
+}
+
 static void selection_status(GtkTreeSelection *selection, gpointer unused) {
     if (!archive || job.pid || !status)
         return;
