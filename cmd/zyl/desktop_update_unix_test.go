@@ -57,7 +57,7 @@ func TestPlatformUpdate(t *testing.T) {
 			target := filepath.Join(t.TempDir(), name)
 			tag := release.Tag
 			if mode == "changed" {
-				tag = "v1.2.7"
+				tag = "v1.2.8"
 			}
 			err := fetchUpdate(client, []string{tag, target})
 			if mode == "valid" {
