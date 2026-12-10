@@ -19,6 +19,28 @@ static bool PasswordError(std::wstring message)
     return false;
 }
 
+// В автоматическом режиме убираем каталоги-обёртки вокруг единственного
+// обычного файла. Точки повторной обработки не обходим.
+static fs::path SingleFileOrDirectory(const fs::path &root)
+{
+    auto current = root;
+    while (true)
+    {
+        fs::directory_iterator it(current), end;
+        if (it == end)
+            return root;
+        auto child = it->path();
+        if (++it != end)
+            return root;
+        DWORD attributes = GetFileAttributesW(child.c_str());
+        if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & FILE_ATTRIBUTE_REPARSE_POINT))
+            return root;
+        if (!(attributes & FILE_ATTRIBUTE_DIRECTORY))
+            return child;
+        current = std::move(child);
+    }
+}
+
 static fs::path Publish(const fs::path &candidate, fs::path target, bool file)
 {
     // Первое имя сохраняет исходное написание, суффикс появляется со второй попытки.
@@ -179,7 +201,7 @@ void Execute(HWND window, Operation &op)
                 auto entries = fs::directory_iterator(stage);
                 if (entries == fs::directory_iterator{} || !entries->is_directory())
                     throw std::runtime_error("Missing extracted directory");
-                candidate = entries->path();
+                candidate = op.options.smart ? SingleFileOrDirectory(entries->path()) : entries->path();
                 target = parent / candidate.filename();
             }
             if (op.create && op.destinationMode != Operation::Destination::Automatic) {

@@ -62,14 +62,47 @@ func selectionCommand(archive, dest, manifest, stage, cp, volume string) ([]stri
 	return append(args, "--", archive), nil
 }
 
+// singleFileParent ищет единственный обычный файл в цепочке каталогов.
+// Пустые каталоги и ссылки являются самостоятельными записями архива.
+func singleFileParent(stage string, entries []os.DirEntry) (string, error) {
+	for len(entries) == 1 {
+		entry := entries[0]
+		if entry.Type().IsRegular() {
+			return stage, nil
+		}
+		if !entry.IsDir() {
+			break
+		}
+		stage = filepath.Join(stage, entry.Name())
+		var err error
+		entries, err = os.ReadDir(stage)
+		if err != nil {
+			return "", err
+		}
+	}
+	return "", nil
+}
+
 func mergeExtract(stage, target, source string, selected bool, answers <-chan string, stop <-chan struct{}) error {
 	entries, err := os.ReadDir(stage)
 	if err != nil {
 		return err
 	}
+	mergeContents := selected
+	if !selected && os.Getenv("ZYL_ROOT") != "UseArchiveName" {
+		parent, err := singleFileParent(stage, entries)
+		if err != nil {
+			return err
+		}
+		if parent != "" {
+			stage = parent
+			target = filepath.Dir(target)
+			mergeContents = true
+		}
+	}
 	separateFolder := false
 	base := filepath.Base(target)
-	if !selected && base == strings.TrimSuffix(filepath.Base(source), filepath.Ext(source)) {
+	if !mergeContents && base == strings.TrimSuffix(filepath.Base(source), filepath.Ext(source)) {
 		ext := filepath.Ext(base)
 		stem := strings.TrimSuffix(base, ext)
 		matchesFile := len(entries) == 1 && !entries[0].IsDir() && entries[0].Name() == base
@@ -79,13 +112,13 @@ func mergeExtract(stage, target, source string, selected bool, answers <-chan st
 			separateFolder = true
 		}
 	}
-	if !selected && !separateFolder && os.Getenv("ZYL_ROOT") != "UseArchiveName" && len(entries) == 1 && entries[0].IsDir() {
+	if !mergeContents && !separateFolder && os.Getenv("ZYL_ROOT") != "UseArchiveName" && len(entries) == 1 && entries[0].IsDir() {
 		target = filepath.Join(filepath.Dir(target), entries[0].Name())
 		stage = filepath.Join(stage, entries[0].Name())
 	}
 	// Родитель выбран в системном диалоге. Сам корень и каждый вложенный
 	// каталог открываем без перехода по символическим ссылкам.
-	if !selected {
+	if !mergeContents {
 		select {
 		case <-stop:
 			return fmt.Errorf("cancelled")
@@ -200,10 +233,22 @@ func mergeExtract(stage, target, source string, selected bool, answers <-chan st
 			}
 		}
 		switch action {
-		case "ConflictReplace":
-			return unix.Renameat(unix.AT_FDCWD, path, parent, out)
 		case "ConflictSkip":
 			return nil
+		case "ConflictReplace":
+			existing, err := os.Lstat(filepath.Join(target, rel))
+			if err != nil {
+				return err
+			}
+			original, err := os.Stat(source)
+			if err != nil {
+				return err
+			}
+			if !os.SameFile(existing, original) {
+				return unix.Renameat(unix.AT_FDCWD, path, parent, out)
+			}
+			// Входной архив сохраняется даже при автоматической замене.
+			fallthrough
 		case "ConflictBoth":
 			ext := filepath.Ext(out)
 			for i := 2; ; i++ {

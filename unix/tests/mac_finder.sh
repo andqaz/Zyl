@@ -10,7 +10,7 @@ for format in zip 7z; do
     archive="$work/Мои документы ($format).$format"
     (cd "$work/in" && "$app/Contents/MacOS/7zz" a "-t$format" "$archive" . >/dev/null)
     open -W -n -a "$app" "$archive"
-    cmp "$work/in/Отчёт №1.txt" "${archive%.*}/Отчёт №1.txt"
+    cmp "$work/in/Отчёт №1.txt" "$work/Отчёт №1.txt"
 done
 # Проверяем исходный пользовательский сценарий на закреплённом публичном выпуске.
 curl -fsSL --retry 3 https://github.com/noah-nuebling/mac-mouse-fix/releases/download/3.1.0/MacMouseFixApp.zip -o "$work/MacMouseFixApp.zip"
@@ -29,20 +29,20 @@ open --stderr "$work/provider.log" -a "$app"
 sleep 1
 cp "$work/Мои документы (zip).zip" "$work/service.zip"
 for i in {1..15}; do
-    if "$work/service-test" "$work/service.zip" "Extract with Zyl" "$work/service/Отчёт №1.txt"; then break; fi
+    if "$work/service-test" "$work/service.zip" "Extract with Zyl" "$work/Отчёт №1.txt"; then break; fi
     sleep 1
 done
 for i in {1..100}; do
-    [[ -f "$work/service/Отчёт №1.txt" ]] && break
+    [[ -f "$work/Отчёт №1.txt" ]] && break
     sleep .1
 done
-if [[ ! -f "$work/service/Отчёт №1.txt" ]]; then
+if [[ ! -f "$work/Отчёт №1.txt" ]]; then
     cat "$work/provider.log"
     ls -la "$work"
     /System/Library/CoreServices/pbs -dump_pboard | grep -i -C5 zyl || true
     exit 1
 fi
-cmp "$work/in/Отчёт №1.txt" "$work/service/Отчёт №1.txt"
+cmp "$work/in/Отчёт №1.txt" "$work/Отчёт №1.txt"
 mkdir -p "$work/Selection/Folder"
 printf 'one' > "$work/Selection/a.txt"
 printf 'two' > "$work/Selection/Folder/b.txt"

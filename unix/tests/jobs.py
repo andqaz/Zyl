@@ -1,11 +1,13 @@
 """Проверяет установленное ядро, целостность данных и отмену через протокол GUI."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import time
 from pathlib import Path
+from unittest.mock import patch
 
 from batch_jobs import check_batch
 from compatibility_jobs import check_compatibility
@@ -54,7 +56,7 @@ with tempfile.TemporaryDirectory() as td:
             dest = base / f"out-{fmt}-{bool(secret)}"
             dest.mkdir()
             run_job("extract", archive, dest / "archive", password=secret)
-            assert (dest / name).read_bytes() == (src / name).read_bytes()
+            assert (dest / Path(name).name).read_bytes() == (src / name).read_bytes()
             before = archive.read_bytes()
             run_job("pack", src, archive, password=secret, success=False)
             assert archive.read_bytes() == before
@@ -63,16 +65,15 @@ with tempfile.TemporaryDirectory() as td:
     package.write_bytes(b"archived package")
     archive = base / (package.name + ".zip")
     run_job("pack", package, archive)
+    package.unlink()
+    run_job("extract", archive, package)
+    assert package.read_bytes() == b"archived package"
     package.write_bytes(b"existing package")
-    run_job("extract", archive, package)
-    output = package.with_suffix("")
-    assert (output / package.name).read_bytes() == b"archived package"
-    occupied = base / (output.name + " (2)")
-    occupied.mkdir()
-    run_job("extract", archive, package)
+    with patch.dict(os.environ, {"ZYL_CONFLICT": "ConflictBoth"}):
+        run_job("extract", archive, package)
     assert package.read_bytes() == b"existing package"
-    assert not list(occupied.iterdir())
-    assert (base / (output.name + " (3)") / package.name).read_bytes() == b"archived package"
+    assert package.with_stem(package.stem + " (2)").read_bytes() == b"archived package"
+    assert not package.with_suffix("").exists()
     with (src / "large.bin").open("wb") as file:
         file.truncate(256 << 20)
     target = base / "cancel.zip"
