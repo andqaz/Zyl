@@ -1,4 +1,4 @@
-# Zyl 1.2.6
+# Zyl 1.2.7
 
 [English](#english) · [Русский](#русский) · [Қазақша](#қазақша)
 
@@ -60,9 +60,9 @@ Earlier Windows benchmark, Zyl 1.0.3, one folder with 2,270 files (333.44 MiB). 
 
 | System | Package |
 |---|---|
-| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-Windows-Portable-x64.zip) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-macOS-amd64.dmg) |
-| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-linux-arm64.deb) |
+| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Portable-x64.zip) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-macOS-amd64.dmg) |
+| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-linux-arm64.deb) |
 
 | Windows | macOS | Linux |
 |---|---|---|
@@ -128,9 +128,9 @@ Zyl — бесплатный архиватор с открытым исходн
 
 | Система | Пакет |
 |---|---|
-| Windows x64 | [Установщик EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-Windows-Portable-x64.zip) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-macOS-amd64.dmg) |
-| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-linux-arm64.deb) |
+| Windows x64 | [Установщик EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Portable-x64.zip) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-macOS-amd64.dmg) |
+| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-linux-arm64.deb) |
 
 | Windows | macOS | Linux |
 |---|---|---|
@@ -196,9 +196,9 @@ Windows жүйесіндегі бұрынғы сынақта Zyl 1.0.3 нұсқ�
 
 | Жүйе | Пакет |
 |---|---|
-| Windows x64 | [EXE орнатқышы](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-Windows-Portable-x64.zip) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-macOS-amd64.dmg) |
-| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-linux-arm64.deb) |
+| Windows x64 | [EXE орнатқышы](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Portable-x64.zip) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-macOS-amd64.dmg) |
+| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-linux-arm64.deb) |
 
 | Windows | macOS | Linux |
 |---|---|---|

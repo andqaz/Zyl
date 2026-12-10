@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory() as td:
             run_job("pack", src, archive, password=secret, success=False)
             assert archive.read_bytes() == before
     # Имя папки распаковки совпадает с уже скачанным пакетом.
-    package = base / "Zyl-1.2.6-linux-amd64.deb"
+    package = base / "Zyl-1.2.7-linux-amd64.deb"
     package.write_bytes(b"archived package")
     archive = base / (package.name + ".zip")
     run_job("pack", package, archive)

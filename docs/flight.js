@@ -88,7 +88,7 @@
     }
     download.removeAttribute('aria-disabled');
     $('compatibility').textContent = c.supported + ' · ' + selected[2];
-    download.href = 'https://github.com/andqaz/Zyl/releases/download/v1.2.6/Zyl-1.2.6-' + selected[1];
+    download.href = 'https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-' + selected[1];
   }
   // Выпадающий список находится в верхнем слое браузера, а сцена использует
   // перспективу. Координаты поля снимаем в системе координат окна.

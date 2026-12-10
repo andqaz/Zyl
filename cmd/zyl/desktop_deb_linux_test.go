@@ -30,12 +30,12 @@ func TestActivatePackagedDeb(t *testing.T) {
 	if err := os.Symlink(unixVersion, filepath.Join(base, "current")); err != nil {
 		t.Fatal(err)
 	}
-	if err := activateDeb(pkg, "v1.2.6"); err != nil {
+	if err := activateDeb(pkg, "v1.2.7"); err != nil {
 		t.Fatal(err)
 	}
 	cli := filepath.Join(base, "current", "zyl")
 	out, err := exec.Command(cli, "--version").Output()
-	if err != nil || strings.TrimSpace(string(out)) != "Zyl 1.2.6" {
+	if err != nil || strings.TrimSpace(string(out)) != "Zyl 1.2.7" {
 		t.Fatalf("%s: %v", out, err)
 	}
 	if _, err := os.Stat(old); !os.IsNotExist(err) {
