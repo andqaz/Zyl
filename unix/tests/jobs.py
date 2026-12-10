@@ -74,6 +74,21 @@ with tempfile.TemporaryDirectory() as td:
     assert package.read_bytes() == b"existing package"
     assert package.with_stem(package.stem + " (2)").read_bytes() == b"archived package"
     assert not package.with_suffix("").exists()
+    multi = base / "multi"
+    multi.mkdir()
+    for filename in ("one", "two"):
+        (multi / filename).write_text(filename)
+    for suffix in (".deb.zip", ".tar.gz"):
+        bundle = base / ("release.1" + suffix)
+        run_job("pack", multi, bundle)
+        for index in range(2):
+            dest = base / ("release.1" if index == 0 else "release.1 (2)")
+            run_job("extract", bundle, bundle.with_suffix(""))
+            assert all((dest / f).read_text() == f for f in ("one", "two"))
+            assert not bundle.with_suffix("").exists()
+        # Освобождаем имена для проверки следующего формата.
+        for name in ("release.1", "release.1 (2)"):
+            (base / name).rename(base / (name + suffix + ".verified"))
     with (src / "large.bin").open("wb") as file:
         file.truncate(256 << 20)
     target = base / "cancel.zip"

@@ -135,6 +135,19 @@ void Execute(HWND window, Operation &op)
         auto stem = op.source.stem().wstring();
         if (stem.empty() || stem == L".")
             stem = L"Archive";
+        bool separateFolder = false;
+        if (!op.create)
+        {
+            const fs::path base(stem);
+            const auto inner = base.extension().wstring();
+            const auto name = base.stem().wstring();
+            if ((!_wcsicmp(inner.c_str(), L".deb") || !_wcsicmp(inner.c_str(), L".tar")) &&
+                !name.empty() && name != L"." && name != L"..")
+            {
+                stem = name;
+                separateFolder = true;
+            }
+        }
         // target задаёт назначение пользователя, candidate содержит подготовленный результат.
         fs::path target = op.output, candidate;
         if (op.create && target.empty())
@@ -209,7 +222,9 @@ void Execute(HWND window, Operation &op)
                 if (!MoveFileExW(candidate.c_str(), target.c_str(), flags))
                     throw std::system_error(GetLastError(), std::system_category());
                 op.published = target;
-            } else if (op.create)
+            } else if (!op.create && separateFolder && candidate == stage / stem && fs::is_directory(candidate))
+                op.published = Publish(candidate, target, false);
+            else if (op.create)
                 op.published = Publish(candidate, target, true);
             else
                 PublishExtracted(window, op, candidate, target, false);
