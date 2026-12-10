@@ -85,10 +85,13 @@ var
   PreviousShell: String;
   InstallCompleted: Boolean;
   KeepIntegration: Boolean;
+  NeedsDefaultConfirmation: Boolean;
+
+#include "Associations.iss"
 
 function InteractiveAssociationSetup: Boolean;
 begin
-  Result := ExpandConstant('{param:ZYLUPDATE|0}') <> '1';
+  Result := NeedsDefaultConfirmation and (ExpandConstant('{param:ZYLUPDATE|0}') <> '1');
 end;
 
 { На новых версиях Windows открываем страницу зарегистрированного приложения. }
@@ -208,8 +211,10 @@ begin
     RemoveLegacyCopies('');
   end;
   if (Step = ssPostInstall) and KeepIntegration then ApplyIntegration('labels');
-  if (Step = ssPostInstall) and not KeepIntegration then
+  if (Step = ssPostInstall) and not KeepIntegration then begin
     ApplyIntegration('groups ' + TaskFlag('archives') + ' ' + TaskFlag('images') + ' ' + TaskFlag('formats') + ' ' + TaskFlag('menu'));
+    NeedsDefaultConfirmation := ApplySelectedDefaults;
+  end;
 end;
 
 procedure CurUninstallStepChanged(Step: TUninstallStep);
@@ -222,6 +227,7 @@ begin
       ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then
       RaiseException('Could not stop the update agent');
     ApplyIntegration('stop');
+    RestoreExtensions(True);
     ApplyIntegration('0 0 remove');
   end;
 end;
