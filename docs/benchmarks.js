@@ -81,3 +81,39 @@ function updateBenchmark(lang, copy) {
     return row;
   }));
 }
+
+// Анимируем только числа видимого замера. Ссылки, единицы измерения и точность
+// остаются на месте, а при прерывании сразу восстанавливаем опубликованные значения.
+let finishBenchmarkCount;
+function showBenchmarkNumbers(active) {
+  finishBenchmarkCount?.();
+  if (!active || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const panel = document.querySelector('#speed-overview:not([hidden]), #speed-detail:not([hidden])');
+  const counters = [];
+  for (const cell of panel.querySelectorAll('td, #ratio')) {
+    const node = cell.querySelector('a') || cell;
+    const final = node.textContent;
+    const match = /^(\d+)(?:([.,])(\d+))?(.*)$/.exec(final);
+    if (!match) continue;
+    const [, whole, separator, fraction = '', suffix] = match;
+    const value = Number(whole + '.' + fraction);
+    counters.push({node, final, value, digits: fraction.length, separator, suffix});
+  }
+  let frame;
+  finishBenchmarkCount = () => {
+    cancelAnimationFrame(frame);
+    for (const counter of counters) counter.node.textContent = counter.final;
+    finishBenchmarkCount = undefined;
+  };
+  const start = performance.now();
+  function draw(now) {
+    const progress = Math.min(1, (now - start) / 720);
+    if (progress === 1) { finishBenchmarkCount(); return; }
+    const eased = 1 - (1 - progress) ** 3;
+    for (const {node, value, digits, separator, suffix} of counters) {
+      node.textContent = (value * eased).toFixed(digits).replace('.', separator || '.') + suffix;
+    }
+    frame = requestAnimationFrame(draw);
+  }
+  draw(start);
+}

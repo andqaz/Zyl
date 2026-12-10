@@ -32,7 +32,7 @@
       scene.style.transform=motion?'translateZ('+(-depth*(depth>0?1950:900))+'px)':'none';
       scene.inert=i!==Math.round(pos);
     }
-    if(station!==Math.round(pos)){station=Math.round(pos);controls();}
+    if(station!==Math.round(pos)){station=Math.round(pos);controls();showBenchmarkNumbers(station===1);}
   }
   function stop(){cancelAnimationFrame(frame);controls();}
   function fly(i){
@@ -48,7 +48,7 @@
   function translate(){
     const c=flightCopy[lang];document.documentElement.lang=lang;$('locale').value=lang.toUpperCase();
     document.querySelectorAll('[data-copy]').forEach(el=>el.textContent=c[el.dataset.copy]);
-    updateBenchmark(lang,c);
+    refreshBenchmark();
     $('package').setAttribute('aria-label',c.os);updatePackage();
     c.stops.forEach((name,i)=>{
       let button=$('stations').children[i];
@@ -57,7 +57,12 @@
     });
     controls();
   }
-  function setMotion(value){motion=value;lightfield.motion(value);render();}
+  function refreshBenchmark(){
+    showBenchmarkNumbers(false);
+    updateBenchmark(lang,flightCopy[lang]);
+    showBenchmarkNumbers(station===1);
+  }
+  function setMotion(value){if (!value) showBenchmarkNumbers(false);motion=value;lightfield.motion(value);render();}
   packages.forEach(([name,file])=>$('package').add(new Option(name,file)));
   const packageField = $('package');
   const placeholder = new Option('', '');
@@ -100,7 +105,7 @@
     }
   }
   window.addEventListener('resize',()=>pickers.forEach(positionPicker));
-  $('benchmark-case').onchange=()=>updateBenchmark(lang,flightCopy[lang]);
+  $('benchmark-case').onchange=refreshBenchmark;
   $('package').onchange=updatePackage;$('home').onclick=()=>visit(0);
   $('locale').onchange=()=>{
     lang=$('locale').value.toLowerCase();
