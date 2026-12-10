@@ -110,6 +110,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             CheckDlgButton(w, ID_SMART, o->smart ? BST_CHECKED : BST_UNCHECKED);
             items(ID_LANG, {L"Русский", L"Қазақша", L"English"}, o->language == "ru" ? 0 : o->language == "kk" ? 1 : 2);
             items(ID_THEME, {o->text(L"SystemTheme"), o->text(L"Light"), o->text(L"Dark")}, o->theme);
+#ifndef ZYL_STORE_BUILD
             auto state=zylupdate::InstallRoot(o->home)/L"update-state";
             SetDlgItemTextW(w,ID_AUTO_UPDATE,o->text(L"AutoUpdate").c_str());
             EnableWindow(GetDlgItem(w,ID_AUTO_UPDATE),zylupdate::Managed(o->home));
@@ -117,6 +118,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             SetDlgItemTextW(w, ID_UPDATE_HINT, o->text(L"UpdateScheduleHint").c_str());
             RefreshSettingsUpdate(w, *o);
             SetTimer(w, 1, 2000, nullptr);
+#endif
             InitSettingsPages(w, *o);
             ApplyTheme(w, *o);
             LayoutDialogButtons(w, {IDOK, IDCANCEL});
@@ -200,7 +202,9 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                     else Write(disabled,"1");
                 }
                 *o = LoadOptions();
+#ifndef ZYL_STORE_BUILD
                 if (o->language != previous.language) RefreshExplorerLabels(*o);
+#endif
             }
             if (id == IDOK || id == IDCANCEL)
             {

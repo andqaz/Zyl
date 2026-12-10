@@ -743,7 +743,9 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             Labels(w, *b);
             Layout(w);
             Render(w, *b);
+#ifndef ZYL_STORE_BUILD
             if (b->initial.empty() || zylupdate::Managed(b->o.home)) SetTimer(w, 4, 1500, nullptr);
+#endif
             PostMessageW(w, WM_APP, 0, 0);
             return TRUE;
         }
@@ -1143,6 +1145,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 ShellExecuteW(w, L"open", path.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
                 break;
             }
+#ifndef ZYL_STORE_BUILD
             case ID_CHECK_UPDATE:
                 KillTimer(w, 4);
                 if (zylupdate::Managed(b->o.home)) {
@@ -1150,6 +1153,7 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                     MessageBoxW(w,b->o.text(L"BackgroundCheck").c_str(),L"Zyl",MB_ICONINFORMATION);
                 } else b->updates.Check(w, b->o, true);
                 break;
+#endif
             case ID_ABOUT:
                 ShowAbout(w, b->o);
                 break;
@@ -1315,6 +1319,9 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR, int show)
         // Копии строк можно использовать после освобождения массива оболочки.
         std::vector<std::wstring> args(raw, raw + count);
         LocalFree(raw);
+#ifdef ZYL_STORE_BUILD
+        if (count >= 2 && (args[1] == L"--integration" || args[1] == L"--register")) return ERROR_NOT_SUPPORTED;
+#endif
         if (count == 3 && args[1] == L"--integration" && args[2] == L"stop") {
             try {
                 StopInstalledProcesses(b.o.home);

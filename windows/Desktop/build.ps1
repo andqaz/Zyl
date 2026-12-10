@@ -1,9 +1,13 @@
 # Собирает просмотрщик и формирует отдельный каталог поставки без управляемой среды.
-param([string]$Go="go",[string]$SevenZip="$env:ProgramFiles/7-Zip")
+param([string]$Go="go",[string]$SevenZip="$env:ProgramFiles/7-Zip",[switch]$Store)
 $ErrorActionPreference="Stop"
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
-$output=New-Item -Type Directory -Force "$repo/build/Zyl.Native"
-$objects=New-Item -Type Directory -Force "$repo/build/desktop-win32"
+$variant=if($Store){"Store.Native"}else{"Zyl.Native"}
+$defines=@()
+if($Store){$defines+="/DZYL_STORE_BUILD"}
+$output=New-Item -Type Directory -Force "$repo/build/$variant"
+$objectDir=if($Store){"desktop-win32-store"}else{"desktop-win32"}
+$objects=New-Item -Type Directory -Force "$repo/build/$objectDir"
 Push-Location $repo
 try {
  $encoderPatchTime=(Get-Item native/lzma2/encoder.patch,native/lzma2/windows-input.patch | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1).LastWriteTimeUtc
@@ -19,9 +23,9 @@ try {
  Push-Location $PSScriptRoot
  try {rc.exe /nologo "/fo$objects/desktop.res" Desktop.rc;if($LASTEXITCODE){throw "Resources"}}finally{Pop-Location}
  Push-Location $objects
- try {cl.exe /nologo /utf-8 /std:c++20 /EHsc /O2 /MT /DUNICODE /D_UNICODE /DNOMINMAX $sources desktop.res /link /SUBSYSTEM:WINDOWS "/OUT:$output/Zyl.Desktop.exe" /MANIFEST:EMBED "/MANIFESTINPUT:$repo/windows/Zyl.Desktop/app.manifest" "/MANIFESTDEPENDENCY:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'" user32.lib gdi32.lib shell32.lib shlwapi.lib dwmapi.lib comctl32.lib ole32.lib uuid.lib windowsapp.lib advapi32.lib uxtheme.lib
+ try {cl.exe /nologo /utf-8 /std:c++20 /EHsc /O2 /MT /DUNICODE /D_UNICODE /DNOMINMAX @defines $sources desktop.res /link /SUBSYSTEM:WINDOWS "/OUT:$output/Zyl.Desktop.exe" /MANIFEST:EMBED "/MANIFESTINPUT:$repo/windows/Zyl.Desktop/app.manifest" "/MANIFESTDEPENDENCY:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'" user32.lib gdi32.lib shell32.lib shlwapi.lib dwmapi.lib comctl32.lib ole32.lib uuid.lib windowsapp.lib advapi32.lib uxtheme.lib
  if($LASTEXITCODE){throw "Win32 desktop build"}
- cl.exe /nologo /utf-8 /std:c++20 /EHsc /O2 /MT /LD "$repo/windows/Shell/ExplorerCommand.cpp" /link "/OUT:$objects/Zyl.Shell.dll" "/DEF:$repo/windows/Shell/ExplorerCommand.def" shell32.lib ole32.lib shlwapi.lib advapi32.lib runtimeobject.lib oleaut32.lib
+ cl.exe /nologo /utf-8 /std:c++20 /EHsc /O2 /MT @defines /LD "$repo/windows/Shell/ExplorerCommand.cpp" /link "/OUT:$objects/Zyl.Shell.dll" "/DEF:$repo/windows/Shell/ExplorerCommand.def" shell32.lib ole32.lib shlwapi.lib advapi32.lib runtimeobject.lib oleaut32.lib
  if($LASTEXITCODE){throw "Shell extension build"}
  Copy-Item "$objects/Zyl.Shell.dll" $output -Force
  }finally{Pop-Location}
@@ -38,6 +42,7 @@ try {
  Copy-Item native/zip/stream-descriptor.patch "$output/7zip-Zyl-ZIP64-patch.txt" -Force
  Copy-Item "$SevenZip/License.txt" "$output/7zip-codecs-License.txt" -Force
  foreach($dir in 'Assets','Languages'){Copy-Item "windows/Zyl.Desktop/$dir" $output.FullName -Recurse -Force}
+ if ($Store) { return }
  $identity=New-Item -ItemType Directory -Force "$output/Identity/Assets"
  Copy-Item "$output/Assets/Zyl.png" $identity -Force
  Copy-Item windows/Shell/AppxManifest.xml "$output/Identity" -Force

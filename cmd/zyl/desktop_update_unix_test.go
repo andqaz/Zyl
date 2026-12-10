@@ -21,10 +21,10 @@ type updateTransport func(*http.Request) (*http.Response, error)
 func (f updateTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 func TestPlatformUpdate(t *testing.T) {
 	data := []byte("platform installer")
-	name := platformAsset("1.2.6")
-	asset := releaseAsset{Name: name, Size: int64(len(data)), URL: releaseBase + "v1.2.6/" + name, Digest: fmt.Sprintf("sha256:%x", sha256.Sum256(data))}
-	release := unixRelease{Tag: "v1.2.6", Assets: []releaseAsset{asset}}
-	for _, tag := range []string{"v1.2.5", "v1.0.5", "v1.2.6-rc1", "v1.2.6/other", "v1.02.0"} {
+	name := platformAsset("1.2.7")
+	asset := releaseAsset{Name: name, Size: int64(len(data)), URL: releaseBase + "v1.2.7/" + name, Digest: fmt.Sprintf("sha256:%x", sha256.Sum256(data))}
+	release := unixRelease{Tag: "v1.2.7", Assets: []releaseAsset{asset}}
+	for _, tag := range []string{"v1.2.6", "v1.0.5", "v1.2.7-rc1", "v1.2.7/other", "v1.02.0"} {
 		if newerRelease(tag) {
 			t.Fatal(tag)
 		}

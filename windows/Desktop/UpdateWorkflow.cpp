@@ -68,6 +68,9 @@ void Report(HWND owner, const Options &o, const std::wstring &detail)
 
 void UpdateWorkflow::StartAutomatic(const Options &o)
 {
+#ifdef ZYL_STORE_BUILD
+    return; // Обновления этого выпуска доставляет Microsoft Store.
+#endif
     // При недоступном профиле пользователь по-прежнему может запустить проверку вручную.
     std::error_code ec;
     const auto cache = o.profile / L"Updates";
@@ -94,6 +97,9 @@ void UpdateWorkflow::StartAutomatic(const Options &o)
 
 void UpdateWorkflow::Check(HWND owner, const Options &o, bool manual)
 {
+#ifdef ZYL_STORE_BUILD
+    return; // Обновления этого выпуска доставляет Microsoft Store.
+#endif
     bool reportError = manual;
     try {
         if (ready) { PostMessageW(owner, WM_CLOSE, 0, 0); return; }

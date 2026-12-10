@@ -102,11 +102,7 @@ func appendTree(z *zip.Writer, root string, workers, level int, existing map[str
 		if err != nil {
 			return err
 		}
-		if info.Mode()&fs.ModeSymlink == 0 && !info.IsDir() && !info.Mode().IsRegular() {
-			return fmt.Errorf("неподдерживаемый тип файла: %s", path)
-		}
-		// Атрибуты исходного файла переходят в заголовок ZIP. Имя внутри архива задаётся отдельно.
-		h, err := zip.FileInfoHeader(info)
+		h, err := sourceHeader(path, info)
 		if err != nil {
 			return err
 		}
@@ -121,7 +117,7 @@ func appendTree(z *zip.Writer, root string, workers, level int, existing map[str
 		h.Name = filepath.ToSlash(name)
 		// Карта существующих имён различает обычный файл и папку.
 		if directory, exists := existing[h.Name]; exists {
-			if directory == info.IsDir() {
+			if directory == h.Mode().IsDir() {
 				return nil
 			}
 			return fmt.Errorf("имя уже занято в ZIP: %q", h.Name)
@@ -132,7 +128,7 @@ func appendTree(z *zip.Writer, root string, workers, level int, existing map[str
 		h.Flags |= 0x800
 		h.ReaderVersion = 20
 		h.CreatorVersion = h.CreatorVersion&0xff00 | 20
-		if info.IsDir() {
+		if h.Mode().IsDir() {
 			h.Name += "/"
 			h.UncompressedSize64 = 0
 			h.UncompressedSize = 0
@@ -199,4 +195,29 @@ func streamFileProgress(z *zip.Writer, path string, h *zip.FileHeader, counter *
 		return fmt.Errorf("размер файла изменился: %s", path)
 	}
 	return err
+}
+
+// sourceHeader переносит метаданные источника в ZIP без обхода каталогов за ссылками.
+func sourceHeader(path string, info fs.FileInfo) (*zip.FileHeader, error) {
+	h, err := zip.FileInfoHeader(info)
+	if err != nil {
+		return nil, err
+	}
+	mode := info.Mode()
+	if mode.IsRegular() || mode.IsDir() || mode&fs.ModeSymlink != 0 {
+		return h, nil
+	}
+	if runtime.GOOS == "windows" && mode&fs.ModeIrregular != 0 {
+		// На Windows Readlink распознаёт mount point (junction), в том числе
+		// когда цель недоступна. Сохраняем цель как метаданные, а сам каталог
+		// извлекается обычной пустой папкой, без привязки к чужому диску.
+		target, readErr := os.Readlink(path)
+		if readErr == nil {
+			h.SetMode(fs.ModeDir | mode.Perm())
+			h.Comment = "Windows junction: " + target
+			return h, nil
+		}
+		return nil, fmt.Errorf("неподдерживаемый тип файла: %s: %w", path, readErr)
+	}
+	return nil, fmt.Errorf("неподдерживаемый тип файла: %s", path)
 }

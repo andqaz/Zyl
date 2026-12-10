@@ -30,7 +30,11 @@ const wchar_t *ProjectPage(const Options &options)
 void RefreshVersion(HWND dialog, const Options &options)
 {
     auto caption = options.text(L"AboutVersion") + L" " + ZylVersion;
+#ifdef ZYL_STORE_BUILD
+    caption += L" (Microsoft Store)";
+#else
     caption += L" (" + options.text(CachedVersionLabel(options.home)) + L")";
+#endif
     if (WindowText(GetDlgItem(dialog, ID_ABOUT_VERSION)) != caption)
         SetDlgItemTextW(dialog, ID_ABOUT_VERSION, caption.c_str());
 }

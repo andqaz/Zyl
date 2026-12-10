@@ -1,0 +1,47 @@
+<!-- Идентичность Zyl и регистрация контекстно-зависимых команд для современного меню Проводника. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+ xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+ xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+ xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+ xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+ xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+ xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+ xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+ IgnorableNamespaces="uap uap3 com desktop4 desktop5 rescap">
+ <Identity Name="55161andkz.Zyl" Publisher="CN=62BD0520-FC1C-4E04-9F61-9ADD197566F9" Version="1.2.6.0" ProcessorArchitecture="x64"/>
+ <Properties><DisplayName>Zyl</DisplayName><PublisherDisplayName>andkz</PublisherDisplayName><Logo>Assets\Store50.png</Logo></Properties>
+ <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0"/></Dependencies>
+ <Resources><Resource Language="en-us"/><Resource Language="ru-ru"/><Resource Language="kk-kz"/></Resources>
+ <Applications><Application Id="Zyl" Executable="Zyl.Desktop.exe" EntryPoint="Windows.FullTrustApplication">
+ <uap:VisualElements DisplayName="Zyl" Description="Zyl Archiver" BackgroundColor="transparent" Square150x150Logo="Assets\Store150.png" Square44x44Logo="Assets\Store44.png"/>
+ <Extensions>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zylzip"><uap:DisplayName>ZIP archive</uap:DisplayName><uap:Logo>Assets\Zip.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.zip</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zyl7z"><uap:DisplayName>7Z archive</uap:DisplayName><uap:Logo>Assets\SevenZip.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.7z</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zylrar"><uap:DisplayName>RAR archive</uap:DisplayName><uap:Logo>Assets\Rar.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.rar</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+
+ <com:Extension Category="windows.comServer"><com:ComServer><com:SurrogateServer DisplayName="Zyl">
+ <com:Class Id="b9bb7f8a-7d71-49a4-9454-d253612b0382" Path="Zyl.Shell.dll" ThreadingModel="STA"/>
+ <com:Class Id="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7" Path="Zyl.Shell.dll" ThreadingModel="STA"/>
+ </com:SurrogateServer></com:ComServer></com:Extension>
+ <desktop4:Extension Category="windows.fileExplorerContextMenus"><desktop4:FileExplorerContextMenus>
+ <desktop5:ItemType Type="*"><desktop5:Verb Id="ZylCreateFile" Clsid="b9bb7f8a-7d71-49a4-9454-d253612b0382"/></desktop5:ItemType>
+ <desktop5:ItemType Type="Directory"><desktop5:Verb Id="ZylCreateFolder" Clsid="b9bb7f8a-7d71-49a4-9454-d253612b0382"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".zip"><desktop5:Verb Id="ZylExtractzip" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".7z"><desktop5:Verb Id="ZylExtract7z" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".rar"><desktop5:Verb Id="ZylExtractRar" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".cab"><desktop5:Verb Id="ZylExtractCab" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".iso"><desktop5:Verb Id="ZylExtractIso" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".dmg"><desktop5:Verb Id="ZylExtractDmg" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".tar"><desktop5:Verb Id="ZylExtractTar" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".gz"><desktop5:Verb Id="ZylExtractGz" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".xz"><desktop5:Verb Id="ZylExtractXz" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".zst"><desktop5:Verb Id="ZylExtractZst" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".bz2"><desktop5:Verb Id="ZylExtractBz2" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".lz4"><desktop5:Verb Id="ZylExtractLz4" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".tgz"><desktop5:Verb Id="ZylExtractTarGzaliastgz" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".txz"><desktop5:Verb Id="ZylExtractTarXzaliastxz" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".tbz"><desktop5:Verb Id="ZylExtractTarBz2aliastbz" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".tbz2"><desktop5:Verb Id="ZylExtractTarBz2aliastbz2" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ </desktop4:FileExplorerContextMenus></desktop4:Extension></Extensions></Application></Applications>
+ <Capabilities><rescap:Capability Name="runFullTrust"/></Capabilities>
+</Package>

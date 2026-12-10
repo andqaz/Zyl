@@ -62,6 +62,17 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
   public:
     IFACEMETHODIMP GetTitle(IShellItemArray *items, PWSTR *title) override
     {
+#ifdef ZYL_STORE_BUILD
+        const bool browse = IsArchive(items);
+        switch (PRIMARYLANGID(GetUserDefaultUILanguage())) {
+        case LANG_RUSSIAN:
+            return SHStrDupW(Extract ? L"Извлечь с Zyl" : browse ? L"Открыть в Zyl" : L"Сжать в Zyl", title);
+        case LANG_KAZAK:
+            return SHStrDupW(Extract ? L"Zyl арқылы шығару" : browse ? L"Zyl ішінде ашу" : L"Zyl арқылы сығу", title);
+        default:
+            return SHStrDupW(Extract ? L"Extract with Zyl" : browse ? L"View in Zyl" : L"Compress with Zyl", title);
+        }
+#else
         // Локализованная подпись зарегистрирована для текущего пользователя.
         wchar_t label[256]{};
         // Длина буфера для чтения строки реестра измеряется в байтах.
@@ -77,6 +88,7 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
                          : browse                ? L"View in Zyl"
                                                  : L"Compress with Zyl",
                          title);
+#endif
     }
 
 
@@ -112,10 +124,14 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         if (*state == ECS_ENABLED)
         {
             // Отдельная ветка соответствует конкретной команде.
+#ifdef ZYL_STORE_BUILD
+            if (Extract && !IsArchive(items)) *state = ECS_HIDDEN;
+#else
             auto key = VerbKey(IsArchive(items));
             if ((Extract && !IsArchive(items)) || RegGetValueW(HKEY_CURRENT_USER, key, nullptr, RRF_RT_REG_SZ, nullptr,
                                                                nullptr, nullptr) != ERROR_SUCCESS)
                 *state = ECS_HIDDEN;
+#endif
         }
         return S_OK;
     }
@@ -190,11 +206,18 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
     }
 };
 
-class __declspec(uuid("f76750ad-3358-4b05-966b-c609d77f38cd")) ArchiveCommand final
+#ifdef ZYL_STORE_BUILD
+#define ZYL_ARCHIVE_CLSID "b9bb7f8a-7d71-49a4-9454-d253612b0382"
+#define ZYL_EXTRACT_CLSID "cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"
+#else
+#define ZYL_ARCHIVE_CLSID "f76750ad-3358-4b05-966b-c609d77f38cd"
+#define ZYL_EXTRACT_CLSID "f270b181-90e4-4fe9-9411-b32ac22813c6"
+#endif
+class __declspec(uuid(ZYL_ARCHIVE_CLSID)) ArchiveCommand final
     : public ShellCommand<ArchiveCommand, false>
 {
 };
-class __declspec(uuid("f270b181-90e4-4fe9-9411-b32ac22813c6")) ExtractCommand final
+class __declspec(uuid(ZYL_EXTRACT_CLSID)) ExtractCommand final
     : public ShellCommand<ExtractCommand, true>
 {
 };

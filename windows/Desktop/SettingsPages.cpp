@@ -82,6 +82,9 @@ void InitSettingsPages(HWND dialog, const Options &options)
     HWND tabs = GetDlgItem(dialog, ID_SETTINGS_TABS);
     SetWindowSubclass(tabs, PaintStrip, 1, 0);
     for (int i = 0; i < int(std::size(pages)); ++i) {
+#ifdef ZYL_STORE_BUILD
+        if (pages[i].controls[0] == ID_AUTO_UPDATE || pages[i].controls[1] == ID_MENU_BROWSE) continue;
+#endif
         auto label = options.text(pages[i].label);
         TCITEMW item{};
         item.mask = TCIF_TEXT;
