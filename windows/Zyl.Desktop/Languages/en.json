@@ -7,6 +7,7 @@
   "WorkersHint": "Auto lets Zyl choose the number of worker threads.",
   "AutoUpdate": "Automatically update Zyl",
   "BackgroundCheck": "Checking for updates in the background.",
+  "UpdateState_idle": "Not checked yet",
   "UpdateState_checking": "Checking for updates",
   "UpdateState_current": "Up to date",
   "UpdateState_downloading": "Downloading the update",

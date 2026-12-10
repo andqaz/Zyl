@@ -39,7 +39,7 @@ func Create(source, target string, workers int, report func(int)) error {
 	if dmg {
 		out = io.MultiWriter(f, checksum)
 	}
-	if runtime.GOOS == "windows" {
+	if runtime.GOOS == "windows" || hasLiteralISOVersion(source) {
 		err = writeISO(source, out, workers, report)
 	} else {
 		err = writeUnixISO(source, out, report)
@@ -57,6 +57,23 @@ func Create(source, target string, workers int, report func(int)) error {
 		}
 	}
 	return f.Close()
+}
+
+// libarchive interprets a trailing ;1 as an ISO record version. Select the
+// Joliet writer that escapes literal version suffixes for these inputs.
+func hasLiteralISOVersion(source string) bool {
+	found := false
+	_ = filepath.WalkDir(source, func(path string, entry os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if strings.HasSuffix(entry.Name(), ";1") {
+			found = true
+			return filepath.SkipAll
+		}
+		return nil
+	})
+	return found
 }
 
 func writeUnixISO(source string, out io.Writer, report func(int)) error {

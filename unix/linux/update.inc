@@ -63,16 +63,12 @@ static void show_update(const char *info, gboolean downloaded) {
 }
 
 static gboolean daily_update(gpointer unused) {
-    if (job.pid || queue.count || archive)
-        return G_SOURCE_REMOVE;
-    gint64 now = g_get_real_time() / G_USEC_PER_SEC;
-    if (now - g_key_file_get_int64(prefs, "Updates", "Last", NULL) < 86400)
-        return G_SOURCE_REMOVE;
-    g_key_file_set_int64(prefs, "Updates", "Last", now);
-    g_autofree char *dir = g_path_get_dirname(prefsFile);
-    if (g_mkdir_with_parents(dir, 0700) == 0)
-        g_key_file_save_to_file(prefs, prefsFile, NULL);
-    silentUpdate = TRUE;
-    start("update-info", "-", NULL);
+    if (job.pid || !update_due()) return G_SOURCE_REMOVE;
+    gchar *args[] = {core, "desktop-job","background-update",updateDirectory,"-",NULL};
+    GError *error = NULL;
+    if (!g_spawn_async(NULL,args,NULL,G_SPAWN_DEFAULT,NULL,NULL,NULL,&error)) {
+        g_warning("%s",error->message);
+        g_error_free(error);
+    }
     return G_SOURCE_REMOVE;
 }

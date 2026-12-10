@@ -21,6 +21,9 @@ import (
 )
 
 func desktopJob(args []string) error {
+	if len(args) == 3 && args[0] == "background-update" {
+		return backgroundUpdate(args[1], args[2])
+	}
 	if len(args) == 4 && args[0] == "stream-selection" {
 		return selectStream(args[1], args[2], args[3])
 	}

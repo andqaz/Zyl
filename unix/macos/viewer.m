@@ -8,6 +8,7 @@
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #include <errno.h>
 #include <unistd.h>
+#include "../update_session.h"
 
 #include "../../shared/formats.h"
 static NSArray<NSString *> *archiveExtensions(void) {
@@ -69,6 +70,10 @@ static BOOL editablePath(NSString *path) {
     NSBundle *bundle = NSBundle.mainBundle;
     NSString *locale =
         [NSBundle preferredLocalizationsFromArray:@[ @"en", @"kk", @"ru" ]].firstObject ?: @"en";
+    NSURL *cache = [NSFileManager.defaultManager URLsForDirectory:NSCachesDirectory inDomains:NSUserDomainMask].firstObject;
+    NSURL *updateDir = [cache URLByAppendingPathComponent:@"zyl-updates"];
+    if ([NSFileManager.defaultManager createDirectoryAtURL:updateDir withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0700} error:nil])
+        begin_update_session(updateDir.path.fileSystemRepresentation);
     [self loadPreferences];
     if (strcmp(getenv("ZYL_LANGUAGE"), "System"))
         locale = @(getenv("ZYL_LANGUAGE"));
@@ -648,6 +653,7 @@ static BOOL editablePath(NSString *path) {
 }
 
 - (void)applicationWillTerminate:(NSNotification *)note {
+    [self dailyUpdate];
     zyl_free_copies(&_copies);
     zyl_clear(&_queue);
     zyl_clear(&_selection);

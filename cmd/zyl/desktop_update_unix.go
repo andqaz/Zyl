@@ -81,19 +81,7 @@ func updateWorker(args []string) error {
 }
 
 func fetchUpdate(client *http.Client, args []string) error {
-	r, err := client.Get("https://api.github.com/repos/andqaz/Zyl/releases/latest")
-	if err != nil {
-		return err
-	}
-	defer r.Body.Close()
-	if r.StatusCode != 200 {
-		return fmt.Errorf("GitHub HTTP %d", r.StatusCode)
-	}
-	var release unixRelease
-	if err = json.NewDecoder(io.LimitReader(r.Body, 2<<20)).Decode(&release); err != nil {
-		return err
-	}
-	asset, err := chooseUpdate(release)
+	release, asset, err := latestAsset(client)
 	if err != nil {
 		return err
 	}
@@ -106,6 +94,30 @@ func fetchUpdate(client *http.Client, args []string) error {
 	if len(args) != 2 || asset.Name == "" || release.Tag != args[0] {
 		return fmt.Errorf("release changed")
 	}
+	return downloadAsset(client, asset, args[1])
+}
+
+func latestAsset(client *http.Client) (unixRelease, releaseAsset, error) {
+	var release unixRelease
+	r, err := client.Get("https://api.github.com/repos/andqaz/Zyl/releases/latest")
+	if err != nil {
+		return release, releaseAsset{}, err
+	}
+	defer r.Body.Close()
+	if r.StatusCode != 200 {
+		return release, releaseAsset{}, fmt.Errorf("GitHub HTTP %d", r.StatusCode)
+	}
+	if err = json.NewDecoder(io.LimitReader(r.Body, 2<<20)).Decode(&release); err != nil {
+		return release, releaseAsset{}, err
+	}
+	asset, err := chooseUpdate(release)
+	if err != nil {
+		return release, releaseAsset{}, err
+	}
+	return release, asset, nil
+}
+
+func downloadAsset(client *http.Client, asset releaseAsset, target string) error {
 	response, err := client.Get(asset.URL)
 	if err != nil {
 		return err
@@ -114,7 +126,7 @@ func fetchUpdate(client *http.Client, args []string) error {
 	if response.StatusCode != 200 {
 		return fmt.Errorf("download HTTP %d", response.StatusCode)
 	}
-	f, err := os.OpenFile(args[1], os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	f, err := os.OpenFile(target, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 	if err != nil {
 		return err
 	}

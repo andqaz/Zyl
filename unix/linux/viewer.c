@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include "../update_session.h"
 
 static GtkWidget *window, *bar, *cancel, *password, *progress, *status, *extract, *verify, *openButton,
     *newButton, *addButton, *removeButton, *viewButton, *propertiesButton, *settingsButton;
@@ -585,6 +586,8 @@ int main(int argc, char **argv) {
     home = g_path_get_dirname(exe);
     core = g_build_filename(home, "zyl", NULL);
     load_settings();
+    g_autofree char *updateDirPath = g_build_filename(g_get_user_cache_dir(),"zyl-updates",NULL);
+    if (g_mkdir_with_parents(updateDirPath,0700)==0) begin_update_session(updateDirPath);
     const char *lang = "en", *locale = g_get_language_names()[0];
     if (g_str_has_prefix(locale, "ru"))
         lang = "ru";
@@ -611,6 +614,7 @@ int main(int argc, char **argv) {
     zyl_clear(&queue);
     zyl_clear(&selectionPlan);
     zyl_free_copies(&copies);
+    daily_update(NULL);
     g_object_unref(app);
     return code;
 }

@@ -162,7 +162,7 @@ def main():
             "CFBundleName": "Zyl",
             "CFBundleExecutable": "ZylViewer",
             "CFBundlePackageType": "APPL",
-            "CFBundleVersion": "11001",
+            "CFBundleVersion": "10205",
             "CFBundleShortVersionString": RELEASE,
             "CFBundleIconFile": "Zyl.icns",
             "LSMinimumSystemVersion": "13.0",

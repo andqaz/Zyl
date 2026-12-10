@@ -7,6 +7,7 @@
   "WorkersHint": "В режиме «Авто» Zyl сам выбирает число рабочих потоков.",
   "AutoUpdate": "Обновлять Zyl автоматически",
   "BackgroundCheck": "Проверка обновлений выполняется в фоне.",
+  "UpdateState_idle": "Проверка ещё не выполнялась",
   "UpdateState_checking": "Проверка обновлений",
   "UpdateState_current": "Установлена актуальная версия",
   "UpdateState_downloading": "Загрузка обновления",

@@ -113,6 +113,7 @@
         [fields addObject:field];
         [pages[p->group] addObject:@[ [NSTextField labelWithString:[self word:@(p->label)]], field ]];
     }
+    [pages[Updates] addObject:@[[NSTextField labelWithString:[self word:@(update_status())]]];
     NSTabView *tabs = [[NSTabView alloc] initWithFrame:NSMakeRect(0, 0, 510, 210)];
     for (int g = 0; g < PreferenceGroupCount; ++g) {
         NSTabViewItem *tab = [[NSTabViewItem alloc] initWithIdentifier:@(g)];
@@ -142,6 +143,7 @@
                                                             forKey:@(preferences[i].env)];
                 }
                 [self loadPreferences];
+                update_preference(!strcmp(getenv("ZYL_AUTO_UPDATE"),"Enabled"));
                 if (self->_archive)
                     [self run:@"catalog" source:self->_archive target:nil];
               }];

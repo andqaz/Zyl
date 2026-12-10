@@ -2,8 +2,8 @@
 // указаны значения по умолчанию; пароль никогда не входит в настройки.
 #pragma once
 
-typedef enum { Compression, Extraction, Appearance, Integration, PreferenceGroupCount } ZylGroup;
-static const char *const groupLabels[] = {"Compression", "Extraction", "Appearance", "ShellMenu"};
+typedef enum { Compression, Extraction, Appearance, Integration, Updates, PreferenceGroupCount } ZylGroup;
+static const char *const groupLabels[] = {"Compression", "Extraction", "Appearance", "ShellMenu", "UpdatesTab"};
 
 typedef struct {
     ZylGroup group;
@@ -11,6 +11,7 @@ typedef struct {
 } ZylPreference;
 
 static const ZylPreference preferences[] = {
+    {Updates, "ZYL_AUTO_UPDATE", "AutoUpdate", {"Enabled", "Disabled", 0}},
     {Compression, "ZYL_FORMAT", "Format", {"zip", "7z", "cab", "iso", "dmg", "tar", "tar.gz", "tar.xz", "tar.zst", "tar.bz2", "tar.lz4", 0}},
     {Compression, "ZYL_LEVEL", "Level", {"5", "1", "9", 0}},
     {Compression, "ZYL_PACK_THREADS", "PackThreads", {"0", "1", "2", "3", "4", "5", "6", "7", "8", 0}},

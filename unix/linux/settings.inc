@@ -57,6 +57,7 @@ static void settings_dialog(void) {
     }
     gtk_grid_attach(GTK_GRID(pages[Appearance]), gtk_label_new(tr("LanguageRestart")), 0, row[Appearance],
                     2, 1);
+    gtk_grid_attach(GTK_GRID(pages[Updates]),gtk_label_new(tr(update_status())),0,row[Updates],2,1);
     gtk_widget_show_all(tabs);
     if (gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_OK) {
         for (size_t i = 0; i < ZYL_PREF_COUNT; i++) {
@@ -69,6 +70,7 @@ static void settings_dialog(void) {
         if (g_mkdir_with_parents(dir, 0700) || !g_key_file_save_to_file(prefs, prefsFile, &err))
             message(err ? err->message : g_strerror(errno));
         g_clear_error(&err);
+        update_preference(!strcmp(g_getenv("ZYL_AUTO_UPDATE"),"Enabled"));
         theme();
         if (archive)
             start("catalog", archive, NULL);

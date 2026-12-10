@@ -7,6 +7,7 @@
   "WorkersHint": "Автоматты режимде жұмыс ағындарының санын Zyl өзі таңдайды.",
   "AutoUpdate": "Zyl бағдарламасын автоматты түрде жаңарту",
   "BackgroundCheck": "Жаңартулар фондық режимде тексеріледі.",
+  "UpdateState_idle": "Әлі тексерілген жоқ",
   "UpdateState_checking": "Жаңартулар тексерілуде",
   "UpdateState_current": "Соңғы нұсқа орнатылған",
   "UpdateState_downloading": "Жаңарту жүктелуде",
