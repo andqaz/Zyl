@@ -32,8 +32,8 @@ en.Associations=Register Zyl in Default apps
 ru.Associations=Добавить Zyl в список приложений по умолчанию
 en.Menu=Show Zyl commands in File Explorer
 ru.Menu=Показывать команды Zyl в меню Проводника
-en.Defaults=Choose default apps in Windows Settings
-ru.Defaults=Выбрать приложения по умолчанию в параметрах Windows
+en.Defaults=Confirm Zyl as the default app in Windows Settings
+ru.Defaults=Подтвердить выбор Zyl в параметрах приложений по умолчанию
 
 [Tasks]
 Name: archives; Description: "ZIP, 7z, RAR"; GroupDescription: "{cm:Associations}"
@@ -55,12 +55,15 @@ Source: "..\Updater\Transfer.ps1"; DestDir: "{app}\updater"; Flags: ignoreversio
 Source: "..\Updater\release-key.xml"; DestDir: "{app}\updater"; Flags: ignoreversion
 Source: "..\..\build\Zyl.Native\Zyl.Shell.dll"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: StageShell
 Source: "..\..\build\Zyl.Native\Identity\*"; DestDir: "{app}\Identity"; Flags: ignoreversion recursesubdirs
+#ifdef ExplorerIdentityMsix
+Source: "{#ExplorerIdentityMsix}"; DestDir: "{app}\Identity"; DestName: "Zyl.Explorer.msix"; Flags: ignoreversion
+#endif
 
 [Icons]
 Name: "{userprograms}\Zyl"; Filename: "{app}\Zyl.Desktop.exe"
 
 [Run]
-Filename: "ms-settings:defaultapps"; Description: "{cm:Defaults}"; Flags: shellexec postinstall unchecked skipifsilent; Tasks: archives or images or formats
+Filename: "{code:DefaultAppsPage}"; Description: "{cm:Defaults}"; Flags: shellexec postinstall skipifsilent; Check: InteractiveAssociationSetup; Tasks: archives or images or formats
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\versions"
@@ -82,6 +85,27 @@ var
   PreviousShell: String;
   InstallCompleted: Boolean;
   KeepIntegration: Boolean;
+
+function InteractiveAssociationSetup: Boolean;
+begin
+  Result := ExpandConstant('{param:ZYLUPDATE|0}') <> '1';
+end;
+
+{ На новых версиях Windows открываем страницу зарегистрированного приложения. }
+function DefaultAppsPage(Param: String): String;
+var
+  Version: TWindowsVersion;
+  Revision: Cardinal;
+begin
+  Result := 'ms-settings:defaultapps';
+  GetWindowsVersionEx(Version);
+  Revision := 0;
+  RegQueryDWordValue(HKLM64, 'SOFTWARE\Microsoft\Windows NT\CurrentVersion', 'UBR', Revision);
+  if (Version.Build >= 22631) or
+     ((Version.Build = 22621) and (Revision >= 1555)) or
+     ((Version.Build = 22000) and (Revision >= 1817)) then
+    Result := Result + '?registeredAppUser=Zyl';
+end;
 
 procedure StageShell;
 var

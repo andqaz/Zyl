@@ -3,6 +3,8 @@
 #include "../../shared/formats.h"
 #include "Desktop.h"
 #include "ExplorerPackage.h"
+#include <fstream>
+#include <winrt/base.h>
 #include <shlobj.h>
 #include <system_error>
 
@@ -82,7 +84,6 @@ static void DropVerb(const std::wstring &key)
 
 void ApplyExplorerMenu(const Options &o)
 {
-    SyncExplorerPackage(o);
     // Пути регистрации привязаны к классам текущего пользователя и исполняемым файлам Zyl.
     std::wstring c = L"Software\\Classes\\", exe = (zylupdate::InstallRoot(o.home) / L"Zyl.Desktop.exe").wstring(),
                  p = L"\"" + (zylupdate::InstallRoot(o.home) / L"Zyl.Progress.exe").wstring() + L"\"";
@@ -123,7 +124,18 @@ void ApplyExplorerMenu(const Options &o)
         Put(k, L"Icon", exe);
         Put(k + L"\\command", nullptr, p + L" create \"%1\"");
     }
+    // Классические команды должны быть доступны даже при отказе службы AppX.
     SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
+    try {
+        SyncExplorerPackage(o);
+    } catch (const winrt::hresult_error &error) {
+        if (!o.createMenu && !o.browseMenu && !o.extractMenu) throw;
+        // Сбой дополнительного пакета не должен откатывать готовые классические команды.
+        fs::create_directories(o.profile);
+        std::ofstream log(o.profile / L"explorer-integration.log", std::ios::app);
+        log << "AppX: 0x" << std::hex << static_cast<unsigned>(error.code().value)
+            << " " << winrt::to_string(error.message()) << '\n';
+    }
 }
 
 void RefreshExplorerLabels(const Options &o)

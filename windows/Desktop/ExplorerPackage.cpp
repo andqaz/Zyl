@@ -42,16 +42,35 @@ void SyncExplorerPackage(const Options &options)
         bool wanted = options.browseMenu || options.createMenu || options.extractMenu;
         // Манифест идентичности хранится рядом с внешними файлами приложения.
         auto manifest = zylupdate::InstallRoot(options.home) / L"Identity" / L"AppxManifest.xml";
+        const auto signedPackage = manifest.parent_path() / L"Zyl.Explorer.msix";
+        const bool useSignedPackage = fs::is_regular_file(signedPackage);
         for (auto package : manager.FindPackagesForUser(L"", L"Zyl.Explorer_0t36pspsekb6c"))
         {
             if (!wanted)
                 Check(manager.RemovePackageAsync(package.Id().FullName()).get());
-            else if (package.Id().Version().Build == 5 &&
-                     fs::equivalent(manifest.parent_path(), std::wstring(package.InstalledLocation().Path())))
-                return;
+            else {
+                const auto installed = package.Id().Version();
+                if (installed.Major != 1 || installed.Minor != 2 || installed.Build != 5 || installed.Revision != 0)
+                    continue;
+                if (useSignedPackage) {
+                    auto location = package.UserExternalLocation();
+                    if (package.SignatureKind() != winrt::Windows::ApplicationModel::PackageSignatureKind::None &&
+                        location && fs::equivalent(zylupdate::InstallRoot(options.home), std::wstring(location.Path())))
+                        return;
+                } else if (fs::equivalent(manifest.parent_path(), std::wstring(package.InstalledLocation().Path()))) {
+                    return;
+                }
+            }
         }
         if (wanted)
         {
+            if (useSignedPackage) {
+                // Подпись и доверие к издателю проверяет сама Windows.
+                AddPackageOptions deployment;
+                deployment.ExternalLocationUri(FileUri(zylupdate::InstallRoot(options.home)));
+                Check(manager.AddPackageByUriAsync(FileUri(signedPackage), deployment).get());
+                return;
+            }
             // Без разрешения на регистрацию неподписанного пакета остаются обычные команды Проводника.
             DWORD enabled = 0, size = sizeof(enabled);
             if (RegGetValueW(HKEY_LOCAL_MACHINE,
