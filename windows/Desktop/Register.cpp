@@ -24,7 +24,7 @@ static void RemoveValue(const std::wstring &key, const std::wstring &name)
         throw std::system_error(rc, std::system_category());
 }
 
-void RegisterTypes(const Options &o, bool zip, bool seven, bool others)
+void RegisterTypes(const Options &o, bool zip, bool seven, bool rar, bool images, bool others)
 {
     // Пути регистрации привязаны к классам текущего пользователя и исполняемым файлам Zyl.
     std::wstring c = L"Software\\Classes\\", exe = (zylupdate::InstallRoot(o.home) / L"Zyl.Desktop.exe").wstring(),
@@ -34,7 +34,13 @@ void RegisterTypes(const Options &o, bool zip, bool seven, bool others)
         const auto ext = type.ext;
         // Отдельный ProgID описывает тип архива в Windows.
         auto prog = std::wstring(L"Zyl.Archive.") + ext;
-        if (!(std::wstring_view(ext) == L"zip" ? zip : std::wstring_view(ext) == L"7z" ? seven : others)) {
+        const std::wstring_view extension(ext);
+        bool enabled = others;
+        if (extension == L"zip") enabled = zip;
+        else if (extension == L"7z") enabled = seven;
+        else if (extension == L"rar") enabled = rar;
+        else if (extension == L"iso" || extension == L"dmg") enabled = images;
+        if (!enabled) {
             DropVerb(c + prog);
             RemoveValue(c + L"." + ext + L"\\OpenWithProgids", prog);
             RemoveValue(L"Software\\Zyl\\Capabilities\\FileAssociations", std::wstring(L".") + ext);
@@ -48,7 +54,7 @@ void RegisterTypes(const Options &o, bool zip, bool seven, bool others)
         Put(c + L"." + ext + L"\\OpenWithProgids", prog.c_str(), L"");
         Put(L"Software\\Zyl\\Capabilities\\FileAssociations", (std::wstring(L".") + ext).c_str(), prog);
     }
-    if (!zip && !seven && !others) {
+    if (!zip && !seven && !rar && !images && !others) {
         DropVerb(L"Software\\Zyl");
         RemoveValue(L"Software\\RegisteredApplications", L"Zyl");
         SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
@@ -62,7 +68,7 @@ void RegisterTypes(const Options &o, bool zip, bool seven, bool others)
 
 void Register(const Options &o)
 {
-    RegisterTypes(o, true, true, true);
+    RegisterTypes(o, true, true, true, true, true);
     ApplyExplorerMenu(o);
 }
 

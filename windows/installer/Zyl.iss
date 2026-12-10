@@ -36,9 +36,9 @@ en.Defaults=Choose default apps in Windows Settings
 ru.Defaults=Выбрать приложения по умолчанию в параметрах Windows
 
 [Tasks]
-Name: zip; Description: "ZIP (.zip)"; GroupDescription: "{cm:Associations}"
-Name: formats; Description: "TAR, GZ, XZ, ZST, BZ2, LZ4, RAR, CAB, ISO, DMG"; GroupDescription: "{cm:Associations}"
-Name: seven; Description: "7z (.7z)"; GroupDescription: "{cm:Associations}"
+Name: archives; Description: "ZIP, 7z, RAR"; GroupDescription: "{cm:Associations}"
+Name: images; Description: "ISO, DMG"; GroupDescription: "{cm:Associations}"
+Name: formats; Description: "TAR, GZ, XZ, ZST, BZ2, LZ4, CAB"; GroupDescription: "{cm:Associations}"
 Name: menu; Description: "{cm:Menu}"
 
 [Dirs]
@@ -60,7 +60,7 @@ Source: "..\..\build\Zyl.Native\Identity\*"; DestDir: "{app}\Identity"; Flags: i
 Name: "{userprograms}\Zyl"; Filename: "{app}\Zyl.Desktop.exe"
 
 [Run]
-Filename: "ms-settings:defaultapps"; Description: "{cm:Defaults}"; Flags: shellexec postinstall unchecked skipifsilent; Tasks: zip or seven or formats
+Filename: "ms-settings:defaultapps"; Description: "{cm:Defaults}"; Flags: shellexec postinstall unchecked skipifsilent; Tasks: archives or images or formats
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\versions"
@@ -185,7 +185,7 @@ begin
   end;
   if (Step = ssPostInstall) and KeepIntegration then ApplyIntegration('labels');
   if (Step = ssPostInstall) and not KeepIntegration then
-    ApplyIntegration(TaskFlag('zip') + ' ' + TaskFlag('seven') + ' ' + TaskFlag('menu') + ' ' + TaskFlag('formats'));
+    ApplyIntegration('groups ' + TaskFlag('archives') + ' ' + TaskFlag('images') + ' ' + TaskFlag('formats') + ' ' + TaskFlag('menu'));
 end;
 
 procedure CurUninstallStepChanged(Step: TUninstallStep);

@@ -1325,9 +1325,18 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR, int show)
             RefreshExplorerLabels(b.o);
             return 0;
         }
+        if (count == 7 && args[1] == L"--integration" && args[2] == L"groups") {
+            try {
+                const bool archives = args[3] == L"1";
+                RegisterTypes(b.o, archives, archives, archives, args[4] == L"1", args[5] == L"1");
+                SetSetupMenu(b.o, args[6] == L"1", true);
+                return 0;
+            } catch (...) { return 1; }
+        }
         if ((count == 5 || count == 6) && args[1] == L"--integration") {
             try {
-                RegisterTypes(b.o, args[2]==L"1", args[3]==L"1", count == 6 && args[5]==L"1");
+                const bool others = count == 6 && args[5] == L"1";
+                RegisterTypes(b.o, args[2]==L"1", args[3]==L"1", others, others, others);
                 SetSetupMenu(b.o, args[4]==L"1", args[4]!=L"remove");
                 return 0;
             } catch (...) { return 1; }
