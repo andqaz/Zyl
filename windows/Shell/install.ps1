@@ -23,4 +23,8 @@ if ($registered -and $registered.Status -eq "Ok" -and (Test-Path "$identity/Appx
 New-Item -ItemType Directory -Force "$identity/Assets" | Out-Null
 Copy-Item "$Destination/Assets/Zyl.png" "$identity/Assets" -Force
 Copy-Item "$PSScriptRoot/AppxManifest.xml" $identity.FullName -Force
+$makepri = Get-ChildItem "${env:ProgramFiles(x86)}/Windows Kits/10/bin/*/x64/makepri.exe" |
+    Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
+if (!$makepri) { throw "Для подготовки значков требуется Windows SDK." }
+& "$PSScriptRoot/../Store/BuildIcons.ps1" -Stage $identity.FullName -MakePri $makepri.FullName
 Add-AppxPackage -Register "$identity/AppxManifest.xml" -ExternalLocation $Destination
