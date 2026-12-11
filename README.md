@@ -23,6 +23,8 @@ Windows screenshots: [Start window](docs/screenshots/en/01-welcome.png) · [Arch
 
 ### Performance
 
+On Windows x64, Zyl created a ZIP from 100,000 mixed files in **3.937 s** and extracted it in **33.991 s**. On the same input, 7-Zip 26.06 took 4.781 s to create a ZIP and 80.286 s to extract the same archive. [Method, archive sizes and SHA-256 verification](bench/zip-mixed-131.md).
+
 | Format | Operation | Zyl | 7-Zip 26.06 | Windows File Explorer | Input |
 | --- | --- | ---: | ---: | ---: | --- |
 | [TAR.BZ2](bench/tar-bz2-block-order.md) | Create | 3.449 s | 4.871 s | — | 2,000 files |
@@ -95,6 +97,8 @@ Zyl — бесплатный архиватор с открытым исходн
 
 ### Производительность
 
+На Windows x64 Zyl упаковал 100 000 файлов разного размера и сжимаемости в ZIP за **3,937 с** и распаковал его за **33,991 с**. На том же наборе 7-Zip 26.06 создал ZIP за 4,781 с и распаковал тот же архив за 80,286 с. [Методика, размеры архивов и проверка SHA-256](bench/zip-mixed-131.md).
+
 | Формат | Операция | Zyl | 7-Zip 26.06 | Проводник Windows | Набор |
 | --- | --- | ---: | ---: | ---: | --- |
 | [TAR.BZ2](bench/tar-bz2-block-order.md) | Создание | 3,449 с | 4,871 с | — | 2 000 файлов |
@@ -166,6 +170,8 @@ Windows интерфейсі ағылшын тілінде: [Басты тере
 - RAR архивінің мазмұнын қарауға және файлдарын шығарып алуға болады. ZIP және 7z архивтерін өңдеп, бірнеше өзгерісті бір рет сақтауға болады.
 
 ### Өнімділік
+
+Windows x64 жүйесінде Zyl көлемі мен сығылу дәрежесі әртүрлі 100 000 файлды **3,937 секундта** ZIP мұрағатына жинап, оны **33,991 секундта** ашты. Сол файлдардан 7-Zip 26.06 мұрағатты 4,781 секундта жасады, ал бірдей ZIP файлын 80,286 секундта ашты. [Сынақ әдісі, мұрағат көлемі және SHA-256 тексерісі](bench/zip-mixed-131.md).
 
 | Пішім | Әрекет | Zyl | 7-Zip 26.06 | Windows файл жетектеушісі | Деректер |
 | --- | --- | ---: | ---: | ---: | --- |

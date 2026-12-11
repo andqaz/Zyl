@@ -1,6 +1,8 @@
 /* Замеры для страницы скачивания. Каждая строка ссылается на отдельную
  * опубликованную серию. Время участников указано в секундах. */
 const siteBenchmarks = [
+  {format:'ZIP · 100 000', task:'create', zyl:3.937, other:4.781, input:'largeZip', version:'1.3.1', report:'zip-mixed-131.md'},
+  {format:'ZIP · 100 000', task:'extract', zyl:33.991, other:80.286, input:'largeZip', version:'1.3.1', report:'zip-mixed-131.md'},
   {format:'TAR.BZ2', task:'create', zyl:3.449, other:4.871, report:'tar-bz2-block-order.md'},
   {format:'TAR.BZ2', task:'extract', zyl:2.101, other:2.603, report:'tar-bz2-block-order.md'},
   {format:'TAR.ZST', task:'extract', zyl:0.570, other:0.949, explorerSeries:{seconds:0.800, report:'tar-zst-extract-7zip-explorer.md'}, report:'tar-zst-extract-memory.md'},
@@ -18,7 +20,7 @@ const siteBenchmarks = [
 /** Обновляет таблицу и коэффициент из одного замера, сохраняя выбор при смене языка. */
 function updateBenchmark(lang, copy) {
   const field = document.getElementById('benchmark-case');
-  const index = Math.max(0, field.selectedIndex);
+  const index = field.selectedIndex < 0 ? 1 : field.selectedIndex;
   field.setAttribute('aria-label', copy.selectTest);
   if (field.lang !== lang) {
     field.replaceChildren(new Option(copy.overview), ...siteBenchmarks.map(item => new Option(item.format+' · '+copy[item.task])));
@@ -66,8 +68,8 @@ function updateBenchmark(lang, copy) {
   const summary = {en:'Zyl speedup over '+competitor, ru:'Ускорение Zyl относительно '+competitor,
     kk:competitor+' бағдарламасымен салыстырғандағы Zyl жылдамдығы'};
   document.getElementById('benchmark-summary').textContent = summary[lang];
-  document.getElementById('benchmark-context').textContent = (sample.format.includes('1.0.3') ? 'Zyl 1.0.3 · ' : 'Zyl 1.2.0 · ')+(sample.os || 'Windows x64')+' · '+copy[sample.input || 'mixed'];
-  document.getElementById('benchmark-report').href = 'https://github.com/andqaz/Zyl/blob/v1.2.0/bench/'+sample.report;
+  document.getElementById('benchmark-context').textContent = 'Zyl '+(sample.version || (sample.format.includes('1.0.3') ? '1.0.3' : '1.2.0'))+' · '+(sample.os || 'Windows x64')+' · '+copy[sample.input || 'mixed'];
+  document.getElementById('benchmark-report').href = 'https://github.com/andqaz/Zyl/blob/v'+(sample.version || '1.2.0')+'/bench/'+sample.report;
 
   const rows = [['Zyl',sample.zyl],[competitor,sample.other],...(sample.extra || [])];
   document.getElementById('benchmark-rows').replaceChildren(...rows.map(([tool,seconds]) => {
