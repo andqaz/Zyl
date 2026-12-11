@@ -3,6 +3,7 @@
 (() => {
   const $=id=>document.getElementById(id), scenes=[...document.querySelectorAll('.scene')];
   const packages=[
+    ['Microsoft Store', 'microsoft-store', 'Windows 10 / 11', 'https://apps.microsoft.com/detail/9N7LX0B2LGSR'],
     ['Windows x64 · EXE', 'Windows-Setup-x64.exe', 'Windows 10 / 11'],
     ['Windows ARM64 · EXE', 'Windows-Setup-arm64.exe', 'Windows 11 ARM64'],
     ['macOS · Apple Silicon · DMG', 'macOS-arm64.dmg', 'macOS 13+'],
@@ -95,7 +96,7 @@
     }
     download.removeAttribute('aria-disabled');
     $('compatibility').textContent = c.supported + ' · ' + selected[2];
-    download.href = 'https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-' + selected[1];
+    download.href = selected[3] ?? 'https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-' + selected[1];
   }
   // Выпадающий список находится в верхнем слое браузера, а сцена использует
   // перспективу. Координаты поля снимаем в системе координат окна.

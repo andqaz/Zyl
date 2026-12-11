@@ -60,6 +60,7 @@ Earlier Windows benchmark, Zyl 1.0.3, one folder with 2,270 files (333.44 MiB). 
 
 | System | Package |
 |---|---|
+| Windows | [Get Zyl from Microsoft Store](https://apps.microsoft.com/detail/9N7LX0B2LGSR) |
 | Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Portable-x64.zip) |
 | Windows ARM64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Setup-arm64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Portable-arm64.zip) |
 | macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-macOS-amd64.dmg) |
@@ -129,6 +130,7 @@ Zyl — бесплатный архиватор с открытым исходн
 
 | Система | Пакет |
 |---|---|
+| Windows | [Скачать Zyl из Microsoft Store](https://apps.microsoft.com/detail/9N7LX0B2LGSR) |
 | Windows x64 | [Установщик EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Portable-x64.zip) |
 | Windows ARM64 | [Установщик EXE](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Setup-arm64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Portable-arm64.zip) |
 | macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-macOS-amd64.dmg) |
@@ -198,6 +200,7 @@ Windows жүйесіндегі бұрынғы сынақта Zyl 1.0.3 нұсқ�
 
 | Жүйе | Пакет |
 |---|---|
+| Windows | [Zyl қолданбасын Microsoft Store дүкенінен жүктеу](https://apps.microsoft.com/detail/9N7LX0B2LGSR) |
 | Windows x64 | [EXE орнатқышы](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Portable-x64.zip) |
 | Windows ARM64 | [EXE орнатқышы](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Setup-arm64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-Windows-Portable-arm64.zip) |
 | macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.2.7/Zyl-1.2.7-macOS-amd64.dmg) |
