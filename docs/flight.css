@@ -77,6 +77,9 @@ footer{flex-wrap:wrap;gap:3px 12px}
 .formats dd{margin:0}
 .scene:has(.formats)>div{max-height:100%;overflow-y:auto;padding:4px}
 
+.store-badge { display: block; width: fit-content; margin-top: 16px; }
+.store-badge img { display: block; }
+
 .flight-next i { font-style: normal; }
 @media (prefers-reduced-motion: no-preference) {
   .scene:not([inert]) .flight-next i { animation: flight-arrow 2.8s ease-in-out infinite; }

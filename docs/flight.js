@@ -57,6 +57,7 @@
     const c=flightCopy[lang];document.documentElement.lang=lang;$('locale').value=lang.toUpperCase();
     document.querySelectorAll('[data-copy]').forEach(el=>el.textContent=c[el.dataset.copy]);
     refreshBenchmark();
+    $('store-badge-image').src = 'assets/store-' + lang + '.svg';
     $('package').setAttribute('aria-label',c.os);updatePackage();
     c.stops.forEach((name,i)=>{
       let button=$('stations').children[i];
