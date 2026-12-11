@@ -89,6 +89,7 @@ footer{flex-wrap:wrap;gap:3px 12px}
 #download[aria-disabled="true"] { opacity: .65; }
 @media (prefers-reduced-motion: no-preference) {
   .scene:not([inert]) #download[href] i { animation: download-arrow 2.4s ease-in-out infinite; }
+  .scene:not([inert]) #download.opens-store[href] i { animation-name: flight-arrow; }
   @keyframes download-arrow {
     0%, 40%, 85%, 100% { transform: translateY(0); }
     65% { transform: translateY(4px); }

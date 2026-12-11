@@ -88,6 +88,10 @@
     placeholder.text = c.chooseBuild;
     const selected = packages.find(([, file]) => file === packageField.value);
     const download = $('download');
+    const opensStore = packageField.value === 'microsoft-store';
+    download.classList.toggle('opens-store', opensStore);
+    download.querySelector('span').textContent = opensStore ? c.open : c.download;
+    download.querySelector('i').textContent = opensStore ? '↗' : '↓';
     if (!selected) {
       $('compatibility').textContent = '';
       download.removeAttribute('href');
