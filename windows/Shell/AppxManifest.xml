@@ -12,7 +12,7 @@
  <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0"/></Dependencies>
  <Resources><Resource Language="en-us"/><Resource Language="ru-ru"/><Resource Language="kk-kz"/></Resources>
  <Applications><Application Id="Zyl" Executable="Zyl.Desktop.exe" uap10:RuntimeBehavior="win32App" uap10:TrustLevel="mediumIL">
- <uap:VisualElements DisplayName="Zyl" Description="Zyl ZIP / 7z" BackgroundColor="transparent" Square150x150Logo="Assets\Zyl.png" Square44x44Logo="Assets\Zyl.png" AppListEntry="none"/>
+ <uap:VisualElements DisplayName="Zyl" Description="Zyl ZIP / 7z" BackgroundColor="transparent" Square150x150Logo="Assets\Zyl.png" Square44x44Logo="Assets\AppIcon.png" AppListEntry="none"/>
  <Extensions>
  <com:Extension Category="windows.comServer"><com:ComServer><com:SurrogateServer DisplayName="Zyl">
  <com:Class Id="f76750ad-3358-4b05-966b-c609d77f38cd" Path="Zyl.Shell.dll" ThreadingModel="STA"/>

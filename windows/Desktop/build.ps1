@@ -61,6 +61,7 @@ try {
  $manifest=[IO.File]::ReadAllText("$repo/windows/Shell/AppxManifest.xml")
  if($env:VSCMD_ARG_TGT_ARCH -eq 'arm64'){$manifest=$manifest.Replace('ProcessorArchitecture="x64"','ProcessorArchitecture="arm64"')}
  [IO.File]::WriteAllText("$output/Identity/AppxManifest.xml",$manifest)
- & "$repo/windows/Updater/build.ps1" -Objects $objects.FullName
+ & "/windows/Store/BuildIcons.ps1" -Stage "/Identity" -MakePri (Get-Command makepri.exe -ErrorAction Stop).Source
+ & "/windows/Updater/build.ps1" -Objects $objects.FullName
  $output.FullName
 }finally{Pop-Location}

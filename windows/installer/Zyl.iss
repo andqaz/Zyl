@@ -190,6 +190,8 @@ begin
               RemoveLegacyCopies(Relative + Item.Name + '\');
               RemoveDir(Old + Item.Name);
             end;
+          end else if (CompareText(Relative + Item.Name, 'Assets\Zyl.ico') = 0) then begin
+            { Значок используется командами оболочки между обновлениями. }
           end else if (Relative <> '') or
             ((CompareText(Item.Name, 'Zyl.Desktop.exe') <> 0) and
              (CompareText(Item.Name, 'Zyl.Progress.exe') <> 0) and
