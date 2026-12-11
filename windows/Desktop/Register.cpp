@@ -87,6 +87,7 @@ void ApplyExplorerMenu(const Options &o)
     // Пути регистрации привязаны к классам текущего пользователя и исполняемым файлам Zyl.
     std::wstring c = L"Software\\Classes\\", exe = (zylupdate::InstallRoot(o.home) / L"Zyl.Desktop.exe").wstring(),
                  p = L"\"" + (zylupdate::InstallRoot(o.home) / L"Zyl.Progress.exe").wstring() + L"\"";
+    const auto menuIcon = (zylupdate::InstallRoot(o.home) / L"Assets" / L"Zyl.ico").wstring();
     for (const auto &type : zylFormats)
     {
         const auto ext = type.ext;
@@ -97,7 +98,7 @@ void ApplyExplorerMenu(const Options &o)
         if (o.extractMenu)
         {
             Put(extract, nullptr, o.text(L"ExtractVerb"));
-            Put(extract, L"Icon", exe);
+            Put(extract, L"Icon", menuIcon);
             Put(extract + L"\\command", nullptr, p + L" extract \"%1\"");
         }
         else
@@ -108,7 +109,7 @@ void ApplyExplorerMenu(const Options &o)
             continue;
         }
         Put(k, nullptr, o.text(L"BrowseVerb"));
-        Put(k, L"Icon", exe);
+        Put(k, L"Icon", menuIcon);
         Put(k + L"\\command", nullptr, L"\"" + exe + L"\" browse \"%1\"");
     }
     // Общий класс даёт Проводнику одну команду даже при смешанном выделении.
@@ -120,7 +121,7 @@ void ApplyExplorerMenu(const Options &o)
         Put(server + L"\\InprocServer32", nullptr, (zylupdate::InstallRoot(o.home) / L"Zyl.Shell.dll").wstring());
         Put(server + L"\\InprocServer32", L"ThreadingModel", L"Apartment");
         Put(verb, nullptr, o.text(L"CreateVerb"));
-        Put(verb, L"Icon", exe);
+        Put(verb, L"Icon", menuIcon);
         Put(verb, L"MultiSelectModel", L"Player");
         Put(verb, L"ExplorerCommandHandler", clsid);
     } else {

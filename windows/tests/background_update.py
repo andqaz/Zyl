@@ -19,7 +19,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 BINARY = ROOT / 'build/Zyl.Native'
 AGENT = ROOT / 'windows/Updater'
-BASE = 'Zyl-1.2.7-Windows-x64'
+BASE = 'Zyl-1.2.8-Windows-x64'
 
 
 def wait_for(predicate, description, state):
@@ -43,9 +43,9 @@ class ReleaseServer(http.server.BaseHTTPRequestHandler):
     def serve(self, body):
         if self.path == '/latest':
             self.server.checks += 1
-            data = json.dumps(dict(tag_name='v1.2.7', draft=False, prerelease=False,
+            data = json.dumps(dict(tag_name='v1.2.8', draft=False, prerelease=False,
                               assets=[{'name':BASE+ext} for ext in ('.json','.zip')])).encode()
-        elif self.path in ('/v1.2.7/'+BASE+'.json','/v1.2.7/'+BASE+'.zip'):
+        elif self.path in ('/v1.2.8/'+BASE+'.json','/v1.2.8/'+BASE+'.zip'):
             data=(self.server.packages / self.path.split('/')[-1]).read_bytes()
         else:
             self.send_error(404)
@@ -140,9 +140,9 @@ def run(old_cli, packages, public_key, interrupt):
                     if archive.name in label(hwnd):ctypes.windll.user32.PostMessageW(hwnd,16,0,0)
             viewer.wait(timeout=15)
             server.shutdown();server.server_close()
-        if interrupt:assert cli('--version')=='Zyl 1.2.7'
-        wait_for(lambda:(state/'active').read_text()=='1.2.7','activate',state)
-        assert cli('--version')=='Zyl 1.2.7'
+        if interrupt:assert cli('--version')=='Zyl 1.2.8'
+        wait_for(lambda:(state/'active').read_text()=='1.2.8','activate',state)
+        assert cli('--version')=='Zyl 1.2.8'
         assert not old.exists()
         cli('extract',archive,root/'new-output')
         assert (root/'new-output/данные.bin').read_bytes()==content

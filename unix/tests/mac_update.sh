@@ -7,7 +7,7 @@ mkdir -p "$work/new"
 cp -R "$original" "$work/Zyl.app"
 cp -R "$original" "$work/new/Zyl.app"
 plist="$work/new/Zyl.app/Contents/Info.plist"
-/usr/libexec/PlistBuddy -c 'Set :CFBundleShortVersionString 1.2.8' "$plist"
+/usr/libexec/PlistBuddy -c 'Set :CFBundleShortVersionString 1.2.9' "$plist"
 codesign --force --sign - "$work/new/Zyl.app"
 # Disk Arbitration на runner иногда ещё освобождает предыдущий том.
 for attempt in 1 2 3; do
@@ -17,8 +17,8 @@ for attempt in 1 2 3; do
 done
 hash=$(shasum -a 256 "$work/new.dmg" | awk '{print $1}')
 core="$original/Contents/MacOS/zyl"
-if "$core" desktop-job install-mac "$work/new.dmg" "$work/Zyl.app" v1.2.8 sha256:invalid; then exit 1; fi
-[[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$work/Zyl.app/Contents/Info.plist")" == 1.2.7 ]]
-"$core" desktop-job install-mac "$work/new.dmg" "$work/Zyl.app" v1.2.8 "sha256:$hash"
+if "$core" desktop-job install-mac "$work/new.dmg" "$work/Zyl.app" v1.2.9 sha256:invalid; then exit 1; fi
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$work/Zyl.app/Contents/Info.plist")" == 1.2.8 ]]
+"$core" desktop-job install-mac "$work/new.dmg" "$work/Zyl.app" v1.2.9 "sha256:$hash"
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$work/Zyl.app/Contents/Info.plist")" == 1.2.9 ]]
 codesign --verify --deep --strict "$work/Zyl.app"

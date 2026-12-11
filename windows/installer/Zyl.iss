@@ -1,5 +1,5 @@
 ; Устанавливает нативную сборку для текущего пользователя. Регистрацией оболочки управляет Zyl.Desktop.
-#define Version "1.2.7"
+#define Version "1.2.8"
 #ifndef TargetArch
 #define TargetArch "x64"
 #endif
@@ -62,6 +62,7 @@ Source: "..\Updater\Stop-Agent.ps1"; DestDir: "{app}\updater"; Flags: ignorevers
 Source: "..\Updater\Transfer.ps1"; DestDir: "{app}\updater"; Flags: ignoreversion
 Source: "..\Updater\release-key.xml"; DestDir: "{app}\updater"; Flags: ignoreversion
 Source: "..\..\build\Zyl.Native\Zyl.Shell.dll"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: StageShell
+Source: "..\Zyl.Desktop\Assets\Zyl.ico"; DestDir: "{app}\Assets"; Flags: ignoreversion
 Source: "..\..\build\Zyl.Native\Identity\*"; DestDir: "{app}\Identity"; Flags: ignoreversion recursesubdirs
 #ifdef ExplorerIdentityMsix
 Source: "{#ExplorerIdentityMsix}"; DestDir: "{app}\Identity"; DestName: "Zyl.Explorer.msix"; Flags: ignoreversion

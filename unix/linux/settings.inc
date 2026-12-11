@@ -133,7 +133,7 @@ static void utility(GtkMenuItem *item, gpointer data) {
         return;
     }
     if (!strcmp(key, "About")) {
-        g_autofree char *version=g_strdup_printf("1.2.7 (%s)",tr(update_status()));
+        g_autofree char *version=g_strdup_printf("1.2.8 (%s)",tr(update_status()));
         g_autofree char *icon_path = g_build_filename(home, "Zyl.png", NULL);
         g_autoptr(GError) error = NULL;
         g_autoptr(GdkPixbuf) logo = gdk_pixbuf_new_from_file_at_scale(icon_path, 64, 64, TRUE, &error);

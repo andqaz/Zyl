@@ -21,10 +21,10 @@ type updateTransport func(*http.Request) (*http.Response, error)
 func (f updateTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 func TestPlatformUpdate(t *testing.T) {
 	data := []byte("platform installer")
-	name := platformAsset("1.2.8")
-	asset := releaseAsset{Name: name, Size: int64(len(data)), URL: releaseBase + "v1.2.8/" + name, Digest: fmt.Sprintf("sha256:%x", sha256.Sum256(data))}
-	release := unixRelease{Tag: "v1.2.8", Assets: []releaseAsset{asset}}
-	for _, tag := range []string{"v1.2.7", "v1.0.5", "v1.2.8-rc1", "v1.2.8/other", "v1.02.0"} {
+	name := platformAsset("1.2.9")
+	asset := releaseAsset{Name: name, Size: int64(len(data)), URL: releaseBase + "v1.2.9/" + name, Digest: fmt.Sprintf("sha256:%x", sha256.Sum256(data))}
+	release := unixRelease{Tag: "v1.2.9", Assets: []releaseAsset{asset}}
+	for _, tag := range []string{"v1.2.8", "v1.0.5", "v1.2.9-rc1", "v1.2.9/other", "v1.02.0"} {
 		if newerRelease(tag) {
 			t.Fatal(tag)
 		}
@@ -57,7 +57,7 @@ func TestPlatformUpdate(t *testing.T) {
 			target := filepath.Join(t.TempDir(), name)
 			tag := release.Tag
 			if mode == "changed" {
-				tag = "v1.2.9"
+				tag = "v1.2.10"
 			}
 			err := fetchUpdate(client, []string{tag, target})
 			if mode == "valid" {

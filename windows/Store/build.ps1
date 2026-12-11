@@ -17,22 +17,10 @@ try {
     $arch=if($env:VSCMD_ARG_TGT_ARCH -eq 'arm64'){'arm64'}else{'x64'}
     $manifest=[IO.File]::ReadAllText("$PSScriptRoot/AppxManifest.xml").Replace('ProcessorArchitecture="x64"',('ProcessorArchitecture="{0}"' -f $arch))
     [IO.File]::WriteAllText("$stage/AppxManifest.xml",$manifest)
-    Add-Type -AssemblyName System.Drawing
-    $image = [Drawing.Image]::FromFile("$stage/Assets/Zyl.png")
-    try {
-        foreach ($size in 44,50,150) {
-            $bitmap = [Drawing.Bitmap]::new($size,$size)
-            $graphics = [Drawing.Graphics]::FromImage($bitmap)
-            try {
-                $graphics.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-                $graphics.DrawImage($image,0,0,$size,$size)
-                $bitmap.Save("$stage/Assets/Store$size.png",[Drawing.Imaging.ImageFormat]::Png)
-            } finally { $graphics.Dispose(); $bitmap.Dispose() }
-        }
-    } finally { $image.Dispose() }
     $sdk = Get-ChildItem "${env:ProgramFiles(x86)}/Windows Kits/10/bin/*/x64/makeappx.exe" |
         Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
     if (!$sdk) { throw "Требуется MakeAppx из Windows SDK" }
+    & "$PSScriptRoot/BuildIcons.ps1" -Stage $stage.FullName -MakePri (Join-Path $sdk.DirectoryName "makepri.exe")
     $version = ([xml](Get-Content "$stage/AppxManifest.xml" -Raw)).Package.Identity.Version
     $package = "$destination/Zyl-$version-Store-$arch.msix"
     & $sdk.FullName pack /d $stage.FullName /p $package /o

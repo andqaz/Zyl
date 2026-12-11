@@ -11,7 +11,7 @@ using namespace Microsoft::WRL;
 // Символ компоновщика указывает на модуль расширения оболочки.
 extern "C" IMAGE_DOS_HEADER __ImageBase;
 
-static HRESULT DesktopPath(std::wstring &path)
+static HRESULT SiblingPath(std::wstring &path, const wchar_t *relative)
 {
     // Путь к модулю нужен для поиска исполняемого файла рядом с DLL.
     wchar_t buffer[32768];
@@ -21,7 +21,7 @@ static HRESULT DesktopPath(std::wstring &path)
         return E_FAIL;
     path.assign(buffer, length);
     path.resize(path.find_last_of(L'\\') + 1);
-    path += L"Zyl.Desktop.exe";
+    path += relative;
     return S_OK;
 }
 
@@ -97,7 +97,7 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         // Путь строится от установленного модуля.
         std::wstring path;
         // Код результата COM сохраняет различие между отказом и успешным ответом S_FALSE.
-        HRESULT hr = DesktopPath(path);
+        HRESULT hr = SiblingPath(path, L"Assets\\Zyl.ico");
         return FAILED(hr) ? hr : SHStrDupW(path.c_str(), icon);
     }
 
@@ -149,7 +149,7 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         if (FAILED(hr) || !count || (Extract && count != 1)) return E_INVALIDARG;
         if (count > 1) {
             std::wstring exe;
-            if (FAILED(hr = DesktopPath(exe))) return hr;
+            if (FAILED(hr = SiblingPath(exe, L"Zyl.Desktop.exe"))) return hr;
             exe.replace(exe.find_last_of(L'\\') + 1, std::wstring::npos, L"Zyl.Progress.exe");
             return LaunchSelection(items, exe);
         }
@@ -165,7 +165,7 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         std::unique_ptr<wchar_t, decltype(&CoTaskMemFree)> selected(raw, CoTaskMemFree);
         // Просмотрщик ищется рядом с расширением оболочки.
         std::wstring exe;
-        if (FAILED(hr = DesktopPath(exe)))
+        if (FAILED(hr = SiblingPath(exe, L"Zyl.Desktop.exe")))
             return hr;
         // Символ кавычки не допускается в имени файла Windows. Командная оболочка не запускается.
         bool browse = IsArchive(items);
@@ -223,6 +223,13 @@ class __declspec(uuid(ZYL_EXTRACT_CLSID)) ExtractCommand final
 };
 class __declspec(uuid("512ae58e-ef59-4bd1-8476-1b45bd5d930f")) CreateCommand final
     : public ShellCommand<CreateCommand, false, true> {};
+#ifdef ZYL_STORE_BUILD
+#include <strsafe.h>
+#include "ClassicMenuAdapter.h"
+class __declspec(uuid("e55a04d2-c50b-46cd-ae6e-dc74bd47df5b")) ClassicMenu final
+    : public ClassicMenuAdapter<ArchiveCommand, ExtractCommand> {};
+CoCreatableClass(ClassicMenu);
+#endif
 CoCreatableClass(CreateCommand);
 CoCreatableClass(ArchiveCommand);
 CoCreatableClass(ExtractCommand);
