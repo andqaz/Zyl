@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-var unixVersion = "1.2.8"
+var unixVersion = "1.3.0"
 const releaseBase = "https://github.com/andqaz/Zyl/releases/download/"
 
 type releaseAsset struct {

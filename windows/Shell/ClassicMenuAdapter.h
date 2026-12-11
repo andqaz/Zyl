@@ -10,12 +10,12 @@
 #include <wrl.h>
 
 // Порядок видимых команд определяет относительные идентификаторы IContextMenu.
-template<class Archive, class Extract>
+template<class Archive, class Extract, class Sfx>
 class ClassicMenuAdapter : public Microsoft::WRL::RuntimeClass<
     Microsoft::WRL::RuntimeClassFlags<Microsoft::WRL::ClassicCom>, IShellExtInit, IContextMenu, IObjectWithSite>
 {
     Microsoft::WRL::ComPtr<IShellItemArray> selection;
-    Microsoft::WRL::ComPtr<IExplorerCommand> commands[2];
+    Microsoft::WRL::ComPtr<IExplorerCommand> commands[3];
     UINT count = 0;
     HBITMAP menuBitmap = nullptr;
 
@@ -34,7 +34,9 @@ class ClassicMenuAdapter : public Microsoft::WRL::RuntimeClass<
         return GetAncestor(owner, GA_ROOT);
     }
 
-    static const char* verb(UINT offset) { return offset == 0 ? "Zyl.Archive" : "Zyl.Extract"; }
+    static const char* verb(UINT offset) { return offset == 0 ? "Zyl.Archive" : offset == 1 ? "Zyl.Extract" : "Zyl.Sfx"; }
+
+    static const wchar_t* wideVerb(UINT offset) { return offset == 0 ? L"Zyl.Archive" : offset == 1 ? L"Zyl.Extract" : L"Zyl.Sfx"; }
 
 public:
     ~ClassicMenuAdapter() { if (menuBitmap) DeleteObject(menuBitmap); }
@@ -74,6 +76,7 @@ public:
             return S_OK;
         commands[0] = Microsoft::WRL::Make<Archive>();
         commands[1] = Microsoft::WRL::Make<Extract>();
+        commands[2] = Microsoft::WRL::Make<Sfx>();
         for (auto& command : commands) {
             if (!command) return E_OUTOFMEMORY;
             EXPCMDSTATE state{};
@@ -106,7 +109,7 @@ public:
         auto* wide = reinterpret_cast<CMINVOKECOMMANDINFOEX*>(info);
         if (info->cbSize >= sizeof(*wide) && (info->fMask & CMIC_MASK_UNICODE) && !IS_INTRESOURCE(wide->lpVerbW)) {
             for (offset = 0; offset < count; ++offset)
-                if (!_wcsicmp(wide->lpVerbW, offset ? L"Zyl.Extract" : L"Zyl.Archive")) break;
+                if (!_wcsicmp(wide->lpVerbW, wideVerb(offset))) break;
         } else if (!IS_INTRESOURCE(info->lpVerb)) {
             for (offset = 0; offset < count; ++offset)
                 if (!_stricmp(info->lpVerb, verb(offset))) break;
@@ -122,7 +125,7 @@ public:
         if (!out || !size) return E_INVALIDARG;
         if (type == GCS_VERBA) return StringCchCopyA(out, size, verb(static_cast<UINT>(id)));
         if (type == GCS_VERBW) return StringCchCopyW(reinterpret_cast<LPWSTR>(out), size,
-                                                     id ? L"Zyl.Extract" : L"Zyl.Archive");
+                                                     wideVerb(static_cast<UINT>(id)));
         return E_NOTIMPL;
     }
 };

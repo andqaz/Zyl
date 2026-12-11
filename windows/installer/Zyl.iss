@@ -1,5 +1,5 @@
 ; Устанавливает нативную сборку для текущего пользователя. Регистрацией оболочки управляет Zyl.Desktop.
-#define Version "1.2.8"
+#define Version "1.3.0"
 #ifndef TargetArch
 #define TargetArch "x64"
 #endif
@@ -221,7 +221,7 @@ begin
     InstallCompleted := True;
     RemoveLegacyCopies('');
   end;
-  if (Step = ssPostInstall) and KeepIntegration then ApplyIntegration('labels');
+  if (Step = ssPostInstall) and KeepIntegration then ApplyIntegration('sync');
   if (Step = ssPostInstall) and not KeepIntegration then begin
     ApplyIntegration('groups ' + TaskFlag('archives') + ' ' + TaskFlag('images') + ' ' + TaskFlag('formats') + ' ' + TaskFlag('menu'));
     NeedsDefaultConfirmation := ApplySelectedDefaults;

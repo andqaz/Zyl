@@ -26,14 +26,17 @@ static HRESULT SiblingPath(std::wstring &path, const wchar_t *relative)
 }
 
 // Обе команды используют общие правила выбора и безопасного запуска нативного процесса.
-template <class Command, bool Extract, bool AlwaysCreate = false>
+enum class Action { Archive, Extract, Create, Sfx };
+template <class Command, Action action>
 class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplorerCommand>
 {
+    static constexpr bool Extract = action == Action::Extract;
+    static constexpr bool Sfx = action == Action::Sfx;
     static bool IsArchive(IShellItemArray *items)
     {
         // Объект выбора Проводника остаётся в пространстве имён оболочки до запроса пути.
         DWORD count = 0;
-        if (AlwaysCreate || !items || FAILED(items->GetCount(&count)) || count != 1) return false;
+        if (action == Action::Create || !items || FAILED(items->GetCount(&count)) || count != 1) return false;
         ComPtr<IShellItem> item;
         if (!items || FAILED(items->GetItemAt(0, &item)))
             return false;
@@ -41,7 +44,7 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         PWSTR name = nullptr;
         if (FAILED(item->GetDisplayName(SIGDN_FILESYSPATH, &name)))
             return false;
-        bool archive = zylFormatForPath(name) != nullptr;
+        bool archive = Sfx ? !_wcsicmp(PathFindExtensionW(name), L".zip") : zylFormatForPath(name) != nullptr;
         CoTaskMemFree(name);
         if (!archive)
             return false;
@@ -53,6 +56,7 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
 
     static const wchar_t *VerbKey(bool archive)
     {
+        if (Sfx) return L"Software\\Classes\\SystemFileAssociations\\.zip\\shell\\Zyl.Sfx";
         if (Extract)
             return L"Software\\Classes\\SystemFileAssociations\\.zip\\shell\\Zyl.Extract";
         return archive ? L"Software\\Classes\\SystemFileAssociations\\.zip\\shell\\Zyl.Browse"
@@ -66,11 +70,11 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         const bool browse = IsArchive(items);
         switch (PRIMARYLANGID(GetUserDefaultUILanguage())) {
         case LANG_RUSSIAN:
-            return SHStrDupW(Extract ? L"Извлечь с Zyl" : browse ? L"Открыть в Zyl" : L"Сжать в Zyl", title);
+            return SHStrDupW(Sfx ? L"Преобразовать ZIP в SFX…" : Extract ? L"Извлечь с Zyl" : browse ? L"Открыть в Zyl" : L"Сжать в Zyl", title);
         case LANG_KAZAK:
-            return SHStrDupW(Extract ? L"Zyl арқылы шығару" : browse ? L"Zyl ішінде ашу" : L"Zyl арқылы сығу", title);
+            return SHStrDupW(Sfx ? L"ZIP архивін SFX-ке түрлендіру…" : Extract ? L"Zyl арқылы шығару" : browse ? L"Zyl ішінде ашу" : L"Zyl арқылы сығу", title);
         default:
-            return SHStrDupW(Extract ? L"Extract with Zyl" : browse ? L"View in Zyl" : L"Compress with Zyl", title);
+            return SHStrDupW(Sfx ? L"Convert ZIP to SFX…" : Extract ? L"Extract with Zyl" : browse ? L"View in Zyl" : L"Compress with Zyl", title);
         }
 #else
         // Локализованная подпись зарегистрирована для текущего пользователя.
@@ -84,6 +88,7 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         // Код реестра позволяет проверить наличие регистрации команды.
         auto result = RegGetValueW(HKEY_CURRENT_USER, key, nullptr, RRF_RT_REG_SZ, nullptr, label, &size);
         return SHStrDupW(result == ERROR_SUCCESS ? label
+                         : Sfx                   ? L"Convert ZIP to SFX…"
                          : Extract               ? L"Extract with Zyl"
                          : browse                ? L"View in Zyl"
                                                  : L"Compress with Zyl",
@@ -125,10 +130,10 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         {
             // Отдельная ветка соответствует конкретной команде.
 #ifdef ZYL_STORE_BUILD
-            if (Extract && !IsArchive(items)) *state = ECS_HIDDEN;
+            if ((Extract || Sfx) && !IsArchive(items)) *state = ECS_HIDDEN;
 #else
             auto key = VerbKey(IsArchive(items));
-            if ((Extract && !IsArchive(items)) || RegGetValueW(HKEY_CURRENT_USER, key, nullptr, RRF_RT_REG_SZ, nullptr,
+            if (((Extract || Sfx) && !IsArchive(items)) || RegGetValueW(HKEY_CURRENT_USER, key, nullptr, RRF_RT_REG_SZ, nullptr,
                                                                nullptr, nullptr) != ERROR_SUCCESS)
                 *state = ECS_HIDDEN;
 #endif
@@ -146,7 +151,8 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         // Код результата COM сохраняет различие между отказом и успешным ответом S_FALSE.
         DWORD count;
         HRESULT hr = items->GetCount(&count);
-        if (FAILED(hr) || !count || (Extract && count != 1)) return E_INVALIDARG;
+        if (FAILED(hr) || !count || ((Extract || Sfx) && count != 1)) return E_INVALIDARG;
+        if (Sfx && !IsArchive(items)) return E_INVALIDARG;
         if (count > 1) {
             std::wstring exe;
             if (FAILED(hr = SiblingPath(exe, L"Zyl.Desktop.exe"))) return hr;
@@ -172,7 +178,7 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
         if (Extract || !browse)
             exe.replace(exe.find_last_of(L'\\') + 1, std::wstring::npos, L"Zyl.Progress.exe");
         // Выбор команды определяет режим запуска Zyl.
-        std::wstring args = Extract ? L"extract \"" : browse ? L"browse \"" : L"create \"";
+        std::wstring args = Sfx ? L"sfx \"" : Extract ? L"extract \"" : browse ? L"browse \"" : L"create \"";
         args += raw;
         if (args.back() == L'\\')
             args += L'\\';
@@ -209,27 +215,32 @@ class ShellCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplore
 #ifdef ZYL_STORE_BUILD
 #define ZYL_ARCHIVE_CLSID "b9bb7f8a-7d71-49a4-9454-d253612b0382"
 #define ZYL_EXTRACT_CLSID "cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"
+#define ZYL_SFX_CLSID "ced7faeb-60ab-4370-9cda-a5c5dc2f6910"
 #else
 #define ZYL_ARCHIVE_CLSID "f76750ad-3358-4b05-966b-c609d77f38cd"
 #define ZYL_EXTRACT_CLSID "f270b181-90e4-4fe9-9411-b32ac22813c6"
+#define ZYL_SFX_CLSID "9a80d420-06c5-43be-a374-2e59ee169306"
 #endif
 class __declspec(uuid(ZYL_ARCHIVE_CLSID)) ArchiveCommand final
-    : public ShellCommand<ArchiveCommand, false>
+    : public ShellCommand<ArchiveCommand, Action::Archive>
 {
 };
 class __declspec(uuid(ZYL_EXTRACT_CLSID)) ExtractCommand final
-    : public ShellCommand<ExtractCommand, true>
+    : public ShellCommand<ExtractCommand, Action::Extract>
 {
 };
 class __declspec(uuid("512ae58e-ef59-4bd1-8476-1b45bd5d930f")) CreateCommand final
-    : public ShellCommand<CreateCommand, false, true> {};
+    : public ShellCommand<CreateCommand, Action::Create> {};
+class __declspec(uuid(ZYL_SFX_CLSID)) SfxCommand final
+    : public ShellCommand<SfxCommand, Action::Sfx> {};
 #ifdef ZYL_STORE_BUILD
 #include <strsafe.h>
 #include "ClassicMenuAdapter.h"
 class __declspec(uuid("e55a04d2-c50b-46cd-ae6e-dc74bd47df5b")) ClassicMenu final
-    : public ClassicMenuAdapter<ArchiveCommand, ExtractCommand> {};
+    : public ClassicMenuAdapter<ArchiveCommand, ExtractCommand, SfxCommand> {};
 CoCreatableClass(ClassicMenu);
 #endif
+CoCreatableClass(SfxCommand);
 CoCreatableClass(CreateCommand);
 CoCreatableClass(ArchiveCommand);
 CoCreatableClass(ExtractCommand);

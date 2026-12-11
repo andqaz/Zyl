@@ -9,7 +9,7 @@ static constexpr struct
     // Кодовая точка в системном шрифте значков.
     wchar_t glyph;
 } commands[] = {{ID_OPEN, 0xe838}, {ID_PACK, 0xe710}, {ID_ADD, 0xe8b7},  {ID_DELETE, 0xe74d},     {ID_EXTRACT, 0xe896},
-                {ID_TEST, 0xe73e}, {ID_FILE, 0xe890}, {ID_SAVE, 0xe74e}, {ID_PROPERTIES, 0xe90f}, {ID_PREF, 0xe713}, {ID_HELP, 0xe897}, {ID_ABOUT, 0xe946}};
+                {ID_TEST, 0xe73e}, {ID_FILE, 0xe890}, {ID_SAVE, 0xe74e}, {ID_SFX, 0xe756}, {ID_PROPERTIES, 0xe90f}, {ID_PREF, 0xe713}, {ID_HELP, 0xe897}, {ID_ABOUT, 0xe946}};
 
 static int SeparatorBefore(int id)
 {
@@ -25,6 +25,7 @@ static int SeparatorBefore(int id)
 wchar_t ArchiveGlyph(UINT id)
 {
     if (id == ID_EXTRACT_SELECTED) id = ID_EXTRACT;
+    if (id == ID_SFX) return 0xe756;
     if (id == ID_MORE) return 0xe712;
     if (id == ID_SELECT_ALL) return 0xe8b3;
     for (auto cmd : commands)

@@ -50,7 +50,7 @@ void SyncExplorerPackage(const Options &options)
                 Check(manager.RemovePackageAsync(package.Id().FullName()).get());
             else {
                 const auto installed = package.Id().Version();
-                if (installed.Major != 1 || installed.Minor != 2 || installed.Build != 8 || installed.Revision != 0)
+                if (installed.Major != 1 || installed.Minor != 3 || installed.Build != 0 || installed.Revision != 0)
                     continue;
                 if (useSignedPackage) {
                     auto location = package.UserExternalLocation();

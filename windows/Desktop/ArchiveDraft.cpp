@@ -67,7 +67,7 @@ void LayoutDraft(HWND w)
     GetClientRect(w, &area);
     auto px = [dpi = GetDpiForWindow(w)](int value) { return MulDiv(value, dpi, 96); };
     int x = px(8);
-    for (int id : {ID_ADD, ID_DELETE, ID_SAVE}) {
+    for (int id : {ID_ADD, ID_DELETE, ID_SAVE, ID_SFX}) {
         MoveWindow(GetDlgItem(w, id), x, px(5), px(84), px(51), TRUE);
         x += px(86);
     }
@@ -116,6 +116,7 @@ void AddSources(HWND w, Draft &draft, const std::vector<std::wstring> &paths)
         ListView_SetItemText(list, index, 1, parent.data());
         ListView_SetItemText(list, index, 2, size);
         EnableWindow(GetDlgItem(w, ID_SAVE), TRUE);
+        EnableWindow(GetDlgItem(w, ID_SFX), TRUE);
     }
     SortRows(list, draft);
     UpdateStatus(w, draft);
@@ -212,7 +213,14 @@ INT_PTR CALLBACK DraftProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 }
             UpdateStatus(w, *draft);
             EnableWindow(GetDlgItem(w, ID_SAVE), !draft->sources.empty());
+            EnableWindow(GetDlgItem(w, ID_SFX), !draft->sources.empty());
             return TRUE;
+        case ID_SFX: {
+            std::vector<std::wstring> paths;
+            for (const auto &row : draft->sources) paths.push_back(row.path);
+            if (!paths.empty()) StartSfx(draft->options, paths);
+            return TRUE;
+        }
         case ID_SAVE:
             if (!draft->sources.empty()) {
                 std::vector<std::wstring> paths;

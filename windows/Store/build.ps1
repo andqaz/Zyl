@@ -9,7 +9,7 @@ $destination = New-Item -ItemType Directory -Force "$repo/build/store"
 # Новый промежуточный каталог исключает попадание файлов предыдущей сборки.
 $stage = New-Item -ItemType Directory "$destination/stage-$([guid]::NewGuid())"
 try {
-    foreach ($name in @("Zyl.Desktop.exe","Zyl.Progress.exe","Zyl.Shell.dll","zyl.exe","zyl-core.dll",
+    foreach ($name in @("Zyl.Desktop.exe","Zyl.Progress.exe","Zyl.Sfx.exe","Zyl.Shell.dll","zyl.exe","zyl-core.dll",
                         "zyl-7zr.exe","zyl-deflate.dll","7z.exe","7z.dll","Assets","Languages","help")) {
         Copy-Item -LiteralPath "$native/$name" -Destination $stage -Recurse
     }

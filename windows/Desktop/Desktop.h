@@ -104,3 +104,6 @@ INT_PTR ComboItem(HWND parent, const DRAWITEMSTRUCT &item);
 
 /// Закрывает программы из указанного каталога установки. При отказе Windows сообщает ошибку.
 void StopInstalledProcesses(const fs::path &directory);
+
+/// Запускает мастер самораспаковывающегося EXE для набора файлов и папок.
+void StartSfx(const Options &, const std::vector<std::wstring> &paths, bool fromArchive = false, unsigned codePage = 0, const std::wstring &password = {}, bool beside = false);

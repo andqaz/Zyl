@@ -79,3 +79,4 @@
 
 #define ID_DRAFT 206
 #define ID_FORMAT_ICON 473
+#define ID_SFX 474

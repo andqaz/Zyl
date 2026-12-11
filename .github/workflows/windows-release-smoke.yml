@@ -63,8 +63,10 @@ jobs:
           if ($metadata.asset -cne "$base.zip" -or $metadata.version -cne $version -or
               $metadata.sha256 -ne (Get-FileHash "package/$base.zip").Hash) { throw 'Payload mismatch' }
           Expand-Archive "package/$base.zip" -DestinationPath app
+          . ./windows/Sfx/Architecture.ps1
           $machine = if ($env:ARCH -eq 'arm64') { 0xaa64 } else { 0x8664 }
           foreach ($file in Get-ChildItem app -Recurse -Include *.exe,*.dll) {
+            if (Test-ZylAnyCpuSfx $file) { continue }
             $pe = [IO.File]::ReadAllBytes($file.FullName)
             if ([BitConverter]::ToUInt16($pe, [BitConverter]::ToInt32($pe,60)+4) -ne $machine) { throw $file.Name }
           }

@@ -265,6 +265,7 @@ static void Render(HWND w, Browser &b, bool filterOnly = false)
             LayoutArchive(w);
     }
     EnableWindow(GetDlgItem(w, ID_UP), !b.folder.empty());
+    EnableWindow(GetDlgItem(w, ID_SFX), !b.session.archive.empty() && !b.change && b.pending.empty());
     EnableWindow(GetDlgItem(w, ID_EXTRACT), !b.session.archive.empty());
     EnableWindow(GetDlgItem(w, ID_ADD), !b.readOnlyArchive() && !b.change);
     EnableWindow(GetDlgItem(w, ID_DELETE), !b.readOnlyArchive() && !b.change && ListView_GetSelectedCount(list) > 0);
@@ -1107,6 +1108,13 @@ static INT_PTR CALLBACK Proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 if (b->change) break;
                 Load(w, *b, Pick(w, false, true));
                 break;
+            case ID_SFX: {
+                if (!IsWindowEnabled(GetDlgItem(w, ID_SFX)) || b->session.archive.empty()) break;
+                auto secret = b->session.password;
+                if (secret.empty() && std::any_of(b->entries.begin(), b->entries.end(), [](const Entry &e) { return e.encrypted; }) && !Ask(w, *b, secret)) break;
+                StartSfx(b->o, {b->session.archive.wstring()}, true, b->session.codePage, secret);
+                break;
+            }
             case ID_PACK:
                 if (!b->change) {
                     const auto saved = ComposeArchive(w, b->o);
@@ -1328,6 +1336,10 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR, int show)
                 return 0;
             } catch (const std::system_error &error) { return error.code().value(); }
         }
+        if (count == 3 && args[1] == L"--integration" && args[2] == L"sync") {
+            ApplyExplorerMenu(b.o);
+            return 0;
+        }
         if (count == 3 && args[1] == L"--integration" && args[2] == L"labels") {
             RefreshExplorerLabels(b.o);
             return 0;
@@ -1356,6 +1368,15 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, PWSTR, int show)
         if (count == 2 && args[1] == L"--settings")
         {
             Settings(nullptr, b.o);
+            return 0;
+        }
+        if (count == 3 && args[1] == L"sfx") {
+            const auto zip = fs::absolute(args[2]);
+            if (_wcsicmp(zip.extension().c_str(), L".zip") || !fs::is_regular_file(zip)) return ERROR_INVALID_PARAMETER;
+            const auto entries = Catalog(b.o, zip, {});
+            std::wstring secret;
+            if (std::any_of(entries.begin(), entries.end(), [](const Entry &e) { return e.encrypted; }) && !Ask(nullptr, b, secret)) return ERROR_CANCELLED;
+            StartSfx(b.o, {zip.wstring()}, true, 0, secret, true);
             return 0;
         }
         if (count == 3 && args[1] == L"browse")

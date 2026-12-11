@@ -76,6 +76,7 @@ def check_integration():
             for ext in ("zip", "7z"):
                 assert registered(fr"SystemFileAssociations\.{ext}\shell\Zyl.Browse") == browse
                 assert registered(fr"SystemFileAssociations\.{ext}\shell\Zyl.Extract") == extract
+                assert registered(fr"SystemFileAssociations\.{ext}\shell\Zyl.Sfx") == (create and ext == "zip")
             assert registered(r"AllFilesystemObjects\shell\Zyl.Create") == create
             output = subprocess.check_output(["powershell", "-NoProfile", "-Command",
                 "(Get-AppxPackage -Name Zyl.Explorer).PackageFullName"])

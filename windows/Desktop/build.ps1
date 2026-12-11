@@ -55,6 +55,9 @@ try {
  Copy-Item native/zip/stream-descriptor.patch "$output/7zip-Zyl-ZIP64-patch.txt" -Force
  Copy-Item "$SevenZip/License.txt" "$output/7zip-codecs-License.txt" -Force
  foreach($dir in 'Assets','Languages'){Copy-Item "windows/Zyl.Desktop/$dir" $output.FullName -Recurse -Force}
+ dotnet build "$repo/windows/Sfx/Zyl.Sfx.csproj" -c Release -p:RestoreLockedMode=true
+ if ($LASTEXITCODE) { throw 'SFX build' }
+ Copy-Item "$repo/windows/Sfx/bin/Release/net48/Zyl.Sfx.exe" $output -Force
  if ($Store) { return }
  $identity=New-Item -ItemType Directory -Force "$output/Identity/Assets"
  Copy-Item "$output/Assets/Zyl.png" $identity -Force

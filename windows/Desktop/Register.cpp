@@ -112,6 +112,13 @@ void ApplyExplorerMenu(const Options &o)
         Put(k, L"Icon", menuIcon);
         Put(k + L"\\command", nullptr, L"\"" + exe + L"\" browse \"%1\"");
     }
+    auto sfx = c + L"SystemFileAssociations\\.zip\\shell\\Zyl.Sfx";
+    if (o.createMenu) {
+        Put(sfx, nullptr, o.text(L"SfxVerb"));
+        Put(sfx, L"Icon", menuIcon);
+        Put(sfx, L"MultiSelectModel", L"Single");
+        Put(sfx + L"\\command", nullptr, L"\"" + exe + L"\" sfx \"%1\"");
+    } else DropVerb(sfx);
     // Общий класс даёт Проводнику одну команду даже при смешанном выделении.
     for (auto kind : {L"*", L"Directory"}) DropVerb(c + kind + L"\\shell\\Zyl.Create");
     const std::wstring clsid = L"{512ae58e-ef59-4bd1-8476-1b45bd5d930f}";
@@ -163,6 +170,7 @@ void RefreshExplorerLabels(const Options &o)
         update(prefix + L"Browse", L"BrowseVerb");
         update(prefix + L"Extract", L"ExtractVerb");
     }
+    update(L"SystemFileAssociations\\.zip\\shell\\Zyl.Sfx", L"SfxVerb");
     update(L"AllFilesystemObjects\\shell\\Zyl.Create", L"CreateVerb");
     SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
 }
