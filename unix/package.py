@@ -15,7 +15,7 @@ from codecs_build import build_codecs
 from document_types import TYPES, linux_documents, mac_documents
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = "1.3.0"
+RELEASE = "1.3.1"
 
 
 def run(*cmd, **kwargs):

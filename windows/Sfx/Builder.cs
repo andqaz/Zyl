@@ -37,10 +37,12 @@ namespace Zyl.Sfx
                     throw new IOException(Texts.Outside);
             }
             var entries = new List<(string Source, ZipEntry Entry)>();
-            foreach (var root in roots)
-                Collect(entries, root, Path.GetFileName(root), token);
             var meter = new TransferProgress(progress);
-            foreach (var item in entries) meter.Count(item.Entry.Size);
+            foreach (var root in roots)
+            {
+                FileSystemInfo source = Directory.Exists(root) ? (FileSystemInfo)new DirectoryInfo(root) : new FileInfo(root);
+                Collect(entries, source, Path.GetFileName(root), meter, token);
+            }
             bool replaceTarget = allowReplace && File.Exists(target);
             string temp = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
@@ -54,8 +56,7 @@ namespace Zyl.Sfx
                         zip.IsStreamOwner = false;
                         zip.SetLevel(5);
                         if (password.Length != 0) zip.Password = password;
-                        foreach (var item in entries)
-                            Add(zip, item.Source, item.Entry, password.Length != 0, meter, token);
+                        PackQueue.Write(zip, entries, password.Length != 0, meter, token);
                         zip.Finish();
                     }
                     options.Password = password.Length != 0;
@@ -67,33 +68,41 @@ namespace Zyl.Sfx
             finally { File.Delete(temp); }
         }
 
-        static void Collect(List<(string Source, ZipEntry Entry)> entries, string source, string name, CancellationToken token)
+        static void Collect(List<(string Source, ZipEntry Entry)> entries, FileSystemInfo source, string name, TransferProgress meter, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
-            Paths.NoLink(source);
-            name = Paths.Validate(name);
-            bool directory = Directory.Exists(source);
-            entries.Add((source, new ZipEntry(name + (directory ? "/" : ""))
+            // При перечислении каталог уже возвращает атрибуты, время и размер записи.
+            var attributes = source.Attributes;
+            if ((attributes & FileAttributes.ReparsePoint) != 0) throw new IOException(Texts.Link + " " + source.FullName);
+            var directory = source as DirectoryInfo;
+            var entry = new ZipEntry(name + (directory != null ? "/" : ""))
             {
-                DateTime = File.GetLastWriteTime(source),
+                DateTime = source.LastWriteTime,
                 IsUnicodeText = true,
-                Size = directory ? 0 : new FileInfo(source).Length
-            }));
-            if (directory)
-                foreach (var child in Directory.EnumerateFileSystemEntries(source))
-                    Collect(entries, child, name + "/" + Path.GetFileName(child), token);
+                Size = directory != null ? 0 : ((FileInfo)source).Length
+            };
+            entries.Add((source.FullName, entry));
+            meter.Count(entry.Size);
+            if (directory != null)
+                foreach (var child in directory.EnumerateFileSystemInfos())
+                    Collect(entries, child, name + "/" + Paths.Validate(child.Name), meter, token);
         }
 
-        static void Add(ZipOutputStream zip, string source, ZipEntry entry, bool encrypt, TransferProgress meter, CancellationToken token)
+        internal static void CheckSource(string source)
+        {
+            Paths.NoLink(source);
+            for (var parent = Directory.GetParent(source); parent != null; parent = parent.Parent)
+                Paths.NoLink(parent.FullName);
+        }
+
+        internal static void Add(ZipOutputStream zip, string source, ZipEntry entry, bool encrypt, TransferProgress meter, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
             if (encrypt && !entry.IsDirectory) entry.AESKeySize = 256;
             zip.PutNextEntry(entry);
             if (!entry.IsDirectory)
             {
-                Paths.NoLink(source);
-                for (var parent = Directory.GetParent(source); parent != null; parent = parent.Parent)
-                    Paths.NoLink(parent.FullName);
+                CheckSource(source);
                 using (var input = File.OpenRead(source))
                     Copy(input, zip, token, (buffer, count) => meter.Advance(entry.Name, count));
             }

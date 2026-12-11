@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sync"
 
 	"github.com/klauspost/compress/flate"
@@ -66,6 +67,12 @@ func prepare(e entry, encoders *sync.Pool, counter *packCounter, cache *contentC
 		r.header.CRC32 = crc32.ChecksumIEEE(r.data)
 		return
 	}
+	if runtime.GOOS == "windows" && e.header.UncompressedSize64 < tinyEntryLimit {
+		buf := make([]byte, int(e.header.UncompressedSize64)+1)
+		if n, err, handled := readTinyFile(e.path, buf); handled {
+			return finishTiny(e, buf[:n], err, encoders, counter)
+		}
+	}
 	// Файл открывает сам работник только на время подготовки записи.
 	f, err := os.Open(e.path)
 	if err != nil {
@@ -73,12 +80,22 @@ func prepare(e entry, encoders *sync.Pool, counter *packCounter, cache *contentC
 		return
 	}
 	defer f.Close()
+	return prepareFile(f, e, encoders, counter, cache, level, slots)
+}
+
+func prepareFile(f *os.File, e entry, encoders *sync.Pool, counter *packCounter, cache *contentCache, level int, slots chan struct{}) (r result) {
+	r.header = e.header
 	// CRC и итоговый размер заполняются непосредственно в возвращаемом заголовке.
 	h := &r.header
 	h.Method = zip.Deflate
 	// Дополнительный байт позволяет заметить рост файла после обхода каталога.
-	reader := io.LimitReader(counter.reader(f), int64(h.UncompressedSize64)+1)
-	if nativeAvailable() && h.UncompressedSize64 >= 64 {
+	if runtime.GOOS == "windows" && h.UncompressedSize64 < tinyEntryLimit {
+		buf := make([]byte, int(h.UncompressedSize64)+1)
+		n, err := f.Read(buf)
+		return finishTiny(e, buf[:n], err, encoders, counter)
+	}
+	var reader io.Reader = io.LimitReader(counter.reader(f), int64(h.UncompressedSize64)+1)
+	if nativeAvailable() && h.UncompressedSize64 >= tinyEntryLimit {
 		// Нативному кодировщику нужен непрерывный входной буфер.
 		data := make([]byte, int(h.UncompressedSize64)+1)
 		n, err := io.ReadFull(reader, data)

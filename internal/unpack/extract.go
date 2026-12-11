@@ -28,7 +28,8 @@ func ExtractProgressCodePage(path, dir string, workers int, progress func(int), 
 	if workers < 0 || workers > 8 {
 		return fmt.Errorf("допустимо 0–8 работников")
 	}
-	if workers == 0 {
+	auto := workers == 0
+	if auto {
 		workers = min(8, runtime.GOMAXPROCS(0))
 	}
 	if strings.EqualFold(filepath.Ext(path), ".cab") {
@@ -43,6 +44,9 @@ func ExtractProgressCodePage(path, dir string, workers int, progress func(int), 
 		return err
 	}
 	defer c.closer.Close()
+	if auto && runtime.GOOS == "windows" && strings.EqualFold(filepath.Ext(path), ".zip") && c.parallelSmallZIP {
+		workers = min(16, runtime.GOMAXPROCS(0))
+	}
 	if progress != nil {
 		attachProgress(c, progress)
 	}

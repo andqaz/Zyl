@@ -37,6 +37,7 @@ type entry struct {
 	order int
 }
 type catalog struct {
+	parallelSmallZIP bool
 	// Каждую группу читает один декодер, соседние группы можно распределить по работникам.
 	groups [][]entry
 	// Папки обрабатываем отдельно, чтобы восстановить их время после записи детей.
@@ -64,6 +65,9 @@ func openCatalog(path string, cp uint) (*catalog, error) {
 			cp = zipname.Detect(z.File)
 		}
 		z.RegisterDecompressor(zip.Deflate, zipDecoder(z.File, streamInflater))
+		var batches zipBatches
+		regularFiles := 0
+		var largest uint64
 		for _, f := range z.File {
 			if f.Flags&1 != 0 || (f.Method != zip.Deflate && f.Method != zip.Store) {
 				z.Close()
@@ -87,10 +91,18 @@ func openCatalog(path string, cp uint) (*catalog, error) {
 			}
 			if e.mode.IsDir() {
 				c.directories = append(c.directories, e)
+			} else if len(z.File) >= 1024 {
+				batches.add(c, e)
+				regularFiles++
+				largest = max(largest, e.size)
 			} else {
 				c.groups = append(c.groups, []entry{e})
 			}
 		}
+		// Для множества небольших файлов задержку определяют операции файловой
+		// системы. Увеличиваем только автоматический пул, ограничивая объём
+		// данных у одновременно активных декодеров.
+		c.parallelSmallZIP = regularFiles >= 4096 && largest <= 8<<20
 	case ".7z":
 		// Читатель 7z связывает файлы с общими solid-потоками.
 		z, err := sz.OpenReader(path)

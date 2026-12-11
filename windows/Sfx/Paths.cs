@@ -21,22 +21,26 @@ namespace Zyl.Sfx
             return name;
         }
 
-        internal static void NoLink(string path)
+        static FileAttributes? CheckedAttributes(string path)
         {
             try
             {
-                if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) throw new IOException(Texts.Link + " " + path);
+                var attributes = File.GetAttributes(path);
+                if ((attributes & FileAttributes.ReparsePoint) != 0) throw new IOException(Texts.Link + " " + path);
+                return attributes;
             }
-            catch (FileNotFoundException) { }
-            catch (DirectoryNotFoundException) { }
+            catch (FileNotFoundException) { return null; }
+            catch (DirectoryNotFoundException) { return null; }
         }
+
+        internal static void NoLink(string path) => CheckedAttributes(path);
 
         internal static void EnsureDirectory(string path)
         {
             var parent = Directory.GetParent(path);
             if (parent != null) EnsureDirectory(parent.FullName);
-            NoLink(path);
-            Directory.CreateDirectory(path);
+            if ((CheckedAttributes(path).GetValueOrDefault() & FileAttributes.Directory) == 0)
+                Directory.CreateDirectory(path);
         }
 
         internal static void RemovePrivateTree(string path)

@@ -17,10 +17,13 @@ namespace Zyl.Sfx
 
         internal void Advance(string name, long units)
         {
-            processed = checked(processed + units);
-            if (interval.IsRunning && interval.ElapsedMilliseconds < 65) return;
-            interval.Restart();
-            report(name, (int)Math.Min(99, 100.0 * processed / total));
+            lock (interval)
+            {
+                processed = checked(processed + units);
+                if (interval.IsRunning && interval.ElapsedMilliseconds < 65) return;
+                interval.Restart();
+                report(name, (int)Math.Min(99, 100.0 * processed / total));
+            }
         }
     }
 }

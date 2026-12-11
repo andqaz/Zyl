@@ -3,9 +3,8 @@ package tarstream
 
 import (
 	"io"
-	"io/fs"
 	"os"
-	"path/filepath"
+	"zyl/internal/sourcebytes"
 )
 
 // fileProgressReader отмечает конечный файловый ввод для потокового нативного декодера.
@@ -33,18 +32,11 @@ func packProgress(source string, report func(int)) (*byteProgress, error) {
 	if report == nil {
 		return nil, nil
 	}
-	p := &byteProgress{report: report}
-	err := filepath.WalkDir(source, func(_ string, d fs.DirEntry, err error) error {
-		if err != nil || !d.Type().IsRegular() {
-			return err
-		}
-		info, err := d.Info()
-		if err == nil {
-			p.total += info.Size()
-		}
-		return err
-	})
-	return p, err
+	total, err := sourcebytes.Count(source)
+	if err != nil {
+		return nil, err
+	}
+	return &byteProgress{total: total, report: report}, nil
 }
 
 // ExtractFile открывает архив, при необходимости сообщает долю считанных байтов, и проверяет его до возврата.

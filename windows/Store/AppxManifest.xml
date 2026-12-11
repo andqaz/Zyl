@@ -9,7 +9,7 @@
  xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
  IgnorableNamespaces="uap uap3 com desktop4 desktop5 desktop9 rescap">
- <Identity Name="55161andkz.Zyl" Publisher="CN=62BD0520-FC1C-4E04-9F61-9ADD197566F9" Version="1.3.0.0" ProcessorArchitecture="x64"/>
+ <Identity Name="55161andkz.Zyl" Publisher="CN=62BD0520-FC1C-4E04-9F61-9ADD197566F9" Version="1.3.1.0" ProcessorArchitecture="x64"/>
  <Properties><DisplayName>Zyl</DisplayName><PublisherDisplayName>andkz</PublisherDisplayName><Logo>Assets\Store50.png</Logo></Properties>
  <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0"/></Dependencies>
  <Resources><Resource Language="en-us"/><Resource Language="ru-ru"/><Resource Language="kk-kz"/></Resources>

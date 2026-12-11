@@ -1,5 +1,5 @@
 ; Устанавливает нативную сборку для текущего пользователя. Регистрацией оболочки управляет Zyl.Desktop.
-#define Version "1.3.0"
+#define Version "1.3.1"
 #ifndef TargetArch
 #define TargetArch "x64"
 #endif

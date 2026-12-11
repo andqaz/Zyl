@@ -54,8 +54,18 @@ namespace Zyl.Sfx
             Go.Enabled = false;
             try { await Task.Run(() => action(task.Token)); if (measured) { SetPercent(100); progressRow.Refresh(); } return true; }
             catch (OperationCanceledException) { return false; }
-            catch (ICSharpCode.SharpZipLib.Zip.ZipException) { MessageBox.Show(this, Texts.T("Check the password and archive integrity.", "Проверьте пароль и целостность архива.", "Құпиясөз бен архивтің бүтіндігін тексеріңіз."), Text, MessageBoxButtons.OK, MessageBoxIcon.Error); return false; }
-            catch (Exception e) { MessageBox.Show(this, e.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error); return false; }
+            catch (Exception e)
+            {
+                // Пул оборачивает ошибки работников; пользователю нужна причина
+                // из конкретной записи, в том числе знакомое сообщение о пароле.
+                if (e is AggregateException aggregate) e = aggregate.Flatten().InnerExceptions[0];
+                if (e is OperationCanceledException) return false;
+                string message = e is ICSharpCode.SharpZipLib.Zip.ZipException
+                    ? Texts.T("Check the password and archive integrity.", "Проверьте пароль и целостность архива.", "Құпиясөз бен архивтің бүтіндігін тексеріңіз.")
+                    : e.Message;
+                MessageBox.Show(this, message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
             finally
             {
                 foreach (Control c in rows.Controls) c.Enabled = true;

@@ -11,6 +11,8 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+
+	"zyl/internal/sourcebytes"
 )
 
 // Supported определяет форматы образов, доступные из команд просмотра и создания.
@@ -90,17 +92,7 @@ func writeUnixISO(source string, out io.Writer, report func(int)) error {
 		dir, entry = filepath.Dir(source), filepath.Base(source)
 	}
 	if report != nil {
-		var total int64
-		err := filepath.WalkDir(source, func(path string, d os.DirEntry, err error) error {
-			if err != nil || !d.Type().IsRegular() {
-				return err
-			}
-			info, err := d.Info()
-			if err == nil {
-				total += info.Size()
-			}
-			return err
-		})
+		total, err := sourcebytes.Count(source)
 		if err != nil {
 			return err
 		}

@@ -3,10 +3,9 @@ package fastzip
 
 import (
 	"io"
-	"io/fs"
-	"path/filepath"
 	"sync"
 	"time"
+	"zyl/internal/sourcebytes"
 )
 
 type packCounter struct {
@@ -23,24 +22,11 @@ func countSources(root string, report func(int)) (*packCounter, error) {
 	if report == nil {
 		return nil, nil
 	}
-	// Этот счётчик разделяют все читатели одной упаковки.
-	counter := &packCounter{report: report}
-	// Ошибка обхода учитывается наравне с ошибкой обработки файла.
-	err := filepath.WalkDir(root, func(_ string, entry fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if !entry.Type().IsRegular() {
-			return nil
-		}
-		// Размер берётся у обычных файлов, каталоги не увеличивают знаменатель.
-		info, err := entry.Info()
-		if err == nil {
-			counter.total += info.Size()
-		}
-		return err
-	})
-	return counter, err
+	total, err := sourcebytes.Count(root)
+	if err != nil {
+		return nil, err
+	}
+	return &packCounter{total: total, report: report}, nil
 }
 
 func (c *packCounter) reader(r io.Reader) io.Reader {
@@ -51,12 +37,19 @@ func (c *packCounter) reader(r io.Reader) io.Reader {
 }
 
 func (c *packCounter) Write(p []byte) (int, error) {
+	c.advance(int64(len(p)))
+	return len(p), nil
+}
+
+func (c *packCounter) advance(size int64) {
+	if c == nil || size == 0 {
+		return
+	}
 	c.Lock()
 	defer c.Unlock()
-	c.done += int64(len(p))
+	c.done += size
 	if c.total > 0 && (time.Since(c.last) >= 150*time.Millisecond || c.done == c.total) {
 		c.report(min(99, int(100*float64(c.done)/float64(c.total))))
 		c.last = time.Now()
 	}
-	return len(p), nil
 }

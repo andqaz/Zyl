@@ -141,6 +141,24 @@ def main():
                 os.utime(dest, (newer - 300, newer - 300))
                 extract(archive, secret)
                 assert dest.read_bytes() == source.read_bytes()
+        # Несколько каталогов и окно более 128 записей проверяют совместное
+        # чтение автономного EXE, включая отдельные AES-потоки.
+        tree = root / "mixed"
+        for i in range(320):
+            path = tree / str(i % 8) / f"{i}.bin"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(i.to_bytes(2, "little") * (i + 1))
+        (tree / "large").write_bytes(b"large" * 1_700_000)
+        (tree / "empty").mkdir()
+        for name, password in (("parallel", ""), ("parallel-aes", "sample-password")):
+            archive = root / (name + ".exe")
+            author(stub, tree, archive, password=password)
+            extract(archive, password=password)
+            result = archive.with_suffix("") / tree.name
+            assert (result / "empty").is_dir()
+            for path in tree.rglob("*"):
+                if path.is_file():
+                    assert (result / path.relative_to(tree)).read_bytes() == path.read_bytes()
         installed = Path(sys.argv[1]).resolve()
         if (installed.parent / "zyl.exe").exists():
             for ext in ("zip", "tar.gz", "7z"):

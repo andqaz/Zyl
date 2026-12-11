@@ -6,7 +6,7 @@ language selects English, Kazakh or Russian. Archive operations run outside
 the UI process. A password is sent over a pipe; closing the window during an
 operation cancels the job and cleans up its staging directory.
 
-## Supported formats in 1.3.0
+## Supported formats in 1.3.1
 
 - Create and extract archives and disk images: ZIP, 7z, TAR, TAR.GZ, TAR.XZ, TAR.ZST, TAR.BZ2, TAR.LZ4, CAB, ISO, DMG.
 - Compress and decompress a single file: GZ, XZ, ZST, BZ2, LZ4.
@@ -18,7 +18,7 @@ operation cancels the job and cleans up its staging directory.
 - **macOS:** open the DMG for your architecture, drag Zyl.app onto Applications,
   then eject the image. CI produces ad hoc signed development builds.
 - **Ubuntu 24.04:** install the downloaded Debian package with
-  `sudo apt install ./Zyl-1.3.0-linux-amd64.deb`. Use the `arm64` package
+  `sudo apt install ./Zyl-1.3.1-linux-amd64.deb`. Use the `arm64` package
   on ARM. Open Zyl from the application launcher or the file manager’s
   **Open With** menu. The package also installs `/usr/bin/zyl`.
 
