@@ -13,7 +13,7 @@
 | Windows | <a href="https://apps.microsoft.com/detail/9N7LX0B2LGSR"><img src="https://get.microsoft.com/images/en-us%20dark.svg" height="44" alt="Get Zyl from Microsoft Store"></a> |
 | Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.6.1/Zyl-1.6.1-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.6.1/Zyl-1.6.1-Windows-Portable-x64.zip) |
 | Windows ARM64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.6.1/Zyl-1.6.1-Windows-Setup-arm64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.6.1/Zyl-1.6.1-Windows-Portable-arm64.zip) |
-| macOS, DMG · 1.6.0 | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.6.0/Zyl-1.6.0-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.6.0/Zyl-1.6.0-macOS-amd64.dmg) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.6.1/Zyl-1.6.1-macOS-arm64.dmg) · [Intel · 1.6.0](https://github.com/andqaz/Zyl/releases/download/v1.6.0/Zyl-1.6.0-macOS-amd64.dmg) |
 | Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.6.1/Zyl-1.6.1-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.6.1/Zyl-1.6.1-linux-arm64.deb) |
 
 [Microsoft Store](https://apps.microsoft.com/detail/9N7LX0B2LGSR) updates are released separately. On Windows, choose Microsoft Store for Store-managed updates or the installer for direct updates. For a portable installation, extract the entire ZIP and run `Zyl.Desktop.exe`. Keep the accompanying files together.
