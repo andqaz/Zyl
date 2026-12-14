@@ -1,0 +1,609 @@
+diff --git a/C/LzFind.c b/C/LzFind.c
+index 330bc17..9549383 100644
+--- a/C/LzFind.c
++++ b/C/LzFind.c
+@@ -7,6 +7,7 @@
+ // #include <stdio.h>
+ 
+ #include "CpuArch.h"
++#include "ZylMatchLen.h"
+ #include "LzFind.h"
+ #include "LzHash.h"
+ 
+@@ -910,7 +911,6 @@ static UInt32 * Hc_GetMatchesSpec(size_t lenLimit, UInt32 curMatch, UInt32 pos,
+   }
+   */
+ 
+-  const Byte *lim = cur + lenLimit;
+   son[_cyclicBufferPos] = curMatch;
+ 
+   do
+@@ -929,18 +929,14 @@ static UInt32 * Hc_GetMatchesSpec(size_t lenLimit, UInt32 curMatch, UInt32 pos,
+       diff = (ptrdiff_t)0 - (ptrdiff_t)delta;
+       if (cur[maxLen] == cur[(ptrdiff_t)maxLen + diff])
+       {
+-        const Byte *c = cur;
+-        while (*c == c[diff])
++        const unsigned len = (unsigned)ZylMatchLen(cur, cur + diff, lenLimit);
++        if (len == lenLimit)
+         {
+-          if (++c == lim)
+-          {
+-            d[0] = (UInt32)(lim - cur);
+-            d[1] = delta - 1;
+-            return d + 2;
+-          }
++          d[0] = len;
++          d[1] = delta - 1;
++          return d + 2;
+         }
+         {
+-          const unsigned len = (unsigned)(c - cur);
+           if (maxLen < len)
+           {
+             maxLen = len;
+@@ -1359,7 +1355,8 @@ static UInt32* Bt5_MatchFinder_GetMatches(void *_p, UInt32 *distances)
+ }
+ 
+ 
+-static UInt32* Hc4_MatchFinder_GetMatches(void *_p, UInt32 *distances)
++Z7_FORCE_INLINE
++static UInt32* Hc4_GetMatches(void *_p, UInt32 *distances, BoolInt single)
+ {
+   CMatchFinder *p = (CMatchFinder *)_p;
+   UInt32 mmm;
+@@ -1418,16 +1415,42 @@ static UInt32* Hc4_MatchFinder_GetMatches(void *_p, UInt32 *distances)
+     distances[-2] = (UInt32)maxLen;
+     if (maxLen == lenLimit)
+     {
+-      p->son[p->cyclicBufferPos] = curMatch;
++      if (!single)
++        p->son[p->cyclicBufferPos] = curMatch;
+       MOVE_POS_RET
+     }
+     break;
+   }
+   
++  if (single)
++  {
++    /* At depth one only the head of the four-byte hash is reachable. */
++    const UInt32 delta = pos - curMatch;
++    if (curMatch && delta < p->cyclicBufferSize && cur[maxLen] == (cur - delta)[maxLen])
++    {
++      const unsigned len = (unsigned)ZylMatchLen(cur, cur - delta, lenLimit);
++      if (len > maxLen)
++      {
++        *distances++ = len;
++        *distances++ = delta - 1;
++      }
++    }
++    MOVE_POS_RET
++  }
+   GET_MATCHES_FOOTER_HC(maxLen)
+ }
+ 
+ 
++static UInt32 *Hc4_MatchFinder_GetMatches(void *p, UInt32 *distances)
++{
++  return Hc4_GetMatches(p, distances, False);
++}
++
++static UInt32 *Hc4_Single_GetMatches(void *p, UInt32 *distances)
++{
++  return Hc4_GetMatches(p, distances, True);
++}
++
+ static UInt32 * Hc5_MatchFinder_GetMatches(void *_p, UInt32 *distances)
+ {
+   CMatchFinder *p = (CMatchFinder *)_p;
+@@ -1437,6 +1460,18 @@
+   UInt32 *hash;
+   GET_MATCHES_HEADER(5)
+
++  /* Overlap the next hash lookup with the current chain walk.
++     lenLimit covers all five bytes at the predicted position. */
++#if defined(_MSC_VER) && defined(_M_X64)
++  if (lenLimit >= 13)
++  {
++    const Byte *next = cur + 8;
++    const UInt32 h = p->crc[next[0]] ^ next[1] ^ ((UInt32)next[2] << 8)
++        ^ (p->crc[next[3]] << kLzHash_CrcShift_1)
++        ^ (p->crc[next[4]] << kLzHash_CrcShift_2);
++    _mm_prefetch((const char *)(p->hash + kFix5HashSize + (h & p->hashMask)), _MM_HINT_T0);
++  }
++#endif
+   HASH5_CALC
+
+   hash = p->hash;
+@@ -1488,7 +1523,7 @@
+     distances[-2] = 3;
+     if (*(cur - d2 + 3) != cur[3])
+       break;
+-    UPDATE_maxLen
++    maxLen += (unsigned)ZylMatchLen(cur + maxLen, cur - d2 + maxLen, lenLimit - maxLen);
+     distances[-2] = (UInt32)maxLen;
+     if (maxLen == lenLimit)
+     {
+@@ -1607,8 +1642,8 @@ static void Bt5_MatchFinder_Skip(void *_p, UInt32 num)
+     UInt32 hv;
+ 
+ 
+-#define HC_SKIP_FOOTER \
+-    cur++;  pos++;  *son++ = curMatch; \
++#define HC_SKIP_FINISH(store) \
++    cur++;  pos++;  store  son++; \
+     } while (--num2); \
+     p->buffer = cur; \
+     p->pos = pos; \
+@@ -1616,7 +1651,8 @@ static void Bt5_MatchFinder_Skip(void *_p, UInt32 num)
+     }} while(num); \
+ 
+ 
+-static void Hc4_MatchFinder_Skip(void *_p, UInt32 num)
++Z7_FORCE_INLINE
++static void Hc4_Skip(void *_p, UInt32 num, BoolInt single)
+ {
+   CMatchFinder *p = (CMatchFinder *)_p;
+   HC_SKIP_HEADER(4)
+@@ -1624,13 +1648,46 @@ static void Hc4_MatchFinder_Skip(void *_p, UInt32 num)
+     UInt32 h2, h3;
+     HASH4_CALC
+     curMatch = (hash + kFix4HashSize)[hv];
++    /* All four-byte keys in a uniform run are equal. Install the same
++       predecessor chain but publish only the final value in each hash table. */
++    if (num2 >= 16 && cur[0] == cur[1] && cur[1] == cur[2] && cur[2] == cur[3])
++    {
++      const UInt32 extra = (UInt32)ZylMatchLen(cur + 4, cur + 3, num2 - 4);
++      if (extra)
++      {
++        if (!single)
++        {
++          UInt32 i;
++          son[0] = curMatch;
++          for (i = 1; i < extra; ++i)
++            son[i] = pos + i - 1;
++        }
++        pos += extra;
++        cur += extra;
++        son += extra;
++        num2 -= extra;
++        curMatch = pos - 1;
++      }
++    }
+     hash                  [h2] =
+     (hash + kFix3HashSize)[h3] =
+     (hash + kFix4HashSize)[hv] = pos;
+   
+-  HC_SKIP_FOOTER
++  HC_SKIP_FINISH(if (!single) *son = curMatch;)
++}
++
++
++static void Hc4_MatchFinder_Skip(void *p, UInt32 num)
++{
++  Hc4_Skip(p, num, False);
++}
++
++static void Hc4_Single_Skip(void *p, UInt32 num)
++{
++  Hc4_Skip(p, num, True);
+ }
+ 
++#define HC_SKIP_FOOTER HC_SKIP_FINISH(*son = curMatch;)
+ 
+ static void Hc5_MatchFinder_Skip(void *_p, UInt32 num)
+ {
+@@ -1670,8 +1739,8 @@ void MatchFinder_CreateVTable(CMatchFinder *p, IMatchFinder2 *vTable)
+   {
+     if (p->numHashBytes <= 4)
+     {
+-      vTable->GetMatches = Hc4_MatchFinder_GetMatches;
+-      vTable->Skip = Hc4_MatchFinder_Skip;
++      vTable->GetMatches = p->cutValue == 1 ? Hc4_Single_GetMatches : Hc4_MatchFinder_GetMatches;
++      vTable->Skip = p->cutValue == 1 ? Hc4_Single_Skip : Hc4_MatchFinder_Skip;
+     }
+     else
+     {
+diff --git a/C/Lzma2Enc.c b/C/Lzma2Enc.c
+index 5d64828..d14d21f 100644
+--- a/C/Lzma2Enc.c
++++ b/C/Lzma2Enc.c
+@@ -11,6 +11,7 @@
+ 
+ #ifndef Z7_ST
+ #include "MtCoder.h"
++#include "ZylMatchLen.h"
+ #else
+ #define MTCODER_THREADS_MAX 1
+ #endif
+@@ -143,3 +144,6 @@ static SRes Lzma2EncInt_EncodeSubblock(CLzma2EncInt *p, Byte *outBuf,
+-  LzmaEnc_SaveState(p->enc);
++  /* Until the first compressed chunk, the next attempt resets its models.
++     A stored chunk cannot consume a probability snapshot in that state. */
++  if (!p->needInitState)
++    LzmaEnc_SaveState(p->enc);
+   res = LzmaEnc_CodeOneMemBlock(p->enc, p->needInitState,
+       outBuf + lzHeaderSize, &packSize, LZMA2_PACK_SIZE_MAX, &unpackSize);
+@@ -183,3 +187,4 @@ static SRes Lzma2EncInt_EncodeSubblock(CLzma2EncInt *p, Byte *outBuf,
+-    LzmaEnc_RestoreState(p->enc);
++    if (!p->needInitState)
++      LzmaEnc_RestoreState(p->enc);
+     return SZ_OK;
+   }
+@@ -369,6 +374,12 @@ struct CLzma2Enc
+   BoolInt mtCoder_WasConstructed;
+   CMtCoder mtCoder;
+   Byte *outBufs[MTCODER_BLOCKS_MAX];
++  /* Each worker owns one encoded uniform block; no inter-worker synchronization. */
++  struct {
++    Byte *payload;
++    size_t inputSize, packedSize;
++    Byte value;
++  } uniform[MTCODER_THREADS_MAX];
+ 
+   #endif
+ };
+@@ -393,6 +404,7 @@ CLzma2EncHandle Lzma2Enc_Create(ISzAllocPtr alloc, ISzAllocPtr allocBig)
+   }
+   
+   #ifndef Z7_ST
++  memset(p->uniform, 0, sizeof(p->uniform));
+   p->mtCoder_WasConstructed = False;
+   {
+     unsigned i;
+@@ -446,6 +458,8 @@ void Lzma2Enc_Destroy(CLzma2EncHandle p)
+     p->mtCoder_WasConstructed = False;
+   }
+   Lzma2Enc_FreeOutBufs(p);
++  for (i = 0; i < MTCODER_THREADS_MAX; i++)
++    ISzAlloc_Free(p->alloc, p->uniform[i].payload);
+   #endif
+ 
+   ISzAlloc_Free(p->alloc, p->tempBufLzma);
+@@ -654,5 +668,7 @@ static SRes Lzma2Enc_MtCallback_Code(void *p, unsigned coderIndex, unsigned outB
+   size_t destSize = me->outBufSize;
+   SRes res;
+   CMtProgressThunk progressThunk;
++  const BoolInt uniform = srcSize >= ((size_t)1 << 20) && src[0] == src[srcSize - 1]
++      && ZylMatchLen(src + 1, src, srcSize - 1) == srcSize - 1;
+ 
+   Byte *dest = me->outBufs[outBufIndex];
+@@ -672,6 +688,21 @@ static SRes Lzma2Enc_MtCallback_Code(void *p, unsigned coderIndex, unsigned outB
+   progressThunk.inSize = 0;
+   progressThunk.outSize = 0;
+ 
++  /* Each MtCoder block resets the dictionary and probabilities. Byte and length
++     uniquely identify a uniform input. The EOF control belongs to the stream. */
++  if (uniform && me->uniform[coderIndex].inputSize == srcSize
++      && me->uniform[coderIndex].value == src[0])
++  {
++    const size_t n = me->uniform[coderIndex].packedSize;
++    if (n + (finished != 0) > destSize)
++      return SZ_ERROR_OUTPUT_EOF;
++    memcpy(dest, me->uniform[coderIndex].payload, n);
++    if (finished)
++      dest[n] = LZMA2_CONTROL_EOF;
++    me->outBufsDataSizes[outBufIndex] = n + (finished != 0);
++    return Progress(&progressThunk.vt, srcSize, me->outBufsDataSizes[outBufIndex]);
++  }
++
+   res = Lzma2Enc_EncodeMt1(me,
+       &me->coders[coderIndex],
+       NULL, dest, &destSize,
+@@ -679,6 +710,23 @@ static SRes Lzma2Enc_MtCallback_Code(void *p, unsigned coderIndex, unsigned outB
+       finished,
+       &progressThunk.vt);
+ 
++  if (res == SZ_OK && uniform && destSize > (unsigned)(finished != 0))
++  {
++    const size_t n = destSize - (finished != 0);
++    /* Bound memory even for unusually large user-selected block sizes. */
++    if (n <= 4096)
++    {
++      if (!me->uniform[coderIndex].payload)
++        me->uniform[coderIndex].payload = (Byte *)ISzAlloc_Alloc(me->alloc, 4096);
++      if (me->uniform[coderIndex].payload)
++      {
++        memcpy(me->uniform[coderIndex].payload, dest, n);
++        me->uniform[coderIndex].packedSize = n;
++        me->uniform[coderIndex].inputSize = srcSize;
++        me->uniform[coderIndex].value = src[0];
++      }
++    }
++  }
+   me->outBufsDataSizes[outBufIndex] = destSize;
+ 
+   return res;
+@@ -724,7 +772,12 @@ SRes Lzma2Enc_Encode2(CLzma2EncHandle p,
+   {
+     unsigned i;
+     for (i = 0; i < MTCODER_THREADS_MAX; i++)
++    {
+       p->coders[i].propsAreSet = False;
++      #ifndef Z7_ST
++      p->uniform[i].inputSize = 0;
++      #endif
++    }
+   }
+ 
+   #ifndef Z7_ST
+diff --git a/C/LzmaEnc.c b/C/LzmaEnc.c
+index f54e670..3a3bc3d 100644
+--- a/C/LzmaEnc.c
++++ b/C/LzmaEnc.c
+@@ -13,6 +13,7 @@ Igor Pavlov : Public domain */
+ #endif
+ 
+ #include "CpuArch.h"
++#include "ZylMatchLen.h"
+ #include "LzmaEnc.h"
+ 
+ #include "LzFind.h"
+@@ -723,6 +724,23 @@ Z7_NO_INLINE static void Z7_FASTCALL RangeEnc_ShiftLow(CRangeEnc *p)
+   p->cacheSize++;
+ }
+
++/* A literal normally emits one byte without a carry chain. Keep that path
++   in the caller; the general routine owns deferred carries and buffer flushes. */
++Z7_FORCE_INLINE
++static void RangeEnc_ShiftLiteral(CRangeEnc *p)
++{
++  const UInt32 low = (UInt32)p->low;
++  const unsigned high = (unsigned)(p->low >> 32);
++  if (low < (UInt32)0xff000000 && p->cacheSize == 0 && p->buf + 1 < p->bufLim)
++  {
++    *p->buf++ = (Byte)(p->cache + high);
++    p->cache = low >> 24;
++    p->low = (UInt32)(low << 8);
++  }
++  else
++    RangeEnc_ShiftLow(p);
++}
++
+ static void RangeEnc_FlushData(CRangeEnc *p)
+ {
+   int i;
+@@ -799,15 +817,28 @@ static void LitEnc_Encode(CRangeEnc *p, CLzmaProb *probs, UInt32 sym)
+ {
+   UInt32 range = p->range;
+   sym |= 0x100;
+-  do
+-  {
+-    UInt32 ttt, newBound;
+-    // RangeEnc_EncodeBit(p, probs + (sym >> 8), (sym >> 7) & 1);
+-    CLzmaProb *prob = probs + (sym >> 8);
+-    UInt32 bit = (sym >> 7) & 1;
+-    sym <<= 1;
+-    RC_BIT(p, prob, bit)
+-  }
+-  while (sym < 0x10000);
++  /* Each literal visits eight distinct tree nodes. Constant shifts expose
++     the next probability address while the current range is normalized. */
++#define ZYL_LITERAL_BIT(shift) { \
++    CLzmaProb *prob = probs + (sym >> ((shift) + 1)); \
++    const UInt32 bit = (sym >> (shift)) & 1; \
++    UInt32 ttt = *prob; \
++    const UInt32 bound = (range >> kNumBitModelTotalBits) * ttt; \
++    p->low += bound & (0u - bit); \
++    range = bit ? range - bound : bound; \
++    ttt = bit ? ttt - (ttt >> kNumMoveBits) \
++              : ttt + ((kBitModelTotal - ttt) >> kNumMoveBits); \
++    *prob = (CLzmaProb)ttt; \
++    if (range < kTopValue) { range <<= 8; RangeEnc_ShiftLiteral(p); } \
++  }
++  ZYL_LITERAL_BIT(7)
++  ZYL_LITERAL_BIT(6)
++  ZYL_LITERAL_BIT(5)
++  ZYL_LITERAL_BIT(4)
++  ZYL_LITERAL_BIT(3)
++  ZYL_LITERAL_BIT(2)
++  ZYL_LITERAL_BIT(1)
++  ZYL_LITERAL_BIT(0)
++#undef ZYL_LITERAL_BIT
+   p->range = range;
+ }
+@@ -1124,10 +1155,7 @@ static unsigned ReadMatchDistances(CLzmaEnc *p, unsigned *numPairsRes)
+         const Byte *p1 = p->matchFinder.GetPointerToCurrentPos(p->matchFinderObj) - 1;
+         const Byte *p2 = p1 + len;
+         const ptrdiff_t dif = (ptrdiff_t)-1 - (ptrdiff_t)p->matches[(size_t)numPairs - 1];
+-        const Byte *lim = p1 + numAvail;
+-        for (; p2 != lim && *p2 == p2[dif]; p2++)
+-        {}
+-        return (unsigned)(p2 - p1);
++        return len + (unsigned)ZylMatchLen(p2, p2 + dif, numAvail - len);
+       }
+     }
+   }
+@@ -2008,8 +2036,7 @@ static unsigned GetOptimumFast(CLzmaEnc *p)
+     const Byte *data2 = data - p->reps[i];
+     if (data[0] != data2[0] || data[1] != data2[1])
+       continue;
+-    for (len = 2; len < numAvail && data[len] == data2[len]; len++)
+-    {}
++    len = 2 + (unsigned)ZylMatchLen(data + 2, data2 + 2, numAvail - 2);
+     if (len >= p->numFastBytes)
+     {
+       p->backRes = (UInt32)i;
+@@ -2826,6 +2853,8 @@ static void LzmaEnc_Init(CLzmaEnc *p)
+   p->optEnd = 0;
+   p->optCur = 0;
+
++  /* The greedy parser never consults the optimal path table. */
++  if (!p->fastMode)
+   {
+     for (i = 0; i < kNumOpts; i++)
+       p->opt[i].price = kInfinityPrice;
+@@ -2842,18 +2871,16 @@ static void LzmaEnc_Init(CLzmaEnc *p)
+
+ static void LzmaEnc_InitPrices(CLzmaEnc *p)
+ {
+-  if (!p->fastMode)
+-  {
+-    FillDistancesPrices(p);
+-    FillAlignPrices(p);
+-  }
++  p->repLenEncCounter = REP_LEN_COUNT;
++  if (p->fastMode)
++    return;
++  FillDistancesPrices(p);
++  FillAlignPrices(p);
+
+   p->lenEnc.tableSize =
+   p->repLenEnc.tableSize =
+       p->numFastBytes + 1 - LZMA_MATCH_LEN_MIN;
+
+-  p->repLenEncCounter = REP_LEN_COUNT;
+-
+   LenPriceEnc_UpdateTables(&p->lenEnc, (unsigned)1 << p->pb, &p->lenProbs, p->ProbPrices);
+   LenPriceEnc_UpdateTables(&p->repLenEnc, (unsigned)1 << p->pb, &p->repLenProbs, p->ProbPrices);
+ }
+diff --git a/C/ZylMatchLen.h b/C/ZylMatchLen.h
+new file mode 100644
+index 0000000..4cf7522
+--- /dev/null
++++ b/C/ZylMatchLen.h
+@@ -0,0 +1,40 @@
++/* Bounded common-prefix scan shared by the Zyl LZMA parser and HC4 match finder. */
++#ifndef ZYL_MATCH_LEN_H
++#define ZYL_MATCH_LEN_H
++
++#include <string.h>
++#include "CpuArch.h"
++#if defined(_MSC_VER) && defined(_M_X64)
++#include <intrin.h>
++#endif
++
++/* memcpy permits unaligned input on every target. Only complete words are read. */
++Z7_FORCE_INLINE
++static size_t ZylMatchLen(const Byte *a, const Byte *b, size_t size)
++{
++  size_t i = 0;
++  while (size - i >= sizeof(UInt64))
++  {
++    UInt64 x, y;
++    memcpy(&x, a + i, sizeof(x));
++    memcpy(&y, b + i, sizeof(y));
++    if (x != y)
++    {
++#if defined(_MSC_VER) && defined(_M_X64)
++      unsigned long bit;
++      _BitScanForward64(&bit, x ^ y);
++      return i + (bit >> 3);
++#elif defined(MY_CPU_LE) && (defined(__GNUC__) || defined(__clang__))
++      return i + ((unsigned)__builtin_ctzll(x ^ y) >> 3);
++#else
++      break;
++#endif
++    }
++    i += sizeof(UInt64);
++  }
++  while (i < size && a[i] == b[i])
++    ++i;
++  return i;
++}
++
++#endif
+diff --git a/CPP/7zip/Archive/7z/7zFolderInStream.cpp b/CPP/7zip/Archive/7z/7zFolderInStream.cpp
+index 0823189..a3b76a8 100644
+--- a/CPP/7zip/Archive/7z/7zFolderInStream.cpp
++++ b/CPP/7zip/Archive/7z/7zFolderInStream.cpp
+@@ -5,6 +5,7 @@
+ #include "../../../Windows/TimeUtils.h"
+ 
+ #include "7zFolderInStream.h"
++#include "ZylUniformCrc.h"
+ 
+ namespace NArchive {
+ namespace N7z {
+@@ -170,11 +171,17 @@ Z7_COM7F_IMF(CFolderInStream::Read(void *data, UInt32 size, UInt32 *processedSiz
+       const UInt32 kMax = (UInt32)1 << 20;
+       if (cur > kMax)
+         cur = kMax;
++      // The codec can request a whole MiB even for a tiny file. Bound the OS
++      // read by the known remainder; probe past the reported end for growing files.
++      if (_size_Defined && _pos < _size && _size - _pos < cur)
++        cur = (UInt32)(_size - _pos);
++      else if (_size_Defined && _pos == _size)
++        cur = 1;
+       RINOK(_stream->Read(data, cur, &cur))
+       if (cur != 0)
+       {
+         // if (Need_Crc)
+-        _crc = CrcUpdate(_crc, data, cur);
++        _crc = NZylCrc::Update(_crc, data, cur);
+         /*
+         if (FolderCrc)
+           FolderCrc = CrcUpdate(FolderCrc, data, cur);
+diff --git a/CPP/7zip/Archive/7z/ZylUniformCrc.h b/CPP/7zip/Archive/7z/ZylUniformCrc.h
+new file mode 100644
+index 0000000..6577e21
+--- /dev/null
++++ b/CPP/7zip/Archive/7z/ZylUniformCrc.h
+@@ -0,0 +1,67 @@
++// Exact IEEE CRC-32 update for uniform 1 MiB input pages read by the archive writer.
++#ifndef ZYL_UNIFORM_CRC_H
++#define ZYL_UNIFORM_CRC_H
++
++#include <string.h>
++#include "../../../../C/7zCrc.h"
++
++namespace NArchive {
++namespace N7z {
++namespace NZylCrc {
++
++const unsigned kPageLog = 20;
++const size_t kPageSize = (size_t)1 << kPageLog;
++
++// Apply a GF(2) linear operator represented by the images of 32 unit vectors.
++inline UInt32 Apply(const UInt32 *matrix, UInt32 bits)
++{
++  UInt32 value = 0;
++  for (; bits; bits >>= 1, ++matrix)
++    if (bits & 1)
++      value ^= *matrix;
++  return value;
++}
++
++struct CPageTransform
++{
++  UInt32 Shift[32];
++  UInt32 Fill[8];
++
++  CPageTransform()
++  {
++    /* One zero input byte advances the CRC register by eight bits. */
++    for (unsigned i = 0; i < 32; ++i)
++    {
++      UInt32 v = (UInt32)1 << i;
++      for (unsigned j = 0; j < 8; ++j)
++        v = (v >> 1) ^ ((0 - (v & 1)) & (UInt32)0xedb88320);
++      Shift[i] = v;
++    }
++    memcpy(Fill, Shift, sizeof(Fill));
++    /* Concatenate two identical runs. Their CRC contributions combine by XOR. */
++    for (unsigned power = 0; power < kPageLog; ++power)
++    {
++      UInt32 squared[32];
++      for (unsigned i = 0; i < 8; ++i)
++        Fill[i] ^= Apply(Shift, Fill[i]);
++      for (unsigned i = 0; i < 32; ++i)
++        squared[i] = Apply(Shift, Shift[i]);
++      memcpy(Shift, squared, sizeof(Shift));
++    }
++  }
++};
++
++inline UInt32 Update(UInt32 crc, const void *data, size_t size)
++{
++  const Byte *p = (const Byte *)data;
++  if (size == kPageSize && p[0] == p[size-1] && p[0] == p[size/2]
++      && memcmp(p, p + 1, size - 1) == 0)
++  {
++    static const CPageTransform page;
++    return Apply(page.Shift, crc) ^ Apply(page.Fill, p[0]);
++  }
++  return CrcUpdate(crc, data, size);
++}
++
++}}}
++#endif

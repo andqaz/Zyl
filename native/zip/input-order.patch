@@ -1,0 +1,67 @@
+--- a/CPP/7zip/Archive/7z/7zHandler.h
++++ b/CPP/7zip/Archive/7z/7zHandler.h
+@@ -43,6 +43,7 @@
+   bool _numSolidBytesDefined;
+   bool _solidExtension;
+   bool _useTypeSorting;
++  bool _inputOrder;
+ 
+   bool _compressHeaders;
+   bool _encryptHeadersSpecified;
+--- a/CPP/7zip/Archive/7z/7zHandlerOut.cpp
++++ b/CPP/7zip/Archive/7z/7zHandlerOut.cpp
+@@ -798,6 +798,7 @@
+   options.NumSolidBytes = _numSolidBytes;
+   options.SolidExtension = _solidExtension;
+   options.UseTypeSorting = _useTypeSorting;
++  options.InputOrder = _inputOrder;
+ 
+   options.RemoveSfxBlock = _removeSfxBlock;
+   // options.VolumeMode = _volumeMode;
+@@ -870,6 +871,7 @@
+ 
+   InitSolid();
+   _useTypeSorting = false;
++  _inputOrder = false;
+ 
+   _decoderCompatibilityVersion = k_decoderCompatibilityVersion;
+   _enabledFilters.Clear();
+@@ -1041,6 +1043,7 @@
+     
+     if (name.IsEqualTo("mtf")) return PROPVARIANT_to_bool(value, _useMultiThreadMixer);
+ 
++    if (name.IsEqualTo("zylorder")) return PROPVARIANT_to_bool(value, _inputOrder);
+     if (name.IsEqualTo("qs")) return PROPVARIANT_to_bool(value, _useTypeSorting);
+ 
+     if (name.IsPrefixedBy_Ascii_NoCase("yv"))
+--- a/CPP/7zip/Archive/7z/7zUpdate.h
++++ b/CPP/7zip/Archive/7z/7zUpdate.h
+@@ -99,6 +99,7 @@
+   bool SolidExtension;
+   
+   bool UseTypeSorting;
++  bool InputOrder;
+   
+   bool RemoveSfxBlock;
+   bool MultiThreadMixer;
+@@ -140,6 +141,7 @@
+       NumSolidBytes((UInt64)(Int64)(-1)),
+       SolidExtension(false),
+       UseTypeSorting(true),
++      InputOrder(false),
+       RemoveSfxBlock(false),
+       MultiThreadMixer(true),
+       Need_CTime(false),
+--- a/CPP/7zip/Archive/7z/7zUpdate.cpp
++++ b/CPP/7zip/Archive/7z/7zUpdate.cpp
+@@ -2709,7 +2709,9 @@
+     CSortParam sortParam;
+     // sortParam.TreeFolders = &treeFolders;
+     sortParam.SortByType = sortByType;
+-    refItems.Sort(CompareUpdateItems, (void *)&sortParam);
++    // Zyl can supply a bounded, type-grouped sequence of new files.
++    if (!options.InputOrder)
++      refItems.Sort(CompareUpdateItems, (void *)&sortParam);
+     
+     CObjArray<UInt32> indices(numFiles);
+ 

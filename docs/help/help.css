@@ -1,0 +1,6 @@
+/* Оформление автономной справки использует системную тему браузера. */
+:root { color-scheme: light dark; font: 1rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: auto; padding: 2rem 1.25rem; }
+header { margin: 2rem 0; }
+h2 { margin-top: 2rem; }
+pre { overflow: auto; border: 1px solid GrayText; padding: 1rem; border-radius: .5rem; }

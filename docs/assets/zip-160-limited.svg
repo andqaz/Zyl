@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="354" viewBox="0 0 1060 354" role="img" aria-label="ZIP times in milliseconds, 2 logical CPUs · 1 GiB job limit">
+ <rect width="1060" height="354" rx="22" fill="#101923"/>
+ <g font-family="Segoe UI,Arial,sans-serif" fill="#f6f9ff">
+ <text x="36" y="48" font-size="24" font-weight="600">2 logical CPUs · 1 GiB job limit</text>
+ <text x="1024" y="47" text-anchor="end" fill="#bbcbdd" font-size="17">2,000 files   ·   Median time in ms   ·   Lower is better</text>
+ <path d="M36 74H1024M530 98V322" stroke="#314354"/>
+<text x="36" y="119" font-size="21" font-weight="600">Create ZIP</text>
+<text x="36" y="159" font-size="18">Zyl</text><text x="500" y="159" font-weight="600" text-anchor="end" font-size="18" fill="#58e1c0">314.7</text><rect x="36" y="171" width="464" height="11" rx="5" fill="#223243"/><rect x="36" y="171" width="167.28" height="11" rx="5" fill="#58e1c0"/>
+<text x="36" y="221" font-size="18">7-Zip</text><text x="500" y="221" font-weight="600" text-anchor="end" font-size="18" fill="#8bb5ff">711.8</text><rect x="36" y="233" width="464" height="11" rx="5" fill="#223243"/><rect x="36" y="233" width="378.34" height="11" rx="5" fill="#8bb5ff"/>
+<text x="36" y="283" font-size="18">Windows tar</text><text x="500" y="283" font-weight="600" text-anchor="end" font-size="18" fill="#c4a6fc">872.9</text><rect x="36" y="295" width="464" height="11" rx="5" fill="#223243"/><rect x="36" y="295" width="464.00" height="11" rx="5" fill="#c4a6fc"/>
+<text x="558" y="119" font-size="21" font-weight="600">Extract ZIP</text>
+<text x="558" y="159" font-size="18">Zyl</text><text x="1022" y="159" font-weight="600" text-anchor="end" font-size="18" fill="#58e1c0">982.2</text><rect x="558" y="171" width="464" height="11" rx="5" fill="#223243"/><rect x="558" y="171" width="212.49" height="11" rx="5" fill="#58e1c0"/>
+<text x="558" y="221" font-size="18">7-Zip</text><text x="1022" y="221" font-weight="600" text-anchor="end" font-size="18" fill="#8bb5ff">1,702.2</text><rect x="558" y="233" width="464" height="11" rx="5" fill="#223243"/><rect x="558" y="233" width="368.25" height="11" rx="5" fill="#8bb5ff"/>
+<text x="558" y="283" font-size="18">Windows tar</text><text x="1022" y="283" font-weight="600" text-anchor="end" font-size="18" fill="#c4a6fc">2,144.8</text><rect x="558" y="295" width="464" height="11" rx="5" fill="#223243"/><rect x="558" y="295" width="464.00" height="11" rx="5" fill="#c4a6fc"/>
+</g></svg>

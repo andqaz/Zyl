@@ -1,0 +1,1122 @@
+[
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "previous",
+    "round": 1,
+    "seconds": 0.0314172999933362,
+    "peak_commit_bytes": 2170880,
+    "peak_working_set_bytes": 6549504,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "Zyl",
+    "round": 1,
+    "seconds": 0.028509600000688806,
+    "peak_commit_bytes": 1351680,
+    "peak_working_set_bytes": 6443008,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "zstd",
+    "round": 1,
+    "seconds": 0.0293668000085745,
+    "peak_commit_bytes": 4722688,
+    "peak_working_set_bytes": 7737344,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "7-Zip",
+    "round": 1,
+    "seconds": 0.036112100002355874,
+    "peak_commit_bytes": 2928640,
+    "peak_working_set_bytes": 8839168,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "Zyl",
+    "round": 2,
+    "seconds": 0.02952229999937117,
+    "peak_commit_bytes": 1359872,
+    "peak_working_set_bytes": 6447104,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "zstd",
+    "round": 2,
+    "seconds": 0.03203830000711605,
+    "peak_commit_bytes": 4730880,
+    "peak_working_set_bytes": 7737344,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "7-Zip",
+    "round": 2,
+    "seconds": 0.030960000003688037,
+    "peak_commit_bytes": 2940928,
+    "peak_working_set_bytes": 8847360,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "previous",
+    "round": 2,
+    "seconds": 0.03020420001121238,
+    "peak_commit_bytes": 2174976,
+    "peak_working_set_bytes": 6545408,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "zstd",
+    "round": 3,
+    "seconds": 0.030402100004721433,
+    "peak_commit_bytes": 4730880,
+    "peak_working_set_bytes": 7737344,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "7-Zip",
+    "round": 3,
+    "seconds": 0.030591399990953505,
+    "peak_commit_bytes": 2924544,
+    "peak_working_set_bytes": 8839168,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "previous",
+    "round": 3,
+    "seconds": 0.03092130000004545,
+    "peak_commit_bytes": 2166784,
+    "peak_working_set_bytes": 6545408,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "Zyl",
+    "round": 3,
+    "seconds": 0.0277623999863863,
+    "peak_commit_bytes": 1355776,
+    "peak_working_set_bytes": 6443008,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "7-Zip",
+    "round": 4,
+    "seconds": 0.030506599985528737,
+    "peak_commit_bytes": 2953216,
+    "peak_working_set_bytes": 8859648,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "previous",
+    "round": 4,
+    "seconds": 0.030555500008631498,
+    "peak_commit_bytes": 2236416,
+    "peak_working_set_bytes": 6643712,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "Zyl",
+    "round": 4,
+    "seconds": 0.033024100004695356,
+    "peak_commit_bytes": 1359872,
+    "peak_working_set_bytes": 6451200,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "zstd",
+    "round": 4,
+    "seconds": 0.02934330000425689,
+    "peak_commit_bytes": 4726784,
+    "peak_working_set_bytes": 7737344,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "7-Zip",
+    "round": 5,
+    "seconds": 0.030638700001873076,
+    "peak_commit_bytes": 2936832,
+    "peak_working_set_bytes": 8851456,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "zstd",
+    "round": 5,
+    "seconds": 0.02987349999602884,
+    "peak_commit_bytes": 4726784,
+    "peak_working_set_bytes": 7737344,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "Zyl",
+    "round": 5,
+    "seconds": 0.0280452000151854,
+    "peak_commit_bytes": 1376256,
+    "peak_working_set_bytes": 6459392,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "previous",
+    "round": 5,
+    "seconds": 0.03056569999898784,
+    "peak_commit_bytes": 2162688,
+    "peak_working_set_bytes": 6541312,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "previous",
+    "round": 6,
+    "seconds": 0.030225499998778105,
+    "peak_commit_bytes": 2228224,
+    "peak_working_set_bytes": 6639616,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "7-Zip",
+    "round": 6,
+    "seconds": 0.03073579998454079,
+    "peak_commit_bytes": 2940928,
+    "peak_working_set_bytes": 8851456,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "zstd",
+    "round": 6,
+    "seconds": 0.029603499977383763,
+    "peak_commit_bytes": 4718592,
+    "peak_working_set_bytes": 7733248,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "Zyl",
+    "round": 6,
+    "seconds": 0.02981310000177473,
+    "peak_commit_bytes": 1368064,
+    "peak_working_set_bytes": 6447104,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "Zyl",
+    "round": 7,
+    "seconds": 0.028181000001495704,
+    "peak_commit_bytes": 1327104,
+    "peak_working_set_bytes": 6438912,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "previous",
+    "round": 7,
+    "seconds": 0.0308188000053633,
+    "peak_commit_bytes": 2232320,
+    "peak_working_set_bytes": 6639616,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "7-Zip",
+    "round": 7,
+    "seconds": 0.031082200002856553,
+    "peak_commit_bytes": 2932736,
+    "peak_working_set_bytes": 8847360,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "zstd",
+    "round": 7,
+    "seconds": 0.029605800024000928,
+    "peak_commit_bytes": 4730880,
+    "peak_working_set_bytes": 7737344,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "zstd",
+    "round": 8,
+    "seconds": 0.02970600000116974,
+    "peak_commit_bytes": 4718592,
+    "peak_working_set_bytes": 7733248,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "Zyl",
+    "round": 8,
+    "seconds": 0.0296733999857679,
+    "peak_commit_bytes": 1347584,
+    "peak_working_set_bytes": 6438912,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "previous",
+    "round": 8,
+    "seconds": 0.03071819999604486,
+    "peak_commit_bytes": 2174976,
+    "peak_working_set_bytes": 6545408,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "zst",
+    "tool": "7-Zip",
+    "round": 8,
+    "seconds": 0.02997709999908693,
+    "peak_commit_bytes": 2940928,
+    "peak_working_set_bytes": 8851456,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "previous",
+    "round": 1,
+    "seconds": 0.028041099983965978,
+    "peak_commit_bytes": 7266304,
+    "peak_working_set_bytes": 10633216,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "Zyl",
+    "round": 1,
+    "seconds": 0.02716070000315085,
+    "peak_commit_bytes": 5365760,
+    "peak_working_set_bytes": 9687040,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "lz4",
+    "round": 1,
+    "seconds": 0.027308700024150312,
+    "peak_commit_bytes": 38699008,
+    "peak_working_set_bytes": 17793024,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "Zyl",
+    "round": 2,
+    "seconds": 0.026296299998648465,
+    "peak_commit_bytes": 5349376,
+    "peak_working_set_bytes": 9687040,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "lz4",
+    "round": 2,
+    "seconds": 0.032204799994360656,
+    "peak_commit_bytes": 38731776,
+    "peak_working_set_bytes": 17801216,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "previous",
+    "round": 2,
+    "seconds": 0.027935099991736934,
+    "peak_commit_bytes": 7274496,
+    "peak_working_set_bytes": 10637312,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "lz4",
+    "round": 3,
+    "seconds": 0.0285163999942597,
+    "peak_commit_bytes": 38748160,
+    "peak_working_set_bytes": 17797120,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "previous",
+    "round": 3,
+    "seconds": 0.02761129999998957,
+    "peak_commit_bytes": 7278592,
+    "peak_working_set_bytes": 10641408,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "Zyl",
+    "round": 3,
+    "seconds": 0.02622160001192242,
+    "peak_commit_bytes": 5345280,
+    "peak_working_set_bytes": 9687040,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "lz4",
+    "round": 4,
+    "seconds": 0.029599000001326203,
+    "peak_commit_bytes": 38711296,
+    "peak_working_set_bytes": 17809408,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "Zyl",
+    "round": 4,
+    "seconds": 0.025186500017298386,
+    "peak_commit_bytes": 5357568,
+    "peak_working_set_bytes": 9682944,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "previous",
+    "round": 4,
+    "seconds": 0.02804679999826476,
+    "peak_commit_bytes": 7274496,
+    "peak_working_set_bytes": 10641408,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "previous",
+    "round": 5,
+    "seconds": 0.027593899983912706,
+    "peak_commit_bytes": 7266304,
+    "peak_working_set_bytes": 10629120,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "lz4",
+    "round": 5,
+    "seconds": 0.02727059999597259,
+    "peak_commit_bytes": 38764544,
+    "peak_working_set_bytes": 17838080,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "Zyl",
+    "round": 5,
+    "seconds": 0.025138800003333017,
+    "peak_commit_bytes": 5357568,
+    "peak_working_set_bytes": 9687040,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "Zyl",
+    "round": 6,
+    "seconds": 0.027081900014309213,
+    "peak_commit_bytes": 5357568,
+    "peak_working_set_bytes": 9695232,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "previous",
+    "round": 6,
+    "seconds": 0.027797199989436194,
+    "peak_commit_bytes": 7278592,
+    "peak_working_set_bytes": 10645504,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "lz4",
+    "round": 6,
+    "seconds": 0.028254899982130155,
+    "peak_commit_bytes": 38703104,
+    "peak_working_set_bytes": 17829888,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "previous",
+    "round": 7,
+    "seconds": 0.02853839998715557,
+    "peak_commit_bytes": 7262208,
+    "peak_working_set_bytes": 10629120,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "Zyl",
+    "round": 7,
+    "seconds": 0.02759650000371039,
+    "peak_commit_bytes": 5373952,
+    "peak_working_set_bytes": 9687040,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "lz4",
+    "round": 7,
+    "seconds": 0.028314499999396503,
+    "peak_commit_bytes": 38735872,
+    "peak_working_set_bytes": 17833984,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "Zyl",
+    "round": 8,
+    "seconds": 0.02602130000013858,
+    "peak_commit_bytes": 5382144,
+    "peak_working_set_bytes": 9695232,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "lz4",
+    "round": 8,
+    "seconds": 0.028318600001512095,
+    "peak_commit_bytes": 38739968,
+    "peak_working_set_bytes": 17838080,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "log",
+    "format": "lz4",
+    "tool": "previous",
+    "round": 8,
+    "seconds": 0.028899600001750514,
+    "peak_commit_bytes": 7282688,
+    "peak_working_set_bytes": 10637312,
+    "sha256": "07ed639d9df81e80147b8e543e0167dff00ece820468de35e3bfea85e73c412c"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "previous",
+    "round": 1,
+    "seconds": 0.03355379999266006,
+    "peak_commit_bytes": 2252800,
+    "peak_working_set_bytes": 6832128,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "Zyl",
+    "round": 1,
+    "seconds": 0.032216799998423085,
+    "peak_commit_bytes": 1339392,
+    "peak_working_set_bytes": 6766592,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "zstd",
+    "round": 1,
+    "seconds": 0.03241779998643324,
+    "peak_commit_bytes": 4718592,
+    "peak_working_set_bytes": 7909376,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "7-Zip",
+    "round": 1,
+    "seconds": 0.032674499991117045,
+    "peak_commit_bytes": 2928640,
+    "peak_working_set_bytes": 9076736,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "Zyl",
+    "round": 2,
+    "seconds": 0.03218600002583116,
+    "peak_commit_bytes": 1323008,
+    "peak_working_set_bytes": 6762496,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "zstd",
+    "round": 2,
+    "seconds": 0.0328637000056915,
+    "peak_commit_bytes": 4718592,
+    "peak_working_set_bytes": 7909376,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "7-Zip",
+    "round": 2,
+    "seconds": 0.03353610000340268,
+    "peak_commit_bytes": 2932736,
+    "peak_working_set_bytes": 9080832,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "previous",
+    "round": 2,
+    "seconds": 0.035575699992477894,
+    "peak_commit_bytes": 2179072,
+    "peak_working_set_bytes": 6721536,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "zstd",
+    "round": 3,
+    "seconds": 0.0394230000092648,
+    "peak_commit_bytes": 4718592,
+    "peak_working_set_bytes": 7905280,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "7-Zip",
+    "round": 3,
+    "seconds": 0.0339840000087861,
+    "peak_commit_bytes": 2928640,
+    "peak_working_set_bytes": 9080832,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "previous",
+    "round": 3,
+    "seconds": 0.03586030000587925,
+    "peak_commit_bytes": 2174976,
+    "peak_working_set_bytes": 6721536,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "Zyl",
+    "round": 3,
+    "seconds": 0.03224160001263954,
+    "peak_commit_bytes": 1347584,
+    "peak_working_set_bytes": 6766592,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "7-Zip",
+    "round": 4,
+    "seconds": 0.032169099984457716,
+    "peak_commit_bytes": 2936832,
+    "peak_working_set_bytes": 9084928,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "previous",
+    "round": 4,
+    "seconds": 0.03295959997922182,
+    "peak_commit_bytes": 2183168,
+    "peak_working_set_bytes": 6725632,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "Zyl",
+    "round": 4,
+    "seconds": 0.03285340001457371,
+    "peak_commit_bytes": 1327104,
+    "peak_working_set_bytes": 6774784,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "zstd",
+    "round": 4,
+    "seconds": 0.03485769999679178,
+    "peak_commit_bytes": 4718592,
+    "peak_working_set_bytes": 7909376,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "7-Zip",
+    "round": 5,
+    "seconds": 0.03450209999573417,
+    "peak_commit_bytes": 2928640,
+    "peak_working_set_bytes": 9080832,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "zstd",
+    "round": 5,
+    "seconds": 0.03226800000993535,
+    "peak_commit_bytes": 4718592,
+    "peak_working_set_bytes": 7909376,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "Zyl",
+    "round": 5,
+    "seconds": 0.031234399997629225,
+    "peak_commit_bytes": 1323008,
+    "peak_working_set_bytes": 6770688,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "previous",
+    "round": 5,
+    "seconds": 0.03380299999844283,
+    "peak_commit_bytes": 2179072,
+    "peak_working_set_bytes": 6725632,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "previous",
+    "round": 6,
+    "seconds": 0.033825599995907396,
+    "peak_commit_bytes": 2183168,
+    "peak_working_set_bytes": 6733824,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "7-Zip",
+    "round": 6,
+    "seconds": 0.03316570000606589,
+    "peak_commit_bytes": 2940928,
+    "peak_working_set_bytes": 9084928,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "zstd",
+    "round": 6,
+    "seconds": 0.03309199999785051,
+    "peak_commit_bytes": 4718592,
+    "peak_working_set_bytes": 7909376,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "Zyl",
+    "round": 6,
+    "seconds": 0.03141989998403005,
+    "peak_commit_bytes": 1351680,
+    "peak_working_set_bytes": 6770688,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "Zyl",
+    "round": 7,
+    "seconds": 0.032810700009576976,
+    "peak_commit_bytes": 1339392,
+    "peak_working_set_bytes": 6782976,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "previous",
+    "round": 7,
+    "seconds": 0.033787299995310605,
+    "peak_commit_bytes": 2179072,
+    "peak_working_set_bytes": 6725632,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "7-Zip",
+    "round": 7,
+    "seconds": 0.03294689999893308,
+    "peak_commit_bytes": 2932736,
+    "peak_working_set_bytes": 9089024,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "zstd",
+    "round": 7,
+    "seconds": 0.03464440000243485,
+    "peak_commit_bytes": 4718592,
+    "peak_working_set_bytes": 7909376,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "zstd",
+    "round": 8,
+    "seconds": 0.033298099995590746,
+    "peak_commit_bytes": 4722688,
+    "peak_working_set_bytes": 7913472,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "Zyl",
+    "round": 8,
+    "seconds": 0.03215539999655448,
+    "peak_commit_bytes": 1269760,
+    "peak_working_set_bytes": 6774784,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "previous",
+    "round": 8,
+    "seconds": 0.032699700008379295,
+    "peak_commit_bytes": 2240512,
+    "peak_working_set_bytes": 6819840,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "zst",
+    "tool": "7-Zip",
+    "round": 8,
+    "seconds": 0.033053899998776615,
+    "peak_commit_bytes": 2949120,
+    "peak_working_set_bytes": 9093120,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "previous",
+    "round": 1,
+    "seconds": 0.030552499985788018,
+    "peak_commit_bytes": 8007680,
+    "peak_working_set_bytes": 12292096,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "Zyl",
+    "round": 1,
+    "seconds": 0.03421439998783171,
+    "peak_commit_bytes": 5328896,
+    "peak_working_set_bytes": 9687040,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "lz4",
+    "round": 1,
+    "seconds": 0.030413600004976615,
+    "peak_commit_bytes": 38764544,
+    "peak_working_set_bytes": 23539712,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "Zyl",
+    "round": 2,
+    "seconds": 0.03173689998220652,
+    "peak_commit_bytes": 5345280,
+    "peak_working_set_bytes": 9691136,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "lz4",
+    "round": 2,
+    "seconds": 0.031102299981284887,
+    "peak_commit_bytes": 38727680,
+    "peak_working_set_bytes": 23592960,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "previous",
+    "round": 2,
+    "seconds": 0.03083819997846149,
+    "peak_commit_bytes": 7983104,
+    "peak_working_set_bytes": 12283904,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "lz4",
+    "round": 3,
+    "seconds": 0.03043220000108704,
+    "peak_commit_bytes": 38744064,
+    "peak_working_set_bytes": 23539712,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "previous",
+    "round": 3,
+    "seconds": 0.031609300000127405,
+    "peak_commit_bytes": 7966720,
+    "peak_working_set_bytes": 12279808,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "Zyl",
+    "round": 3,
+    "seconds": 0.02915809999103658,
+    "peak_commit_bytes": 5337088,
+    "peak_working_set_bytes": 9703424,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "lz4",
+    "round": 4,
+    "seconds": 0.03124829998705536,
+    "peak_commit_bytes": 38760448,
+    "peak_working_set_bytes": 23556096,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "Zyl",
+    "round": 4,
+    "seconds": 0.030209700023988262,
+    "peak_commit_bytes": 5361664,
+    "peak_working_set_bytes": 9695232,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "previous",
+    "round": 4,
+    "seconds": 0.031485000014072284,
+    "peak_commit_bytes": 7954432,
+    "peak_working_set_bytes": 12267520,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "previous",
+    "round": 5,
+    "seconds": 0.030373499990673736,
+    "peak_commit_bytes": 7954432,
+    "peak_working_set_bytes": 12275712,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "lz4",
+    "round": 5,
+    "seconds": 0.21523200001684017,
+    "peak_commit_bytes": 38711296,
+    "peak_working_set_bytes": 23592960,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "Zyl",
+    "round": 5,
+    "seconds": 0.031072499987203628,
+    "peak_commit_bytes": 5382144,
+    "peak_working_set_bytes": 9707520,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "Zyl",
+    "round": 6,
+    "seconds": 0.030462099995929748,
+    "peak_commit_bytes": 5357568,
+    "peak_working_set_bytes": 9687040,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "previous",
+    "round": 6,
+    "seconds": 0.0319755999953486,
+    "peak_commit_bytes": 7970816,
+    "peak_working_set_bytes": 12267520,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "lz4",
+    "round": 6,
+    "seconds": 0.03154669998912141,
+    "peak_commit_bytes": 38752256,
+    "peak_working_set_bytes": 23547904,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "previous",
+    "round": 7,
+    "seconds": 0.030609199980972335,
+    "peak_commit_bytes": 7954432,
+    "peak_working_set_bytes": 12271616,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "Zyl",
+    "round": 7,
+    "seconds": 0.02985140000237152,
+    "peak_commit_bytes": 5337088,
+    "peak_working_set_bytes": 9695232,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "lz4",
+    "round": 7,
+    "seconds": 0.031016499997349456,
+    "peak_commit_bytes": 38776832,
+    "peak_working_set_bytes": 23576576,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "Zyl",
+    "round": 8,
+    "seconds": 0.029379800020251423,
+    "peak_commit_bytes": 5341184,
+    "peak_working_set_bytes": 9682944,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "lz4",
+    "round": 8,
+    "seconds": 0.030998900008853525,
+    "peak_commit_bytes": 38723584,
+    "peak_working_set_bytes": 23547904,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  },
+  {
+    "dataset": "dll",
+    "format": "lz4",
+    "tool": "previous",
+    "round": 8,
+    "seconds": 0.03109440000844188,
+    "peak_commit_bytes": 7938048,
+    "peak_working_set_bytes": 12267520,
+    "sha256": "d0584cbe7d3fd3135fd04b3ef8d9e8dc2a5ba05f9d982ee0d014940d4420f781"
+  }
+]

@@ -1,0 +1,31 @@
+--- a/CPP/7zip/Archive/Udf/UdfHandler.cpp
++++ b/CPP/7zip/Archive/Udf/UdfHandler.cpp
+@@ -240,6 +240,28 @@
+       case kpidIsDir:  prop = item.IsDir(); break;
+       case kpidSize:      if (!item.IsDir()) prop = (UInt64)item.Size; break;
+       case kpidPackSize:  if (!item.IsDir()) prop = (UInt64)item.NumLogBlockRecorded * vol.BlockSize; break;
++      case kpidOffset:
++      {
++        // Expose a direct range only when every recorded extent forms one run.
++        if (item.IsDir() || item.IsInline || !item.IsRecAndAlloc() ||
++            !item.CheckChunkSizes() || !_archive.CheckItemExtents(ref2.Vol, item))
++          break;
++        UInt64 first = 0, covered = 0;
++        FOR_VECTOR (i, item.Extents)
++        {
++          const CMyExtent &e = item.Extents[i];
++          const UInt32 len = e.GetLen();
++          if (!len) continue;
++          const CPartition &part = _archive.Partitions[vol.PartitionMaps[e.PartitionRef].PartitionIndex];
++          const UInt64 pos = ((UInt64)part.Pos << _archive.SecLogSize) + (UInt64)e.Pos * vol.BlockSize;
++          if (covered == 0) first = pos;
++          if (covered > item.Size || len > item.Size - covered ||
++              pos < first || pos - first != covered) break;
++          covered += len;
++        }
++        if (covered && covered == item.Size) prop = first;
++        break;
++      }
+       case kpidMTime:  UdfTimeToFileTime(item.MTime, prop); break;
+       case kpidATime:  UdfTimeToFileTime(item.ATime, prop); break;
+       case kpidCTime:

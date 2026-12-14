@@ -1,0 +1,242 @@
+[
+  {
+    "series": "hdiutil",
+    "pair": 1,
+    "tool": "Zyl",
+    "seconds": 2.273536708000009,
+    "peak_sampled_tree_rss": 44957696,
+    "bytes": 124747091,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "hdiutil",
+    "pair": 1,
+    "tool": "hdiutil",
+    "seconds": 28.351821666000006,
+    "peak_sampled_tree_rss": 50921472,
+    "bytes": 126343473,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "hdiutil",
+    "pair": 2,
+    "tool": "hdiutil",
+    "seconds": 31.35719741599999,
+    "peak_sampled_tree_rss": 50888704,
+    "bytes": 126343473,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "hdiutil",
+    "pair": 2,
+    "tool": "Zyl",
+    "seconds": 2.049572416999979,
+    "peak_sampled_tree_rss": 45006848,
+    "bytes": 124747091,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "hdiutil",
+    "pair": 3,
+    "tool": "Zyl",
+    "seconds": 1.9694966659999977,
+    "peak_sampled_tree_rss": 44908544,
+    "bytes": 124747091,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "hdiutil",
+    "pair": 3,
+    "tool": "hdiutil",
+    "seconds": 42.49368604199998,
+    "peak_sampled_tree_rss": 50937856,
+    "bytes": 126343473,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "hdiutil",
+    "pair": 4,
+    "tool": "hdiutil",
+    "seconds": 31.139305792000016,
+    "peak_sampled_tree_rss": 50970624,
+    "bytes": 126343473,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "hdiutil",
+    "pair": 4,
+    "tool": "Zyl",
+    "seconds": 1.8265162910000186,
+    "peak_sampled_tree_rss": 45006848,
+    "bytes": 124747091,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "hdiutil",
+    "pair": 5,
+    "tool": "Zyl",
+    "seconds": 2.740999625000029,
+    "peak_sampled_tree_rss": 45350912,
+    "bytes": 124747091,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "hdiutil",
+    "pair": 5,
+    "tool": "hdiutil",
+    "seconds": 35.13067058299998,
+    "peak_sampled_tree_rss": 50888704,
+    "bytes": 126343473,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "hdiutil",
+    "pair": 6,
+    "tool": "hdiutil",
+    "seconds": 40.265913832999956,
+    "peak_sampled_tree_rss": 46923776,
+    "bytes": 126343473,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "hdiutil",
+    "pair": 6,
+    "tool": "Zyl",
+    "seconds": 1.7732080840000322,
+    "peak_sampled_tree_rss": 44941312,
+    "bytes": 124747091,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "hdiutil",
+    "pair": 7,
+    "tool": "Zyl",
+    "seconds": 2.396936292000021,
+    "peak_sampled_tree_rss": 45121536,
+    "bytes": 124747091,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "hdiutil",
+    "pair": 7,
+    "tool": "hdiutil",
+    "seconds": 32.263819375000026,
+    "peak_sampled_tree_rss": 46956544,
+    "bytes": 126343473,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "hdiutil",
+    "pair": 8,
+    "tool": "hdiutil",
+    "seconds": 33.64116324999998,
+    "peak_sampled_tree_rss": 50921472,
+    "bytes": 126343473,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "hdiutil",
+    "pair": 8,
+    "tool": "Zyl",
+    "seconds": 2.1056407919999742,
+    "peak_sampled_tree_rss": 45039616,
+    "bytes": 124747091,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "baseline",
+    "pair": 1,
+    "tool": "Zyl",
+    "seconds": 1.5274306670000328,
+    "peak_sampled_tree_rss": 45137920,
+    "bytes": 124747091,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "baseline",
+    "pair": 1,
+    "tool": "previous",
+    "seconds": 1.4449363340000332,
+    "peak_sampled_tree_rss": 24969216,
+    "bytes": 124263608,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "baseline",
+    "pair": 2,
+    "tool": "previous",
+    "seconds": 1.0388227919999622,
+    "peak_sampled_tree_rss": 25231360,
+    "bytes": 124263608,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "baseline",
+    "pair": 2,
+    "tool": "Zyl",
+    "seconds": 1.170482375000006,
+    "peak_sampled_tree_rss": 45039616,
+    "bytes": 124747091,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "baseline",
+    "pair": 3,
+    "tool": "Zyl",
+    "seconds": 0.9327046249999285,
+    "peak_sampled_tree_rss": 25968640,
+    "bytes": 124747091,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "baseline",
+    "pair": 3,
+    "tool": "previous",
+    "seconds": 1.099729707999927,
+    "peak_sampled_tree_rss": 24920064,
+    "bytes": 124263608,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "baseline",
+    "pair": 4,
+    "tool": "previous",
+    "seconds": 1.187999958999967,
+    "peak_sampled_tree_rss": 25116672,
+    "bytes": 124263608,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  },
+  {
+    "series": "baseline",
+    "pair": 4,
+    "tool": "Zyl",
+    "seconds": 1.8134136249999528,
+    "peak_sampled_tree_rss": 25919488,
+    "bytes": 124747091,
+    "verified": 2000,
+    "os": "macOS-26.7.2-arm64-arm-64bit-Mach-O"
+  }
+]

@@ -1,0 +1,111 @@
+--- a/C/BwtSort.c
++++ b/C/BwtSort.c
+@@ -5,6 +5,7 @@
+ 
+ #include "BwtSort.h"
+ #include "Sort.h"
++#include <string.h>
+ 
+ /* #define BLOCK_SORT_USE_HEAP_SORT */
+ // #define BLOCK_SORT_USE_HEAP_SORT
+@@ -244,6 +245,35 @@
+   /* ---------- Range Sort ---------- */
+   size_t i;
+   size_t mid;
++  /* Skip empty binary partitions without changing the split tree.
++     On long runs the successor ranks often occupy a very narrow range. */
++  if (groupSize >= 64 && range > 2)
++  {
++    UInt32 low = (UInt32)BlockSize, high = 0;
++    for (i = 0; i < groupSize; ++i)
++    {
++      size_t sp = ind2[i] + NumSortedBytes;
++      UInt32 rank;
++      if (sp >= BlockSize)
++        sp -= BlockSize;
++      rank = Groups[sp];
++      if (rank < low) low = rank;
++      if (rank > high) high = rank;
++    }
++    while (range > 1)
++    {
++      mid = left + ((range + 1) >> 1);
++      if (low >= mid)
++      {
++        range -= mid - left;
++        left = mid;
++      }
++      else if (high < mid)
++        range = mid - left;
++      else
++        break;
++    }
++  }
+   for (;;)
+   {
+     size_t j;
+@@ -407,7 +437,7 @@
+ 
+ 
+ /* conditions: blockSize > 0 */
+-UInt32 BlockSort(UInt32 *Indices, const Byte *data, size_t blockSize)
++static UInt32 BlockSortBase(UInt32 *Indices, const Byte *data, size_t blockSize)
+ {
+   UInt32 *counters = Indices + blockSize;
+   size_t i;
+@@ -628,3 +658,55 @@
+ #endif
+   return Groups[0];
+ }
++
++/* Zyl: keep the original sorter for general data. A periodic block can
++   be sorted on three periods plus the tail. The first period represents
++   complete rotations, the last two preserve comparisons across the seam. */
++UInt32 BlockSort(UInt32 *indices, const Byte *data, size_t n)
++{
++  const size_t sample = 1024;
++  size_t i, p, reduced, extra, out;
++  UInt32 primary = 0;
++  int reverse;
++  if (n < 8 * sample)
++    return BlockSortBase(indices, data, n);
++
++  /* The prefix function uses the sorter's existing workspace. */
++  indices[0] = 0;
++  for (i = 1; i < sample; ++i)
++  {
++    UInt32 j = indices[i - 1];
++    while (j && data[i] != data[j])
++      j = indices[j - 1];
++    indices[i] = j + (UInt32)(data[i] == data[j]);
++  }
++  p = sample - indices[sample - 1];
++  if (p > sample / 2 || memcmp(data, data + p, n - p) != 0)
++    return BlockSortBase(indices, data, n);
++
++  reduced = 3 * p + n % p;
++  extra = n - reduced;
++  /* Adjacent rotations of equal phase first differ when the later one
++     wraps. Equal rotations have identical preceding bytes. */
++  reverse = memcmp(data + n - p, data, p) > 0;
++  BlockSortBase(indices, data, reduced);
++  out = n;
++  for (i = reduced; i != 0;)
++  {
++    const size_t pos = indices[--i];
++    if (pos >= p)
++      indices[--out] = (UInt32)(pos + extra);
++    else
++    {
++      size_t delta;
++      for (delta = 0; delta <= extra; delta += p)
++      {
++        const size_t index = pos + (reverse ? delta : extra - delta);
++        indices[--out] = (UInt32)index;
++        if (index == 0)
++          primary = (UInt32)out;
++      }
++    }
++  }
++  return primary;
++}

@@ -1,0 +1,269 @@
+{
+  "metric": "Windows PROCESS_MEMORY_COUNTERS.PeakWorkingSetSize, bytes",
+  "archive_sha256": {
+    "mixed": "3b85a579f56476a95e01fc8f384fc345dc9c8ee36641d40e89c8ed0e6cc1c995",
+    "solid": "02785c2c382b5516baf71e7bc8eb8bca7db8f2f0533a5d87cd6e53d0ee2ee3f9"
+  },
+  "executables_sha256": {
+    "Zyl": "192098d527bbba736a8999c953d2e9400d4934ce66d54187d653d679aecabb05",
+    "7-Zip": "dc0493429fe28136fcb177a0e77c9875cbb3b0bff5f2f8eeba4df302e98cef76"
+  },
+  "runs": [
+    {
+      "pair": 1,
+      "archive": "mixed",
+      "tool": "Zyl",
+      "seconds": 0.8888842999876942,
+      "peak_bytes": 16814080,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 1,
+      "archive": "mixed",
+      "tool": "7-Zip",
+      "seconds": 1.1280736000044271,
+      "peak_bytes": 10022912,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 1,
+      "archive": "solid",
+      "tool": "Zyl",
+      "seconds": 0.9146565000119153,
+      "peak_bytes": 53338112,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 1,
+      "archive": "solid",
+      "tool": "7-Zip",
+      "seconds": 1.1304159999999683,
+      "peak_bytes": 42782720,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 2,
+      "archive": "mixed",
+      "tool": "7-Zip",
+      "seconds": 1.1441830999974627,
+      "peak_bytes": 10035200,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 2,
+      "archive": "mixed",
+      "tool": "Zyl",
+      "seconds": 0.9274946000077762,
+      "peak_bytes": 17342464,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 2,
+      "archive": "solid",
+      "tool": "7-Zip",
+      "seconds": 1.1890623000217602,
+      "peak_bytes": 42790912,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 2,
+      "archive": "solid",
+      "tool": "Zyl",
+      "seconds": 0.9359324999968521,
+      "peak_bytes": 53293056,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 3,
+      "archive": "mixed",
+      "tool": "Zyl",
+      "seconds": 0.8953757999988738,
+      "peak_bytes": 16658432,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 3,
+      "archive": "mixed",
+      "tool": "7-Zip",
+      "seconds": 1.1457143000152428,
+      "peak_bytes": 10047488,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 3,
+      "archive": "solid",
+      "tool": "Zyl",
+      "seconds": 0.9040507999889087,
+      "peak_bytes": 53174272,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 3,
+      "archive": "solid",
+      "tool": "7-Zip",
+      "seconds": 1.136020300007658,
+      "peak_bytes": 42758144,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 4,
+      "archive": "mixed",
+      "tool": "7-Zip",
+      "seconds": 1.1555402999802027,
+      "peak_bytes": 10022912,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 4,
+      "archive": "mixed",
+      "tool": "Zyl",
+      "seconds": 0.9088065999967512,
+      "peak_bytes": 16584704,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 4,
+      "archive": "solid",
+      "tool": "7-Zip",
+      "seconds": 1.1266333000094164,
+      "peak_bytes": 42770432,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 4,
+      "archive": "solid",
+      "tool": "Zyl",
+      "seconds": 0.910655499988934,
+      "peak_bytes": 53112832,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 5,
+      "archive": "mixed",
+      "tool": "Zyl",
+      "seconds": 0.894300200016005,
+      "peak_bytes": 16625664,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 5,
+      "archive": "mixed",
+      "tool": "7-Zip",
+      "seconds": 1.2201920000079554,
+      "peak_bytes": 10022912,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 5,
+      "archive": "solid",
+      "tool": "Zyl",
+      "seconds": 0.8999124999972992,
+      "peak_bytes": 53182464,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 5,
+      "archive": "solid",
+      "tool": "7-Zip",
+      "seconds": 1.1700042000156827,
+      "peak_bytes": 42795008,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 6,
+      "archive": "mixed",
+      "tool": "7-Zip",
+      "seconds": 1.1735097999917343,
+      "peak_bytes": 9998336,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 6,
+      "archive": "mixed",
+      "tool": "Zyl",
+      "seconds": 0.891071699996246,
+      "peak_bytes": 17051648,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 6,
+      "archive": "solid",
+      "tool": "7-Zip",
+      "seconds": 1.1497225999773946,
+      "peak_bytes": 42745856,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 6,
+      "archive": "solid",
+      "tool": "Zyl",
+      "seconds": 0.8948029000021052,
+      "peak_bytes": 53264384,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 7,
+      "archive": "mixed",
+      "tool": "Zyl",
+      "seconds": 0.8793529000249691,
+      "peak_bytes": 16797696,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 7,
+      "archive": "mixed",
+      "tool": "7-Zip",
+      "seconds": 1.3833203000249341,
+      "peak_bytes": 10043392,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 7,
+      "archive": "solid",
+      "tool": "Zyl",
+      "seconds": 0.898538000008557,
+      "peak_bytes": 53305344,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 7,
+      "archive": "solid",
+      "tool": "7-Zip",
+      "seconds": 1.1720169000036549,
+      "peak_bytes": 42786816,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 8,
+      "archive": "mixed",
+      "tool": "7-Zip",
+      "seconds": 1.1496228999749292,
+      "peak_bytes": 10039296,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 8,
+      "archive": "mixed",
+      "tool": "Zyl",
+      "seconds": 0.9148033000237774,
+      "peak_bytes": 17100800,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 8,
+      "archive": "solid",
+      "tool": "7-Zip",
+      "seconds": 1.1566608999855816,
+      "peak_bytes": 42758144,
+      "sha256_files": 2000
+    },
+    {
+      "pair": 8,
+      "archive": "solid",
+      "tool": "Zyl",
+      "seconds": 0.9110612999938894,
+      "peak_bytes": 53161984,
+      "sha256_files": 2000
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+diff --git a/Asm/x86/LzFindOpt.asm b/Asm/x86/LzFindOpt.asm
+index 94c5c76..eba6b3e 100644
+--- a/Asm/x86/LzFindOpt.asm
++++ b/Asm/x86/LzFindOpt.asm
+@@ -366,22 +366,34 @@ matched_1:
+ 
+         inc     len
+         ; cmp     len_x, lenLimit_x
+-        je      short lenLimit_reach
++        je      lenLimit_reach
+         movzx   t0_x, BYTE PTR [diff + 1 * len]
+         cmp     [cur + 1 * len], t0_L
+         jne     mismatch
+ 
+         
+-MY_ALIGN_32
+-match_loop:
+-        ;  while (++len != lenLimit)  (len[diff] != len[0]) ;
+-
++        ; Zyl: len is a negative offset from the end. Only load full words.
+         inc     len
+-        ; cmp     len_x, lenLimit_x
+-        je      short lenLimit_reach
+-        movzx   t0_x, BYTE PTR [diff + 1 * len]
+-        cmp     BYTE PTR [cur + 1 * len], t0_L
+-        je      match_loop
++word_loop:
++        cmp     len, -8
++        jg      byte_tail
++        mov     t0, [diff + len]
++        xor     t0, [cur + len]
++        jnz     word_diff
++        add     len, 8
++        jmp     word_loop
++word_diff:
++        bsf     t0, t0
++        shr     t0, 3
++        add     len, t0
++byte_tail:
++        test    len, len
++        je      lenLimit_reach
++        movzx   t0_x, BYTE PTR [diff + len]
++        cmp     BYTE PTR [cur + len], t0_L
++        jne     mismatch
++        inc     len
++        jmp     byte_tail
+ 
+ mismatch:
+         jb      left_2
+diff --git a/C/LzmaEnc.c b/C/LzmaEnc.c
+index 5e8e989..801e991 100644
+--- a/C/LzmaEnc.c
++++ b/C/LzmaEnc.c
+@@ -1302,8 +1302,7 @@ static unsigned GetOptimum(CLzmaEnc *p, UInt32 position)
+         repLens[i] = 0;
+         continue;
+       }
+-      for (len = 2; len < numAvail && data[len] == data2[len]; len++)
+-      {}
++      len = 2 + (unsigned)ZylMatchLen(data + 2, data2 + 2, numAvail - 2);
+       repLens[i] = len;
+       if (len > repLens[repMaxIndex])
+         repMaxIndex = i;
+@@ -1717,8 +1716,7 @@ static unsigned GetOptimum(CLzmaEnc *p, UInt32 position)
+         unsigned limit = p->numFastBytes + 1;
+         if (limit > numAvailFull)
+           limit = numAvailFull;
+-        for (len = 3; len < limit && data[len] == data2[len]; len++)
+-        {}
++        len = 3 + (unsigned)ZylMatchLen(data + 3, data2 + 3, limit - 3);
+         
+         {
+           unsigned state2 = kLiteralNextStates[state];
+@@ -1768,8 +1766,7 @@ static unsigned GetOptimum(CLzmaEnc *p, UInt32 position)
+         if (data[0] != data2[0] || data[1] != data2[1])
+           continue;
+         
+-        for (len = 2; len < numAvail && data[len] == data2[len]; len++)
+-        {}
++        len = 2 + (unsigned)ZylMatchLen(data + 2, data2 + 2, numAvail - 2);
+         
+         // if (len < startLen) continue; // 18.new: speed optimization
+ 
+@@ -1828,8 +1825,7 @@ static unsigned GetOptimum(CLzmaEnc *p, UInt32 position)
+ 
+             price += GetPrice_Rep_0(p, state2, posState2);
+ 
+-          for (; len2 < limit && data[len2] == data2[len2]; len2++)
+-          {}
++          len2 += (unsigned)ZylMatchLen(data + len2, data2 + len2, limit - len2);
+           
+           len2 -= len;
+           // if (len2 >= 3)
+@@ -1936,8 +1932,7 @@ static unsigned GetOptimum(CLzmaEnc *p, UInt32 position)
+           if (data[len2 - 2] == data2[len2 - 2])
+           if (data[len2 - 1] == data2[len2 - 1])
+           {
+-          for (; len2 < limit && data[len2] == data2[len2]; len2++)
+-          {}
++          len2 += (unsigned)ZylMatchLen(data + len2, data2 + len2, limit - len2);
+           
+           len2 -= len;
+           

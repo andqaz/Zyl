@@ -1,0 +1,363 @@
+{
+  "source_bytes": 121318875,
+  "source_files": 2000,
+  "manifest_sha256": "301ffb64dd55faf7e886b21240fa9462eff304ea0c6ccd945a5cf27c717b1bd9",
+  "zyl_exe_sha256": "0951b864e3647f1d981dab6d61f28a5cee4b52282907fdbfc49969d847b2573a",
+  "bsdtar": "3.8.9",
+  "runs": [
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 1,
+      "seconds": 1.0507525999855716,
+      "peak_commit": 4677632,
+      "peak_working_set": 7917568,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 1,
+      "seconds": 1.7662653000152204,
+      "peak_commit": 8679424,
+      "peak_working_set": 13418496,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 2,
+      "seconds": 1.7081527000118513,
+      "peak_commit": 8675328,
+      "peak_working_set": 13414400,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 2,
+      "seconds": 0.9859932000108529,
+      "peak_commit": 4673536,
+      "peak_working_set": 7909376,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 3,
+      "seconds": 1.093131200002972,
+      "peak_commit": 4673536,
+      "peak_working_set": 7909376,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 3,
+      "seconds": 1.71749009998166,
+      "peak_commit": 8671232,
+      "peak_working_set": 13410304,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 4,
+      "seconds": 1.750392699992517,
+      "peak_commit": 8663040,
+      "peak_working_set": 13402112,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 4,
+      "seconds": 1.0848076000111178,
+      "peak_commit": 4669440,
+      "peak_working_set": 7913472,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 5,
+      "seconds": 1.1221274000126868,
+      "peak_commit": 4669440,
+      "peak_working_set": 7925760,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 5,
+      "seconds": 1.8327062999887858,
+      "peak_commit": 8679424,
+      "peak_working_set": 13418496,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 6,
+      "seconds": 1.7656860999995843,
+      "peak_commit": 8679424,
+      "peak_working_set": 13418496,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 6,
+      "seconds": 0.9666330999752972,
+      "peak_commit": 4673536,
+      "peak_working_set": 7909376,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 7,
+      "seconds": 1.033420899999328,
+      "peak_commit": 4681728,
+      "peak_working_set": 7929856,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 7,
+      "seconds": 1.7018691999837756,
+      "peak_commit": 8675328,
+      "peak_working_set": 13410304,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 8,
+      "seconds": 1.72768549999455,
+      "peak_commit": 8691712,
+      "peak_working_set": 13422592,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 8,
+      "seconds": 0.9530606000043917,
+      "peak_commit": 4673536,
+      "peak_working_set": 7909376,
+      "bytes": 123774976,
+      "verified": 2000
+    }
+  ],
+  "first_candidate_runs": [
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 1,
+      "seconds": 1.511924899998121,
+      "peak_commit": 3194880,
+      "peak_working_set": 6467584,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 1,
+      "seconds": 1.7871885999920778,
+      "peak_commit": 8683520,
+      "peak_working_set": 13418496,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 2,
+      "seconds": 1.9073461999942083,
+      "peak_commit": 8683520,
+      "peak_working_set": 13414400,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 2,
+      "seconds": 0.9469731999852229,
+      "peak_commit": 3182592,
+      "peak_working_set": 6455296,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 3,
+      "seconds": 1.0269230999983847,
+      "peak_commit": 3190784,
+      "peak_working_set": 6463488,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 3,
+      "seconds": 2.083656600007089,
+      "peak_commit": 8658944,
+      "peak_working_set": 13406208,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 4,
+      "seconds": 1.682036500016693,
+      "peak_commit": 8675328,
+      "peak_working_set": 13414400,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 4,
+      "seconds": 1.1255742000066675,
+      "peak_commit": 3203072,
+      "peak_working_set": 6471680,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 5,
+      "seconds": 0.9357121999782976,
+      "peak_commit": 3182592,
+      "peak_working_set": 6447104,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 5,
+      "seconds": 3.656092399993213,
+      "peak_commit": 8679424,
+      "peak_working_set": 13418496,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 6,
+      "seconds": 1.7790991000074428,
+      "peak_commit": 8724480,
+      "peak_working_set": 13455360,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 6,
+      "seconds": 0.951000999979442,
+      "peak_commit": 3198976,
+      "peak_working_set": 6500352,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 7,
+      "seconds": 3.012159800011432,
+      "peak_commit": 3190784,
+      "peak_working_set": 6459392,
+      "bytes": 123774976,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 7,
+      "seconds": 1.7676078000222333,
+      "peak_commit": 8654848,
+      "peak_working_set": 13398016,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "bsdtar",
+      "pair": 8,
+      "seconds": 1.8081013000046369,
+      "peak_commit": 8675328,
+      "peak_working_set": 13414400,
+      "bytes": 124262400,
+      "verified": 2000
+    },
+    {
+      "op": "pack",
+      "ext": "iso",
+      "tool": "Zyl",
+      "pair": 8,
+      "seconds": 0.9259530999988783,
+      "peak_commit": 3194880,
+      "peak_working_set": 6463488,
+      "bytes": 123774976,
+      "verified": 2000
+    }
+  ]
+}

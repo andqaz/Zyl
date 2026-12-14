@@ -1,0 +1,16 @@
+diff --git a/C/LzmaEnc.c b/C/LzmaEnc.c
+index bebe80a..5e8e989 100644
+--- a/C/LzmaEnc.c
++++ b/C/LzmaEnc.c
+@@ -2729,7 +2729,10 @@ static SRes LzmaEnc_Alloc(CLzmaEnc *p, UInt32 keepWindowSize, ISzAllocPtr alloc,
+     return SZ_ERROR_MEM;
+ 
+   #ifndef Z7_ST
+-  p->mtMode = (p->multiThread && !p->fastMode && (MFB.btMode != 0));
++  /* Zyl: avoid starting the match-finder pipeline for short streams.
++     Unknown lengths retain the upstream threading policy. */
++  p->mtMode = (p->multiThread && !p->fastMode && (MFB.btMode != 0)
++      && MFB.expectedDataSize > 4096);
+   #endif
+ 
+   {

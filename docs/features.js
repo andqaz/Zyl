@@ -1,0 +1,84 @@
+/* Галерея возможностей Zyl. Получает позицию от общего маршрута и
+   меняет локализованные снимки без перехвата вертикальной прокрутки. */
+const gallery = (() => {
+  const views = ['browse', 'create', 'preview', 'center', 'stack'];
+  const section = document.querySelector('#features');
+  const pages = section.querySelector('.feature-pages');
+  section.querySelector('.total').textContent = String(views.length).padStart(2, '0');
+  const picture = section.querySelector('img');
+  const previous = section.querySelector('.previous');
+  const next = section.querySelector('.next');
+  const track = section.querySelector('.feature-track');
+  let current = -1;
+  let language;
+  let visible = false;
+
+  /** Переключает слайд и повторяет анимацию при входе в раздел. */
+  function show(index, lang, active) {
+    if (current !== index || language !== lang) {
+      const copy = featureCopy[lang];
+      const [heading] = copy.slides[index];
+      if (lang !== language) {
+        pages.replaceChildren(...copy.slides.map(([name, description]) => {
+          const page = document.createElement('div');
+          const title = document.createElement('h2');
+          title.textContent = name;
+          const body = document.createElement('p');
+          body.className = 'feature-description';
+          body.textContent = description;
+          page.append(title, body);
+          return page;
+        }));
+      }
+      for (const [i, page] of [...pages.children].entries()) {
+        page.setAttribute('aria-hidden', String(i !== index));
+      }
+      picture.alt = 'Zyl · Windows · ' + heading;
+      picture.src = 'assets/features/' + lang + '/' + views[index] + '.png';
+      picture.classList.toggle('compact', views[index] === 'stack');
+      section.querySelector('.count').textContent = String(index + 1).padStart(2, '0');
+      previous.setAttribute('aria-label', index ? copy.prev : flightCopy[lang].stops[1]);
+      next.setAttribute('aria-label', index === views.length - 1 ? flightCopy[lang].stops[3] : copy.next);
+      for (const [i, button] of [...track.children].entries()) {
+        button.setAttribute('aria-label', copy.slides[i][0]);
+        button.setAttribute('aria-pressed', String(i === index));
+      }
+      language = lang;
+    }
+    if (active && (!visible || current !== index) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const direction = current > index ? -1 : 1;
+      for (const [element, offset] of [[picture, 42], [pages.children[index], 10]]) {
+        element.getAnimations().forEach(animation => animation.cancel());
+        element.animate([
+          {opacity: 0, transform: 'translateX(' + direction * offset + '%)'},
+          {opacity: 1, transform: 'translateX(0)'}
+        ], {duration: 520, easing: 'cubic-bezier(.16,1,.3,1)'});
+      }
+    }
+    current = index;
+    visible = active;
+  }
+
+  /** Передаёт навигацию стрелками, индикаторами и свайпом общему маршруту. */
+  function connect(go) {
+    previous.onclick = () => go(current - 1);
+    next.onclick = () => go(current + 1);
+    views.forEach((_, i) => {
+      const button = document.createElement('button');
+      button.onclick = () => go(i);
+      track.append(button);
+    });
+    let start;
+    section.addEventListener('touchstart', e => {
+      start = e.touches.length === 1 ? e.touches[0] : null;
+    }, {passive: true});
+    section.addEventListener('touchend', e => {
+      if (!start || e.touches.length) return;
+      const dx = start.clientX - e.changedTouches[0].clientX;
+      const dy = start.clientY - e.changedTouches[0].clientY;
+      if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.5)) go(current + Math.sign(dx));
+      start = null;
+    });
+  }
+  return {connect, show, length: views.length};
+})();
