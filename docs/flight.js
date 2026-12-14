@@ -7,7 +7,7 @@
     ['Windows x64 · EXE', 'Windows-Setup-x64.exe', 'Windows 10 / 11'],
     ['Windows ARM64 · EXE', 'Windows-Setup-arm64.exe', 'Windows 11 ARM64'],
     ['macOS · Apple Silicon · DMG', 'macOS-arm64.dmg', 'macOS 13+'],
-    ['macOS · Zyl 1.6.0 · Intel · DMG', 'macOS-amd64.dmg', 'macOS 13+'],
+    ['macOS · Intel · DMG', 'macOS-amd64.dmg', 'macOS 13+'],
     ['Linux x86-64 · DEB', 'linux-amd64.deb', 'Ubuntu 24.04 LTS'],
     ['Linux ARM64 · DEB', 'linux-arm64.deb', 'Ubuntu 24.04 LTS'],
   ];
@@ -124,7 +124,7 @@
     }
     download.removeAttribute('aria-disabled');
     $('compatibility').textContent = c.supported + ' · ' + selected[2];
-    const version = selected[1] === 'macOS-amd64.dmg' ? '1.6.0' : '1.6.1';
+    const version = '1.6.1';
     download.href = selected[3] ?? `https://github.com/andqaz/Zyl/releases/download/v${version}/Zyl-${version}-${selected[1]}`;
   }
   // Выпадающий список находится в верхнем слое браузера, а сцена использует
