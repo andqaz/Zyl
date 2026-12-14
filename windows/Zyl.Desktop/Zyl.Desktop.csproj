@@ -1,0 +1,20 @@
+<!-- Непакетированный WinUI-клиент с нативными библиотеками Windows App SDK. -->
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <OutputType>WinExe</OutputType><TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+  <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+  <RuntimeIdentifier>win-x64</RuntimeIdentifier><PlatformTarget>x64</PlatformTarget>
+  <WindowsAppSDKBootstrapAutoInitializeOptions_OnPackageIdentity_NoOp>true</WindowsAppSDKBootstrapAutoInitializeOptions_OnPackageIdentity_NoOp>
+  <UseWinUI>true</UseWinUI><WindowsPackageType>None</WindowsPackageType>
+  <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+  <ApplicationManifest>app.manifest</ApplicationManifest><ApplicationIcon>Assets\Zyl.ico</ApplicationIcon>
+ </PropertyGroup>
+ <ItemGroup>
+  <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260921001"/>
+  <Content Include="Assets\*.ico;Assets\*.png;Languages\*.json" CopyToOutputDirectory="PreserveNewest"/>
+  <Content Include="..\..\build\Zyl.Progress.exe;..\..\build\zyl.exe;..\..\build\zyl-7zr.exe;..\..\build\zyl-deflate.dll;..\..\build\libdeflate-COPYING.txt;..\..\build\7zip-*.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+ </ItemGroup>
+ <Target Name="PublishXamlResources" AfterTargets="Publish">
+  <Copy SourceFiles="$(TargetDir)App.xbf;$(TargetDir)$(AssemblyName).pri" DestinationFolder="$(PublishDir)" />
+ </Target>
+</Project>

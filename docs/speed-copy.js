@@ -1,0 +1,135 @@
+/* Подписи сравнения ZIP. Время и отношение скоростей подставляются из результатов замеров. */
+const speedCopy = {
+  "ru": {
+    "files": "2 000 файлов",
+    "time": "за @",
+    "extract": "В нашем тесте Zyl распаковал ZIP в # раза быстрее, чем 7-Zip.",
+    "create": "В нашем тесте Zyl создал ZIP-архив в # раза быстрее, чем 7-Zip.",
+    "unzip": "Распаковать ZIP",
+    "zip": "Создать ZIP",
+    "legend": "Чем короче полоса, тем быстрее",
+    "conditions": "Один ПК с Windows · 24 логических процессора · медиана 6 запусков",
+    "more": "Все замеры",
+    "close": "Закрыть"
+  },
+  "en": {
+    "files": "2,000 files",
+    "time": "in @",
+    "extract": "In our test, Zyl extracted the same ZIP #× faster than 7-Zip.",
+    "create": "In our test, Zyl zipped the same files #× faster than 7-Zip.",
+    "unzip": "Extract ZIP",
+    "zip": "Create ZIP",
+    "legend": "Less time is better",
+    "conditions": "One Windows PC · 24 logical processors · median of 6 runs",
+    "more": "All benchmarks",
+    "close": "Close"
+  },
+  "kk": {
+    "files": "2 000 файл",
+    "time": "@ ішінде",
+    "extract": "Сынақта Zyl бір ZIP архивін 7-Zip бағдарламасына қарағанда # есе жылдам ашты.",
+    "create": "Сынақта Zyl бірдей файлдарды ZIP архивіне 7-Zip бағдарламасына қарағанда # есе жылдам жинады.",
+    "unzip": "ZIP ашу",
+    "zip": "ZIP жасау",
+    "legend": "Уақыт аз болған сайын жылдамырақ",
+    "conditions": "Бір Windows компьютері · 24 логикалық процессор · 6 өлшемнің медианасы",
+    "more": "Барлық өлшемдер",
+    "close": "Жабу"
+  },
+  "de": {
+    "files": "2.000 Dateien",
+    "time": "in @",
+    "extract": "Im Test entpackte Zyl dieselbe ZIP-Datei #‑mal so schnell wie 7-Zip.",
+    "create": "Im Test packte Zyl dieselben Dateien #‑mal so schnell in ein ZIP-Archiv wie 7-Zip.",
+    "unzip": "ZIP entpacken",
+    "zip": "ZIP erstellen",
+    "legend": "Weniger Zeit ist besser",
+    "conditions": "Ein Windows-PC · 24 logische Prozessoren · Median aus 6 Durchläufen",
+    "more": "Alle Tests",
+    "close": "Schließen"
+  },
+  "es": {
+    "files": "2000 archivos",
+    "time": "en @",
+    "extract": "En nuestra prueba, Zyl extrajo el mismo ZIP # veces más rápido que 7-Zip.",
+    "create": "En nuestra prueba, Zyl comprimió los mismos archivos en ZIP # veces más rápido que 7-Zip.",
+    "unzip": "Extraer ZIP",
+    "zip": "Crear ZIP",
+    "legend": "Menos tiempo es mejor",
+    "conditions": "Un PC con Windows · 24 procesadores lógicos · mediana de 6 pruebas",
+    "more": "Todas las pruebas",
+    "close": "Cerrar"
+  },
+  "fr": {
+    "files": "2 000 fichiers",
+    "time": "en @",
+    "extract": "Lors de notre test, Zyl a extrait le même ZIP # fois plus vite que 7-Zip.",
+    "create": "Lors de notre test, Zyl a compressé les mêmes fichiers en ZIP # fois plus vite que 7-Zip.",
+    "unzip": "Extraire un ZIP",
+    "zip": "Créer un ZIP",
+    "legend": "Plus le temps est court, mieux c’est",
+    "conditions": "Un PC Windows · 24 processeurs logiques · médiane de 6 essais",
+    "more": "Tous les tests",
+    "close": "Fermer"
+  },
+  "it": {
+    "files": "2.000 file",
+    "time": "in @",
+    "extract": "Nel nostro test Zyl ha estratto lo stesso ZIP # volte più velocemente di 7-Zip.",
+    "create": "Nel nostro test Zyl ha compresso gli stessi file in ZIP # volte più velocemente di 7-Zip.",
+    "unzip": "Estrai ZIP",
+    "zip": "Crea ZIP",
+    "legend": "Meno tempo è meglio",
+    "conditions": "Un PC Windows · 24 processori logici · mediana di 6 prove",
+    "more": "Tutti i test",
+    "close": "Chiudi"
+  },
+  "pt": {
+    "files": "2.000 arquivos",
+    "time": "em @",
+    "extract": "No nosso teste, o Zyl extraiu o mesmo ZIP # vezes mais rápido que o 7-Zip.",
+    "create": "No nosso teste, o Zyl compactou os mesmos arquivos em ZIP # vezes mais rápido que o 7-Zip.",
+    "unzip": "Extrair ZIP",
+    "zip": "Criar ZIP",
+    "legend": "Quanto menos tempo, melhor",
+    "conditions": "Um PC com Windows · 24 processadores lógicos · mediana de 6 testes",
+    "more": "Todos os testes",
+    "close": "Fechar"
+  },
+  "zh": {
+    "files": "2,000 个文件",
+    "time": "仅需 @",
+    "extract": "在我们的测试中，Zyl 解压同一个 ZIP 的速度是 7-Zip 的 # 倍。",
+    "create": "在我们的测试中，Zyl 将相同文件压缩成 ZIP 的速度是 7-Zip 的 # 倍。",
+    "unzip": "解压 ZIP",
+    "zip": "创建 ZIP",
+    "legend": "用时越短越快",
+    "conditions": "同一台 Windows 电脑 · 24 个逻辑处理器 · 6 次测试的中位数",
+    "more": "全部测试",
+    "close": "关闭"
+  },
+  "ja": {
+    "files": "2,000 ファイル",
+    "time": "わずか @",
+    "extract": "同じ ZIP を展開したテストで、Zyl は 7-Zip の # 倍の速度を記録しました。",
+    "create": "同じファイルを ZIP に圧縮したテストで、Zyl は 7-Zip の # 倍の速度を記録しました。",
+    "unzip": "ZIP を展開",
+    "zip": "ZIP を作成",
+    "legend": "所要時間が短いほど高速です",
+    "conditions": "同じ Windows PC · 論理プロセッサ 24 個 · 6 回の中央値",
+    "more": "すべての結果",
+    "close": "閉じる"
+  },
+  "ko": {
+    "files": "파일 2,000개",
+    "time": "단 @",
+    "extract": "같은 ZIP 파일을 압축 해제한 테스트에서 Zyl은 7-Zip보다 #배 빨랐습니다.",
+    "create": "같은 파일을 ZIP으로 압축한 테스트에서 Zyl은 7-Zip보다 #배 빨랐습니다.",
+    "unzip": "ZIP 압축 해제",
+    "zip": "ZIP 만들기",
+    "legend": "시간이 짧을수록 빠릅니다",
+    "conditions": "동일한 Windows PC · 논리 프로세서 24개 · 6회 측정 중앙값",
+    "more": "모든 테스트",
+    "close": "닫기"
+  }
+};

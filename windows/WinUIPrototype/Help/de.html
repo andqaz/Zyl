@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; object-src 'none'; connect-src 'none'">
+<title>Zyl · Benutzerhandbuch</title><link rel="stylesheet" href="help.css"><script src="fluent.min.js" defer></script><script src="help.js" defer></script></head>
+<body><header><strong><img src="../Assets/Zyl.png" width="32" height="32" alt="">Zyl</strong><b>Benutzerhandbuch</b>
+<div class="language"><fluent-dropdown aria-label="Sprache"><fluent-listbox><fluent-option value="en.html" >English</fluent-option><fluent-option value="ru.html" >Русский</fluent-option><fluent-option value="kk.html" >Қазақша</fluent-option><fluent-option value="es.html" >Español</fluent-option><fluent-option value="pt.html" >Português (Brasil)</fluent-option><fluent-option value="fr.html" >Français</fluent-option><fluent-option value="de.html" selected>Deutsch</fluent-option><fluent-option value="it.html" >Italiano</fluent-option><fluent-option value="zh.html" >简体中文</fluent-option><fluent-option value="ja.html" >日本語</fluent-option><fluent-option value="ko.html" >한국어</fluent-option></fluent-listbox></fluent-dropdown></div></header>
+<div class="layout"><aside><fluent-text-input type="search" placeholder="Diese Anleitung durchsuchen" aria-label="Diese Anleitung durchsuchen"></fluent-text-input><h2>In diesem Handbuch</h2><nav aria-label="In diesem Handbuch"><a href="#start">Ihr erster Archiv</a>
+<a href="#browse">Ordner und Navigation</a>
+<a href="#create">ZIP- oder 7z-Archiv erstellen</a>
+<a href="#extract">Alle oder ausgewählte Dateien extrahieren</a>
+<a href="#search">Dateien suchen und vorab anzeigen</a>
+<a href="#password">Passwörter und geteilte Archivs</a>
+<a href="#modify">Bearbeiten von ZIP- und 7z-Dateien</a>
+<a href="#sfx">Selbstextrahierende Archivs</a>
+<a href="#formats">Formate und Datenträgerbilder</a>
+<a href="#repair">Testen und Problemebehebung</a>
+<a href="#settings">Einstellungen und Updates</a>
+<a href="#keys">Tastenkombinationen</a>
+</nav></aside>
+<main><div id="results" hidden aria-live="polite"><h1>Diese Anleitung durchsuchen</h1><p>Keine Treffer. Probieren Sie einen anderen Formatname oder eine kürzere Wortform.</p><div></div></div>
+<article id="start"><small>Windows-Edition<fluent-badge appearance="tint" color="brand" shape="rounded">01 / 12</fluent-badge></small><h1>Ihr erster Archiv</h1>
+<p>Um mehrere Dateien als eine ZIP-Datei zu versenden, öffnen Sie den Ordner der Dateien in Zyl, wählen Sie die Dateien aus und klicken Sie auf „Erstellen“. Um ein Archiv zu öffnen, wählen Sie „Öffnen“ oder ziehen Sie das Archiv in das Fenster.</p>
+<figure><a href="images/de-browse.webp" target="_blank" rel="noopener"><img src="images/de-browse.webp" width="1426" height="913" alt="Ihr erster Archiv"></a><figcaption><fluent-anchor-button appearance="transparent" href="images/de-browse.webp" target="_blank" rel="noopener">Vollbild öffnen</fluent-anchor-button></figcaption></figure>
+<fluent-message-bar intent="info"><p>Probieren Sie es zuerst mit Kopien aus. Speichern Sie die ZIP-Datei außerhalb des Quellordners und wählen Sie Testen. Behalten Sie die Originale.</p></fluent-message-bar>
+<p>Die Werkzeugleiste ändert sich, wenn Sie ein Archiv öffnen. Die drei Punkte zeigen zusätzliche Befehle an. In einem engen Fenster verschieben sich einige Befehle in dieses Menü.</p>
+<fluent-divider></fluent-divider><footer><a href="#browse">Ordner und Navigation</a><a href="#create">ZIP- oder 7z-Archiv erstellen</a><a href="#extract">Alle oder ausgewählte Dateien extrahieren</a></footer></article>
+<article id="browse"><small>Windows-Edition<fluent-badge appearance="tint" color="brand" shape="rounded">02 / 12</fluent-badge></small><h1>Ordner und Navigation</h1>
+<p>Verwenden Sie die Bibliothek links für Ihre persönlichen Ordner, lokale Laufwerke und verfügbare Cloud-Speicher. Ziehen Sie die Kanten der Seitenbereiche, um ihre Breite anzupassen.</p>
+<p>Zurück und Vorwärts führen Sie Ihre Schritte durch Ordner und Archive zurück. Oben öffnet der Ordner den Elternteil. Bei der Wurzel eines Archivs führt „Oben“ zurück zum Ordner auf der Festplatte. Aktualisieren liest die aktuelle Position erneut.</p>
+<p>Drücken Sie Strg+L, geben Sie einen Pfad ein und drücken Sie Enter. Drücken Sie Esc, um abzubrechen. Verwenden Sie „Im Datei-Explorer anzeigen“ im Detailsbereich, um die ursprüngliche Archivdatei zu finden.</p>
+<p>Schließen Sie das Archiv in allen Zyl-Fenstern, bevor Sie es in einem anderen Programm umbenennen, ersetzen oder löschen. Andere Programme können es weiterhin lesen.</p>
+<fluent-divider></fluent-divider><footer><a href="#search">Dateien suchen und vorab anzeigen</a><a href="#settings">Einstellungen und Updates</a></footer></article>
+<article id="create"><small>Windows-Edition<fluent-badge appearance="tint" color="brand" shape="rounded">03 / 12</fluent-badge></small><h1>ZIP- oder 7z-Archiv erstellen</h1>
+<p>Bewegen Sie den Cursor über eine Datei oder einen Ordner. Markieren Sie das Feld, das sich über das Icon zeigt. Markieren Sie weitere Elemente, um sie demselben Archiv hinzuzufügen. Klicken Sie auf ein markiertes Feld erneut, um das Element aus der Auswahl zu entfernen.</p>
+<figure><a href="images/de-create.webp" target="_blank" rel="noopener"><img src="images/de-create.webp" width="1426" height="913" alt="ZIP- oder 7z-Archiv erstellen"></a><figcaption><fluent-anchor-button appearance="transparent" href="images/de-create.webp" target="_blank" rel="noopener">Vollbild öffnen</fluent-anchor-button></figcaption></figure>
+<fluent-message-bar intent="info"><p>Wählen Sie „Erstellen“. Überprüfen Sie die Liste und verwenden Sie die Ordner-Taste, um weitere Dateien hinzuzufügen. Das Entfernen eines Elements aus dieser Liste belässt die Originaldatei auf der Festplatte.</p></fluent-message-bar>
+<p>Wählen Sie den Ausgabepfad und die Formatierung. Verwenden Sie ZIP für breite Kompatibilität. Versuchen Sie 7z für eine kleinere Datei, wenn die Empfänger ein kompatibles Archivierprogramm haben.</p>
+<p>Wählen Sie einen Kompressionsgrad und, falls verfügbar, eine Methode. Klicken Sie auf Erstellen, um zu beginnen. Im Fortschrittsdialog wird der aktuelle Datei, die vergangene Zeit und die geschätzte verbleibende Zeit angezeigt.</p>
+<fluent-divider></fluent-divider><footer><a href="#password">Passwörter und geteilte Archivs</a><a href="#sfx">Selbstextrahierende Archivs</a></footer></article>
+<article id="extract"><small>Windows-Edition<fluent-badge appearance="tint" color="brand" shape="rounded">04 / 12</fluent-badge></small><h1>Alle oder ausgewählte Dateien extrahieren</h1>
+<p>Öffnen Sie die Archive. Um alles zu extrahieren, löschen Sie die Auswahl und wählen Sie „Alle extrahieren“. Um einen Teil des Archivs zu extrahieren, wählen Sie zuerst Dateien oder Ordner aus und klicken Sie auf „Ausgewählte extrahieren“.</p>
+<p>Wählen Sie einen Zielort und überprüfen Sie das Ergebnis dort. Bei Einzeldatei-Archiven ermöglichen die Extrakt-Einstellungen, die zusätzliche Ordner zu überspringen. Bei mehreren Dateien hilft ein separater Ordner, die Ausgabe zusammenzuhalten.</p>
+<p>Bei doppelten Dateinamen können Sie jedes Mal nachfragen, die eingehende Datei überspringen, die bestehende Datei ersetzen oder beide beibehalten. Wählen Sie „Beide beibehalten“, wenn Sie unsicher sind.</p>
+<p>Wenn die Extraktion aufhört, überprüfen Sie die freie Speicherplatz, Schreibrechte und den Zielnamen. Eine Datei mit demselben Namen wie ein erforderlicher Ordner kann die Extraktion blockieren. Versuchen Sie einen neuen, leeren Ordner.</p>
+<fluent-divider></fluent-divider><footer><a href="#password">Passwörter und geteilte Archivs</a><a href="#repair">Testen und Problemebehebung</a></footer></article>
+<article id="search"><small>Windows-Edition<fluent-badge appearance="tint" color="brand" shape="rounded">05 / 12</fluent-badge></small><h1>Dateien suchen und vorab anzeigen</h1>
+<p>Drücken Sie Strg+F oder klicken Sie auf die Lupe in der Adressleiste. Geben Sie einen Teil des Dateinamens ein. Drücken Sie die Enter-Taste oder Esc, um den Filter zu löschen und den Pfad wiederherzustellen.</p>
+<p>In den Allgemeine Einstellungen beinhaltet „Suche im gesamten Archiv“ Unterverzeichnisse außerhalb des aktuellen Verzeichnisses. Mit „Zu Ordner wechseln“ auf ein Ergebnis können Sie es im Kontext anzeigen.</p>
+<p>Wählen Sie eine Textdatei oder ein Bild und drücken Sie Space, um eine Vorschau zu öffnen. Sie können auch die Vorschau-Taste im Detailsbereich verwenden. Wenn keine Vorschau verfügbar ist, extrahieren Sie die Datei, um sie in einer geeigneten Anwendung anzuzeigen.</p>
+<p>Ein unterstütztes Archiv innerhalb eines anderen Archivs öffnen, um es ohne manuelles Extrahieren zu durchsuchen. Zyl verwendet eine temporäre Kopie. Zurück mit Back oder Up. Um das innerhalb liegende Archiv zu bearbeiten, extrahieren Sie es zuerst.</p>
+<fluent-divider></fluent-divider><footer><a href="#browse">Ordner und Navigation</a><a href="#modify">Bearbeiten von ZIP- und 7z-Dateien</a></footer></article>
+<article id="password"><small>Windows-Edition<fluent-badge appearance="tint" color="brand" shape="rounded">06 / 12</fluent-badge></small><h1>Passwörter und geteilte Archivs</h1>
+<p>Bei der Erstellung von ZIP- oder 7z-Dateien geben Sie das Passwort zweimal ein. Speichern Sie es an einem sicheren Ort. Zyl kann ein verlorenes Passwort nicht wiederherstellen. Senden Sie das Passwort getrennt von dem Archiv.</p>
+<p>Ein Archiv kann ein Passwort beim Öffnen oder nur beim Lesen eines verschlüsselten Dateien verlangen. Überprüfen Sie die Tastaturlayout und Groß-/Kleinschreibung, falls das Passwort abgelehnt wird.</p>
+<p>Um ein Archiv zu teilen, wählen Sie eine Volumengröße im Erstellungsdialog aus. Verwenden Sie einen neuen Ausgabename. Halten Sie alle nummerierten Teile zusammen und öffnen Sie den ersten Teil, der mit .001 endet.</p>
+<p>Wenn ein Teil fehlt oder beschädigt ist, erhalten Sie eine frische Kopie vor der Extraktion. Benennen Sie die Teile nicht unabhängig voneinander.</p>
+<fluent-divider></fluent-divider><footer><a href="#create">ZIP- oder 7z-Archiv erstellen</a><a href="#repair">Testen und Problemebehebung</a></footer></article>
+<article id="modify"><small>Windows-Edition<fluent-badge appearance="tint" color="brand" shape="rounded">07 / 12</fluent-badge></small><h1>Bearbeiten von ZIP- und 7z-Dateien</h1>
+<p>Öffnen Sie das ursprüngliche Archiv auf der Festplatte. Verwenden Sie „Hinzufügen“, um Dateien in das aktuelle Verzeichnis einzufügen. Wählen Sie einen Eintrag aus, um ihn mit F2 umzubenennen oder mit Löschen zu entfernen.</p>
+<p>Bei mehreren Bearbeitungen aktivieren Sie den Batch-Modus im Overflow-Menü. Überprüfen Sie die ausstehenden Änderungen, rückgängig machen Sie die letzte Operation mit Ctrl+Z oder speichern Sie den Batch mit Ctrl+S.</p>
+<p>Wenn Sie in einer anderen Anwendung bearbeiten, speichern Sie zuerst die Arbeitskopie in dieser Anwendung. Danach speichern Sie die Änderungen in das Archiv in Zyl. Halten Sie die Kopie bei einem Speicherungsfehler.</p>
+<p>Wenn ein anderes Fenster das gleiche Archiv bereits öffnet, schließen Sie es vor dem Speichern. Erstellen Sie eine Sicherung vor einer wichtigen Änderung an einem Archiv.</p>
+<fluent-divider></fluent-divider><footer><a href="#search">Dateien suchen und vorab anzeigen</a><a href="#repair">Testen und Problemebehebung</a></footer></article>
+<article id="sfx"><small>Windows-Edition<fluent-badge appearance="tint" color="brand" shape="rounded">08 / 12</fluent-badge></small><h1>Selbstextrahierende Archivs</h1>
+<p>Öffnen Sie eine ZIP- oder 7z-Datei und wählen Sie im Menü „…“ die Option zum Erstellen einer selbstentpackenden EXE. Legen Sie Dateinamen und Zielordner fest.</p>
+<p>Zyl erstellt eine eigene Windows-EXE und prüft die eingebetteten 7z-Daten. Die ZIP-Konvertierung benötigt temporären Speicherplatz. Bewahren Sie das Original auf, bis Sie das Ergebnis geprüft haben.</p>
+<p>Der Empfänger kann die EXE starten und ohne Installation von Zyl einen Zielordner wählen. Führen Sie nur vertrauenswürdige Dateien aus. Senden Sie für macOS und Linux ein normales Archiv.</p>
+<fluent-divider></fluent-divider><footer><a href="#create">ZIP- oder 7z-Archiv erstellen</a><a href="#password">Passwörter und geteilte Archivs</a></footer></article>
+<article id="formats"><small>Windows-Edition<fluent-badge appearance="tint" color="brand" shape="rounded">09 / 12</fluent-badge></small><h1>Formate und Datenträgerbilder</h1>
+<p>ZIP und 7z unterstützen die Erstellung, Extraktion und Bearbeitung. RAR unterstützt nur die Durchsuchung und Extraktion. Um eine RAR-Datei zu ändern, müssen Sie sie extrahieren und eine neue ZIP- oder 7z-Datei erstellen.</p>
+<p>Verwenden Sie TAR oder einen komprimierten TAR, um einen Ordnerbaum zu erstellen. GZ, XZ, BZ2, ZST und LZ4 komprimieren jeweils eine einzelne Datei. Für mehrere Dateien wählen Sie TAR.GZ, TAR.XZ, TAR.BZ2, TAR.ZST oder TAR.LZ4.</p>
+<p>Öffnen Sie ISO, DMG, WIM und unterstützte IMG-Bilder, um Dateien durchzusehen und zu extrahieren. Eine IMG-Endung kann verschiedene Layouts beschreiben. Die Unterstützung hängt vom Dateisystem und der Bildformat ab.</p>
+<p>Zyl prüft die Dateiinhalt beim Erkennen von Formaten. Änderung der Dateiendung führt nicht zur Umwandlung der Daten. Bei einer beschädigten Datei testen Sie zuerst eine Kopie.</p>
+<fluent-divider></fluent-divider><footer><a href="#extract">Alle oder ausgewählte Dateien extrahieren</a><a href="#repair">Testen und Problemebehebung</a></footer></article>
+<article id="repair"><small>Windows-Edition<fluent-badge appearance="tint" color="brand" shape="rounded">10 / 12</fluent-badge></small><h1>Testen und Problemebehebung</h1>
+<p>Wählen Sie „Test“ aus, um zu überprüfen, ob die Archive lesbar ist. Ein erfolgreicher Test garantiert nicht, dass die Inhalte sicher ausgeführt werden können.</p>
+<p>Wenn ZIP-Dateinamen falsch angezeigt werden, ändern Sie vor dem Entpacken die Kodierung in der Statusleiste. Die Textvorschau hat eine eigene Auswahl. Beide verwenden standardmäßig die automatische Erkennung.</p>
+<p>Bei einer beschädigten ZIP-Datei verwenden Sie „ZIP reparieren“ auf einer Kopie. Öffnen und testen Sie das wiederhergestellte Archive. Vergleichen Sie die Dateien mit einer Sicherung, da beschädigte Einträge fehlen können.</p>
+<p>Wenn eine Position in der Geschichte nicht mehr existiert, öffnen Sie ihren Elternordner oder verbinden Sie die Festplatte neu. Wenn das Archive belegt ist, beenden Sie alle aktiven Speicheroperationen und schließen Sie andere Kopien des Archives.</p>
+<fluent-divider></fluent-divider><footer><a href="#extract">Alle oder ausgewählte Dateien extrahieren</a><a href="#formats">Formate und Datenträgerbilder</a></footer></article>
+<article id="settings"><small>Windows-Edition<fluent-badge appearance="tint" color="brand" shape="rounded">11 / 12</fluent-badge></small><h1>Einstellungen und Updates</h1>
+<p>Mit der Schraube öffnen Sie die Einstellungen. Unter Allgemein wählen Sie ein Thema und eine Anzeigensprache. Nach dem Wechsel der Sprache muss Zyl neu gestartet werden.</p>
+<figure><a href="images/de-settings.webp" target="_blank" rel="noopener"><img src="images/de-settings.webp" width="1426" height="913" alt="Einstellungen und Updates"></a><figcaption><fluent-anchor-button appearance="transparent" href="images/de-settings.webp" target="_blank" rel="noopener">Vollbild öffnen</fluent-anchor-button></figcaption></figure>
+<fluent-message-bar intent="info"><p>Der Startordner wird standardmäßig auf Dokumente gesetzt. Wählen Sie einen anderen Ordner aus der Liste oder verwenden Sie die Ordner-Taste, um Ihren eigenen auszuwählen. Die direkte Öffnung einer Archive hat Vorrang vor dieser Einstellung.</p></fluent-message-bar>
+<p>Die Abschnitte Kompression und Extrahieren steuern die Standardwerte für neue Operationen. Beibehalten Sie die Threadanzahl auf Automatisch, es sei denn, Sie müssen die Ressourcennutzung begrenzen.</p>
+<p>In der portablen Version verwenden Sie Updates, um nach neuen Versionen zu suchen und diese manuell zu installieren. Microsoft Store verwaltet die Updates für die eigene Version. Diese Anleitung ist über das Fragezeichen-Taste offline verfügbar.</p>
+<fluent-divider></fluent-divider><footer><a href="#browse">Ordner und Navigation</a><a href="#keys">Tastenkombinationen</a></footer></article>
+<article id="keys"><small>Windows-Edition<fluent-badge appearance="tint" color="brand" shape="rounded">12 / 12</fluent-badge></small><h1>Tastenkombinationen</h1>
+<p>Verwenden Sie die Tastenkombinationen, wenn die Dateiliste aktiv ist. Einige Befehle sind nur für bearbeitbare Archive verfügbar.</p>
+<dl><div><dt><kbd>Ctrl+L</kbd></dt><dd>Pfad bearbeiten</dd></div><div><dt><kbd>Ctrl+F</kbd></dt><dd>Suchen</dd></div><div><dt><kbd>Esc</kbd></dt><dd>Suche beenden oder Eingabe abbrechen</dd></div><div><dt><kbd>Ctrl+A</kbd></dt><dd>Alle auswählen</dd></div><div><dt><kbd>Enter</kbd></dt><dd>Das ausgewählte Element öffnen</dd></div><div><dt><kbd>Space</kbd></dt><dd>Die ausgewählte Datei vorab ansehen</dd></div><div><dt><kbd>F2</kbd></dt><dd>Eintrag umbenennen</dd></div><div><dt><kbd>Delete</kbd></dt><dd>Eintrag löschen</dd></div><div><dt><kbd>Ctrl+Z</kbd></dt><dd>Die letzte ausstehende Änderung rückgängig machen</dd></div><div><dt><kbd>Ctrl+S</kbd></dt><dd>Ausstehende Änderungen speichern</dd></div></dl><fluent-divider></fluent-divider><footer><a href="#search">Dateien suchen und vorab anzeigen</a><a href="#modify">Bearbeiten von ZIP- und 7z-Dateien</a></footer></article>
+<a id="top" href="#start">Zurück zum Anfang</a></main></div></body></html>

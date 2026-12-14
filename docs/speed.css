@@ -1,0 +1,71 @@
+/* Главный результат и пропорциональная шкала времени на странице Zyl. */
+#speed {align-items:center;padding-block:0}
+#speed .speed-layout {
+  width:100%;max-width:none;max-height:100%;overflow:auto;
+  display:grid;grid-template-columns:49% 46%;column-gap:5%;
+  grid-template-rows:auto auto;align-items:center;padding:8px 4px;
+}
+#speed h2 {font-size:clamp(36px,5.9vw,108px);letter-spacing:-.056em;line-height:1.08}
+#speed-time {display:block;color:var(--gold);font-size:1.19em;white-space:nowrap}
+#speed #speed-claim {
+  font-size:clamp(18px,min(2vw,4vh),34px);max-width:23em;
+  line-height:1.32;color:#ece5f1;letter-spacing:-.022em;margin-top:1em;text-wrap:pretty;
+}
+.speed-links {display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:32px;align-self:start}
+.speed-links .action {margin:0}
+#show-tests {color:#ede3df;border-bottom:1px solid #caa794;padding:4px 0}
+#show-tests:hover {color:var(--gold)}
+.speed-chart {
+  grid-column:2;grid-row:1/3;margin:0;border:1px solid #ffffff30;border-radius:24px;
+  background:linear-gradient(140deg,#201e38dc,#130f24ed);backdrop-filter:blur(18px);
+  padding:clamp(18px,2.6vw,48px);font-size:clamp(16px,1.45vw,25px);min-width:0;
+}
+#speed-tasks {display:flex;border-radius:40px;background:#0c0b1eaa;padding:4px;font-size:.86em}
+#speed-tasks button {flex:1;min-height:42px;border-radius:40px;color:#e0d9e5;font-weight:600}
+#speed-tasks button[aria-pressed=true] {background:linear-gradient(110deg,#f7c3a1,#ffe5c6);color:#241725}
+#speed-tasks button[aria-pressed=false]:hover {background:#ffffff14}
+#speed-bars {padding:0;margin:0;list-style:none}
+#speed-bars li {display:grid;grid-template-columns:1fr auto;row-gap:10px;margin-top:clamp(18px,3.5vh,40px)}
+#speed-bars strong {font-variant-numeric:tabular-nums}
+#speed-bars li:first-child {color:var(--gold);font-weight:750}
+#speed-bars li div {grid-column:1/-1;height:10px;background:#ffffff12;border-radius:12px}
+#speed-bars li div::before {
+  content:"";display:block;width:var(--duration);height:100%;border-radius:inherit;
+  background:linear-gradient(90deg,#807ca8,#c5c3ed);transform-origin:left;
+}
+#speed-bars li:first-child div::before {background:linear-gradient(90deg,#ffac80,#ffe7b8);box-shadow:0 0 14px #ffb58275}
+@media(prefers-reduced-motion:no-preference){
+  #speed:not([inert]) li div::before {animation:reveal-time .7s cubic-bezier(.22,.7,.3,1)}
+}
+@keyframes reveal-time {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.speed-chart figcaption {margin-top:1.6em;color:#eee5f5;font-size:.8em;line-height:1.45}
+.speed-chart small {display:block;margin-top:5px;color:#c6bfd5;font-size:.92em}
+#measurements {width:min(690px,95vw);border:1px solid #ffffff35;border-radius:20px;background:#141226;color:#fff8ef;padding:clamp(15px,3vw,38px)}
+#measurements::backdrop {background:#060512c9;backdrop-filter:blur(9px)}
+#close-tests {float:right;font-size:28px;width:42px}
+#measurements .select-wrap {max-width:calc(100% - 50px)}
+#measurements select {min-width:0;text-overflow:ellipsis}
+#measurements h2 {font-size:clamp(28px,4vw,46px);margin:24px 0;letter-spacing:-.04em}
+#measurements .number {font-size:68px}
+#measurements .benchmark {width:100%}
+@media(max-width:860px) and (orientation:portrait) {
+  #speed .speed-layout {grid-template-columns:100%;gap:clamp(12px,2vh,22px);max-width:570px;margin:auto}
+  .speed-chart {grid-column:auto;grid-row:auto;padding:16px 18px;border-radius:18px}
+  #speed h2 {font-size:clamp(34px,9vw,56px)}
+  #speed .over {font-size:14px;margin-bottom:8px}
+  #speed #speed-claim {font-size:clamp(16px,2.35vh,22px);margin-top:10px}
+  #speed-bars li {margin-top:14px;row-gap:5px}
+  #speed-bars li div {height:7px}
+  #speed-tasks button {min-height:34px}
+  .speed-chart figcaption {margin-top:12px}
+  .speed-links {margin:0;gap:16px;font-size:14px}
+}
+@media(max-height:600px) and (orientation:landscape) {
+  .speed-chart {padding:12px;font-size:14px}
+  #speed-bars li {margin-top:10px;row-gap:4px}
+  #speed-tasks button {min-height:30px}
+  .speed-chart figcaption,.speed-links {margin-top:12px}
+  #speed h2 {font-size:5vw}
+  #speed #speed-claim {font-size:16px}
+  .speed-links {gap:12px;font-size:14px}
+}

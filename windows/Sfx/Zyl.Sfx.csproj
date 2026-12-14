@@ -1,0 +1,29 @@
+<!-- Собирает автономный модуль SFX для .NET Framework, входящего в Windows 11.
+     Зависимости ZIP встраиваются в EXE и доступны без установки Zyl. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Zyl.Sfx</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Sfx.ico</ApplicationIcon>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms"/>
+    <Reference Include="System.Drawing"/>
+    <PackageReference Include="SharpZipLib" Version="1.4.2"/>
+
+  </ItemGroup>
+  <Target Name="EmbedLibraries" BeforeTargets="CoreCompile" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <_CoreCompileResourceInputs Include="licenses.txt" LogicalName="licenses.txt"/>
+      <_CoreCompileResourceInputs Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Extension)'=='.dll'">
+        <LogicalName>lib.%(ReferenceCopyLocalPaths.Filename).dll</LogicalName>
+      </_CoreCompileResourceInputs>
+    </ItemGroup>
+  </Target>
+</Project>

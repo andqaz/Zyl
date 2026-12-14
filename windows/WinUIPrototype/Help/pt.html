@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; object-src 'none'; connect-src 'none'">
+<title>Zyl · Guia do usuário</title><link rel="stylesheet" href="help.css"><script src="fluent.min.js" defer></script><script src="help.js" defer></script></head>
+<body><header><strong><img src="../Assets/Zyl.png" width="32" height="32" alt="">Zyl</strong><b>Guia do usuário</b>
+<div class="language"><fluent-dropdown aria-label="Idioma"><fluent-listbox><fluent-option value="en.html" >English</fluent-option><fluent-option value="ru.html" >Русский</fluent-option><fluent-option value="kk.html" >Қазақша</fluent-option><fluent-option value="es.html" >Español</fluent-option><fluent-option value="pt.html" selected>Português (Brasil)</fluent-option><fluent-option value="fr.html" >Français</fluent-option><fluent-option value="de.html" >Deutsch</fluent-option><fluent-option value="it.html" >Italiano</fluent-option><fluent-option value="zh.html" >简体中文</fluent-option><fluent-option value="ja.html" >日本語</fluent-option><fluent-option value="ko.html" >한국어</fluent-option></fluent-listbox></fluent-dropdown></div></header>
+<div class="layout"><aside><fluent-text-input type="search" placeholder="Procurar neste guia" aria-label="Procurar neste guia"></fluent-text-input><h2>Neste guia</h2><nav aria-label="Neste guia"><a href="#start">Seu primeiro arquivo compactado</a>
+<a href="#browse">Pastas e navegação</a>
+<a href="#create">Criar um arquivo ZIP ou 7z</a>
+<a href="#extract">Extrair todos ou arquivos selecionados</a>
+<a href="#search">Localize e visualize arquivos</a>
+<a href="#password">Senhas e arquivos divididos</a>
+<a href="#modify">Edição de arquivos ZIP e 7z</a>
+<a href="#sfx">Arquivos auto-extraíveis</a>
+<a href="#formats">Formatos e imagens de disco</a>
+<a href="#repair">Teste e diagnóstico</a>
+<a href="#settings">Configurações e atualizações</a>
+<a href="#keys">Atalhos do teclado</a>
+</nav></aside>
+<main><div id="results" hidden aria-live="polite"><h1>Procurar neste guia</h1><p>Nenhum resultado. Tente um formato ou uma palavra mais curta.</p><div></div></div>
+<article id="start"><small>Edição do Windows<fluent-badge appearance="tint" color="brand" shape="rounded">01 / 12</fluent-badge></small><h1>Seu primeiro arquivo compactado</h1>
+<p>Para enviar vários arquivos como um único ZIP, abra a pasta dos arquivos no Zyl, selecione os arquivos e escolha Criar. Para ler um arquivo compactado, escolha Abrir ou arraste o arquivo para a janela.</p>
+<figure><a href="images/pt-browse.webp" target="_blank" rel="noopener"><img src="images/pt-browse.webp" width="1426" height="913" alt="Seu primeiro arquivo compactado"></a><figcaption><fluent-anchor-button appearance="transparent" href="images/pt-browse.webp" target="_blank" rel="noopener">Abrir imagem completa</fluent-anchor-button></figcaption></figure>
+<fluent-message-bar intent="info"><p>Faça um teste com cópias. Salve o ZIP fora da pasta de origem e use Testar. Mantenha os originais.</p></fluent-message-bar>
+<p>A barra de ferramentas muda quando você abre um arquivo compactado. Os três pontos revelam comandos adicionais. Em uma janela estreita, alguns comandos passam para esse menu.</p>
+<fluent-divider></fluent-divider><footer><a href="#browse">Pastas e navegação</a><a href="#create">Criar um arquivo ZIP ou 7z</a><a href="#extract">Extrair todos ou arquivos selecionados</a></footer></article>
+<article id="browse"><small>Edição do Windows<fluent-badge appearance="tint" color="brand" shape="rounded">02 / 12</fluent-badge></small><h1>Pastas e navegação</h1>
+<p>Use a biblioteca à esquerda para suas pastas pessoais, discos locais e armazenamento na nuvem. Arraste as bordas das painéis laterais para ajustar seu tamanho.</p>
+<p>Voltar e Avançar permitem que você retome os passos por pastas e arquivos compactados. Cima abre a pasta pai. No início de um arquivo compactado, Cima volta para a pasta no disco. Atualizar lê novamente a localização atual.</p>
+<p>Pressione Ctrl+L, digite um caminho e pressione Enter. Pressione Esc para cancelar. Use Mostrar no Explorer de Arquivos no painel de detalhes para localizar o arquivo original.</p>
+<p>Feche o arquivo em todas as janelas do Zyl antes de renomeá-lo, substituí-lo ou excluí-lo em outro programa. Enquanto estiver aberto, outros programas poderão lê-lo.</p>
+<fluent-divider></fluent-divider><footer><a href="#search">Localize e visualize arquivos</a><a href="#settings">Configurações e atualizações</a></footer></article>
+<article id="create"><small>Edição do Windows<fluent-badge appearance="tint" color="brand" shape="rounded">03 / 12</fluent-badge></small><h1>Criar um arquivo ZIP ou 7z</h1>
+<p>Posicione o ponteiro sobre um arquivo ou pasta. Marque a caixa que aparece sobre seu ícone. Marque outros itens para adicioná-los ao mesmo arquivo compactado. Clique novamente na caixa marcada para remover o item da seleção.</p>
+<figure><a href="images/pt-create.webp" target="_blank" rel="noopener"><img src="images/pt-create.webp" width="1426" height="913" alt="Criar um arquivo ZIP ou 7z"></a><figcaption><fluent-anchor-button appearance="transparent" href="images/pt-create.webp" target="_blank" rel="noopener">Abrir imagem completa</fluent-anchor-button></figcaption></figure>
+<fluent-message-bar intent="info"><p>Escolha Criar. Revise a lista e use o botão de pasta para adicionar mais arquivos. Remover um item dessa lista deixa o original no disco.</p></fluent-message-bar>
+<p>Escolha o caminho de saída e o formato. Use ZIP para compatibilidade ampla. Tente 7z para um arquivo menor quando os destinatários tiverem um arquivador compatível.</p>
+<p>Escolha o nível de compressão e, se disponível, o método. Clique em Criar para começar. A janela de progresso mostra o arquivo atual, o tempo decorrido e o tempo estimado restante.</p>
+<fluent-divider></fluent-divider><footer><a href="#password">Senhas e arquivos divididos</a><a href="#sfx">Arquivos auto-extraíveis</a></footer></article>
+<article id="extract"><small>Edição do Windows<fluent-badge appearance="tint" color="brand" shape="rounded">04 / 12</fluent-badge></small><h1>Extrair todos ou arquivos selecionados</h1>
+<p>Abra o arquivo arquivado. Para extrair tudo, limpe a seleção e escolha Extrair tudo. Para extrair parte do arquivo, selecione primeiramente arquivos ou pastas e escolha Extrair selecionados.</p>
+<p>Escolha um destino e verifique o resultado lá. Para arquivos únicos, as configurações de extração permitem pular a pasta extra. Com múltiplos arquivos, uma pasta separada ajuda a manter a saída organizada.</p>
+<p>Para nomes duplicados, você pode pedir sempre, pular o arquivo recebido, substituir o arquivo existente ou manter ambos. Escolha Manter ambos quando não tiver certeza.</p>
+<p>Se a extração parar, verifique o espaço livre, permissões de escrita e o nome do destino. Um arquivo com o mesmo nome de uma pasta exigida pode bloquear a extração. Tente uma nova pasta vazia.</p>
+<fluent-divider></fluent-divider><footer><a href="#password">Senhas e arquivos divididos</a><a href="#repair">Teste e diagnóstico</a></footer></article>
+<article id="search"><small>Edição do Windows<fluent-badge appearance="tint" color="brand" shape="rounded">05 / 12</fluent-badge></small><h1>Localize e visualize arquivos</h1>
+<p>Pressione Ctrl+F ou clique no luneta na barra de endereço. Digite parte do nome. Use o botão Enter ou Esc para limpar o filtro e restaurar o caminho.</p>
+<p>Nas configurações Gerais, Buscar no todo arquivado inclui subpastas além da pasta atual. Use Ir para pasta em um resultado para vê-lo no contexto.</p>
+<p>Selecione um arquivo de texto ou imagem e pressione Espaço para abrir uma prévia. Você também pode usar a aba Prévia na área de detalhes. Se a prévia não estiver disponível, extraia o arquivo para visualizá-lo em um aplicativo apropriado.</p>
+<p>Abra um arquivo suportado dentro de outro arquivo para navegar sem precisar extrair manualmente. O Zyl usa uma cópia temporária. Retorne com Back ou Up. Para editar o arquivo interno, extraia-o primeiro.</p>
+<fluent-divider></fluent-divider><footer><a href="#browse">Pastas e navegação</a><a href="#modify">Edição de arquivos ZIP e 7z</a></footer></article>
+<article id="password"><small>Edição do Windows<fluent-badge appearance="tint" color="brand" shape="rounded">06 / 12</fluent-badge></small><h1>Senhas e arquivos divididos</h1>
+<p>Ao criar arquivos ZIP ou 7z, digite a mesma senha duas vezes. Guarde-a em um local seguro. O Zyl não consegue recuperar uma senha perdida. Envie a senha separadamente do arquivo.</p>
+<p>Um arquivo pode solicitar uma senha ao abrir ou apenas ao ler um arquivo criptografado. Verifique a configuração do teclado e a maiúscula/minúscula se a senha for rejeitada.</p>
+<p>Para dividir um arquivo, escolha o tamanho de volume no painel de criação. Use um novo nome de saída. Mantenha todas as partes numeradas juntas e abra a primeira parte, terminando em .001.</p>
+<p>Se uma parte estiver faltando ou danificada, obtenha uma cópia atualizada antes de extrair. Não renomeie as partes independentemente.</p>
+<fluent-divider></fluent-divider><footer><a href="#create">Criar um arquivo ZIP ou 7z</a><a href="#repair">Teste e diagnóstico</a></footer></article>
+<article id="modify"><small>Edição do Windows<fluent-badge appearance="tint" color="brand" shape="rounded">07 / 12</fluent-badge></small><h1>Edição de arquivos ZIP e 7z</h1>
+<p>Abra o arquivo original no disco. Use Adicionar para inserir arquivos na pasta atual. Selecione uma entrada para renomeá-la com F2 ou removê-la com Delete.</p>
+<p>Para várias edições, ative o modo em lote no menu de overflow. Revise as alterações pendentes, desfaça a última operação com Ctrl+Z ou salve o lote com Ctrl+S.</p>
+<p>Ao editar em outro aplicativo, salve a cópia de trabalho nesse aplicativo primeiro. Em seguida, salve as alterações no arquivo no Zyl. Mantenha a cópia, caso a salvação falhe.</p>
+<p>Se outro programa já tiver o mesmo arquivo aberto, feche-o antes de salvar. Faça uma cópia de segurança antes de modificar um arquivo importante.</p>
+<fluent-divider></fluent-divider><footer><a href="#search">Localize e visualize arquivos</a><a href="#repair">Teste e diagnóstico</a></footer></article>
+<article id="sfx"><small>Edição do Windows<fluent-badge appearance="tint" color="brand" shape="rounded">08 / 12</fluent-badge></small><h1>Arquivos auto-extraíveis</h1>
+<p>Abra um ZIP ou 7z e escolha a opção de criar um EXE autoextraível no menu «…». Escolha o nome e a pasta de destino.</p>
+<p>O Zyl cria um EXE para Windows e testa os dados 7z incorporados. A conversão de ZIP requer espaço temporário. Mantenha o original até conferir o resultado.</p>
+<p>O destinatário pode executar o EXE e escolher a pasta sem instalar o Zyl. Execute apenas arquivos confiáveis. Para macOS e Linux, envie um arquivo compactado comum.</p>
+<fluent-divider></fluent-divider><footer><a href="#create">Criar um arquivo ZIP ou 7z</a><a href="#password">Senhas e arquivos divididos</a></footer></article>
+<article id="formats"><small>Edição do Windows<fluent-badge appearance="tint" color="brand" shape="rounded">09 / 12</fluent-badge></small><h1>Formatos e imagens de disco</h1>
+<p>ZIP e 7z suportam criação, extração e edição. RAR suporta apenas navegação e extração. Para modificar um arquivo RAR, extraia-o e crie um novo ZIP ou 7z.</p>
+<p>Use TAR ou TAR comprimido para uma árvore de pastas. GZ, XZ, BZ2, ZST e LZ4 comprimem apenas um arquivo. Para vários arquivos, escolha TAR.GZ, TAR.XZ, TAR.BZ2, TAR.ZST ou TAR.LZ4.</p>
+<p>Abra ISO, DMG, WIM e imagens IMG suportadas para navegação e extração de arquivos. A extensão IMG pode descrever layouts diferentes. O suporte depende do sistema de arquivos e do formato da imagem.</p>
+<p>O Zyl verifica o conteúdo dos arquivos ao identificar os formatos. Muda de extensão não converte os dados. Para um arquivo danificado, teste uma cópia primeiro.</p>
+<fluent-divider></fluent-divider><footer><a href="#extract">Extrair todos ou arquivos selecionados</a><a href="#repair">Teste e diagnóstico</a></footer></article>
+<article id="repair"><small>Edição do Windows<fluent-badge appearance="tint" color="brand" shape="rounded">10 / 12</fluent-badge></small><h1>Teste e diagnóstico</h1>
+<p>Escolha Teste para verificar se o arquivo de arquivamento pode ser lido. Um teste bem-sucedido não garante que o conteúdo seja seguro para executar.</p>
+<p>Se os nomes no ZIP aparecerem incorretos, mude a codificação na barra de status antes de extrair. A prévia de texto tem um seletor próprio. A detecção automática é o padrão nos dois casos.</p>
+<p>Para um ZIP danificado, use Recupere ZIP em uma cópia. Abra e teste o arquivo recuperado. Compare os arquivos com uma cópia de segurança, pois entradas danificadas podem estar ausentes.</p>
+<p>Se um local no histórico já não existir, abra seu pai ou reconecte o drive. Se o arquivo estiver ocupado, finalize qualquer operação de salvamento ativa e feche outras cópias do arquivo.</p>
+<fluent-divider></fluent-divider><footer><a href="#extract">Extrair todos ou arquivos selecionados</a><a href="#formats">Formatos e imagens de disco</a></footer></article>
+<article id="settings"><small>Edição do Windows<fluent-badge appearance="tint" color="brand" shape="rounded">11 / 12</fluent-badge></small><h1>Configurações e atualizações</h1>
+<p>Abra as Configurações com o botão de engrenagem. Na seção Geral, escolha um tema e idioma de exibição. Reinicie o Zyl após alterar o idioma.</p>
+<figure><a href="images/pt-settings.webp" target="_blank" rel="noopener"><img src="images/pt-settings.webp" width="1426" height="913" alt="Configurações e atualizações"></a><figcaption><fluent-anchor-button appearance="transparent" href="images/pt-settings.webp" target="_blank" rel="noopener">Abrir imagem completa</fluent-anchor-button></figcaption></figure>
+<fluent-message-bar intent="info"><p>A pasta de inicialização padrão é os Documentos. Escolha outra pasta da lista ou use o botão pasta para selecionar a sua própria. Abrir um arquivo arquivado diretamente tem prioridade sobre esta preferência.</p></fluent-message-bar>
+<p>As seções de compressão e extração controlam as configurações padrão para novas operações. Mantenha o número de threads em Automático a menos que precise limitar o uso de recursos.</p>
+<p>Na edição portátil, use Atualizações para verificar lançamentos e instalá-los manualmente. O Microsoft Store gerencia as atualizações para a sua edição. Este guia está disponível offline no botão de interrogação.</p>
+<fluent-divider></fluent-divider><footer><a href="#browse">Pastas e navegação</a><a href="#keys">Atalhos do teclado</a></footer></article>
+<article id="keys"><small>Edição do Windows<fluent-badge appearance="tint" color="brand" shape="rounded">12 / 12</fluent-badge></small><h1>Atalhos do teclado</h1>
+<p>Use os atalhos com a lista de arquivos em foco. Alguns comandos estão disponíveis apenas para arquivos editáveis.</p>
+<dl><div><dt><kbd>Ctrl+L</kbd></dt><dd>Edite o caminho</dd></div><div><dt><kbd>Ctrl+F</kbd></dt><dd>Pesquisar</dd></div><div><dt><kbd>Esc</kbd></dt><dd>Fechar pesquisa ou cancelar entrada</dd></div><div><dt><kbd>Ctrl+A</kbd></dt><dd>Selecionar tudo</dd></div><div><dt><kbd>Enter</kbd></dt><dd>Abrir o item selecionado</dd></div><div><dt><kbd>Space</kbd></dt><dd>Visualizar o arquivo selecionado</dd></div><div><dt><kbd>F2</kbd></dt><dd>Renomear uma entrada</dd></div><div><dt><kbd>Delete</kbd></dt><dd>Remover uma entrada</dd></div><div><dt><kbd>Ctrl+Z</kbd></dt><dd>Desfazer a última alteração pendente</dd></div><div><dt><kbd>Ctrl+S</kbd></dt><dd>Salvar as alterações pendentes</dd></div></dl><fluent-divider></fluent-divider><footer><a href="#search">Localize e visualize arquivos</a><a href="#modify">Edição de arquivos ZIP e 7z</a></footer></article>
+<a id="top" href="#start">Voltar ao topo</a></main></div></body></html>

@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "@fluentui/svg-icons": "1.1.348",
+    "@fluentui/web-components": "3.2.6",
+    "@fluentui/tokens": "1.0.0-alpha.25"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "input_bytes": 639008784,
+  "entries": 7013,
+  "median_seconds": {
+    "single": 2.2022,
+    "selection": 0.7338,
+    "folder": 0.6984,
+    "mixed-single": 1.4857,
+    "mixed-batch": 0.5172
+  },
+  "measurements": {
+    "single": [
+      {
+        "round": 1,
+        "seconds": 2.2022,
+        "publications": 3,
+        "total_output_bytes": 1917025108,
+        "final_bytes": 639008198,
+        "sha256": "ad9e2ccec86aed63b8582e738c3d4e72bcf3ec88cf8163722b987b1c57f07fd0"
+      },
+      {
+        "round": 2,
+        "seconds": 2.5332,
+        "publications": 3,
+        "total_output_bytes": 1917025108,
+        "final_bytes": 639008198,
+        "sha256": "ad9e2ccec86aed63b8582e738c3d4e72bcf3ec88cf8163722b987b1c57f07fd0"
+      },
+      {
+        "round": 3,
+        "seconds": 2.1656,
+        "publications": 3,
+        "total_output_bytes": 1917025108,
+        "final_bytes": 639008198,
+        "sha256": "ad9e2ccec86aed63b8582e738c3d4e72bcf3ec88cf8163722b987b1c57f07fd0"
+      }
+    ],
+    "selection": [
+      {
+        "round": 1,
+        "seconds": 0.8638,
+        "publications": 1,
+        "total_output_bytes": 639008198,
+        "final_bytes": 639008198,
+        "sha256": "ad9e2ccec86aed63b8582e738c3d4e72bcf3ec88cf8163722b987b1c57f07fd0"
+      },
+      {
+        "round": 2,
+        "seconds": 0.7338,
+        "publications": 1,
+        "total_output_bytes": 639008198,
+        "final_bytes": 639008198,
+        "sha256": "ad9e2ccec86aed63b8582e738c3d4e72bcf3ec88cf8163722b987b1c57f07fd0"
+      },
+      {
+        "round": 3,
+        "seconds": 0.707,
+        "publications": 1,
+        "total_output_bytes": 639008198,
+        "final_bytes": 639008198,
+        "sha256": "ad9e2ccec86aed63b8582e738c3d4e72bcf3ec88cf8163722b987b1c57f07fd0"
+      }
+    ],
+    "folder": [
+      {
+        "round": 1,
+        "seconds": 0.9975,
+        "publications": 1,
+        "total_output_bytes": 639008198,
+        "final_bytes": 639008198,
+        "sha256": "ad9e2ccec86aed63b8582e738c3d4e72bcf3ec88cf8163722b987b1c57f07fd0"
+      },
+      {
+        "round": 2,
+        "seconds": 0.6957,
+        "publications": 1,
+        "total_output_bytes": 639008198,
+        "final_bytes": 639008198,
+        "sha256": "ad9e2ccec86aed63b8582e738c3d4e72bcf3ec88cf8163722b987b1c57f07fd0"
+      },
+      {
+        "round": 3,
+        "seconds": 0.6984,
+        "publications": 1,
+        "total_output_bytes": 639008198,
+        "final_bytes": 639008198,
+        "sha256": "ad9e2ccec86aed63b8582e738c3d4e72bcf3ec88cf8163722b987b1c57f07fd0"
+      }
+    ],
+    "mixed-single": [
+      {
+        "round": 1,
+        "seconds": 1.5913,
+        "publications": 3,
+        "total_output_bytes": 1917025876,
+        "final_bytes": 639008752,
+        "sha256": "c13528ce5d1be221229718d37f4465413ada9a28160f59a37217ea207d74ed45"
+      },
+      {
+        "round": 2,
+        "seconds": 1.4857,
+        "publications": 3,
+        "total_output_bytes": 1917025876,
+        "final_bytes": 639008752,
+        "sha256": "c13528ce5d1be221229718d37f4465413ada9a28160f59a37217ea207d74ed45"
+      },
+      {
+        "round": 3,
+        "seconds": 1.4474,
+        "publications": 3,
+        "total_output_bytes": 1917025876,
+        "final_bytes": 639008752,
+        "sha256": "c13528ce5d1be221229718d37f4465413ada9a28160f59a37217ea207d74ed45"
+      }
+    ],
+    "mixed-batch": [
+      {
+        "round": 1,
+        "seconds": 0.5462,
+        "publications": 1,
+        "total_output_bytes": 639008788,
+        "final_bytes": 639008788,
+        "sha256": "88591b344c9a7d90edd13ee2265f9a79eee84c22b879e749b235f06f9032419e"
+      },
+      {
+        "round": 2,
+        "seconds": 0.4976,
+        "publications": 1,
+        "total_output_bytes": 639008788,
+        "final_bytes": 639008788,
+        "sha256": "88591b344c9a7d90edd13ee2265f9a79eee84c22b879e749b235f06f9032419e"
+      },
+      {
+        "round": 3,
+        "seconds": 0.5172,
+        "publications": 1,
+        "total_output_bytes": 639008788,
+        "final_bytes": 639008788,
+        "sha256": "88591b344c9a7d90edd13ee2265f9a79eee84c22b879e749b235f06f9032419e"
+      }
+    ]
+  }
+}

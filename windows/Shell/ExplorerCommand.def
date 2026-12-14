@@ -1,0 +1,5 @@
+; Экспорт стандартных точек входа COM без публикации их в импортной библиотеке.
+LIBRARY "Zyl.Shell.dll"
+EXPORTS
+ DllGetClassObject PRIVATE
+ DllCanUnloadNow PRIVATE

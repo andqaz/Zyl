@@ -1,0 +1,319 @@
+<!-- Главное окно с единым списком папок и архивов. Размеры контролов задаёт WinUI. -->
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="FileAreaBrush" Color="#C0FCFCFC"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Default">
+                    <SolidColorBrush x:Key="FileAreaBrush" Color="{StaticResource CardBackgroundFillColorDefault}"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="FileAreaBrush" Color="{ThemeResource SystemColorWindowColor}"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <Style x:Key="StandardPanel" TargetType="Grid">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+            </Style>
+            <Style x:Key="AltPanel" TargetType="Grid">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}"/>
+            </Style>
+            <Style x:Key="StandardSide" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+            </Style>
+            <Style x:Key="AltSide" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}"/>
+            </Style>
+            <Style x:Key="StandardList" TargetType="Grid">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+            </Style>
+            <Style x:Key="AltList" TargetType="Grid">
+                <Setter Property="Background" Value="{ThemeResource FileAreaBrush}"/>
+            </Style>
+            <Style x:Key="StandardHeading" TargetType="Grid">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}"/>
+            </Style>
+            <Style x:Key="AltHeading" TargetType="Grid">
+                <Setter Property="Background" Value="Transparent"/>
+            </Style>
+        </ResourceDictionary>
+    </Grid.Resources>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+    <Border x:Name="SolidBackground" Grid.RowSpan="3" IsHitTestVisible="False" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" Visibility="Collapsed"/>
+    <Border x:Name="WorkspaceLayer" Grid.Row="1" Grid.RowSpan="2" IsHitTestVisible="False" Visibility="Collapsed"
+            Background="{ThemeResource LayerOnMicaBaseAltFillColorDefaultBrush}"/>
+    <TitleBar x:Name="Caption" Title="Zyl"/>
+    <Grid x:Name="Navigation" Grid.Row="1" Margin="8,4,8,4" ColumnSpacing="6">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button x:Name="HistoryBack" Style="{StaticResource SubtleButtonStyle}" Width="32" Height="32" Padding="0" IsEnabled="False" AutomationProperties.Name="Назад" ToolTipService.ToolTip="Назад">
+                <Button.KeyboardAccelerators>
+                    <KeyboardAccelerator Key="Left" Modifiers="Menu"/>
+                </Button.KeyboardAccelerators>
+                <FontIcon Glyph="&#xE72B;" FontSize="14"/>
+            </Button>
+            <Button x:Name="HistoryForward" Style="{StaticResource SubtleButtonStyle}" Width="32" Height="32" Padding="0" IsEnabled="False" AutomationProperties.Name="Вперёд" ToolTipService.ToolTip="Вперёд">
+                <Button.KeyboardAccelerators>
+                    <KeyboardAccelerator Key="Right" Modifiers="Menu"/>
+                </Button.KeyboardAccelerators>
+                <FontIcon Glyph="&#xE72A;" FontSize="14"/>
+            </Button>
+            <Button x:Name="Up" Width="32" Height="32" Padding="0" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="На уровень выше" AutomationProperties.Name="На уровень выше">
+                <FontIcon FontSize="14" Glyph=""/>
+            </Button>
+            <Button x:Name="Reload" Width="32" Height="32" Padding="0" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="Обновить" AutomationProperties.Name="Обновить">
+                <FontIcon FontSize="14" Glyph=""/>
+            </Button>
+        </StackPanel>
+        <Button x:Name="Operations" Grid.Column="2" Style="{StaticResource SubtleButtonStyle}" Height="36" MinWidth="36" Padding="8,0" ToolTipService.ToolTip="Центр операций" AutomationProperties.Name="Центр операций">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <FontIcon Glyph="&#xE9D5;" FontSize="16"/>
+                <TextBlock x:Name="OperationCount" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Visibility="Collapsed" VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+            </StackPanel>
+        </Button>
+        <Border x:Name="Address" Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="20" Height="40" Padding="9,0">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="Drives" Style="{StaticResource SubtleButtonStyle}" Width="32" Height="32" Padding="0" CornerRadius="16" AutomationProperties.Name="Диски" ToolTipService.ToolTip="Диски">
+                    <FontIcon Glyph="&#xE770;" FontSize="16"/>
+                </Button>
+                <BreadcrumbBar Grid.Column="1" x:Name="Path" VerticalAlignment="Center">
+                    <BreadcrumbBar.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" Margin="8,0,8,2" VerticalAlignment="Center"/>
+                        </DataTemplate>
+                    </BreadcrumbBar.ItemTemplate>
+                </BreadcrumbBar>
+                <StackPanel Orientation="Horizontal" Grid.Column="2" Spacing="12" VerticalAlignment="Center">
+                    <Border Width="1" Height="20" Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+                    <Button x:Name="OpenSearch" Style="{StaticResource SubtleButtonStyle}" Width="32" Height="32" Padding="0" CornerRadius="16" AutomationProperties.Name="Поиск" ToolTipService.ToolTip="Поиск">
+                        <FontIcon Glyph="&#xE721;" FontSize="16"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Grid x:Name="SearchHost" Grid.Column="1" Height="40" Visibility="Collapsed">
+            <AutoSuggestBox x:Name="Search" PlaceholderText="Поиск файлов и папок…" AutomationProperties.Name="Поиск" CornerRadius="20">
+                <AutoSuggestBox.TextBoxStyle>
+                    <Style TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
+                        <Setter Property="Padding" Value="105,8,13,9"/>
+                        <Setter Property="CornerRadius" Value="20"/>
+                        <Setter Property="Height" Value="40"/>
+                        <Setter Property="BorderThickness" Value="1"/>
+                    </Style>
+                </AutoSuggestBox.TextBoxStyle>
+            </AutoSuggestBox>
+            <StackPanel Orientation="Horizontal" Margin="10,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="13">
+                <Button x:Name="ReturnPath" Style="{StaticResource SubtleButtonStyle}" Padding="0" Width="32" Height="32" CornerRadius="16" AutomationProperties.Name="Вернуться к пути" ToolTipService.ToolTip="Вернуться к пути">
+                    <FontIcon Glyph="&#xEDA2;" FontSize="16"/>
+                </Button>
+                <Border Width="1" Height="20" Background="{ThemeResource DividerStrokeColorDefaultBrush}" IsHitTestVisible="False"/>
+                <FontIcon Glyph="&#xE721;" FontSize="16" Margin="7,0,0,0" Foreground="{ThemeResource AccentFillColorDefaultBrush}" IsHitTestVisible="False"/>
+            </StackPanel>
+            <Border x:Name="SearchRing" BorderBrush="{ThemeResource AccentFillColorDefaultBrush}" BorderThickness="2" CornerRadius="20" IsHitTestVisible="False"/>
+        </Grid>
+        <TextBox x:Name="Location" Visibility="Collapsed" Grid.Column="1" Height="40" CornerRadius="20" Padding="14,9,10,10" AutomationProperties.Name="Ввести путь"/>
+    </Grid>
+    <Grid Grid.Row="2" x:Name="Body" Margin="8,0,8,8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border x:Name="Places" Width="216" Margin="0,0,4,0" CornerRadius="8" Padding="4,0"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Padding="0,0,0,12">
+                    <TextBlock Text="Библиотека" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="12,14,0,6"/>
+                    <ListView x:Name="LibraryList" IsItemClickEnabled="True" SelectionMode="Single"/>
+                    <TextBlock Text="Диски" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="12,14,0,6"/>
+                    <ListView x:Name="DriveList" IsItemClickEnabled="True" SelectionMode="Single"/>
+                    <TextBlock x:Name="CloudTitle" Text="Облачные хранилища" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="12,14,0,6"/>
+                    <ListView x:Name="CloudList" IsItemClickEnabled="True" SelectionMode="Single"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+        <Border x:Name="LeftDivider" Width="4" HorizontalAlignment="Right" Background="Transparent" ManipulationMode="None"/>
+        <Grid x:Name="Workspace" Grid.Column="1" ColumnSpacing="4" RowSpacing="4">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid x:Name="Commands" Grid.ColumnSpan="2" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="8,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <CommandBar x:Name="Tools" DefaultLabelPosition="Right" Background="Transparent" IsDynamicOverflowEnabled="True" HorizontalAlignment="Left" ClosedDisplayMode="Compact">
+                    <AppBarButton x:Name="BrowseFolder" Label="Папка" Icon="Folder"/>
+                    <AppBarButton x:Name="Open" Label="Открыть">
+                        <AppBarButton.Icon>
+                            <FontIcon Glyph=""/>
+                        </AppBarButton.Icon>
+                    </AppBarButton>
+                    <AppBarButton x:Name="Create" Label="Создать">
+                        <AppBarButton.Icon>
+                            <FontIcon Glyph=""/>
+                        </AppBarButton.Icon>
+                    </AppBarButton>
+                    <AppBarButton x:Name="Add" Label="Добавить" Icon="Add"/>
+                    <AppBarButton x:Name="Remove" Label="Удалить" LabelPosition="Collapsed" Width="40" Icon="Delete" ToolTipService.ToolTip="Удалить (Del)"/>
+                    <AppBarSeparator/>
+                    <AppBarButton x:Name="Extract" Label="Извлечь всё">
+                        <AppBarButton.Icon>
+                            <FontIcon Glyph=""/>
+                        </AppBarButton.Icon>
+                    </AppBarButton>
+                    <AppBarSeparator/>
+                    <AppBarButton x:Name="Preview" LabelPosition="Collapsed" Width="40" Label="Просмотр" ToolTipService.ToolTip="Просмотр (пробел)" IsEnabled="False">
+                        <AppBarButton.Icon>
+                            <FontIcon Glyph=""/>
+                        </AppBarButton.Icon>
+                    </AppBarButton>
+                    <AppBarButton x:Name="Copy" LabelPosition="Collapsed" Width="40" Label="Копировать путь" ToolTipService.ToolTip="Копировать путь" IsEnabled="False">
+                        <AppBarButton.Icon>
+                            <FontIcon Glyph=""/>
+                        </AppBarButton.Icon>
+                    </AppBarButton>
+                    <AppBarSeparator/>
+                    <AppBarButton x:Name="Test" Label="Проверить" Icon="Accept"/>
+                    <AppBarToggleButton x:Name="Pane" Label="Сведения" IsChecked="True" ToolTipService.ToolTip="Панель сведений">
+                        <AppBarToggleButton.Icon><FontIcon Glyph="&#xE90C;"/></AppBarToggleButton.Icon>
+                    </AppBarToggleButton>
+                    <AppBarButton x:Name="Save" Label="Сохранить" Icon="Save" Visibility="Collapsed"/>
+                </CommandBar>
+                <StackPanel Orientation="Horizontal" Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                    <Button x:Name="Settings" Height="36" Style="{StaticResource SubtleButtonStyle}" AutomationProperties.Name="Настройки" ToolTipService.ToolTip="Настройки"><FontIcon Glyph="&#xE713;" FontSize="16"/></Button>
+                    <Button x:Name="Help" Height="36" Style="{StaticResource SubtleButtonStyle}" AutomationProperties.Name="Справка" ToolTipService.ToolTip="Справка">
+                        <Button.KeyboardAccelerators>
+                            <KeyboardAccelerator Key="F1"/>
+                        </Button.KeyboardAccelerators>
+                        <FontIcon Glyph="&#xE897;" FontSize="16"/>
+                    </Button>
+                    <Button x:Name="About" Height="36" Style="{StaticResource SubtleButtonStyle}" AutomationProperties.Name="О программе" ToolTipService.ToolTip="О программе"><FontIcon Glyph="&#xE946;" FontSize="16"/></Button>
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1" x:Name="Browser" Visibility="Collapsed" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="40"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto" MinHeight="32"/>
+                </Grid.RowDefinitions>
+                <Grid x:Name="FileHeader" Padding="36,0,16,0" BorderThickness="0,0,0,1" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="152"/>
+                        <ColumnDefinition Width="112"/>
+                        <ColumnDefinition Width="104"/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="NameOrder" Style="{StaticResource SubtleButtonStyle}" Content="Имя   ↑"/>
+                    <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="Дата изменения" VerticalAlignment="Center"/>
+                    <Button x:Name="TypeOrder" Grid.Column="2" Padding="11,5" Style="{StaticResource SubtleButtonStyle}" Content="Тип"/>
+                    <Button x:Name="SizeOrder" Padding="3,5" Grid.Column="3" HorizontalAlignment="Right" Style="{StaticResource SubtleButtonStyle}" Content="Размер"/>
+                </Grid>
+                <ListView x:Name="Rows" Grid.Row="1" SelectionMode="Extended" IsItemClickEnabled="False">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="144"/>
+                                    <ColumnDefinition Width="104"/>
+                                    <ColumnDefinition Width="96"/>
+                                </Grid.ColumnDefinitions>
+                                <Image Width="20" Height="20"/>
+                                <TextBlock VerticalAlignment="Center" Grid.Column="1" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock VerticalAlignment="Center" Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock VerticalAlignment="Center" Grid.Column="3" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock VerticalAlignment="Center" Grid.Column="4" HorizontalAlignment="Right" Margin="0,0,8,0"/>
+                                <CheckBox MinWidth="0" Width="20" MinHeight="0" Height="32" Padding="0"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          IsTabStop="False" Opacity="0" Visibility="Collapsed"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+                <Grid Grid.Row="2" Padding="16,0" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="ZipEncoding" Grid.Column="2" Margin="12,3,0,3" Visibility="Collapsed"/>
+                    <TextBlock TextTrimming="CharacterEllipsis" x:Name="Count" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}"/>
+                    <TextBlock Grid.Column="1" Margin="8,0,0,0" x:Name="Size" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}"/>
+                </Grid>
+            </Grid>
+            <Border x:Name="Composer" Grid.Column="1" Grid.Row="1" Visibility="Collapsed" Width="352" CornerRadius="8" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1"/>
+            <Border x:Name="RightDivider" Grid.Column="1" Grid.Row="1" Width="4" Margin="-4,0,0,0"
+                    HorizontalAlignment="Left" Background="Transparent" ManipulationMode="None" Visibility="Collapsed"/>
+            <Grid x:Name="Inspector" Grid.Column="1" Grid.Row="1" Width="304" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition/>
+                </Grid.RowDefinitions>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                    <ToggleButton x:Name="InfoTab" MinWidth="108" Content="Подробно" IsChecked="True"/>
+                    <ToggleButton x:Name="ViewTab" MinWidth="128" Content="Предпросмотр"/>
+                </StackPanel>
+                <ScrollViewer x:Name="InspectorDetails" Grid.Row="1" Margin="0,16,0,0">
+                    <StackPanel Spacing="8">
+                        <Image x:Name="Badge" Width="120" Height="120" HorizontalAlignment="Center" Margin="0,12"/>
+                        <TextBlock x:Name="FileName" TextWrapping="Wrap" Style="{StaticResource SubtitleTextBlockStyle}" TextAlignment="Center" Margin="0,4,0,12"/>
+                        <StackPanel x:Name="Fields" Spacing="16">
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Name="Key1" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock x:Name="Value1" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Name="Key2" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock x:Name="Value2" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Name="Key3" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock x:Name="Value3" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock x:Name="FileInfo" TextWrapping="Wrap" IsTextSelectionEnabled="True" Visibility="Collapsed"/>
+                        <Button x:Name="RevealArchive" Content="Показать в проводнике" Visibility="Collapsed"
+                                HorizontalAlignment="Stretch" Margin="0,8,0,0"/>
+                        <Button x:Name="ShowPreview" Content="Открыть просмотр" HorizontalAlignment="Stretch" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+                <Grid x:Name="TextPanel" Grid.Row="1" Margin="0,16,0,0" RowSpacing="8" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="TextTitle" MaxLines="2" TextTrimming="CharacterEllipsis" TextWrapping="Wrap"
+                               Style="{StaticResource SubtitleTextBlockStyle}" TextAlignment="Center" Margin="0,4,0,12"/>
+                    <TextBox x:Name="PreviewText" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                             VerticalAlignment="Stretch" VerticalContentAlignment="Top" IsSpellCheckEnabled="False"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollMode="Disabled"/>
+                    <Border x:Name="TextEncoding" Grid.Row="2"/>
+                    <Button x:Name="OpenTextPreview" Grid.Row="3" Content="Открыть просмотр" HorizontalAlignment="Stretch"/>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+    <ProgressBar x:Name="Loading" Grid.Row="2" VerticalAlignment="Top" Visibility="Collapsed" IsIndeterminate="True"/>
+</Grid>

@@ -1,0 +1,2258 @@
+[
+  {
+    "tool": "zyl",
+    "ext": "zip",
+    "operation": "pack",
+    "ms": 51.179,
+    "size": 3714145,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "zip",
+    "operation": "pack",
+    "ms": 66.508,
+    "size": 3725198,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "zip",
+    "operation": "pack",
+    "ms": 115.145,
+    "size": 3735290,
+    "ok": true
+  },
+  {
+    "ext": "zip",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "zip",
+    "operation": "extract",
+    "ms": 118.256,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "zip",
+    "operation": "extract",
+    "ms": 226.455,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "zip",
+    "operation": "extract",
+    "ms": 194.719,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "zip",
+    "operation": "pack",
+    "ms": 62.528,
+    "size": 3725198,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "zip",
+    "operation": "pack",
+    "ms": 123.768,
+    "size": 3735290,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "zip",
+    "operation": "pack",
+    "ms": 34.794,
+    "size": 3714145,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "zip",
+    "operation": "extract",
+    "ms": 275.828,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "zip",
+    "operation": "extract",
+    "ms": 195.975,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "zip",
+    "operation": "extract",
+    "ms": 115.244,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "zip",
+    "operation": "pack",
+    "ms": 139.613,
+    "size": 3735290,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "zip",
+    "operation": "pack",
+    "ms": 35.726,
+    "size": 3714145,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "zip",
+    "operation": "pack",
+    "ms": 65.086,
+    "size": 3725198,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "zip",
+    "operation": "extract",
+    "ms": 213.481,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "zip",
+    "operation": "extract",
+    "ms": 160.254,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "zip",
+    "operation": "extract",
+    "ms": 296.304,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "7z",
+    "operation": "pack",
+    "ms": 54.126,
+    "size": 3699875,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "7z",
+    "operation": "pack",
+    "ms": 60.339,
+    "size": 3695126,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "7z",
+    "operation": "pack",
+    "ms": 913.405,
+    "size": 3713147,
+    "ok": true
+  },
+  {
+    "ext": "7z",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "7z",
+    "operation": "extract",
+    "ms": 159.2,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "7z",
+    "operation": "extract",
+    "ms": 239.774,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "7z",
+    "operation": "extract",
+    "ms": 339.794,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "7z",
+    "operation": "pack",
+    "ms": 74.799,
+    "size": 3695126,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "7z",
+    "operation": "pack",
+    "ms": 982.947,
+    "size": 3713096,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "7z",
+    "operation": "pack",
+    "ms": 58.448,
+    "size": 3699875,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "7z",
+    "operation": "extract",
+    "ms": 259.23,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "7z",
+    "operation": "extract",
+    "ms": 335.102,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "7z",
+    "operation": "extract",
+    "ms": 168.403,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "7z",
+    "operation": "pack",
+    "ms": 942.325,
+    "size": 3713086,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "7z",
+    "operation": "pack",
+    "ms": 61.771,
+    "size": 3699875,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "7z",
+    "operation": "pack",
+    "ms": 64.176,
+    "size": 3695126,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "7z",
+    "operation": "extract",
+    "ms": 343.66,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "7z",
+    "operation": "extract",
+    "ms": 170.281,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "7z",
+    "operation": "extract",
+    "ms": 274.526,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "cab",
+    "operation": "pack",
+    "ms": 93.523,
+    "size": 3703758,
+    "ok": true
+  },
+  {
+    "ext": "cab",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "cab",
+    "operation": "extract",
+    "ms": 140.397,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "cab",
+    "operation": "extract",
+    "ms": 242.962,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "cab",
+    "operation": "extract",
+    "ms": 642.532,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "cab",
+    "operation": "pack",
+    "ms": 96.368,
+    "size": 3703758,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "cab",
+    "operation": "extract",
+    "ms": 680.422,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "cab",
+    "operation": "extract",
+    "ms": 785.26,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "cab",
+    "operation": "extract",
+    "ms": 446.63,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "cab",
+    "operation": "pack",
+    "ms": 89.324,
+    "size": 3703758,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "cab",
+    "operation": "extract",
+    "ms": 250.413,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "cab",
+    "operation": "extract",
+    "ms": 189.931,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "cab",
+    "operation": "extract",
+    "ms": 256.998,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "iso",
+    "operation": "pack",
+    "ms": 30.394,
+    "size": 11190272,
+    "ok": true
+  },
+  {
+    "ext": "iso",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "iso",
+    "operation": "extract",
+    "ms": 216.943,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "iso",
+    "operation": "extract",
+    "ms": 251.618,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "iso",
+    "operation": "extract",
+    "ms": 229.918,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "iso",
+    "operation": "pack",
+    "ms": 32.857,
+    "size": 11190272,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "iso",
+    "operation": "extract",
+    "ms": 674.247,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "iso",
+    "operation": "extract",
+    "ms": 236.669,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "iso",
+    "operation": "extract",
+    "ms": 232.683,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "iso",
+    "operation": "pack",
+    "ms": 39.201,
+    "size": 11190272,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "iso",
+    "operation": "extract",
+    "ms": 237.477,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "iso",
+    "operation": "extract",
+    "ms": 260.856,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "iso",
+    "operation": "extract",
+    "ms": 320.092,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "dmg",
+    "operation": "pack",
+    "ms": 363.722,
+    "size": 11191480,
+    "ok": true
+  },
+  {
+    "ext": "dmg",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "dmg",
+    "operation": "extract",
+    "ms": 196.457,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "dmg",
+    "operation": "extract",
+    "ms": 274.15,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "dmg",
+    "operation": "extract",
+    "ms": 239.393,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "dmg",
+    "operation": "pack",
+    "ms": 55.391,
+    "size": 11191480,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "dmg",
+    "operation": "extract",
+    "ms": 272.435,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "dmg",
+    "operation": "extract",
+    "ms": 301.103,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "dmg",
+    "operation": "extract",
+    "ms": 174.927,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "dmg",
+    "operation": "pack",
+    "ms": 51.369,
+    "size": 11191480,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "dmg",
+    "operation": "extract",
+    "ms": 255.785,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "dmg",
+    "operation": "extract",
+    "ms": 164.361,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "dmg",
+    "operation": "extract",
+    "ms": 277.023,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar",
+    "operation": "pack",
+    "ms": 43.452,
+    "size": 11133952,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar",
+    "operation": "pack",
+    "ms": 75.212,
+    "size": 11133952,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar",
+    "operation": "pack",
+    "ms": 54.417,
+    "size": 11414016,
+    "ok": true
+  },
+  {
+    "ext": "tar",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar",
+    "operation": "extract",
+    "ms": 130.515,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar",
+    "operation": "extract",
+    "ms": 287.897,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar",
+    "operation": "extract",
+    "ms": 249.009,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar",
+    "operation": "pack",
+    "ms": 80.962,
+    "size": 11133952,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar",
+    "operation": "pack",
+    "ms": 55.176,
+    "size": 11414016,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar",
+    "operation": "pack",
+    "ms": 44.839,
+    "size": 11133952,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar",
+    "operation": "extract",
+    "ms": 342.55,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar",
+    "operation": "extract",
+    "ms": 259.045,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar",
+    "operation": "extract",
+    "ms": 145.82,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar",
+    "operation": "pack",
+    "ms": 64.736,
+    "size": 11414016,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar",
+    "operation": "pack",
+    "ms": 42.811,
+    "size": 11133952,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar",
+    "operation": "pack",
+    "ms": 80.875,
+    "size": 11133952,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar",
+    "operation": "extract",
+    "ms": 233.216,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar",
+    "operation": "extract",
+    "ms": 124.265,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar",
+    "operation": "extract",
+    "ms": 220.852,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.gz",
+    "operation": "pack",
+    "ms": 37.388,
+    "size": 3770708,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.gz",
+    "operation": "pack",
+    "ms": 167.757,
+    "size": 3709569,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.gz",
+    "operation": "pack",
+    "ms": 100.511,
+    "size": 3731917,
+    "ok": true
+  },
+  {
+    "ext": "tar.gz",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.gz",
+    "operation": "extract",
+    "ms": 892.132,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.gz",
+    "operation": "extract",
+    "ms": 292.524,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.gz",
+    "operation": "extract",
+    "ms": 246.909,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.gz",
+    "operation": "pack",
+    "ms": 146.088,
+    "size": 3709569,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.gz",
+    "operation": "pack",
+    "ms": 100.125,
+    "size": 3731954,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.gz",
+    "operation": "pack",
+    "ms": 37.975,
+    "size": 3770708,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.gz",
+    "operation": "extract",
+    "ms": 330.69,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.gz",
+    "operation": "extract",
+    "ms": 261.513,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.gz",
+    "operation": "extract",
+    "ms": 141.842,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.gz",
+    "operation": "pack",
+    "ms": 101.058,
+    "size": 3732117,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.gz",
+    "operation": "pack",
+    "ms": 36.85,
+    "size": 3770708,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.gz",
+    "operation": "pack",
+    "ms": 143.063,
+    "size": 3709569,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.gz",
+    "operation": "extract",
+    "ms": 249.795,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.gz",
+    "operation": "extract",
+    "ms": 125.378,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.gz",
+    "operation": "extract",
+    "ms": 284.451,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.xz",
+    "operation": "pack",
+    "ms": 98.825,
+    "size": 3706996,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.xz",
+    "operation": "pack",
+    "ms": 382.648,
+    "size": 3698888,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.xz",
+    "operation": "pack",
+    "ms": 1004.098,
+    "size": 3707228,
+    "ok": true
+  },
+  {
+    "ext": "tar.xz",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.xz",
+    "operation": "extract",
+    "ms": 165.357,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.xz",
+    "operation": "extract",
+    "ms": 308.216,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.xz",
+    "operation": "extract",
+    "ms": 349.09,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.xz",
+    "operation": "pack",
+    "ms": 117.332,
+    "size": 3698888,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.xz",
+    "operation": "pack",
+    "ms": 944.979,
+    "size": 3707032,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.xz",
+    "operation": "pack",
+    "ms": 76.17,
+    "size": 3706996,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.xz",
+    "operation": "extract",
+    "ms": 308.614,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.xz",
+    "operation": "extract",
+    "ms": 359.104,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.xz",
+    "operation": "extract",
+    "ms": 161.435,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.xz",
+    "operation": "pack",
+    "ms": 959.246,
+    "size": 3706868,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.xz",
+    "operation": "pack",
+    "ms": 72.54,
+    "size": 3706996,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.xz",
+    "operation": "pack",
+    "ms": 132.71,
+    "size": 3698888,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.xz",
+    "operation": "extract",
+    "ms": 359.388,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.xz",
+    "operation": "extract",
+    "ms": 160.18,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.xz",
+    "operation": "extract",
+    "ms": 324.36,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.bz2",
+    "operation": "pack",
+    "ms": 149.981,
+    "size": 3708616,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.bz2",
+    "operation": "pack",
+    "ms": 180.118,
+    "size": 3737658,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.bz2",
+    "operation": "pack",
+    "ms": 1374.428,
+    "size": 3702298,
+    "ok": true
+  },
+  {
+    "ext": "tar.bz2",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.bz2",
+    "operation": "extract",
+    "ms": 229.043,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.bz2",
+    "operation": "extract",
+    "ms": 387.316,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.bz2",
+    "operation": "extract",
+    "ms": 415.197,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.bz2",
+    "operation": "pack",
+    "ms": 190.722,
+    "size": 3737658,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.bz2",
+    "operation": "pack",
+    "ms": 1404.875,
+    "size": 3702378,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.bz2",
+    "operation": "pack",
+    "ms": 126.436,
+    "size": 3708616,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.bz2",
+    "operation": "extract",
+    "ms": 410.659,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.bz2",
+    "operation": "extract",
+    "ms": 367.097,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.bz2",
+    "operation": "extract",
+    "ms": 223.044,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.bz2",
+    "operation": "pack",
+    "ms": 1439.254,
+    "size": 3702242,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.bz2",
+    "operation": "pack",
+    "ms": 125.963,
+    "size": 3708616,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.bz2",
+    "operation": "pack",
+    "ms": 174.302,
+    "size": 3737658,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.bz2",
+    "operation": "extract",
+    "ms": 429.441,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.bz2",
+    "operation": "extract",
+    "ms": 223.69,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.bz2",
+    "operation": "extract",
+    "ms": 370.052,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.zst",
+    "operation": "pack",
+    "ms": 50.672,
+    "size": 3678189,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.zst",
+    "operation": "pack",
+    "error": "2 \r\n\r\nSystem ERROR:\r\n\u041d\u0435 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044f\r\n"
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.zst",
+    "operation": "pack",
+    "ms": 47.056,
+    "size": 3689470,
+    "ok": true
+  },
+  {
+    "ext": "tar.zst",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.zst",
+    "operation": "extract",
+    "ms": 136.067,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.zst",
+    "operation": "extract",
+    "ms": 321.847,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.zst",
+    "operation": "extract",
+    "ms": 250.161,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.zst",
+    "operation": "pack",
+    "error": "2 \r\n\r\nSystem ERROR:\r\n\u041d\u0435 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044f\r\n"
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.zst",
+    "operation": "pack",
+    "ms": 52.65,
+    "size": 3686069,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.zst",
+    "operation": "pack",
+    "ms": 35.893,
+    "size": 3678189,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.zst",
+    "operation": "extract",
+    "ms": 324.161,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.zst",
+    "operation": "extract",
+    "ms": 274.11,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.zst",
+    "operation": "extract",
+    "ms": 158.721,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.zst",
+    "operation": "pack",
+    "ms": 43.379,
+    "size": 3692326,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.zst",
+    "operation": "pack",
+    "ms": 51.926,
+    "size": 3678189,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.zst",
+    "operation": "pack",
+    "error": "2 \r\n\r\nSystem ERROR:\r\n\u041d\u0435 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044f\r\n"
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.zst",
+    "operation": "extract",
+    "ms": 263.333,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.zst",
+    "operation": "extract",
+    "ms": 129.401,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.zst",
+    "operation": "extract",
+    "ms": 294.245,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.lz4",
+    "operation": "pack",
+    "ms": 31.41,
+    "size": 3710115,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.lz4",
+    "operation": "pack",
+    "error": "2 \r\n\r\nERROR:\r\nUnsupported archive type\r\n"
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.lz4",
+    "operation": "pack",
+    "error": "1 tar.exe: Can't launch external program: lz4 -z -q -q -B7\r\n"
+  },
+  {
+    "ext": "tar.lz4",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.lz4",
+    "operation": "extract",
+    "ms": 141.312,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.lz4",
+    "operation": "extract",
+    "error": "2 ERROR: input.tar.lz4\r\nCannot open the file as archive\r\n\r\n"
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.lz4",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Can't initialize filter; unable to run program \"lz4 -d -q\"\r\n"
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.lz4",
+    "operation": "pack",
+    "error": "2 \r\n\r\nERROR:\r\nUnsupported archive type\r\n"
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.lz4",
+    "operation": "pack",
+    "error": "1 tar.exe: Can't launch external program: lz4 -z -q -q -B7\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.lz4",
+    "operation": "pack",
+    "ms": 30.285,
+    "size": 3710115,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.lz4",
+    "operation": "extract",
+    "error": "2 ERROR: input.tar.lz4\r\nCannot open the file as archive\r\n\r\n"
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.lz4",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Can't initialize filter; unable to run program \"lz4 -d -q\"\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.lz4",
+    "operation": "extract",
+    "ms": 127.47,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.lz4",
+    "operation": "pack",
+    "error": "1 tar.exe: Can't launch external program: lz4 -z -q -q -B7\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.lz4",
+    "operation": "pack",
+    "ms": 31.746,
+    "size": 3710115,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.lz4",
+    "operation": "pack",
+    "error": "2 \r\n\r\nERROR:\r\nUnsupported archive type\r\n"
+  },
+  {
+    "tool": "tar",
+    "ext": "tar.lz4",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Can't initialize filter; unable to run program \"lz4 -d -q\"\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "tar.lz4",
+    "operation": "extract",
+    "ms": 135.079,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "tar.lz4",
+    "operation": "extract",
+    "error": "2 ERROR: input.tar.lz4\r\nCannot open the file as archive\r\n\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "gz",
+    "operation": "pack",
+    "ms": 54.36,
+    "size": 3698829,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "gz",
+    "operation": "pack",
+    "ms": 75.015,
+    "size": 3694955,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "gz",
+    "operation": "pack",
+    "ms": 82.972,
+    "size": 3699405,
+    "ok": true
+  },
+  {
+    "ext": "gz",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "gz",
+    "operation": "extract",
+    "ms": 47.836,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "gz",
+    "operation": "extract",
+    "ms": 48.86,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "gz",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Unrecognized archive format\r\n"
+  },
+  {
+    "tool": "7z",
+    "ext": "gz",
+    "operation": "pack",
+    "ms": 75.073,
+    "size": 3694955,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "gz",
+    "operation": "pack",
+    "ms": 83.541,
+    "size": 3699405,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "gz",
+    "operation": "pack",
+    "ms": 55.239,
+    "size": 3698829,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "gz",
+    "operation": "extract",
+    "ms": 45.473,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "gz",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Unrecognized archive format\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "gz",
+    "operation": "extract",
+    "ms": 44.322,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "gz",
+    "operation": "pack",
+    "ms": 83.402,
+    "size": 3699405,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "gz",
+    "operation": "pack",
+    "ms": 54.979,
+    "size": 3698829,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "gz",
+    "operation": "pack",
+    "ms": 74.973,
+    "size": 3694955,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "gz",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Unrecognized archive format\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "gz",
+    "operation": "extract",
+    "ms": 45.103,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "gz",
+    "operation": "extract",
+    "ms": 45.776,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "xz",
+    "operation": "pack",
+    "ms": 45.082,
+    "size": 3697376,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "xz",
+    "operation": "pack",
+    "ms": 50.501,
+    "size": 3692704,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "xz",
+    "operation": "pack",
+    "ms": 877.573,
+    "size": 3694456,
+    "ok": true
+  },
+  {
+    "ext": "xz",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "xz",
+    "operation": "extract",
+    "ms": 44.444,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "xz",
+    "operation": "extract",
+    "ms": 38.377,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "xz",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Unrecognized archive format\r\n"
+  },
+  {
+    "tool": "7z",
+    "ext": "xz",
+    "operation": "pack",
+    "ms": 43.647,
+    "size": 3692704,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "xz",
+    "operation": "pack",
+    "ms": 854.663,
+    "size": 3694456,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "xz",
+    "operation": "pack",
+    "ms": 41.877,
+    "size": 3697376,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "xz",
+    "operation": "extract",
+    "ms": 36.831,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "xz",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Unrecognized archive format\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "xz",
+    "operation": "extract",
+    "ms": 38.291,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "xz",
+    "operation": "pack",
+    "ms": 846.786,
+    "size": 3694456,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "xz",
+    "operation": "pack",
+    "ms": 41.584,
+    "size": 3697376,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "xz",
+    "operation": "pack",
+    "ms": 44.861,
+    "size": 3692704,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "xz",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Unrecognized archive format\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "xz",
+    "operation": "extract",
+    "ms": 39.836,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "xz",
+    "operation": "extract",
+    "ms": 38.197,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "bz2",
+    "operation": "pack",
+    "ms": 101.9,
+    "size": 3722156,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "bz2",
+    "operation": "pack",
+    "ms": 95.9,
+    "size": 3722156,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "bz2",
+    "operation": "pack",
+    "ms": 1147.899,
+    "size": 3685632,
+    "ok": true
+  },
+  {
+    "ext": "bz2",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "bz2",
+    "operation": "extract",
+    "ms": 111.035,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "bz2",
+    "operation": "extract",
+    "ms": 116.253,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "bz2",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Unrecognized archive format\r\n"
+  },
+  {
+    "tool": "7z",
+    "ext": "bz2",
+    "operation": "pack",
+    "ms": 98.644,
+    "size": 3722156,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "bz2",
+    "operation": "pack",
+    "ms": 1123.001,
+    "size": 3685632,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "bz2",
+    "operation": "pack",
+    "ms": 97.53,
+    "size": 3722156,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "bz2",
+    "operation": "extract",
+    "ms": 101.419,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "bz2",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Unrecognized archive format\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "bz2",
+    "operation": "extract",
+    "ms": 100.558,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "bz2",
+    "operation": "pack",
+    "ms": 1099.526,
+    "size": 3685632,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "bz2",
+    "operation": "pack",
+    "ms": 96.34,
+    "size": 3722156,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "bz2",
+    "operation": "pack",
+    "ms": 95.736,
+    "size": 3722156,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "bz2",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Unrecognized archive format\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "bz2",
+    "operation": "extract",
+    "ms": 101.12,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "bz2",
+    "operation": "extract",
+    "ms": 103.944,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "zst",
+    "operation": "pack",
+    "ms": 22.785,
+    "size": 3669270,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "zst",
+    "operation": "pack",
+    "error": "2 \r\n\r\nSystem ERROR:\r\n\u041d\u0435 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044f\r\n"
+  },
+  {
+    "tool": "tar",
+    "ext": "zst",
+    "operation": "pack",
+    "ms": 28.665,
+    "size": 3672896,
+    "ok": true
+  },
+  {
+    "ext": "zst",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "zst",
+    "operation": "extract",
+    "ms": 29.959,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "zst",
+    "operation": "extract",
+    "ms": 36.27,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "zst",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Unrecognized archive format\r\n"
+  },
+  {
+    "tool": "7z",
+    "ext": "zst",
+    "operation": "pack",
+    "error": "2 \r\n\r\nSystem ERROR:\r\n\u041d\u0435 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044f\r\n"
+  },
+  {
+    "tool": "tar",
+    "ext": "zst",
+    "operation": "pack",
+    "ms": 25.511,
+    "size": 3672896,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "zst",
+    "operation": "pack",
+    "ms": 23.68,
+    "size": 3669270,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "zst",
+    "operation": "extract",
+    "ms": 34.66,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "zst",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Unrecognized archive format\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "zst",
+    "operation": "extract",
+    "ms": 29.984,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "zst",
+    "operation": "pack",
+    "ms": 29.966,
+    "size": 3672896,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "zst",
+    "operation": "pack",
+    "ms": 24.95,
+    "size": 3669270,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "zst",
+    "operation": "pack",
+    "error": "2 \r\n\r\nSystem ERROR:\r\n\u041d\u0435 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044f\r\n"
+  },
+  {
+    "tool": "tar",
+    "ext": "zst",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Unrecognized archive format\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "zst",
+    "operation": "extract",
+    "ms": 30.088,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "zst",
+    "operation": "extract",
+    "ms": 35.381,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "lz4",
+    "operation": "pack",
+    "ms": 26.058,
+    "size": 3718039,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "lz4",
+    "operation": "pack",
+    "error": "2 \r\n\r\nERROR:\r\nUnsupported archive type\r\n"
+  },
+  {
+    "tool": "tar",
+    "ext": "lz4",
+    "operation": "pack",
+    "error": "1 tar.exe: Can't launch external program: lz4 -z -q -q -B7\r\n"
+  },
+  {
+    "ext": "lz4",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "lz4",
+    "operation": "extract",
+    "ms": 164.468,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "lz4",
+    "operation": "extract",
+    "error": "2 ERROR: input.lz4\r\nCannot open the file as archive\r\n\r\n"
+  },
+  {
+    "tool": "tar",
+    "ext": "lz4",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Can't initialize filter; unable to run program \"lz4 -d -q\"\r\n"
+  },
+  {
+    "tool": "7z",
+    "ext": "lz4",
+    "operation": "pack",
+    "error": "2 \r\n\r\nERROR:\r\nUnsupported archive type\r\n"
+  },
+  {
+    "tool": "tar",
+    "ext": "lz4",
+    "operation": "pack",
+    "error": "1 tar.exe: Can't launch external program: lz4 -z -q -q -B7\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "lz4",
+    "operation": "pack",
+    "ms": 24.673,
+    "size": 3718039,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "lz4",
+    "operation": "extract",
+    "error": "2 ERROR: input.lz4\r\nCannot open the file as archive\r\n\r\n"
+  },
+  {
+    "tool": "tar",
+    "ext": "lz4",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Can't initialize filter; unable to run program \"lz4 -d -q\"\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "lz4",
+    "operation": "extract",
+    "ms": 45.392,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "lz4",
+    "operation": "pack",
+    "error": "1 tar.exe: Can't launch external program: lz4 -z -q -q -B7\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "lz4",
+    "operation": "pack",
+    "ms": 26.452,
+    "size": 3718039,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "lz4",
+    "operation": "pack",
+    "error": "2 \r\n\r\nERROR:\r\nUnsupported archive type\r\n"
+  },
+  {
+    "tool": "tar",
+    "ext": "lz4",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Can't initialize filter; unable to run program \"lz4 -d -q\"\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "lz4",
+    "operation": "extract",
+    "ms": 45.088,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "lz4",
+    "operation": "extract",
+    "error": "2 ERROR: input.lz4\r\nCannot open the file as archive\r\n\r\n"
+  },
+  {
+    "ext": "rar",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "rar",
+    "operation": "extract",
+    "ms": 121.158,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "rar",
+    "operation": "extract",
+    "ms": 257.167,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "rar",
+    "operation": "extract",
+    "ms": 244.956,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "rar",
+    "operation": "extract",
+    "ms": 261.266,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "rar",
+    "operation": "extract",
+    "ms": 241.457,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "rar",
+    "operation": "extract",
+    "ms": 123.267,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "rar",
+    "operation": "extract",
+    "ms": 218.346,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "rar",
+    "operation": "extract",
+    "ms": 124.638,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "rar",
+    "operation": "extract",
+    "ms": 293.043,
+    "ok": true
+  },
+  {
+    "ext": "wim",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "wim",
+    "operation": "extract",
+    "ms": 113.564,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "wim",
+    "operation": "extract",
+    "ms": 266.397,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "wim",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Unrecognized archive format\r\n"
+  },
+  {
+    "tool": "7z",
+    "ext": "wim",
+    "operation": "extract",
+    "ms": 501.536,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "wim",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Unrecognized archive format\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "wim",
+    "operation": "extract",
+    "ms": 144.938,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "wim",
+    "operation": "extract",
+    "error": "1 tar.exe: Error opening archive: Unrecognized archive format\r\n"
+  },
+  {
+    "tool": "zyl",
+    "ext": "wim",
+    "operation": "extract",
+    "ms": 121.644,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "wim",
+    "operation": "extract",
+    "ms": 270.804,
+    "ok": true
+  },
+  {
+    "ext": "img",
+    "tool": "zyl",
+    "operation": "catalog",
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "img",
+    "operation": "extract",
+    "ms": 223.596,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "img",
+    "operation": "extract",
+    "ms": 241.313,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "img",
+    "operation": "extract",
+    "ms": 226.505,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "img",
+    "operation": "extract",
+    "ms": 1061.32,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "img",
+    "operation": "extract",
+    "ms": 267.145,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "img",
+    "operation": "extract",
+    "ms": 239.474,
+    "ok": true
+  },
+  {
+    "tool": "tar",
+    "ext": "img",
+    "operation": "extract",
+    "ms": 249.354,
+    "ok": true
+  },
+  {
+    "tool": "zyl",
+    "ext": "img",
+    "operation": "extract",
+    "ms": 234.566,
+    "ok": true
+  },
+  {
+    "tool": "7z",
+    "ext": "img",
+    "operation": "extract",
+    "ms": 258.578,
+    "ok": true
+  }
+]

@@ -1,0 +1,1535 @@
+{
+  "platform": "Windows-10-10.0.26300-SP0",
+  "results": [
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 1,
+      "seconds": 0.1159258999996382,
+      "archive_bytes": 1383991
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 1,
+      "seconds": 1.2386261000010563,
+      "archive_bytes": 1385572
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 1,
+      "seconds": 0.09735710000131803,
+      "archive_bytes": 1054194
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 1,
+      "seconds": 0.039866800001618685,
+      "archive_bytes": 1178521
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 1,
+      "seconds": 0.029970699999466888,
+      "archive_bytes": 1383991
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 1,
+      "seconds": 0.09506369999871822,
+      "archive_bytes": 1131486
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 1,
+      "seconds": 0.12280220000138797,
+      "archive_bytes": 1054194
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 2,
+      "seconds": 0.12203690000023926,
+      "archive_bytes": 1054194
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 2,
+      "seconds": 0.03989990000081889,
+      "archive_bytes": 1178521
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 2,
+      "seconds": 0.0952820000002248,
+      "archive_bytes": 1054194
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 2,
+      "seconds": 0.0953601000001072,
+      "archive_bytes": 1131486
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 2,
+      "seconds": 0.029553099999247934,
+      "archive_bytes": 1383991
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 2,
+      "seconds": 0.020405499999469612,
+      "archive_bytes": 1383991
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 2,
+      "seconds": 1.1036708000010549,
+      "archive_bytes": 1385572
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 3,
+      "seconds": 0.039339500001005945,
+      "archive_bytes": 1178521
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 3,
+      "seconds": 0.0915394000003289,
+      "archive_bytes": 1054194
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 3,
+      "seconds": 1.0941517999999633,
+      "archive_bytes": 1385572
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 3,
+      "seconds": 0.016524300001037773,
+      "archive_bytes": 1383991
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 3,
+      "seconds": 0.09618610000143235,
+      "archive_bytes": 1131486
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 3,
+      "seconds": 0.12158119999912742,
+      "archive_bytes": 1054194
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 3,
+      "seconds": 0.03042240000104357,
+      "archive_bytes": 1383991
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 4,
+      "seconds": 0.03018789999987348,
+      "archive_bytes": 1383991
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 4,
+      "seconds": 0.09560760000022128,
+      "archive_bytes": 1131486
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 4,
+      "seconds": 0.015998000000763568,
+      "archive_bytes": 1383991
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 4,
+      "seconds": 1.0923286999986885,
+      "archive_bytes": 1385572
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 4,
+      "seconds": 0.03784579999955895,
+      "archive_bytes": 1178521
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 4,
+      "seconds": 0.09413839999979245,
+      "archive_bytes": 1054194
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 4,
+      "seconds": 0.12026150000019697,
+      "archive_bytes": 1054194
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 5,
+      "seconds": 0.1180330999995931,
+      "archive_bytes": 1054194
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 5,
+      "seconds": 0.03848199999993085,
+      "archive_bytes": 1178521
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 5,
+      "seconds": 0.09147649999977148,
+      "archive_bytes": 1131486
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 5,
+      "seconds": 0.015856599999096943,
+      "archive_bytes": 1383991
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 5,
+      "seconds": 0.09551180000016757,
+      "archive_bytes": 1054194
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 5,
+      "seconds": 1.1277608000000328,
+      "archive_bytes": 1385572
+    },
+    {
+      "corpus": "sources",
+      "files": 16,
+      "input_bytes": 4507097,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 5,
+      "seconds": 0.0298056000010547,
+      "archive_bytes": 1383991
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 1,
+      "seconds": 0.024084700000457815,
+      "archive_bytes": 12645456
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 1,
+      "seconds": 1.2676781999998639,
+      "archive_bytes": 12670030
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 1,
+      "seconds": 0.2917555000003631,
+      "archive_bytes": 12789801
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 1,
+      "seconds": 0.046997299999929965,
+      "archive_bytes": 12684028
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 1,
+      "seconds": 0.061015299999780837,
+      "archive_bytes": 12645456
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 1,
+      "seconds": 0.22923730000002251,
+      "archive_bytes": 12656737
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 1,
+      "seconds": 0.2986583999991126,
+      "archive_bytes": 12789801
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 2,
+      "seconds": 0.3649366999998165,
+      "archive_bytes": 12789801
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 2,
+      "seconds": 0.04730550000022049,
+      "archive_bytes": 12684028
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 2,
+      "seconds": 0.2842947999997705,
+      "archive_bytes": 12789801
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 2,
+      "seconds": 0.22595080000064627,
+      "archive_bytes": 12656737
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 2,
+      "seconds": 0.06122030000005907,
+      "archive_bytes": 12645456
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 2,
+      "seconds": 0.02377139999953215,
+      "archive_bytes": 12645456
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 2,
+      "seconds": 1.290518499999962,
+      "archive_bytes": 12670030
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 3,
+      "seconds": 0.047524300000077346,
+      "archive_bytes": 12684028
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 3,
+      "seconds": 0.2940115000001242,
+      "archive_bytes": 12789801
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 3,
+      "seconds": 1.2788849999997183,
+      "archive_bytes": 12670030
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 3,
+      "seconds": 0.023891200000434765,
+      "archive_bytes": 12645456
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 3,
+      "seconds": 0.2347351999997045,
+      "archive_bytes": 12656737
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 3,
+      "seconds": 0.3201872999998159,
+      "archive_bytes": 12789801
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 3,
+      "seconds": 0.06415550000019721,
+      "archive_bytes": 12645456
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 4,
+      "seconds": 0.06308220000028086,
+      "archive_bytes": 12645456
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 4,
+      "seconds": 0.23315120000006573,
+      "archive_bytes": 12656737
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 4,
+      "seconds": 0.023786900001141476,
+      "archive_bytes": 12645456
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 4,
+      "seconds": 1.3448879000006855,
+      "archive_bytes": 12670030
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 4,
+      "seconds": 0.04552259999945818,
+      "archive_bytes": 12684028
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 4,
+      "seconds": 0.28523150000000896,
+      "archive_bytes": 12789801
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 4,
+      "seconds": 0.3089127000002918,
+      "archive_bytes": 12789801
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 5,
+      "seconds": 0.31781279999995604,
+      "archive_bytes": 12789801
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 5,
+      "seconds": 0.0467064999993454,
+      "archive_bytes": 12684028
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 5,
+      "seconds": 0.2281609000001481,
+      "archive_bytes": 12656737
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 5,
+      "seconds": 0.023629600000276696,
+      "archive_bytes": 12645456
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 5,
+      "seconds": 0.27224350000142294,
+      "archive_bytes": 12789801
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 5,
+      "seconds": 1.2584810000007565,
+      "archive_bytes": 12670030
+    },
+    {
+      "corpus": "records",
+      "files": 8,
+      "input_bytes": 16777216,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 5,
+      "seconds": 0.06277419999969425,
+      "archive_bytes": 12645456
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 1,
+      "seconds": 0.026028000000223983,
+      "archive_bytes": 14029425
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 1,
+      "seconds": 1.423802399998749,
+      "archive_bytes": 14055580
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 1,
+      "seconds": 0.3667494999990595,
+      "archive_bytes": 13843845
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 1,
+      "seconds": 0.07010819999959494,
+      "archive_bytes": 13862527
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 1,
+      "seconds": 0.08167130000038014,
+      "archive_bytes": 14029425
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 1,
+      "seconds": 0.31432780000068306,
+      "archive_bytes": 13788065
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 1,
+      "seconds": 0.379355699998996,
+      "archive_bytes": 13843845
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 2,
+      "seconds": 0.3989101000006485,
+      "archive_bytes": 13843845
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 2,
+      "seconds": 0.06731820000095468,
+      "archive_bytes": 13862527
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 2,
+      "seconds": 0.3830238999998983,
+      "archive_bytes": 13843845
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 2,
+      "seconds": 0.32225800000014715,
+      "archive_bytes": 13788065
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 2,
+      "seconds": 0.08125599999948463,
+      "archive_bytes": 14029425
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 2,
+      "seconds": 0.025308399999630637,
+      "archive_bytes": 14029425
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 2,
+      "seconds": 1.39254930000061,
+      "archive_bytes": 14055580
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 3,
+      "seconds": 0.0717108000008011,
+      "archive_bytes": 13862527
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 3,
+      "seconds": 0.3616038000000117,
+      "archive_bytes": 13843845
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 3,
+      "seconds": 1.4457762999991246,
+      "archive_bytes": 14055580
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 3,
+      "seconds": 0.028260700000828365,
+      "archive_bytes": 14029425
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 3,
+      "seconds": 0.31900629999836383,
+      "archive_bytes": 13788065
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 3,
+      "seconds": 0.3892941999984032,
+      "archive_bytes": 13843845
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 3,
+      "seconds": 0.0822119999993447,
+      "archive_bytes": 14029425
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 4,
+      "seconds": 0.0809229000005871,
+      "archive_bytes": 14029425
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 4,
+      "seconds": 0.3171386000012717,
+      "archive_bytes": 13788065
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 4,
+      "seconds": 0.025894500000504195,
+      "archive_bytes": 14029425
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 4,
+      "seconds": 1.7873659999986558,
+      "archive_bytes": 14055580
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 4,
+      "seconds": 0.06828580000001239,
+      "archive_bytes": 13862527
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 4,
+      "seconds": 0.3582877999997436,
+      "archive_bytes": 13843845
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 4,
+      "seconds": 0.39651120000053197,
+      "archive_bytes": 13843845
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 5,
+      "seconds": 0.39356600000064645,
+      "archive_bytes": 13843845
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 5,
+      "seconds": 0.07109440000022005,
+      "archive_bytes": 13862527
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 5,
+      "seconds": 0.3225894999995944,
+      "archive_bytes": 13788065
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 5,
+      "seconds": 0.027055299999119597,
+      "archive_bytes": 14029425
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 5,
+      "seconds": 0.3650526000001264,
+      "archive_bytes": 13843845
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 5,
+      "seconds": 1.378758499999094,
+      "archive_bytes": 14055580
+    },
+    {
+      "corpus": "mixed",
+      "files": 24,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 5,
+      "seconds": 0.07967570000073465,
+      "archive_bytes": 14029425
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 1,
+      "seconds": 0.03136079999967478,
+      "archive_bytes": 14025979
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 1,
+      "seconds": 1.3075121000001673,
+      "archive_bytes": 14049002
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Explorer ZIP folder",
+      "trial": 1,
+      "seconds": 1.2841019999996206,
+      "archive_bytes": 13794214
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 1,
+      "seconds": 0.07490249999864318,
+      "archive_bytes": 13806368
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 1,
+      "seconds": 0.22688059999927646,
+      "archive_bytes": 13850316
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 1,
+      "seconds": 0.08174330000110785,
+      "archive_bytes": 14025979
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 1,
+      "seconds": 0.3116049000000203,
+      "archive_bytes": 13773667
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 1,
+      "seconds": 0.10017659999903117,
+      "archive_bytes": 13806368
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 2,
+      "seconds": 0.09825830000045244,
+      "archive_bytes": 13806368
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 2,
+      "seconds": 0.22796500000004016,
+      "archive_bytes": 13850316
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 2,
+      "seconds": 0.07682410000052187,
+      "archive_bytes": 13806368
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Explorer ZIP folder",
+      "trial": 2,
+      "seconds": 1.1944129000003159,
+      "archive_bytes": 13794214
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 2,
+      "seconds": 0.3159101000001101,
+      "archive_bytes": 13773667
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 2,
+      "seconds": 0.08464399999866146,
+      "archive_bytes": 14025979
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 2,
+      "seconds": 0.030247900000176742,
+      "archive_bytes": 14025979
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 2,
+      "seconds": 1.395671599999332,
+      "archive_bytes": 14049002
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 3,
+      "seconds": 0.2254861000001256,
+      "archive_bytes": 13850316
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Explorer ZIP folder",
+      "trial": 3,
+      "seconds": 1.2659980000007636,
+      "archive_bytes": 13794214
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 3,
+      "seconds": 0.07229259999985516,
+      "archive_bytes": 13806368
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 3,
+      "seconds": 1.3996718999987934,
+      "archive_bytes": 14049002
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 3,
+      "seconds": 0.02964100000099279,
+      "archive_bytes": 14025979
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 3,
+      "seconds": 0.31414849999964645,
+      "archive_bytes": 13773667
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 3,
+      "seconds": 0.10670510000090871,
+      "archive_bytes": 13806368
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 3,
+      "seconds": 0.08159199999863631,
+      "archive_bytes": 14025979
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 4,
+      "seconds": 0.08298499999909836,
+      "archive_bytes": 14025979
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 4,
+      "seconds": 0.31421509999927366,
+      "archive_bytes": 13773667
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 4,
+      "seconds": 0.02957559999958903,
+      "archive_bytes": 14025979
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 4,
+      "seconds": 1.2670065000002069,
+      "archive_bytes": 14049002
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 4,
+      "seconds": 0.22017159999995783,
+      "archive_bytes": 13850316
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 4,
+      "seconds": 0.07346920000054524,
+      "archive_bytes": 13806368
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Explorer ZIP folder",
+      "trial": 4,
+      "seconds": 1.2398900000007416,
+      "archive_bytes": 13794214
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 4,
+      "seconds": 0.10060369999882823,
+      "archive_bytes": 13806368
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "Zyl 7z",
+      "trial": 5,
+      "seconds": 0.10391990000061924,
+      "archive_bytes": 13806368
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Explorer ZIP folder",
+      "trial": 5,
+      "seconds": 1.1919156000003568,
+      "archive_bytes": 13794214
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "7-Zip ZIP fast",
+      "trial": 5,
+      "seconds": 0.22299320000092848,
+      "archive_bytes": 13850316
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows tar ZIP",
+      "trial": 5,
+      "seconds": 0.3095865000013873,
+      "archive_bytes": 13773667
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP",
+      "trial": 5,
+      "seconds": 0.029598699999041855,
+      "archive_bytes": 14025979
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": [
+        "Method = LZMA2:18"
+      ],
+      "tool": "7-Zip 7z same profile",
+      "trial": 5,
+      "seconds": 0.07913019999978133,
+      "archive_bytes": 13806368
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Windows Compress-Archive",
+      "trial": 5,
+      "seconds": 1.381711500000165,
+      "archive_bytes": 14049002
+    },
+    {
+      "corpus": "single",
+      "files": 1,
+      "input_bytes": 21284313,
+      "method": "Deflate (8)",
+      "tool": "Zyl ZIP serial",
+      "trial": 5,
+      "seconds": 0.08309759999974631,
+      "archive_bytes": 14025979
+    }
+  ]
+}

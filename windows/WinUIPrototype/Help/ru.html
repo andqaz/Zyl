@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; object-src 'none'; connect-src 'none'">
+<title>Zyl · Руководство пользователя</title><link rel="stylesheet" href="help.css"><script src="fluent.min.js" defer></script><script src="help.js" defer></script></head>
+<body><header><strong><img src="../Assets/Zyl.png" width="32" height="32" alt="">Zyl</strong><b>Руководство пользователя</b>
+<div class="language"><fluent-dropdown aria-label="Язык"><fluent-listbox><fluent-option value="en.html" >English</fluent-option><fluent-option value="ru.html" selected>Русский</fluent-option><fluent-option value="kk.html" >Қазақша</fluent-option><fluent-option value="es.html" >Español</fluent-option><fluent-option value="pt.html" >Português (Brasil)</fluent-option><fluent-option value="fr.html" >Français</fluent-option><fluent-option value="de.html" >Deutsch</fluent-option><fluent-option value="it.html" >Italiano</fluent-option><fluent-option value="zh.html" >简体中文</fluent-option><fluent-option value="ja.html" >日本語</fluent-option><fluent-option value="ko.html" >한국어</fluent-option></fluent-listbox></fluent-dropdown></div></header>
+<div class="layout"><aside><fluent-text-input type="search" placeholder="Поиск по справке" aria-label="Поиск по справке"></fluent-text-input><h2>Содержание</h2><nav aria-label="Содержание"><a href="#start">Первый архив</a>
+<a href="#browse">Папки и навигация</a>
+<a href="#create">Создание ZIP и 7z</a>
+<a href="#extract">Распаковка файлов</a>
+<a href="#search">Поиск и предпросмотр</a>
+<a href="#password">Пароли и многотомные архивы</a>
+<a href="#modify">Редактирование ZIP и 7z</a>
+<a href="#sfx">Самораспаковывающиеся архивы</a>
+<a href="#formats">Форматы и образы дисков</a>
+<a href="#repair">Проверка и устранение ошибок</a>
+<a href="#settings">Настройки и обновления</a>
+<a href="#keys">Сочетания клавиш</a>
+</nav></aside>
+<main><div id="results" hidden aria-live="polite"><h1>Поиск по справке</h1><p>Ничего не найдено. Попробуйте указать формат или часть слова.</p><div></div></div>
+<article id="start"><small>Версия для Windows<fluent-badge appearance="tint" color="brand" shape="rounded">01 / 12</fluent-badge></small><h1>Первый архив</h1>
+<p>Чтобы отправить несколько файлов одним ZIP, откройте их папку в Zyl, отметьте файлы и нажмите «Создать». Чтобы посмотреть готовый архив, нажмите «Открыть» или перетащите его в окно.</p>
+<figure><a href="images/ru-browse.webp" target="_blank" rel="noopener"><img src="images/ru-browse.webp" width="1426" height="913" alt="Первый архив"></a><figcaption><fluent-anchor-button appearance="transparent" href="images/ru-browse.webp" target="_blank" rel="noopener">Увеличить снимок</fluent-anchor-button></figcaption></figure>
+<fluent-message-bar intent="info"><p>Для первой пробы возьмите копии файлов. Сохраните ZIP за пределами исходной папки, откройте его и нажмите «Проверить». Сохраните оригиналы до проверки результата.</p></fluent-message-bar>
+<p>Когда вы открываете архив, набор команд на панели меняется. Дополнительные действия доступны в меню «…». В узком окне туда же перемещаются кнопки, которым не хватает места.</p>
+<fluent-divider></fluent-divider><footer><a href="#browse">Папки и навигация</a><a href="#create">Создание ZIP и 7z</a><a href="#extract">Распаковка файлов</a></footer></article>
+<article id="browse"><small>Версия для Windows<fluent-badge appearance="tint" color="brand" shape="rounded">02 / 12</fluent-badge></small><h1>Папки и навигация</h1>
+<p>Слева расположены библиотека, диски и подключённые облачные хранилища. Чтобы изменить ширину левой или правой панели, перетащите её границу. Zyl запомнит новый размер.</p>
+<p>«Назад» и «Вперёд» возвращают к посещённым папкам и архивам. «На уровень выше» открывает родительскую папку, а в корне архива возвращает на диск. «Обновить» заново считывает содержимое.</p>
+<p>Нажмите Ctrl+L, введите путь и нажмите Enter. Для отмены нажмите Esc. Чтобы найти исходный архив на диске, снимите выделение и нажмите «Показать в проводнике» на панели сведений.</p>
+<p>Пока архив открыт в Zyl, его можно читать. Для переименования, замены или удаления файла выйдите из архива во всех окнах Zyl.</p>
+<fluent-divider></fluent-divider><footer><a href="#search">Поиск и предпросмотр</a><a href="#settings">Настройки и обновления</a></footer></article>
+<article id="create"><small>Версия для Windows<fluent-badge appearance="tint" color="brand" shape="rounded">03 / 12</fluent-badge></small><h1>Создание ZIP и 7z</h1>
+<p>Наведите указатель на файл или папку. Вместо значка появится флажок. Отметьте всё, что нужно собрать в один архив. Повторный щелчок снимает отметку.</p>
+<figure><a href="images/ru-create.webp" target="_blank" rel="noopener"><img src="images/ru-create.webp" width="1426" height="913" alt="Создание ZIP и 7z"></a><figcaption><fluent-anchor-button appearance="transparent" href="images/ru-create.webp" target="_blank" rel="noopener">Увеличить снимок</fluent-anchor-button></figcaption></figure>
+<fluent-message-bar intent="info"><p>Нажмите «Создать». Проверьте список и при необходимости добавьте файлы кнопкой с папкой. Удаление из списка не затрагивает исходные файлы.</p></fluent-message-bar>
+<p>Укажите путь и формат. ZIP подходит для обмена с большинством устройств. Если у получателя есть совместимый архиватор, попробуйте 7z для более плотного сжатия.</p>
+<p>Выберите уровень и, если доступно, метод сжатия. Нажмите «Создать». В окне операции можно следить за текущим файлом, прошедшим временем и примерным временем до завершения.</p>
+<fluent-divider></fluent-divider><footer><a href="#password">Пароли и многотомные архивы</a><a href="#sfx">Самораспаковывающиеся архивы</a></footer></article>
+<article id="extract"><small>Версия для Windows<fluent-badge appearance="tint" color="brand" shape="rounded">04 / 12</fluent-badge></small><h1>Распаковка файлов</h1>
+<p>Откройте архив. Чтобы извлечь всё, снимите выделение и нажмите «Извлечь всё». Для выборочной распаковки отметьте нужные файлы и папки и нажмите «Извлечь выбранное».</p>
+<p>Выберите папку назначения. Если в архиве один файл, в настройках распаковки можно отключить создание дополнительной папки. Для нескольких файлов удобнее оставить отдельную папку.</p>
+<p>Если файл с таким именем уже есть, можно запросить подтверждение, пропустить файл, заменить его или сохранить обе версии. В сомнительных случаях выбирайте «Сохранить оба».</p>
+<p>Если распаковка остановилась, проверьте свободное место и права на запись. Иногда созданию папки мешает одноимённый файл. Попробуйте распаковать архив в новую пустую папку.</p>
+<fluent-divider></fluent-divider><footer><a href="#password">Пароли и многотомные архивы</a><a href="#repair">Проверка и устранение ошибок</a></footer></article>
+<article id="search"><small>Версия для Windows<fluent-badge appearance="tint" color="brand" shape="rounded">05 / 12</fluent-badge></small><h1>Поиск и предпросмотр</h1>
+<p>Нажмите Ctrl+F или значок лупы в адресной строке. Введите часть имени. Чтобы снять фильтр и вернуть путь, нажмите Esc или кнопку слева в поле поиска.</p>
+<p>В разделе «Общие» включите «Искать по всему архиву», чтобы находить файлы за пределами текущей папки. Выберите «Перейти к папке» в меню результата, чтобы открыть его расположение.</p>
+<p>Выберите текстовый файл или изображение и нажмите пробел. Можно также открыть вкладку «Предпросмотр» на панели сведений. Если просмотр недоступен, извлеките файл и откройте в подходящем приложении.</p>
+<p>Вложенный архив поддерживаемого формата открывается без ручной распаковки. Zyl создаёт временную копию. Вернуться можно кнопкой «Назад» или «На уровень выше». Для редактирования сначала извлеките вложенный архив.</p>
+<fluent-divider></fluent-divider><footer><a href="#browse">Папки и навигация</a><a href="#modify">Редактирование ZIP и 7z</a></footer></article>
+<article id="password"><small>Версия для Windows<fluent-badge appearance="tint" color="brand" shape="rounded">06 / 12</fluent-badge></small><h1>Пароли и многотомные архивы</h1>
+<p>При создании ZIP или 7z введите пароль дважды. Сохраните его в надёжном месте. Zyl не восстанавливает забытые пароли. Передавайте пароль отдельно от архива.</p>
+<p>Запрос пароля может появиться при открытии архива или только при чтении зашифрованного файла. Если пароль не подходит, проверьте раскладку клавиатуры и регистр букв.</p>
+<p>Чтобы разбить архив на части, выберите размер тома при создании. Задайте новое имя архива. Соберите все части в одной папке и откройте первую часть с окончанием .001.</p>
+<p>Если один из томов повреждён или отсутствует, запросите его заново. Не переименовывайте отдельные тома.</p>
+<fluent-divider></fluent-divider><footer><a href="#create">Создание ZIP и 7z</a><a href="#repair">Проверка и устранение ошибок</a></footer></article>
+<article id="modify"><small>Версия для Windows<fluent-badge appearance="tint" color="brand" shape="rounded">07 / 12</fluent-badge></small><h1>Редактирование ZIP и 7z</h1>
+<p>Откройте архив на диске. Кнопка «Добавить» помещает файлы в текущую папку архива. Для переименования выделите элемент и нажмите F2, для удаления — Delete.</p>
+<p>Чтобы сохранить несколько правок за один раз, включите пакетный режим в меню «…». Просмотрите список изменений. Ctrl+Z отменяет последнюю правку, Ctrl+S сохраняет очередь.</p>
+<p>Если вы открыли файл во внешнем редакторе, сначала сохраните в нём рабочую копию, затем сохраните изменения в Zyl. При ошибке сохраните рабочую копию отдельно.</p>
+<p>Если этот же архив открыт в другом окне, закройте его перед сохранением. Перед изменением важного архива сделайте резервную копию.</p>
+<fluent-divider></fluent-divider><footer><a href="#search">Поиск и предпросмотр</a><a href="#repair">Проверка и устранение ошибок</a></footer></article>
+<article id="sfx"><small>Версия для Windows<fluent-badge appearance="tint" color="brand" shape="rounded">08 / 12</fluent-badge></small><h1>Самораспаковывающиеся архивы</h1>
+<p>Откройте ZIP или 7z, нажмите «…» и выберите «Создать самораспаковывающийся EXE…». Укажите имя файла и папку назначения.</p>
+<p>Zyl создаст отдельный EXE для Windows и проверит встроенный архив 7z. При преобразовании ZIP понадобится временное место для распаковки. Сохраните исходный архив до проверки результата.</p>
+<p>Получатель сможет запустить EXE и выбрать папку для распаковки без установки Zyl. Запускайте только файлы из надёжных источников. Для macOS и Linux отправьте обычный архив.</p>
+<fluent-divider></fluent-divider><footer><a href="#create">Создание ZIP и 7z</a><a href="#password">Пароли и многотомные архивы</a></footer></article>
+<article id="formats"><small>Версия для Windows<fluent-badge appearance="tint" color="brand" shape="rounded">09 / 12</fluent-badge></small><h1>Форматы и образы дисков</h1>
+<p>ZIP и 7z можно создавать, распаковывать и редактировать. RAR доступен для просмотра и извлечения. Чтобы изменить содержимое RAR, распакуйте его и соберите новый ZIP или 7z.</p>
+<p>Для папок используйте TAR или сжатый TAR. GZ, XZ, BZ2, ZST и LZ4 сжимают один файл. Для нескольких файлов выберите TAR.GZ, TAR.XZ, TAR.BZ2, TAR.ZST или TAR.LZ4.</p>
+<p>Из ISO, DMG, WIM и поддерживаемых IMG можно извлекать файлы. Под расширением IMG встречаются разные типы образов. Возможность открытия зависит от структуры образа и файловой системы.</p>
+<p>Zyl определяет формат по содержимому. Смена расширения не преобразует данные. Если файл повреждён, работайте с копией.</p>
+<fluent-divider></fluent-divider><footer><a href="#extract">Распаковка файлов</a><a href="#repair">Проверка и устранение ошибок</a></footer></article>
+<article id="repair"><small>Версия для Windows<fluent-badge appearance="tint" color="brand" shape="rounded">10 / 12</fluent-badge></small><h1>Проверка и устранение ошибок</h1>
+<p>Нажмите «Проверить», чтобы проверить чтение содержимого. Даже успешная проверка не гарантирует безопасность запуска извлечённых программ.</p>
+<p>Если имена файлов в ZIP отображаются неверно, смените кодировку в строке состояния до распаковки. Для текста в предпросмотре есть отдельный список. По умолчанию обе кодировки определяются автоматически.</p>
+<p>При повреждении ZIP примените «Восстановить ZIP…» к копии архива. Откройте и проверьте результат. Сравните его с резервной копией, поскольку часть записей могла не сохраниться.</p>
+<p>Если путь из истории недоступен, подключите диск или откройте родительскую папку. Если архив занят, дождитесь завершения записи и закройте другие окна с этим архивом.</p>
+<fluent-divider></fluent-divider><footer><a href="#extract">Распаковка файлов</a><a href="#formats">Форматы и образы дисков</a></footer></article>
+<article id="settings"><small>Версия для Windows<fluent-badge appearance="tint" color="brand" shape="rounded">11 / 12</fluent-badge></small><h1>Настройки и обновления</h1>
+<p>Нажмите значок шестерёнки. В разделе «Общие» выберите тему и язык интерфейса. После смены языка перезапустите Zyl.</p>
+<figure><a href="images/ru-settings.webp" target="_blank" rel="noopener"><img src="images/ru-settings.webp" width="1426" height="913" alt="Настройки и обновления"></a><figcaption><fluent-anchor-button appearance="transparent" href="images/ru-settings.webp" target="_blank" rel="noopener">Увеличить снимок</fluent-anchor-button></figcaption></figure>
+<fluent-message-bar intent="info"><p>При запуске открываются «Документы». Чтобы изменить начальную папку, выберите другую библиотеку из списка или нажмите кнопку с папкой и укажите свой путь. При открытии архива напрямую Zyl сразу покажет его содержимое.</p></fluent-message-bar>
+<p>В разделах «Сжатие» и «Распаковка» задаются параметры новых операций. Для автоматического выбора числа потоков оставьте «Автоматически».</p>
+<p>В переносимой версии проверка новых выпусков доступна в разделе «Обновления». Устанавливайте их вручную. Версию из Microsoft Store обновляет магазин. Справка открывается по кнопке «?» и работает без интернета.</p>
+<fluent-divider></fluent-divider><footer><a href="#browse">Папки и навигация</a><a href="#keys">Сочетания клавиш</a></footer></article>
+<article id="keys"><small>Версия для Windows<fluent-badge appearance="tint" color="brand" shape="rounded">12 / 12</fluent-badge></small><h1>Сочетания клавиш</h1>
+<p>Сочетания действуют, когда фокус находится в списке файлов. Часть команд доступна только для редактируемых архивов.</p>
+<dl><div><dt><kbd>Ctrl+L</kbd></dt><dd>Ввести путь</dd></div><div><dt><kbd>Ctrl+F</kbd></dt><dd>Поиск</dd></div><div><dt><kbd>Esc</kbd></dt><dd>Закрыть поиск или отменить ввод</dd></div><div><dt><kbd>Ctrl+A</kbd></dt><dd>Выделить всё</dd></div><div><dt><kbd>Enter</kbd></dt><dd>Открыть выбранный элемент</dd></div><div><dt><kbd>Space</kbd></dt><dd>Просмотреть выбранный файл</dd></div><div><dt><kbd>F2</kbd></dt><dd>Переименовать элемент</dd></div><div><dt><kbd>Delete</kbd></dt><dd>Удалить элемент</dd></div><div><dt><kbd>Ctrl+Z</kbd></dt><dd>Отменить последнюю правку в очереди</dd></div><div><dt><kbd>Ctrl+S</kbd></dt><dd>Сохранить изменения</dd></div></dl><fluent-divider></fluent-divider><footer><a href="#search">Поиск и предпросмотр</a><a href="#modify">Редактирование ZIP и 7z</a></footer></article>
+<a id="top" href="#start">Наверх</a></main></div></body></html>

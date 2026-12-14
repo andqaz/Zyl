@@ -1,0 +1,77 @@
+{
+  "files": 2270,
+  "directories": 157,
+  "input_bytes": 349638441,
+  "tree_sha256": "09ee28d5565e201108a4f8115223c9583583200a1b7421fb71baf58a5ec31bda",
+  "reference_zip_sha256": "793f2773f12793661d6b608bea4453be2f889aa473a2ad3a8187d361d0a2c42f",
+  "rounds": {
+    "Zyl": [
+      {
+        "pack_s": 2.0408,
+        "extract_s": 1.5404,
+        "zip_bytes": 122153362
+      },
+      {
+        "pack_s": 2.0574,
+        "extract_s": 4.3221,
+        "zip_bytes": 122153362
+      },
+      {
+        "pack_s": 2.0655,
+        "extract_s": 3.7301,
+        "zip_bytes": 122153362
+      }
+    ],
+    "7-Zip": [
+      {
+        "pack_s": 4.4295,
+        "extract_s": 5.7997,
+        "zip_bytes": 122730247
+      },
+      {
+        "pack_s": 4.2748,
+        "extract_s": 6.6838,
+        "zip_bytes": 122730247
+      },
+      {
+        "pack_s": 3.508,
+        "extract_s": 3.8579,
+        "zip_bytes": 122730247
+      }
+    ],
+    "Windows Explorer": [
+      {
+        "pack_s": 7.2898,
+        "extract_s": 15.1306,
+        "zip_bytes": 126418277
+      },
+      {
+        "pack_s": 7.3063,
+        "extract_s": 14.65,
+        "zip_bytes": 126418277
+      },
+      {
+        "pack_s": 8.3596,
+        "extract_s": 11.9778,
+        "zip_bytes": 126418277
+      }
+    ]
+  },
+  "medians": {
+    "Zyl": {
+      "pack_s": 2.0574,
+      "extract_s": 3.7301,
+      "zip_bytes": 122153362
+    },
+    "7-Zip": {
+      "pack_s": 4.2748,
+      "extract_s": 5.7997,
+      "zip_bytes": 122730247
+    },
+    "Windows Explorer": {
+      "pack_s": 7.3063,
+      "extract_s": 14.65,
+      "zip_bytes": 126418277
+    }
+  }
+}

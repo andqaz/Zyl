@@ -1,0 +1,21 @@
+<!-- Окно команды Проводника. Заголовок, содержимое и действия располагаются прямо на фоне окна. -->
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <Border x:Name="SolidBackground" Grid.RowSpan="4" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"/>
+    <Border x:Name="WorkspaceLayer" Grid.RowSpan="4" Background="{ThemeResource LayerFillColorDefaultBrush}"/>
+    <TitleBar x:Name="Caption" Title="Zyl"/>
+    <TextBlock x:Name="TaskHeading" Grid.Row="1" Margin="24,12,24,12" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap"/>
+    <ScrollViewer VerticalContentAlignment="Top" Grid.Row="2" Margin="24,0,24,8" HorizontalContentAlignment="Stretch" HorizontalScrollMode="Disabled">
+        <ContentControl x:Name="TaskBody" VerticalAlignment="Top" HorizontalContentAlignment="Stretch" IsTabStop="False"/>
+    </ScrollViewer>
+    <StackPanel Grid.Row="3" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8" Margin="24,8,24,20">
+        <Button x:Name="TaskPrimary" MinWidth="116" Visibility="Collapsed"/>
+        <Button x:Name="TaskSecondary" MinWidth="116" Visibility="Collapsed"/>
+        <Button x:Name="TaskCancel" MinWidth="116"/>
+    </StackPanel>
+</Grid>

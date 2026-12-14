@@ -1,0 +1,127 @@
+diff --git a/lib/deflate_compress.c b/lib/deflate_compress.c
+index 4a1f327..6e7211c 100644
+--- a/lib/deflate_compress.c
++++ b/lib/deflate_compress.c
+@@ -686,6 +686,7 @@ typedef machine_word_t bitbuf_t;
+  * compressed output buffer
+  */
+ struct deflate_output_bitstream {
++	bool continuation;
+ 
+ 	/* Bits that haven't yet been written to the output buffer */
+ 	bitbuf_t bitbuf;
+@@ -1744,6 +1745,9 @@ deflate_flush_block(struct libdeflate_compressor *c,
+ 	ASSERT(out_next <= os->end);
+ 	ASSERT(!os->overflow);
+ 
++	if (os->continuation)
++		is_final_block = false;
++
+ 	/* Precompute the precode items and build the precode. */
+ 	deflate_precompute_huffman_header(c);
+ 
+@@ -3973,9 +3977,9 @@ libdeflate_alloc_compressor_ex(int compression_level,
+ #if SUPPORT_NEAR_OPTIMAL_PARSING
+ 	case 10:
+ 		c->impl = deflate_compress_near_optimal;
+-		c->max_search_depth = 35;
+-		c->nice_match_length = 75;
+-		c->p.n.max_optim_passes = 2;
++		c->max_search_depth = 16;
++		c->nice_match_length = 48;
++		c->p.n.max_optim_passes = 1;
+ 		c->p.n.min_improvement_to_continue = 32;
+ 		c->p.n.min_bits_to_use_nonfinal_path = 32;
+ 		c->p.n.max_len_to_optimize_static_block = 0;
+@@ -4020,10 +4024,10 @@ libdeflate_alloc_compressor(int compression_level)
+ 	return libdeflate_alloc_compressor_ex(compression_level, &defaults);
+ }
+ 
+-LIBDEFLATEAPI size_t
+-libdeflate_deflate_compress(struct libdeflate_compressor *c,
++static size_t
++compress_segment(struct libdeflate_compressor *c,
+ 			    const void *in, size_t in_nbytes,
+-			    void *out, size_t out_nbytes_avail)
++			    void *out, size_t out_nbytes_avail, bool continuation)
+ {
+ 	struct deflate_output_bitstream os;
+ 
+@@ -4031,11 +4035,12 @@ libdeflate_deflate_compress(struct libdeflate_compressor *c,
+ 	 * For extremely short inputs, or for compression level 0, just output
+ 	 * uncompressed blocks.
+ 	 */
+-	if (unlikely(in_nbytes <= c->max_passthrough_size))
++	if (unlikely(in_nbytes <= c->max_passthrough_size) && !continuation)
+ 		return deflate_compress_none(in, in_nbytes,
+ 					     out, out_nbytes_avail);
+ 
+ 	/* Initialize the output bitstream structure. */
++	os.continuation = continuation;
+ 	os.bitbuf = 0;
+ 	os.bitcount = 0;
+ 	os.next = out;
+@@ -4049,7 +4054,20 @@ libdeflate_deflate_compress(struct libdeflate_compressor *c,
+ 	if (os.overflow)
+ 		return 0;
+ 
+-	/*
++	/* A nonfinal empty stored block aligns the next worker's bits to a byte.
++     * BFINAL and BTYPE are all zero; LEN=0 and NLEN=0xffff. */
++    if (continuation) {
++        size_t header_bytes = (os.bitcount + 3 + 7) / 8;
++        if ((size_t)(os.end - os.next) < header_bytes + 4)
++            return 0;
++        *os.next++ = (u8)os.bitbuf;
++        if (header_bytes == 2)
++            *os.next++ = 0;
++        put_unaligned_le32(0xffff0000, os.next);
++        return os.next + 4 - (u8 *)out;
++    }
++
++    /*
+ 	 * Write the final byte if needed.  This can't overflow the output
+ 	 * buffer because deflate_flush_block() would have set the overflow flag
+ 	 * if there wasn't enough space remaining for the full final block.
+@@ -4064,6 +4082,25 @@ libdeflate_deflate_compress(struct libdeflate_compressor *c,
+ 	return os.next - (u8 *)out;
+ }
+ 
++LIBDEFLATEAPI size_t
++libdeflate_deflate_compress(struct libdeflate_compressor *c,
++			    const void *in, size_t in_nbytes,
++			    void *out, size_t out_nbytes_avail)
++{
++		return compress_segment(c, in, in_nbytes, out, out_nbytes_avail, false);
++}
++
++LIBDEFLATEAPI size_t
++zyl_deflate_segment(struct libdeflate_compressor *c,
++			    const void *in, size_t in_nbytes,
++			    void *out, size_t out_nbytes_avail)
++{
++	    /* Small tails use the Go streaming encoder. */
++    if (in_nbytes <= c->max_passthrough_size)
++        return 0;
++    return compress_segment(c, in, in_nbytes, out, out_nbytes_avail, true);
++}
++
+ LIBDEFLATEAPI void
+ libdeflate_free_compressor(struct libdeflate_compressor *c)
+ {
+diff --git a/libdeflate.h b/libdeflate.h
+index d6c885f..fab2b9f 100644
+--- a/libdeflate.h
++++ b/libdeflate.h
+@@ -86,6 +86,11 @@ libdeflate_deflate_compress(struct libdeflate_compressor *compressor,
+ 			    const void *in, size_t in_nbytes,
+ 			    void *out, size_t out_nbytes_avail);
+ 
++LIBDEFLATEAPI size_t
++zyl_deflate_segment(struct libdeflate_compressor *compressor,
++			    const void *in, size_t in_nbytes,
++			    void *out, size_t out_nbytes_avail);
++
+ /*
+  * libdeflate_deflate_compress_bound() returns a worst-case upper bound on the
+  * number of bytes of compressed data that may be produced by compressing any

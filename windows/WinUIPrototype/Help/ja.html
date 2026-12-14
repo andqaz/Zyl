@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; object-src 'none'; connect-src 'none'">
+<title>Zyl · ユーザーガイド</title><link rel="stylesheet" href="help.css"><script src="fluent.min.js" defer></script><script src="help.js" defer></script></head>
+<body><header><strong><img src="../Assets/Zyl.png" width="32" height="32" alt="">Zyl</strong><b>ユーザーガイド</b>
+<div class="language"><fluent-dropdown aria-label="言語"><fluent-listbox><fluent-option value="en.html" >English</fluent-option><fluent-option value="ru.html" >Русский</fluent-option><fluent-option value="kk.html" >Қазақша</fluent-option><fluent-option value="es.html" >Español</fluent-option><fluent-option value="pt.html" >Português (Brasil)</fluent-option><fluent-option value="fr.html" >Français</fluent-option><fluent-option value="de.html" >Deutsch</fluent-option><fluent-option value="it.html" >Italiano</fluent-option><fluent-option value="zh.html" >简体中文</fluent-option><fluent-option value="ja.html" selected>日本語</fluent-option><fluent-option value="ko.html" >한국어</fluent-option></fluent-listbox></fluent-dropdown></div></header>
+<div class="layout"><aside><fluent-text-input type="search" placeholder="このガイドを検索" aria-label="このガイドを検索"></fluent-text-input><h2>このガイドの内容</h2><nav aria-label="このガイドの内容"><a href="#start">はじめてのアーカイブ</a>
+<a href="#browse">フォルダとナビゲーション</a>
+<a href="#create">ZIPまたは7zアーカイブを作成</a>
+<a href="#extract">全ファイルまたは選択されたファイルを抽出</a>
+<a href="#search">ファイルを検索し、プレビュー</a>
+<a href="#password">パスワードと分割アーカイブ</a>
+<a href="#modify">ZIPおよび7zファイルの編集</a>
+<a href="#sfx">自動展開アーカイブ</a>
+<a href="#formats">フォーマットとディスクイメージ</a>
+<a href="#repair">テストおよびトラブルシューティング</a>
+<a href="#settings">設定と更新</a>
+<a href="#keys">キーボードショートカット</a>
+</nav></aside>
+<main><div id="results" hidden aria-live="polite"><h1>このガイドを検索</h1><p>マッチなし。フォーマットや短い単語を試してください。</p><div></div></div>
+<article id="start"><small>Windows版<fluent-badge appearance="tint" color="brand" shape="rounded">01 / 12</fluent-badge></small><h1>はじめてのアーカイブ</h1>
+<p>複数のファイルを1つのZIPとして送信するには、Zylでそのフォルダを開き、ファイルを選択して「作成」を選択します。アーカイブを読むには「開く」を選択またはアーカイブをウィンドウにドラッグしてください。</p>
+<figure><a href="images/ja-browse.webp" target="_blank" rel="noopener"><img src="images/ja-browse.webp" width="1426" height="913" alt="はじめてのアーカイブ"></a><figcaption><fluent-anchor-button appearance="transparent" href="images/ja-browse.webp" target="_blank" rel="noopener">全体画像を表示</fluent-anchor-button></figcaption></figure>
+<fluent-message-bar intent="info"><p>まずコピーで試してください。ZIP を元のフォルダーの外に保存し、「テスト」で確認します。元のファイルは保管してください。</p></fluent-message-bar>
+<p>アーカイブを開くとツールバーが変化します。3つのドットは追加のコマンドを表示します。狭いウィンドウでは一部のコマンドがそのメニューに移動します。</p>
+<fluent-divider></fluent-divider><footer><a href="#browse">フォルダとナビゲーション</a><a href="#create">ZIPまたは7zアーカイブを作成</a><a href="#extract">全ファイルまたは選択されたファイルを抽出</a></footer></article>
+<article id="browse"><small>Windows版<fluent-badge appearance="tint" color="brand" shape="rounded">02 / 12</fluent-badge></small><h1>フォルダとナビゲーション</h1>
+<p>左側のライブラリを使用して、個人のフォルダ、ローカルドライブ、および利用可能なクラウドストレージを管理してください。サイドパネルの端をドラッグして幅を調整できます。</p>
+<p>戻ると進むはフォルダやアーカイブのステップを再現します。上は親フォルダを開きます。アーカイブのルートにある場合、上はディスク上のフォルダに戻ります。リフレッシュは現在の場所を再読み込みます。</p>
+<p>Ctrl+Lを押して、パスを入力しEnterを押します。キャンセルするにはEscを押します。詳細パネルの「ファイルエクスプローラーで表示」を使用して元のアーカイブを検索できます。</p>
+<p>ほかのアプリで名前の変更、置き換え、削除を行う前に、すべての Zyl ウィンドウでアーカイブを閉じてください。開いている間もほかのアプリから読み取れます。</p>
+<fluent-divider></fluent-divider><footer><a href="#search">ファイルを検索し、プレビュー</a><a href="#settings">設定と更新</a></footer></article>
+<article id="create"><small>Windows版<fluent-badge appearance="tint" color="brand" shape="rounded">03 / 12</fluent-badge></small><h1>ZIPまたは7zアーカイブを作成</h1>
+<p>ファイルまたはフォルダの上にカーソルを移動し、そのアイコンの上に表示されるチェックボックスをタップします。他の項目をチェックして、同じアーカイブに追加できます。チェックされたボックスを再度クリックすると、その項目が選択から削除されます。</p>
+<figure><a href="images/ja-create.webp" target="_blank" rel="noopener"><img src="images/ja-create.webp" width="1426" height="913" alt="ZIPまたは7zアーカイブを作成"></a><figcaption><fluent-anchor-button appearance="transparent" href="images/ja-create.webp" target="_blank" rel="noopener">全体画像を表示</fluent-anchor-button></figcaption></figure>
+<fluent-message-bar intent="info"><p>「作成」を選択します。リストを確認し、フォルダボタンを使用してさらにファイルを追加できます。このリストから項目を削除しても、元のファイルはディスク上に残ります。</p></fluent-message-bar>
+<p>出力先と形式を選択してください。広範な互換性を確保するためZIPを推奨します。受信者が対応するアーカイブツールを持っている場合、ファイルサイズを小さくするため7zを試してください。</p>
+<p>壊れのレベルと、利用可能な方法を選択し、作成（Create）をクリックして開始します。進行状況ダイアログでは現在処理中のファイル、経過時間、および予想される残り時間が表示されます。</p>
+<fluent-divider></fluent-divider><footer><a href="#password">パスワードと分割アーカイブ</a><a href="#sfx">自動展開アーカイブ</a></footer></article>
+<article id="extract"><small>Windows版<fluent-badge appearance="tint" color="brand" shape="rounded">04 / 12</fluent-badge></small><h1>全ファイルまたは選択されたファイルを抽出</h1>
+<p>アーカイブを開く。すべてを抽出する場合は選択をクリアし、「すべてを抽出」を選択します。一部を抽出する場合はまずファイルまたはフォルダを選択し、「選択された項目を抽出」を選択します。</p>
+<p>出力先を指定し、その結果を確認してください。単一ファイルアーカイブの場合は、追加のフォルダをスキップできる設定があります。複数ファイルの場合は、別々のフォルダを使用することで出力の整理ができます。</p>
+<p>名前が重複する場合、毎回確認する、受信ファイルをスキップする、既存ファイルを上書きする、または両方を保持する選択があります。不明な場合は「両方を保持」を選択してください。</p>
+<p>抽出が停止した場合、空き領域、書き込み許可、および出力先の名前を確認してください。必要なディレクトリと同名のファイルが抽出をブロックする可能性があります。新しい空のフォルダを試してみてください。</p>
+<fluent-divider></fluent-divider><footer><a href="#password">パスワードと分割アーカイブ</a><a href="#repair">テストおよびトラブルシューティング</a></footer></article>
+<article id="search"><small>Windows版<fluent-badge appearance="tint" color="brand" shape="rounded">05 / 12</fluent-badge></small><h1>ファイルを検索し、プレビュー</h1>
+<p>Ctrl+Fを押すか、アドレスバーにあるマグニフィングガラスをクリックします。ファイル名の一部を入力し、EnterキーまたはEscキーでフィルターをクリアし、元のパスに戻します。</p>
+<p>一般設定で「アーカイブ全体を検索」は現在のフォルダを超えてサブフォルダも含みます。検索結果の「フォルダに移動」をクリックして、そのコンテキストで確認できます。</p>
+<p>テキストファイルまたは画像を選択し、スペースキーを押してプレビューを開きます。詳細パネルの「プレビュー」タブを使用することもできます。プレビューが利用できない場合は、ファイルを抽出して適切なアプリケーションで開いてください。</p>
+<p>他のアーカイブの中にサポートされているアーカイブを開いて、手動で抽出せずにそれを閲覧できます。Zylは一時的なコピーを使用します。バックまたはアップで戻ります。内側のアーカイブを編集する場合は、まずそれを抽出してください。</p>
+<fluent-divider></fluent-divider><footer><a href="#browse">フォルダとナビゲーション</a><a href="#modify">ZIPおよび7zファイルの編集</a></footer></article>
+<article id="password"><small>Windows版<fluent-badge appearance="tint" color="brand" shape="rounded">06 / 12</fluent-badge></small><h1>パスワードと分割アーカイブ</h1>
+<p>ZIPまたは7zファイルを作成する際は、同じパスワードを2回入力してください。安全な場所に保管してください。Zylは失われたパスワードを回復できません。パスワードはアーカイブと別に送信してください。</p>
+<p>アーカイブを開くときまたは暗号化ファイルを読み取るときのみパスワードを要求する場合があります。パスワードが拒否された場合は、キーボードレイアウトや文字の大小を確認してください。</p>
+<p>アーカイブを分割するには、作成パネルでボリュームサイズを指定してください。新しい出力名を使用してください。すべての番号付き部分を一緒に保持し、.001で終わる最初の部分を開いてください。</p>
+<p>一部が欠損または損傷している場合、抽出する前に新しいコピーを取得してください。部分を個別にリネームしないでください。</p>
+<fluent-divider></fluent-divider><footer><a href="#create">ZIPまたは7zアーカイブを作成</a><a href="#repair">テストおよびトラブルシューティング</a></footer></article>
+<article id="modify"><small>Windows版<fluent-badge appearance="tint" color="brand" shape="rounded">07 / 12</fluent-badge></small><h1>ZIPおよび7zファイルの編集</h1>
+<p>ディスク上のオリジナルアーカイブを開いてください。[追加]を選択して現在のフォルダにファイルを追加します。F2で項目をリネームし、Deleteで削除できます。</p>
+<p>複数の編集を行う場合、オーバーフローメニューでバッチモードを有効にします。未確定の変更を確認し、Ctrl+Zで前の操作を取り消すか、Ctrl+Sでバッチを保存できます。</p>
+<p>他のアプリケーションで編集している場合、まずそのアプリケーションでワークコピーを保存してください。その後、Zylに変更をアーカイブに保存します。保存に失敗した場合、コピーを保持してください。</p>
+<p>他のウィンドウが同じアーカイブを開いている場合、保存する前にそのウィンドウを閉じてください。重要なアーカイブを変更する前にバックアップを作成してください。</p>
+<fluent-divider></fluent-divider><footer><a href="#search">ファイルを検索し、プレビュー</a><a href="#repair">テストおよびトラブルシューティング</a></footer></article>
+<article id="sfx"><small>Windows版<fluent-badge appearance="tint" color="brand" shape="rounded">08 / 12</fluent-badge></small><h1>自動展開アーカイブ</h1>
+<p>ZIP または 7z を開き、「…」メニューから自己解凍 EXE の作成を選び、ファイル名と保存先を指定します。</p>
+<p>Zyl は Windows 用の EXE を作成し、内部の 7z データをテストします。ZIP の変換には一時領域が必要です。結果を確認するまで元のファイルを保管してください。</p>
+<p>受信者は Zyl をインストールせずに EXE を実行し、展開先を選べます。信頼できるファイルだけを実行してください。macOS や Linux には通常のアーカイブを送ります。</p>
+<fluent-divider></fluent-divider><footer><a href="#create">ZIPまたは7zアーカイブを作成</a><a href="#password">パスワードと分割アーカイブ</a></footer></article>
+<article id="formats"><small>Windows版<fluent-badge appearance="tint" color="brand" shape="rounded">09 / 12</fluent-badge></small><h1>フォーマットとディスクイメージ</h1>
+<p>ZIPおよび7zは作成、抽出、編集をサポートしています。RARは閲覧および抽出のみをサポートしています。RARアーカイブを変更するには、まずそれを抽出し、新しいZIPまたは7zを作成してください。</p>
+<p>フォルダツリーを保存する場合、TARまたは圧縮されたTARを使用してください。GZ、XZ、BZ2、ZSTおよびLZ4は1つのファイルだけを圧縮できます。複数のファイルを圧縮する場合は、TAR.GZ、TAR.XZ、TAR.BZ2、TAR.ZSTまたはTAR.LZ4を選択してください。</p>
+<p>ISO、DMG、WIMおよびサポートされているIMGイメージを開いてファイルを閲覧・抽出できます。IMG拡張子は異なるレイアウトを表す場合があります。サポートはファイルシステムおよびイメージ形式により異なります。</p>
+<p>Zylはフォーマットの識別時にファイルの内容を確認します。拡張子を変更してもデータは変化しません。損傷したファイルの場合は、まずコピーをテストしてください。</p>
+<fluent-divider></fluent-divider><footer><a href="#extract">全ファイルまたは選択されたファイルを抽出</a><a href="#repair">テストおよびトラブルシューティング</a></footer></article>
+<article id="repair"><small>Windows版<fluent-badge appearance="tint" color="brand" shape="rounded">10 / 12</fluent-badge></small><h1>テストおよびトラブルシューティング</h1>
+<p>「テスト」を選択して、アーカイブが読み取れるかを確認します。テスト成功はコンテンツが安全に実行できることを保証しません。</p>
+<p>ZIP 内のファイル名が文字化けする場合は、展開前にステータスバーで文字コードを変更してください。テキストプレビューには専用の選択欄があります。どちらも既定では自動判別です。</p>
+<p>損傷したZIPファイルの場合は、コピー上で「ZIPの修復」を実行してください。回復されたアーカイブを開いてテストし、バックアップとファイルを比較してください。損傷された項目が欠落している可能性があります。</p>
+<p>ヒストリーフォルダ内の場所が存在しなくなった場合は、その親フォルダを開くか、ドライブを再接続してください。アーカイブが忙しい場合は、現在進行中の保存操作を終了し、他のアーカイブのコピーを閉じてください。</p>
+<fluent-divider></fluent-divider><footer><a href="#extract">全ファイルまたは選択されたファイルを抽出</a><a href="#formats">フォーマットとディスクイメージ</a></footer></article>
+<article id="settings"><small>Windows版<fluent-badge appearance="tint" color="brand" shape="rounded">11 / 12</fluent-badge></small><h1>設定と更新</h1>
+<p>ギアボタンで設定を開きます。一般項目でテーマと表示言語を選択します。言語を変更後、Zylを再起動してください。</p>
+<figure><a href="images/ja-settings.webp" target="_blank" rel="noopener"><img src="images/ja-settings.webp" width="1426" height="913" alt="設定と更新"></a><figcaption><fluent-anchor-button appearance="transparent" href="images/ja-settings.webp" target="_blank" rel="noopener">全体画像を表示</fluent-anchor-button></figcaption></figure>
+<fluent-message-bar intent="info"><p>開始フォルダはデフォルトで「ドキュメント」です。リストから別のライブラリフォルダを選択するか、フォルダボタンを使用して自分で選択できます。アーカイブを開く操作は、この設定の優先度を上回ります。</p></fluent-message-bar>
+<p>壊れの設定と展開のセクションは、新しい操作のデフォルト値を制御します。スレッド数は「自動」のままにしてください。リソース使用量を制限する必要がある場合を除きます。</p>
+<p>ポータブル版では、「更新」を使用してリリースを確認し、手動でインストールできます。Microsoft Storeは自社版の更新を管理します。このガイドは、質問マークボタンからオフラインで入手できます。</p>
+<fluent-divider></fluent-divider><footer><a href="#browse">フォルダとナビゲーション</a><a href="#keys">キーボードショートカット</a></footer></article>
+<article id="keys"><small>Windows版<fluent-badge appearance="tint" color="brand" shape="rounded">12 / 12</fluent-badge></small><h1>キーボードショートカット</h1>
+<p>ファイルリストがフォーカスされているときにショートカットを使用します。一部のコマンドは、編集可能なアーカイブに対してのみ利用可能です。</p>
+<dl><div><dt><kbd>Ctrl+L</kbd></dt><dd>パスを編集</dd></div><div><dt><kbd>Ctrl+F</kbd></dt><dd>検索</dd></div><div><dt><kbd>Esc</kbd></dt><dd>検索を閉じるまたは入力を取り消す</dd></div><div><dt><kbd>Ctrl+A</kbd></dt><dd>全てを選択</dd></div><div><dt><kbd>Enter</kbd></dt><dd>選択された項目を開く</dd></div><div><dt><kbd>Space</kbd></dt><dd>選択されたファイルをプレビュー</dd></div><div><dt><kbd>F2</kbd></dt><dd>レコードをリネーム</dd></div><div><dt><kbd>Delete</kbd></dt><dd>レコードを削除</dd></div><div><dt><kbd>Ctrl+Z</kbd></dt><dd>最後に保留された変更を元に戻す</dd></div><div><dt><kbd>Ctrl+S</kbd></dt><dd>保留中の変更を保存</dd></div></dl><fluent-divider></fluent-divider><footer><a href="#search">ファイルを検索し、プレビュー</a><a href="#modify">ZIPおよび7zファイルの編集</a></footer></article>
+<a id="top" href="#start">トップへ戻る</a></main></div></body></html>

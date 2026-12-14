@@ -1,0 +1,300 @@
+/* Заголовки и описания в порядке показа окон WinUI 3, подписи навигации и сравнения. */
+const featureCopy = {
+  "ru": {
+    "prev": "Назад",
+    "next": "Далее",
+    "ratio": "Ускорение Zyl относительно %",
+    "slides": [
+      [
+        "Внутри архива",
+        "Открывайте архивы как папки. Найдите нужный файл и извлеките его отдельно, даже из образа диска."
+      ],
+      [
+        "Создание архива",
+        "Выберите формат и степень сжатия, задайте пароль или разделите большой архив на тома."
+      ],
+      [
+        "Предпросмотр",
+        "Нажмите пробел, чтобы увидеть изображение или прочитать текст прямо в архиве."
+      ],
+      [
+        "Центр операций",
+        "Следите за несколькими задачами сразу. Приостановите сжатие или отмените распаковку в один клик."
+      ],
+      [
+        "Ход работы",
+        "Сверните главное окно. Плавающая панель покажет прогресс и оставшееся время для каждого архива."
+      ]
+    ]
+  },
+  "en": {
+    "prev": "Previous",
+    "next": "Next",
+    "ratio": "Zyl speedup over %",
+    "slides": [
+      [
+        "Browse archives",
+        "Explore archives like folders. Find and extract just the file you need, even from a disk image."
+      ],
+      [
+        "Create an archive",
+        "Choose a format and compression level, set a password or split a large archive into volumes."
+      ],
+      [
+        "Quick preview",
+        "Press Space to view an image or read a text file right inside an archive."
+      ],
+      [
+        "Operations center",
+        "Track several tasks at once. Pause compression or cancel extraction with one click."
+      ],
+      [
+        "Floating progress",
+        "Minimize the main window. A floating panel shows progress and time remaining for each archive."
+      ]
+    ]
+  },
+  "kk": {
+    "prev": "Артқа",
+    "next": "Келесі",
+    "ratio": "% бағдарламасымен салыстырғандағы Zyl жылдамдығы",
+    "slides": [
+      [
+        "Архивті шолу",
+        "Архивті қалта сияқты ашыңыз. Диск кескінінен де қажетті файлды тауып, жеке шығара аласыз."
+      ],
+      [
+        "Архив жасау",
+        "Пішім мен сығу деңгейін таңдаңыз, құпиясөз орнатыңыз немесе үлкен архивті томдарға бөліңіз."
+      ],
+      [
+        "Алдын ала көру",
+        "Архивтегі суретті көру немесе мәтінді оқу үшін бос орын пернесін басыңыз."
+      ],
+      [
+        "Операциялар орталығы",
+        "Бірнеше тапсырманы қатар бақылаңыз. Бір рет басып, сығуды кідіртіңіз немесе архивті ашуды тоқтатыңыз."
+      ],
+      [
+        "Жұмыс барысы",
+        "Негізгі терезені қайырыңыз. Қалқымалы панель әр архивтің орындалу барысы мен қалған уақытын көрсетеді."
+      ]
+    ]
+  },
+  "de": {
+    "prev": "Zurück",
+    "next": "Weiter",
+    "ratio": "Geschwindigkeitsvorteil von Zyl gegenüber %",
+    "slides": [
+      [
+        "Archive durchsuchen",
+        "Öffnen Sie Archive wie Ordner und entpacken Sie einzelne Dateien, auch aus Datenträgerabbildern."
+      ],
+      [
+        "Archive erstellen",
+        "Wählen Sie Format und Kompressionsstufe, vergeben Sie ein Passwort oder teilen Sie große Archive auf."
+      ],
+      [
+        "Vorschau",
+        "Mit der Leertaste sehen Sie Bilder und lesen Texte direkt im Archiv."
+      ],
+      [
+        "Vorgänge",
+        "Behalten Sie mehrere Aufgaben im Blick. Pausieren Sie das Packen oder brechen Sie das Entpacken mit einem Klick ab."
+      ],
+      [
+        "Fortschritt",
+        "Minimieren Sie das Hauptfenster. Ein kleines Fenster zeigt Fortschritt und Restzeit für jedes Archiv."
+      ]
+    ]
+  },
+  "fr": {
+    "prev": "Précédent",
+    "next": "Suivant",
+    "ratio": "Gain de vitesse de Zyl par rapport à %",
+    "slides": [
+      [
+        "Explorer les archives",
+        "Parcourez une archive comme un dossier. Extrayez un seul fichier, même depuis une image disque."
+      ],
+      [
+        "Créer une archive",
+        "Choisissez le format et le niveau de compression, définissez un mot de passe ou divisez l’archive en volumes."
+      ],
+      [
+        "Aperçu rapide",
+        "Appuyez sur Espace pour voir une image ou lire un texte directement dans l’archive."
+      ],
+      [
+        "Opérations",
+        "Suivez plusieurs tâches à la fois. Suspendez la compression ou annulez l’extraction en un clic."
+      ],
+      [
+        "Suivi flottant",
+        "Réduisez la fenêtre principale. Un panneau flottant indique la progression et le temps restant pour chaque archive."
+      ]
+    ]
+  },
+  "it": {
+    "prev": "Indietro",
+    "next": "Avanti",
+    "ratio": "Velocità di Zyl rispetto a %",
+    "slides": [
+      [
+        "Esplora gli archivi",
+        "Apri gli archivi come cartelle ed estrai solo il file che ti serve, anche da un’immagine disco."
+      ],
+      [
+        "Crea un archivio",
+        "Scegli il formato e il livello di compressione, imposta una password o dividi l’archivio in volumi."
+      ],
+      [
+        "Anteprima",
+        "Premi la barra spaziatrice per vedere un’immagine o leggere un testo nell’archivio."
+      ],
+      [
+        "Operazioni",
+        "Segui più attività insieme. Metti in pausa la compressione o annulla l’estrazione con un clic."
+      ],
+      [
+        "Avanzamento",
+        "Riduci a icona la finestra principale. Un pannello mobile mostra i progressi e il tempo rimasto per ogni archivio."
+      ]
+    ]
+  },
+  "es": {
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "ratio": "Velocidad de Zyl frente a %",
+    "slides": [
+      [
+        "Explora archivos",
+        "Abre archivos comprimidos como carpetas y extrae solo lo que necesitas, incluso desde una imagen de disco."
+      ],
+      [
+        "Crea un archivo",
+        "Elige el formato y el nivel de compresión, añade una contraseña o divide el archivo en volúmenes."
+      ],
+      [
+        "Vista previa",
+        "Pulsa la barra espaciadora para ver imágenes o leer texto dentro del archivo comprimido."
+      ],
+      [
+        "Operaciones",
+        "Sigue varias tareas a la vez. Pausa la compresión o cancela la extracción con un clic."
+      ],
+      [
+        "Panel flotante",
+        "Minimiza la ventana principal. Consulta el progreso y el tiempo restante de cada tarea en el panel flotante."
+      ]
+    ]
+  },
+  "pt": {
+    "prev": "Anterior",
+    "next": "Próximo",
+    "ratio": "Velocidade do Zyl em relação a %",
+    "slides": [
+      [
+        "Explore arquivos",
+        "Abra arquivos compactados como pastas e extraia apenas o que precisa, até mesmo de uma imagem de disco."
+      ],
+      [
+        "Crie um arquivo",
+        "Escolha o formato e o nível de compactação, defina uma senha ou divida o arquivo em volumes."
+      ],
+      [
+        "Prévia rápida",
+        "Pressione a barra de espaço para ver imagens ou ler textos dentro do arquivo compactado."
+      ],
+      [
+        "Operações",
+        "Acompanhe várias tarefas ao mesmo tempo. Pause a compactação ou cancele a extração com um clique."
+      ],
+      [
+        "Painel flutuante",
+        "Minimize a janela principal. Veja o progresso e o tempo restante de cada arquivo no painel flutuante."
+      ]
+    ]
+  },
+  "zh": {
+    "prev": "上一项",
+    "next": "下一项",
+    "ratio": "Zyl 相比 % 的加速倍数",
+    "slides": [
+      [
+        "浏览压缩包",
+        "像打开文件夹一样浏览压缩包，按需提取单个文件，也支持从磁盘映像中提取。"
+      ],
+      [
+        "创建压缩包",
+        "选择格式和压缩级别、设置密码，或将大型压缩包分卷保存。"
+      ],
+      [
+        "快速预览",
+        "按空格键即可直接查看压缩包内的图片或阅读文本。"
+      ],
+      [
+        "操作中心",
+        "同时跟踪多个任务，一键暂停压缩或取消解压。"
+      ],
+      [
+        "悬浮进度窗",
+        "最小化主窗口后，悬浮面板会显示每个压缩包的处理进度和剩余时间。"
+      ]
+    ]
+  },
+  "ja": {
+    "prev": "前へ",
+    "next": "次へ",
+    "ratio": "% と比べた Zyl の速度",
+    "slides": [
+      [
+        "アーカイブを開く",
+        "フォルダーのように中身を確認。ディスクイメージからも必要なファイルだけを取り出せます。"
+      ],
+      [
+        "圧縮して保存",
+        "形式や圧縮レベルを選び、パスワードを設定。大きなアーカイブは分割して保存できます。"
+      ],
+      [
+        "プレビュー",
+        "スペースキーを押すと、アーカイブ内の画像やテキストをその場で確認できます。"
+      ],
+      [
+        "操作センター",
+        "複数の作業をまとめて確認。ワンクリックで圧縮を一時停止したり、展開をキャンセルしたりできます。"
+      ],
+      [
+        "進捗パネル",
+        "メイン画面を最小化しても、各アーカイブの進捗と残り時間を小さなパネルで確認できます。"
+      ]
+    ]
+  },
+  "ko": {
+    "prev": "이전",
+    "next": "다음",
+    "ratio": "% 대비 Zyl 속도",
+    "slides": [
+      [
+        "압축 파일 탐색",
+        "폴더처럼 압축 파일을 열어 보세요. 디스크 이미지에서도 필요한 파일만 꺼낼 수 있습니다."
+      ],
+      [
+        "압축 파일 만들기",
+        "형식과 압축 수준을 선택하고 비밀번호를 설정하거나 큰 파일을 여러 볼륨으로 나누세요."
+      ],
+      [
+        "빠른 미리 보기",
+        "스페이스바를 눌러 압축 파일 안의 이미지나 텍스트를 바로 확인하세요."
+      ],
+      [
+        "작업 센터",
+        "여러 작업을 한눈에 확인하세요. 클릭 한 번으로 압축을 일시 중지하거나 압축 해제를 취소할 수 있습니다."
+      ],
+      [
+        "진행 상황",
+        "기본 창을 최소화해도 플로팅 패널에서 각 작업의 진행률과 남은 시간을 볼 수 있습니다."
+      ]
+    ]
+  }
+};

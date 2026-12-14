@@ -1,0 +1,73 @@
+<!-- Идентичность Zyl и регистрация контекстно-зависимых команд для современного меню Проводника. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+ xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+ xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+ xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+ xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+ xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+ xmlns:desktop9="http://schemas.microsoft.com/appx/manifest/desktop/windows10/9"
+ xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+ xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+ IgnorableNamespaces="uap uap3 com desktop4 desktop5 desktop9 rescap">
+ <Identity Name="55161andkz.Zyl" Publisher="CN=62BD0520-FC1C-4E04-9F61-9ADD197566F9" Version="1.6.1.0" ProcessorArchitecture="x64"/>
+ <Properties><DisplayName>Zyl</DisplayName><PublisherDisplayName>andkz</PublisherDisplayName><Logo>Assets\Store50.png</Logo></Properties>
+ <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0"/></Dependencies>
+ <Resources><Resource Language="en-us"/><Resource Language="ru-ru"/><Resource Language="kk-kz"/></Resources>
+ <Applications><Application Id="Zyl" Executable="Zyl.Desktop.exe" EntryPoint="Windows.FullTrustApplication">
+ <uap:VisualElements DisplayName="Zyl" Description="Zyl Archiver" BackgroundColor="transparent" Square150x150Logo="Assets\Store150.png" Square44x44Logo="Assets\AppIcon.png"/>
+ <Extensions>
+ <!-- Windows принимает только последнее расширение. Например, .tar.gz использует .gz, а .tgz имеет отдельный значок. -->
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zylzip"><uap:DisplayName>ZIP archive</uap:DisplayName><uap:Logo>Assets\Zip.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.zip</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zyl7z"><uap:DisplayName>7Z archive</uap:DisplayName><uap:Logo>Assets\SevenZip.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.7z</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zylrar"><uap:DisplayName>RAR archive</uap:DisplayName><uap:Logo>Assets\Rar.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.rar</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zylcab"><uap:DisplayName>CAB archive</uap:DisplayName><uap:Logo>Assets\Cab.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.cab</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zyliso"><uap:DisplayName>ISO disk image</uap:DisplayName><uap:Logo>Assets\Iso.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.iso</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zyldmg"><uap:DisplayName>DMG disk image</uap:DisplayName><uap:Logo>Assets\Dmg.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.dmg</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zylimg"><uap:DisplayName>IMG disk image</uap:DisplayName><uap:Logo>Assets\Img.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.img</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zylwim"><uap:DisplayName>WIM disk image</uap:DisplayName><uap:Logo>Assets\Wim.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.wim</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zyltar"><uap:DisplayName>TAR archive</uap:DisplayName><uap:Logo>Assets\Tar.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.tar</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zyltargz"><uap:DisplayName>TAR.GZ archive</uap:DisplayName><uap:Logo>Assets\TarGz.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.tgz</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zylgz"><uap:DisplayName>GZ archive</uap:DisplayName><uap:Logo>Assets\Gz.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.gz</uap:FileType><uap:FileType>.gzip</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zyltarxz"><uap:DisplayName>TAR.XZ archive</uap:DisplayName><uap:Logo>Assets\TarXz.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.txz</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zylxz"><uap:DisplayName>XZ archive</uap:DisplayName><uap:Logo>Assets\Xz.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.xz</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zylzst"><uap:DisplayName>ZST archive</uap:DisplayName><uap:Logo>Assets\Zst.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.zst</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zyltarbz2"><uap:DisplayName>TAR.BZ2 archive</uap:DisplayName><uap:Logo>Assets\TarBz2.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.tbz</uap:FileType><uap:FileType>.tbz2</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zylbz2"><uap:DisplayName>BZ2 archive</uap:DisplayName><uap:Logo>Assets\Bz2.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.bz2</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation"><uap3:FileTypeAssociation Parameters="&quot;%1&quot;" Name="zyllz4"><uap:DisplayName>LZ4 archive</uap:DisplayName><uap:Logo>Assets\Lz4.png</uap:Logo><uap:SupportedFileTypes><uap:FileType>.lz4</uap:FileType></uap:SupportedFileTypes></uap3:FileTypeAssociation></uap:Extension>
+
+ <com:Extension Category="windows.comServer"><com:ComServer><com:SurrogateServer DisplayName="Zyl">
+ <com:Class Id="bfb72b6e-1724-4a98-bc4a-7964cd2df726" Path="Zyl.Shell.dll" ThreadingModel="STA"/>
+ <com:Class Id="b9bb7f8a-7d71-49a4-9454-d253612b0382" Path="Zyl.Shell.dll" ThreadingModel="STA"/>
+ <com:Class Id="ced7faeb-60ab-4370-9cda-a5c5dc2f6910" Path="Zyl.Shell.dll" ThreadingModel="STA"/>
+ <com:Class Id="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7" Path="Zyl.Shell.dll" ThreadingModel="STA"/>
+ <com:Class Id="e55a04d2-c50b-46cd-ae6e-dc74bd47df5b" Path="Zyl.Shell.dll" ThreadingModel="STA"/>
+ </com:SurrogateServer></com:ComServer></com:Extension>
+ <desktop9:Extension Category="windows.fileExplorerClassicContextMenuHandler"><desktop9:FileExplorerClassicContextMenuHandler>
+ <desktop9:ExtensionHandler Type="*" Clsid="e55a04d2-c50b-46cd-ae6e-dc74bd47df5b"/>
+ <desktop9:ExtensionHandler Type="Directory" Clsid="e55a04d2-c50b-46cd-ae6e-dc74bd47df5b"/>
+ </desktop9:FileExplorerClassicContextMenuHandler></desktop9:Extension>
+ <desktop4:Extension Category="windows.fileExplorerContextMenus"><desktop4:FileExplorerContextMenus>
+ <desktop5:ItemType Type="*"><desktop5:Verb Id="ZylCreateFile" Clsid="bfb72b6e-1724-4a98-bc4a-7964cd2df726"/><desktop5:Verb Id="ZylBrowseFile" Clsid="b9bb7f8a-7d71-49a4-9454-d253612b0382"/></desktop5:ItemType>
+ <desktop5:ItemType Type="Directory"><desktop5:Verb Id="ZylCreateFolder" Clsid="bfb72b6e-1724-4a98-bc4a-7964cd2df726"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".zip"><desktop5:Verb Id="ZylExtractzip" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/><desktop5:Verb Id="ZylZipToSfx" Clsid="ced7faeb-60ab-4370-9cda-a5c5dc2f6910"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".7z"><desktop5:Verb Id="ZylExtract7z" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".rar"><desktop5:Verb Id="ZylExtractRar" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".cab"><desktop5:Verb Id="ZylExtractCab" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".iso"><desktop5:Verb Id="ZylExtractIso" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".dmg"><desktop5:Verb Id="ZylExtractDmg" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".img"><desktop5:Verb Id="ZylExtractImg" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".wim"><desktop5:Verb Id="ZylExtractWim" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".tar"><desktop5:Verb Id="ZylExtractTar" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".gz"><desktop5:Verb Id="ZylExtractGz" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".gzip"><desktop5:Verb Id="ZylExtractGzaliasgzip" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".xz"><desktop5:Verb Id="ZylExtractXz" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".zst"><desktop5:Verb Id="ZylExtractZst" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".bz2"><desktop5:Verb Id="ZylExtractBz2" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".lz4"><desktop5:Verb Id="ZylExtractLz4" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".tgz"><desktop5:Verb Id="ZylExtractTarGzaliastgz" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".txz"><desktop5:Verb Id="ZylExtractTarXzaliastxz" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".tbz"><desktop5:Verb Id="ZylExtractTarBz2aliastbz" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ <desktop5:ItemType Type=".tbz2"><desktop5:Verb Id="ZylExtractTarBz2aliastbz2" Clsid="cf81ddb3-cb7f-4bcd-887c-fa5889468cf7"/></desktop5:ItemType>
+ </desktop4:FileExplorerContextMenus></desktop4:Extension></Extensions></Application></Applications>
+ <Capabilities><rescap:Capability Name="runFullTrust"/></Capabilities>
+</Package>

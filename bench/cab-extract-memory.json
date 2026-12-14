@@ -1,0 +1,372 @@
+{
+  "files": 2000,
+  "source_bytes": 121318875,
+  "source_manifest_sha256": "cb0ab68fb8b46e4cacd00491efea2255aa6274f01019aef3306e93c85c9ea6f1",
+  "archives": {
+    "MSZIP": {
+      "bytes": 114070259,
+      "sha256": "692ba8e1c3c8a8cd7a5eba7edae31b68cf976156100cce8c315013b589924b51"
+    },
+    "LZX": {
+      "bytes": 61100624,
+      "sha256": "c98004d099d009dc1cb8847caba64e279d4d65f51f93162c474f21dc01ec3299"
+    }
+  },
+  "cli_sha256": "0640066ea28e5480eda86bb89e0b85368306d94890d0a38c00cc5ae822e585fa",
+  "core_sha256": "ceab0c05009a1762f9823c35e08749f4edb8914a365dfff4911bdc4e7fad751a",
+  "sevenzip_sha256": "dc0493429fe28136fcb177a0e77c9875cbb3b0bff5f2f8eeba4df302e98cef76",
+  "runs": [
+    {
+      "tool": "Zyl",
+      "operation": "extract",
+      "seconds": 0.6234053999942262,
+      "peak_bytes": 5595136,
+      "archive_bytes": 114070259,
+      "sha256_files": 2000,
+      "method": "MSZIP",
+      "round": 1,
+      "order": 1
+    },
+    {
+      "tool": "7-Zip",
+      "operation": "extract",
+      "seconds": 0.8916866999934427,
+      "peak_bytes": 8278016,
+      "archive_bytes": 114070259,
+      "sha256_files": 2000,
+      "method": "MSZIP",
+      "round": 1,
+      "order": 2
+    },
+    {
+      "tool": "7-Zip",
+      "operation": "extract",
+      "seconds": 0.986320900003193,
+      "peak_bytes": 10297344,
+      "archive_bytes": 61100624,
+      "sha256_files": 2000,
+      "method": "LZX",
+      "round": 1,
+      "order": 1
+    },
+    {
+      "tool": "Zyl",
+      "operation": "extract",
+      "seconds": 0.7214114000089467,
+      "peak_bytes": 7733248,
+      "archive_bytes": 61100624,
+      "sha256_files": 2000,
+      "method": "LZX",
+      "round": 1,
+      "order": 2
+    },
+    {
+      "tool": "7-Zip",
+      "operation": "extract",
+      "seconds": 1.0543051999993622,
+      "peak_bytes": 8269824,
+      "archive_bytes": 114070259,
+      "sha256_files": 2000,
+      "method": "MSZIP",
+      "round": 2,
+      "order": 1
+    },
+    {
+      "tool": "Zyl",
+      "operation": "extract",
+      "seconds": 0.6683680000132881,
+      "peak_bytes": 5627904,
+      "archive_bytes": 114070259,
+      "sha256_files": 2000,
+      "method": "MSZIP",
+      "round": 2,
+      "order": 2
+    },
+    {
+      "tool": "Zyl",
+      "operation": "extract",
+      "seconds": 0.693421700008912,
+      "peak_bytes": 7680000,
+      "archive_bytes": 61100624,
+      "sha256_files": 2000,
+      "method": "LZX",
+      "round": 2,
+      "order": 1
+    },
+    {
+      "tool": "7-Zip",
+      "operation": "extract",
+      "seconds": 0.9233843999973033,
+      "peak_bytes": 10276864,
+      "archive_bytes": 61100624,
+      "sha256_files": 2000,
+      "method": "LZX",
+      "round": 2,
+      "order": 2
+    },
+    {
+      "tool": "Zyl",
+      "operation": "extract",
+      "seconds": 0.6291819000034593,
+      "peak_bytes": 5693440,
+      "archive_bytes": 114070259,
+      "sha256_files": 2000,
+      "method": "MSZIP",
+      "round": 3,
+      "order": 1
+    },
+    {
+      "tool": "7-Zip",
+      "operation": "extract",
+      "seconds": 1.1234677999746054,
+      "peak_bytes": 8265728,
+      "archive_bytes": 114070259,
+      "sha256_files": 2000,
+      "method": "MSZIP",
+      "round": 3,
+      "order": 2
+    },
+    {
+      "tool": "7-Zip",
+      "operation": "extract",
+      "seconds": 0.8381315000005998,
+      "peak_bytes": 10289152,
+      "archive_bytes": 61100624,
+      "sha256_files": 2000,
+      "method": "LZX",
+      "round": 3,
+      "order": 1
+    },
+    {
+      "tool": "Zyl",
+      "operation": "extract",
+      "seconds": 0.5608964000130072,
+      "peak_bytes": 7684096,
+      "archive_bytes": 61100624,
+      "sha256_files": 2000,
+      "method": "LZX",
+      "round": 3,
+      "order": 2
+    },
+    {
+      "tool": "7-Zip",
+      "operation": "extract",
+      "seconds": 0.7928207000077236,
+      "peak_bytes": 8261632,
+      "archive_bytes": 114070259,
+      "sha256_files": 2000,
+      "method": "MSZIP",
+      "round": 4,
+      "order": 1
+    },
+    {
+      "tool": "Zyl",
+      "operation": "extract",
+      "seconds": 0.5386970000108704,
+      "peak_bytes": 5586944,
+      "archive_bytes": 114070259,
+      "sha256_files": 2000,
+      "method": "MSZIP",
+      "round": 4,
+      "order": 2
+    },
+    {
+      "tool": "Zyl",
+      "operation": "extract",
+      "seconds": 0.6188250999839511,
+      "peak_bytes": 7553024,
+      "archive_bytes": 61100624,
+      "sha256_files": 2000,
+      "method": "LZX",
+      "round": 4,
+      "order": 1
+    },
+    {
+      "tool": "7-Zip",
+      "operation": "extract",
+      "seconds": 0.8347612000070512,
+      "peak_bytes": 10301440,
+      "archive_bytes": 61100624,
+      "sha256_files": 2000,
+      "method": "LZX",
+      "round": 4,
+      "order": 2
+    },
+    {
+      "tool": "Zyl",
+      "operation": "extract",
+      "seconds": 0.5695086999912746,
+      "peak_bytes": 5586944,
+      "archive_bytes": 114070259,
+      "sha256_files": 2000,
+      "method": "MSZIP",
+      "round": 5,
+      "order": 1
+    },
+    {
+      "tool": "7-Zip",
+      "operation": "extract",
+      "seconds": 0.7998121999844443,
+      "peak_bytes": 8265728,
+      "archive_bytes": 114070259,
+      "sha256_files": 2000,
+      "method": "MSZIP",
+      "round": 5,
+      "order": 2
+    },
+    {
+      "tool": "7-Zip",
+      "operation": "extract",
+      "seconds": 0.8299033000075724,
+      "peak_bytes": 10297344,
+      "archive_bytes": 61100624,
+      "sha256_files": 2000,
+      "method": "LZX",
+      "round": 5,
+      "order": 1
+    },
+    {
+      "tool": "Zyl",
+      "operation": "extract",
+      "seconds": 0.6047546000045259,
+      "peak_bytes": 7827456,
+      "archive_bytes": 61100624,
+      "sha256_files": 2000,
+      "method": "LZX",
+      "round": 5,
+      "order": 2
+    },
+    {
+      "tool": "7-Zip",
+      "operation": "extract",
+      "seconds": 0.8038379999925382,
+      "peak_bytes": 8257536,
+      "archive_bytes": 114070259,
+      "sha256_files": 2000,
+      "method": "MSZIP",
+      "round": 6,
+      "order": 1
+    },
+    {
+      "tool": "Zyl",
+      "operation": "extract",
+      "seconds": 0.5203700000129174,
+      "peak_bytes": 5562368,
+      "archive_bytes": 114070259,
+      "sha256_files": 2000,
+      "method": "MSZIP",
+      "round": 6,
+      "order": 2
+    },
+    {
+      "tool": "Zyl",
+      "operation": "extract",
+      "seconds": 0.5586328000063077,
+      "peak_bytes": 7798784,
+      "archive_bytes": 61100624,
+      "sha256_files": 2000,
+      "method": "LZX",
+      "round": 6,
+      "order": 1
+    },
+    {
+      "tool": "7-Zip",
+      "operation": "extract",
+      "seconds": 0.855950600001961,
+      "peak_bytes": 10297344,
+      "archive_bytes": 61100624,
+      "sha256_files": 2000,
+      "method": "LZX",
+      "round": 6,
+      "order": 2
+    },
+    {
+      "tool": "Zyl",
+      "operation": "extract",
+      "seconds": 0.5546901000197977,
+      "peak_bytes": 5689344,
+      "archive_bytes": 114070259,
+      "sha256_files": 2000,
+      "method": "MSZIP",
+      "round": 7,
+      "order": 1
+    },
+    {
+      "tool": "7-Zip",
+      "operation": "extract",
+      "seconds": 0.8083722000010312,
+      "peak_bytes": 8261632,
+      "archive_bytes": 114070259,
+      "sha256_files": 2000,
+      "method": "MSZIP",
+      "round": 7,
+      "order": 2
+    },
+    {
+      "tool": "7-Zip",
+      "operation": "extract",
+      "seconds": 0.8138925999810454,
+      "peak_bytes": 10301440,
+      "archive_bytes": 61100624,
+      "sha256_files": 2000,
+      "method": "LZX",
+      "round": 7,
+      "order": 1
+    },
+    {
+      "tool": "Zyl",
+      "operation": "extract",
+      "seconds": 0.5647383999894373,
+      "peak_bytes": 7708672,
+      "archive_bytes": 61100624,
+      "sha256_files": 2000,
+      "method": "LZX",
+      "round": 7,
+      "order": 2
+    },
+    {
+      "tool": "7-Zip",
+      "operation": "extract",
+      "seconds": 0.8222303000220563,
+      "peak_bytes": 8265728,
+      "archive_bytes": 114070259,
+      "sha256_files": 2000,
+      "method": "MSZIP",
+      "round": 8,
+      "order": 1
+    },
+    {
+      "tool": "Zyl",
+      "operation": "extract",
+      "seconds": 0.5392444999888539,
+      "peak_bytes": 5586944,
+      "archive_bytes": 114070259,
+      "sha256_files": 2000,
+      "method": "MSZIP",
+      "round": 8,
+      "order": 2
+    },
+    {
+      "tool": "Zyl",
+      "operation": "extract",
+      "seconds": 0.5641514000017196,
+      "peak_bytes": 7704576,
+      "archive_bytes": 61100624,
+      "sha256_files": 2000,
+      "method": "LZX",
+      "round": 8,
+      "order": 1
+    },
+    {
+      "tool": "7-Zip",
+      "operation": "extract",
+      "seconds": 0.8726967000111472,
+      "peak_bytes": 10293248,
+      "archive_bytes": 61100624,
+      "sha256_files": 2000,
+      "method": "LZX",
+      "round": 8,
+      "order": 2
+    }
+  ]
+}

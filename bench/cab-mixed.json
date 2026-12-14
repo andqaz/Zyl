@@ -1,0 +1,728 @@
+{
+  "files": 2000,
+  "source_bytes": 121318875,
+  "source_manifest_sha256": "cb0ab68fb8b46e4cacd00491efea2255aa6274f01019aef3306e93c85c9ea6f1",
+  "archives": {
+    "MSZIP": {
+      "bytes": 114070259,
+      "sha256": "692ba8e1c3c8a8cd7a5eba7edae31b68cf976156100cce8c315013b589924b51"
+    },
+    "LZX": {
+      "bytes": 61100624,
+      "sha256": "c98004d099d009dc1cb8847caba64e279d4d65f51f93162c474f21dc01ec3299"
+    }
+  },
+  "measured_cli_sha256": "bd901d34340d4483f9873b89dc341e76785759769655edf06a7b8086a6a5c046",
+  "measurements": {
+    "pack": [
+      {
+        "tool": "MSZIP",
+        "operation": "pack",
+        "seconds": 3.1995385000191163,
+        "peak_bytes": 6963200,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 1
+      },
+      {
+        "tool": "LZX",
+        "operation": "pack",
+        "seconds": 17.137961900007213,
+        "peak_bytes": 26640384,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 1
+      },
+      {
+        "tool": "MSZIP",
+        "operation": "pack",
+        "seconds": 3.213139900006354,
+        "peak_bytes": 6963200,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 2
+      },
+      {
+        "tool": "LZX",
+        "operation": "pack",
+        "seconds": 18.971885199978715,
+        "peak_bytes": 26628096,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 2
+      },
+      {
+        "tool": "LZX",
+        "operation": "pack",
+        "seconds": 17.759711199993035,
+        "peak_bytes": 26628096,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 3
+      },
+      {
+        "tool": "MSZIP",
+        "operation": "pack",
+        "seconds": 3.5409318000019994,
+        "peak_bytes": 6959104,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 3
+      },
+      {
+        "tool": "MSZIP",
+        "operation": "pack",
+        "seconds": 3.550712399999611,
+        "peak_bytes": 6963200,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 4
+      },
+      {
+        "tool": "LZX",
+        "operation": "pack",
+        "seconds": 18.608808499993756,
+        "peak_bytes": 26632192,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 4
+      },
+      {
+        "tool": "MSZIP",
+        "operation": "pack",
+        "seconds": 3.555725300015183,
+        "peak_bytes": 6959104,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 5
+      },
+      {
+        "tool": "LZX",
+        "operation": "pack",
+        "seconds": 17.498144299985142,
+        "peak_bytes": 26628096,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 5
+      },
+      {
+        "tool": "LZX",
+        "operation": "pack",
+        "seconds": 17.87733560000197,
+        "peak_bytes": 26640384,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 6
+      },
+      {
+        "tool": "MSZIP",
+        "operation": "pack",
+        "seconds": 3.6002149999840185,
+        "peak_bytes": 6959104,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 6
+      },
+      {
+        "tool": "MSZIP",
+        "operation": "pack",
+        "seconds": 3.60093750001397,
+        "peak_bytes": 6963200,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 7
+      },
+      {
+        "tool": "LZX",
+        "operation": "pack",
+        "seconds": 17.791439299995545,
+        "peak_bytes": 26624000,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 7
+      },
+      {
+        "tool": "MSZIP",
+        "operation": "pack",
+        "seconds": 3.4441919999953825,
+        "peak_bytes": 6967296,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 8
+      },
+      {
+        "tool": "LZX",
+        "operation": "pack",
+        "seconds": 17.99380380002549,
+        "peak_bytes": 26644480,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 8
+      },
+      {
+        "tool": "Zyl",
+        "operation": "pack",
+        "seconds": 1.7900395999895409,
+        "peak_bytes": 21581824,
+        "archive_bytes": 60971970,
+        "sha256_files": 2000,
+        "round": 1,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "pack",
+        "seconds": 1.6619944999984,
+        "peak_bytes": 21004288,
+        "archive_bytes": 60971970,
+        "sha256_files": 2000,
+        "round": 2,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "pack",
+        "seconds": 1.7008505999983754,
+        "peak_bytes": 20664320,
+        "archive_bytes": 60971970,
+        "sha256_files": 2000,
+        "round": 3,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "pack",
+        "seconds": 1.6565641000051983,
+        "peak_bytes": 20553728,
+        "archive_bytes": 60971970,
+        "sha256_files": 2000,
+        "round": 4,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "pack",
+        "seconds": 1.623244300018996,
+        "peak_bytes": 21106688,
+        "archive_bytes": 60971970,
+        "sha256_files": 2000,
+        "round": 5,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "pack",
+        "seconds": 1.6515571000054479,
+        "peak_bytes": 21037056,
+        "archive_bytes": 60971970,
+        "sha256_files": 2000,
+        "round": 6,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "pack",
+        "seconds": 1.6548695999954361,
+        "peak_bytes": 20975616,
+        "archive_bytes": 60971970,
+        "sha256_files": 2000,
+        "round": 7,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "pack",
+        "seconds": 1.6402755999879446,
+        "peak_bytes": 20664320,
+        "archive_bytes": 60971970,
+        "sha256_files": 2000,
+        "round": 8,
+        "reference": "reference.cab"
+      }
+    ],
+    "MSZIP": [
+      {
+        "tool": "7-Zip",
+        "operation": "extract",
+        "seconds": 0.8966834000020754,
+        "peak_bytes": 8257536,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 1,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Expand",
+        "operation": "extract",
+        "seconds": 1.2810014999995474,
+        "peak_bytes": 13565952,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 1,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "7-Zip",
+        "operation": "extract",
+        "seconds": 0.879020299995318,
+        "peak_bytes": 8257536,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 2,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Expand",
+        "operation": "extract",
+        "seconds": 1.182303800014779,
+        "peak_bytes": 13565952,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 2,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Expand",
+        "operation": "extract",
+        "seconds": 1.227484800008824,
+        "peak_bytes": 13557760,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 3,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "7-Zip",
+        "operation": "extract",
+        "seconds": 0.8733045000117272,
+        "peak_bytes": 8257536,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 3,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "7-Zip",
+        "operation": "extract",
+        "seconds": 0.9111106999916956,
+        "peak_bytes": 8261632,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 4,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Expand",
+        "operation": "extract",
+        "seconds": 1.2063872999860905,
+        "peak_bytes": 13570048,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 4,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "7-Zip",
+        "operation": "extract",
+        "seconds": 0.8560501000029035,
+        "peak_bytes": 8257536,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 5,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Expand",
+        "operation": "extract",
+        "seconds": 1.1901805000088643,
+        "peak_bytes": 13570048,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 5,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Expand",
+        "operation": "extract",
+        "seconds": 1.170928500010632,
+        "peak_bytes": 13565952,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 6,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "7-Zip",
+        "operation": "extract",
+        "seconds": 0.8661624999949709,
+        "peak_bytes": 8257536,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 6,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "7-Zip",
+        "operation": "extract",
+        "seconds": 0.8797911999863572,
+        "peak_bytes": 8269824,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 7,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Expand",
+        "operation": "extract",
+        "seconds": 1.568486700009089,
+        "peak_bytes": 13557760,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 7,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "7-Zip",
+        "operation": "extract",
+        "seconds": 0.8912862000288442,
+        "peak_bytes": 8253440,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 8,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Expand",
+        "operation": "extract",
+        "seconds": 1.7103597999957856,
+        "peak_bytes": 13570048,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 8,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "extract",
+        "seconds": 0.6578657999925781,
+        "peak_bytes": 16564224,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 1,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "extract",
+        "seconds": 0.6649727000040002,
+        "peak_bytes": 16740352,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 2,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "extract",
+        "seconds": 0.7174085000006016,
+        "peak_bytes": 16424960,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 3,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "extract",
+        "seconds": 0.6779851000173949,
+        "peak_bytes": 16470016,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 4,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "extract",
+        "seconds": 0.7351121999963652,
+        "peak_bytes": 16535552,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 5,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "extract",
+        "seconds": 0.6621467999939341,
+        "peak_bytes": 16162816,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 6,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "extract",
+        "seconds": 0.6552910000027623,
+        "peak_bytes": 16723968,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 7,
+        "reference": "reference.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "extract",
+        "seconds": 0.657527699979255,
+        "peak_bytes": 16707584,
+        "archive_bytes": 114070259,
+        "sha256_files": 2000,
+        "round": 8,
+        "reference": "reference.cab"
+      }
+    ],
+    "LZX": [
+      {
+        "tool": "7-Zip",
+        "operation": "extract",
+        "seconds": 0.9123902000137605,
+        "peak_bytes": 10301440,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 1,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "Expand",
+        "operation": "extract",
+        "seconds": 1.6855008999991696,
+        "peak_bytes": 15687680,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 1,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "7-Zip",
+        "operation": "extract",
+        "seconds": 0.9541229000024032,
+        "peak_bytes": 10301440,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 2,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "Expand",
+        "operation": "extract",
+        "seconds": 1.585029099980602,
+        "peak_bytes": 15691776,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 2,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "Expand",
+        "operation": "extract",
+        "seconds": 1.7419644999899901,
+        "peak_bytes": 15687680,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 3,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "7-Zip",
+        "operation": "extract",
+        "seconds": 0.9646415000024717,
+        "peak_bytes": 10297344,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 3,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "7-Zip",
+        "operation": "extract",
+        "seconds": 0.9509028999891598,
+        "peak_bytes": 10293248,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 4,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "Expand",
+        "operation": "extract",
+        "seconds": 1.626100099994801,
+        "peak_bytes": 15683584,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 4,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "7-Zip",
+        "operation": "extract",
+        "seconds": 0.9525479000003543,
+        "peak_bytes": 10297344,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 5,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "Expand",
+        "operation": "extract",
+        "seconds": 1.652564500021981,
+        "peak_bytes": 15687680,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 5,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "Expand",
+        "operation": "extract",
+        "seconds": 1.631670100003248,
+        "peak_bytes": 15695872,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 6,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "7-Zip",
+        "operation": "extract",
+        "seconds": 0.9523886000097264,
+        "peak_bytes": 10293248,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 6,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "7-Zip",
+        "operation": "extract",
+        "seconds": 0.929909200000111,
+        "peak_bytes": 10289152,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 7,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "Expand",
+        "operation": "extract",
+        "seconds": 1.6697393999784254,
+        "peak_bytes": 15683584,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 7,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "7-Zip",
+        "operation": "extract",
+        "seconds": 0.9354681000113487,
+        "peak_bytes": 10297344,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 8,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "Expand",
+        "operation": "extract",
+        "seconds": 1.6182829999888781,
+        "peak_bytes": 15704064,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 8,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "extract",
+        "seconds": 0.7054827999963891,
+        "peak_bytes": 19243008,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 1,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "extract",
+        "seconds": 0.6978393000026699,
+        "peak_bytes": 19746816,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 2,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "extract",
+        "seconds": 0.7013138999755029,
+        "peak_bytes": 19189760,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 3,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "extract",
+        "seconds": 0.7140145000012126,
+        "peak_bytes": 19447808,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 4,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "extract",
+        "seconds": 0.6895711999968626,
+        "peak_bytes": 19193856,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 5,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "extract",
+        "seconds": 0.6945675000024494,
+        "peak_bytes": 19800064,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 6,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "extract",
+        "seconds": 0.7131208999780938,
+        "peak_bytes": 19288064,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 7,
+        "reference": "reference-lzx.cab"
+      },
+      {
+        "tool": "Zyl",
+        "operation": "extract",
+        "seconds": 0.701211899984628,
+        "peak_bytes": 19435520,
+        "archive_bytes": 61100624,
+        "sha256_files": 2000,
+        "round": 8,
+        "reference": "reference-lzx.cab"
+      }
+    ]
+  }
+}

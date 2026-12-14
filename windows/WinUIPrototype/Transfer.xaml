@@ -1,0 +1,31 @@
+<!-- Содержимое ContentDialog для создания и распаковки. Время и проценты обновляет TransferView. -->
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Width="408" RowSpacing="16">
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <TextBlock x:Name="ArchiveName" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis"/>
+    <Grid Grid.Row="1" ColumnSpacing="16">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <ProgressBar x:Name="TotalProgress" Minimum="0" Maximum="100" VerticalAlignment="Center"/>
+        <TextBlock x:Name="Percent" Grid.Column="1" MinWidth="58" TextAlignment="Right" Style="{StaticResource SubtitleTextBlockStyle}" Text="0 %"/>
+    </Grid>
+    <StackPanel Grid.Row="2" Spacing="4">
+        <TextBlock Text="Текущий файл" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+        <TextBlock x:Name="Current" Text="Подготовка…" TextTrimming="CharacterEllipsis"/>
+    </StackPanel>
+    <Grid Grid.Row="3" ColumnSpacing="24">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <StackPanel Spacing="4">
+            <TextBlock Text="Прошло" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            <TextBlock x:Name="Elapsed" Text="00:00" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="4">
+            <TextBlock Text="Осталось" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            <TextBlock x:Name="Remaining" Text="Расчёт…" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+        </StackPanel>
+    </Grid>
+</Grid>

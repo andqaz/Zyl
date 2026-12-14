@@ -1,0 +1,126 @@
+# Проверяет опубликованные для тестирования сборки на нативных Windows-раннерах.
+# Для чернового выпуска доступ к файлам даёт токен только для чтения.
+name: Windows release smoke
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    # GitHub разрешает читать черновики только участникам с правом выпуска.
+    # Этот job скачивает файлы без выполнения кода из репозитория или пакета.
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch the Windows release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D package \
+            -p '*-Windows-x64.*' -p '*-Windows-arm64.*' -p '*-Windows-Setup-*.exe'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-candidate
+          path: package
+          retention-days: 1
+  smoke:
+    needs: fetch
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, arch: x64 }
+          - { os: windows-11-arm, arch: arm64 }
+    runs-on: ${{ matrix.os }}
+    env:
+      TAG: ${{ inputs.tag }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-candidate
+          path: package
+      - name: Verify update signature and exercise portable package
+        shell: powershell
+        run: |
+          if ($env:TAG -notmatch '^v\d+\.\d+\.\d+$') { throw 'Invalid tag' }
+          $version = $env:TAG.Substring(1)
+          $base = "Zyl-$version-Windows-$env:ARCH"
+          $envelope = Get-Content "package/$base.json" -Raw | ConvertFrom-Json
+          $bytes = [Convert]::FromBase64String($envelope.manifest)
+          $key = New-Object Security.Cryptography.RSACryptoServiceProvider
+          $key.FromXmlString((Get-Content windows/Updater/release-key.xml -Raw))
+          if (!$key.VerifyData($bytes,'SHA256',[Convert]::FromBase64String($envelope.signature))) { throw 'Signature' }
+          $metadata = [Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json
+          if ($metadata.asset -cne "$base.zip" -or $metadata.version -cne $version -or
+              $metadata.sha256 -ne (Get-FileHash "package/$base.zip").Hash) { throw 'Payload mismatch' }
+          Expand-Archive "package/$base.zip" -DestinationPath app
+          . ./windows/Sfx/Architecture.ps1
+          $machine = if ($env:ARCH -eq 'arm64') { 0xaa64 } else { 0x8664 }
+          foreach ($file in Get-ChildItem app -Recurse -Include *.exe,*.dll) {
+            if (Test-ZylAnyCpuSfx $file) { continue }
+            $pe = [IO.File]::ReadAllBytes($file.FullName)
+            if ([BitConverter]::ToUInt16($pe, [BitConverter]::ToInt32($pe,60)+4) -ne $machine) { throw $file.Name }
+          }
+          if ((& app/zyl.exe --version) -ne "Zyl $version") { throw 'CLI version' }
+          Set-Content sample.txt 'Zyl archive round trip' -Encoding UTF8
+          foreach ($extension in 'zip','7z') {
+            & app/zyl.exe pack sample.txt "sample.$extension"
+            if ($LASTEXITCODE) { throw 'Compression' }
+            & app/zyl.exe extract "sample.$extension" "out-$extension"
+            if ($LASTEXITCODE -or (Get-FileHash "out-$extension/sample.txt").Hash -ne (Get-FileHash sample.txt).Hash) { throw 'Extraction' }
+          }
+      - name: Verify installer and update activation
+        shell: powershell
+        run: |
+          $version=$env:TAG.Substring(1)
+          $base="Zyl-$version-Windows-$env:ARCH"
+          $setup="Zyl-$version-Windows-Setup-$env:ARCH.exe"
+          $installed=Join-Path $env:RUNNER_TEMP 'Zyl-installed'
+          $process=Start-Process "package/$setup" -ArgumentList "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /DIR=$installed" -WindowStyle Hidden -Wait -PassThru
+          if($process.ExitCode -or (& "$installed/zyl.exe" --version) -ne "Zyl $version"){throw 'Installed launcher'}
+          # Сначала проверяем чистую установку, затем явный выбор образов.
+          $associations='HKCU:\Software\Zyl\Capabilities\FileAssociations'
+          $images='.iso','.dmg','.img','.wim'
+          $defaults=(Get-Item $associations).GetValueNames()
+          foreach($ext in $images){
+            if($defaults -contains $ext){throw "Image selected by default: $ext"}
+          }
+          foreach($ext in '.zip','.7z','.rar'){
+            if($defaults -notcontains $ext){throw "Missing archive association: $ext"}
+          }
+          $process=Start-Process "package/$setup" -ArgumentList "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /TASKS=images /DIR=$installed" -WindowStyle Hidden -Wait -PassThru
+          if($process.ExitCode){throw 'Image setup'}
+          foreach($ext in $images){
+            $prog=(Get-Item $associations).GetValue($ext)
+            if($prog -ne "Zyl.Archive$ext"){throw "Missing image association: $ext"}
+            if(!(Test-Path "HKCU:\Software\Classes\$prog\shell\open\command")){throw "Missing image handler: $ext"}
+          }
+          $root=New-Item -Type Directory "$env:RUNNER_TEMP/Zyl-update-test"
+          Copy-Item "$installed/updater","$installed/Identity" $root -Recurse
+          $state=New-Item -Type Directory "$root/update-state"
+          New-Item -Type Directory "$root/versions" | Out-Null
+          [IO.File]::WriteAllText("$state/active",'0.0.1')
+          New-Item -Type File "$state/archive-work","$state/in-use" | Out-Null
+          Copy-Item "package/$base.zip" $state
+          $testEnvelope=Get-Content "package/$base.json" -Raw | ConvertFrom-Json
+          $testBase=$base
+          # Черновик заменяет только сетевой источник. Подпись, распаковку и
+          # активацию версии проверяет агент из установленного пакета.
+          function Invoke-RestMethod($Uri,$Headers,$TimeoutSec){
+            if($Uri -eq 'https://api.github.com/repos/andqaz/Zyl/releases/latest'){
+              return @{tag_name=$env:TAG;draft=$false;prerelease=$false;assets=@([pscustomobject]@{name="$testBase.json"},[pscustomobject]@{name="$testBase.zip"})}
+            }
+            if($Uri -eq "https://github.com/andqaz/Zyl/releases/download/$env:TAG/$testBase.json"){return $testEnvelope}
+            throw "Unexpected update URL: $Uri"
+          }
+          & "$root/updater/worker.ps1" -Manual
+          if((Get-Content "$state/active" -Raw).Trim() -ne $version){throw "Update activation failed"}

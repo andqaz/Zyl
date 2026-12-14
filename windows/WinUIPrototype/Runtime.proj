@@ -1,0 +1,15 @@
+<!-- Формирует локальные регистрации WinRT по официальным фрагментам SDK. -->
+<Project DefaultTargets="Manifest">
+  <PropertyGroup>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <WindowsPackageType>None</WindowsPackageType>
+  </PropertyGroup>
+  <Import Project="$(Packages)\microsoft.windowsappsdk.base\1.8.251216001\build\Microsoft.WindowsAppSDK.SelfContained.targets"/>
+  <Target Name="Manifest">
+    <ItemGroup>
+      <Library Include="$(Dist)\*.dll"/>
+      <Fragment Include="$(Foundation)\runtimes-framework\package.appxfragment;$(WinUI)\runtimes-framework\package.appxfragment;$(Interactive)\runtimes-framework\package.appxfragment"/>
+    </ItemGroup>
+    <GenerateAppManifestFromAppxFragments RedirectDlls="false" FrameworkDlls="@(Library)" AppxFragments="@(Fragment)" OutAppManifest="$(Generated)"/>
+  </Target>
+</Project>

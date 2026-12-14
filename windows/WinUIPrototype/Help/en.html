@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; object-src 'none'; connect-src 'none'">
+<title>Zyl · User guide</title><link rel="stylesheet" href="help.css"><script src="fluent.min.js" defer></script><script src="help.js" defer></script></head>
+<body><header><strong><img src="../Assets/Zyl.png" width="32" height="32" alt="">Zyl</strong><b>User guide</b>
+<div class="language"><fluent-dropdown aria-label="Language"><fluent-listbox><fluent-option value="en.html" selected>English</fluent-option><fluent-option value="ru.html" >Русский</fluent-option><fluent-option value="kk.html" >Қазақша</fluent-option><fluent-option value="es.html" >Español</fluent-option><fluent-option value="pt.html" >Português (Brasil)</fluent-option><fluent-option value="fr.html" >Français</fluent-option><fluent-option value="de.html" >Deutsch</fluent-option><fluent-option value="it.html" >Italiano</fluent-option><fluent-option value="zh.html" >简体中文</fluent-option><fluent-option value="ja.html" >日本語</fluent-option><fluent-option value="ko.html" >한국어</fluent-option></fluent-listbox></fluent-dropdown></div></header>
+<div class="layout"><aside><fluent-text-input type="search" placeholder="Search this guide" aria-label="Search this guide"></fluent-text-input><h2>In this guide</h2><nav aria-label="In this guide"><a href="#start">Your first archive</a>
+<a href="#browse">Folders and navigation</a>
+<a href="#create">Create a ZIP or 7z archive</a>
+<a href="#extract">Extract all or selected files</a>
+<a href="#search">Find and preview files</a>
+<a href="#password">Passwords and split archives</a>
+<a href="#modify">Edit ZIP and 7z files</a>
+<a href="#sfx">Self-extracting archives</a>
+<a href="#formats">Formats and disk images</a>
+<a href="#repair">Test and troubleshoot</a>
+<a href="#settings">Settings and updates</a>
+<a href="#keys">Keyboard shortcuts</a>
+</nav></aside>
+<main><div id="results" hidden aria-live="polite"><h1>Search this guide</h1><p>No matches. Try a format or a shorter word.</p><div></div></div>
+<article id="start"><small>Windows edition<fluent-badge appearance="tint" color="brand" shape="rounded">01 / 12</fluent-badge></small><h1>Your first archive</h1>
+<p>To send several files as one ZIP, open their folder in Zyl, select the files and choose Create. To read an archive, choose Open or drag the archive into the window.</p>
+<figure><a href="images/en-browse.webp" target="_blank" rel="noopener"><img src="images/en-browse.webp" width="1426" height="913" alt="Your first archive"></a><figcaption><fluent-anchor-button appearance="transparent" href="images/en-browse.webp" target="_blank" rel="noopener">Open full image</fluent-anchor-button></figcaption></figure>
+<fluent-message-bar intent="info"><p>Try this with copies first. Save the ZIP outside the source folder and use Test to check it. Keep your originals.</p></fluent-message-bar>
+<p>The toolbar changes when you open an archive. The three dots reveal additional commands. In a narrow window, some commands move into that menu.</p>
+<fluent-divider></fluent-divider><footer><a href="#browse">Folders and navigation</a><a href="#create">Create a ZIP or 7z archive</a><a href="#extract">Extract all or selected files</a></footer></article>
+<article id="browse"><small>Windows edition<fluent-badge appearance="tint" color="brand" shape="rounded">02 / 12</fluent-badge></small><h1>Folders and navigation</h1>
+<p>Use the library on the left for your personal folders, local drives and available cloud storage. Drag the edges of the side panels to adjust their width.</p>
+<p>Back and Forward retrace your steps through folders and archives. Up opens the parent folder. At the root of an archive, Up returns to the folder on disk. Refresh reads the current location again.</p>
+<p>Press Ctrl+L, type a path and press Enter. Press Esc to cancel. Use Show in File Explorer in the details pane to locate the original archive.</p>
+<p>Close the archive in every Zyl window before renaming, replacing or deleting it in another program. Other programs can still read an open archive.</p>
+<fluent-divider></fluent-divider><footer><a href="#search">Find and preview files</a><a href="#settings">Settings and updates</a></footer></article>
+<article id="create"><small>Windows edition<fluent-badge appearance="tint" color="brand" shape="rounded">03 / 12</fluent-badge></small><h1>Create a ZIP or 7z archive</h1>
+<p>Move the pointer over a file or folder. Tick the box that appears over its icon. Tick other items to add them to the same archive. Click a checked box again to remove that item from the selection.</p>
+<figure><a href="images/en-create.webp" target="_blank" rel="noopener"><img src="images/en-create.webp" width="1426" height="913" alt="Create a ZIP or 7z archive"></a><figcaption><fluent-anchor-button appearance="transparent" href="images/en-create.webp" target="_blank" rel="noopener">Open full image</fluent-anchor-button></figcaption></figure>
+<fluent-message-bar intent="info"><p>Choose Create. Review the list and use the folder button to add more files. Removing an item from this list leaves the original on disk.</p></fluent-message-bar>
+<p>Choose the output path and format. Use ZIP for widespread compatibility. Try 7z for a smaller file when recipients have a compatible archiver.</p>
+<p>Choose a compression level and, where available, a method. Select Create to start. The progress dialog shows the current file, elapsed time and estimated time remaining.</p>
+<fluent-divider></fluent-divider><footer><a href="#password">Passwords and split archives</a><a href="#sfx">Self-extracting archives</a></footer></article>
+<article id="extract"><small>Windows edition<fluent-badge appearance="tint" color="brand" shape="rounded">04 / 12</fluent-badge></small><h1>Extract all or selected files</h1>
+<p>Open the archive. To extract everything, clear the selection and choose Extract all. To extract part of the archive, select files or folders first and choose Extract selected.</p>
+<p>Choose a destination and check the result there. For single-file archives, the extraction settings let you skip the extra folder. With multiple files, a separate folder helps keep the output together.</p>
+<p>For duplicate names you can ask each time, skip the incoming file, replace the existing file or keep both. Choose Keep both when you are unsure.</p>
+<p>If extraction stops, check free space, write permissions and the destination name. A file with the same name as a required directory may block extraction. Try a new empty folder.</p>
+<fluent-divider></fluent-divider><footer><a href="#password">Passwords and split archives</a><a href="#repair">Test and troubleshoot</a></footer></article>
+<article id="search"><small>Windows edition<fluent-badge appearance="tint" color="brand" shape="rounded">05 / 12</fluent-badge></small><h1>Find and preview files</h1>
+<p>Press Ctrl+F or click the magnifying glass in the address bar. Type part of a name. Use the return button or Esc to clear the filter and restore the path.</p>
+<p>In General settings, Search the entire archive includes subfolders beyond the current folder. Use Go to folder on a result to see it in context.</p>
+<p>Select a text file or image and press Space to open a preview. You can also use the Preview tab in the details pane. If a preview is unavailable, extract the file to view it in a suitable application.</p>
+<p>Open a supported archive inside another archive to browse it without extracting it by hand. Zyl uses a temporary copy. Return with Back or Up. To edit the inner archive, extract it first.</p>
+<fluent-divider></fluent-divider><footer><a href="#browse">Folders and navigation</a><a href="#modify">Edit ZIP and 7z files</a></footer></article>
+<article id="password"><small>Windows edition<fluent-badge appearance="tint" color="brand" shape="rounded">06 / 12</fluent-badge></small><h1>Passwords and split archives</h1>
+<p>When creating ZIP or 7z files, enter the same password twice. Keep it in a safe place. Zyl cannot recover a lost password. Send the password separately from the archive.</p>
+<p>An archive may request a password when you open it or only when you read an encrypted file. Check the keyboard layout and letter case if the password is rejected.</p>
+<p>To split an archive, choose a volume size in the creation panel. Use a new output name. Keep all numbered parts together and open the first part, ending in .001.</p>
+<p>If a part is missing or damaged, obtain a fresh copy before extracting. Do not rename the parts independently.</p>
+<fluent-divider></fluent-divider><footer><a href="#create">Create a ZIP or 7z archive</a><a href="#repair">Test and troubleshoot</a></footer></article>
+<article id="modify"><small>Windows edition<fluent-badge appearance="tint" color="brand" shape="rounded">07 / 12</fluent-badge></small><h1>Edit ZIP and 7z files</h1>
+<p>Open the original archive on disk. Use Add to insert files into the current folder. Select an entry to rename it with F2 or remove it with Delete.</p>
+<p>For several edits, enable batch mode in the overflow menu. Review pending changes, undo the last operation with Ctrl+Z or save the batch with Ctrl+S.</p>
+<p>When editing in another application, save the working copy in that application first. Then save the changes to the archive in Zyl. Keep the copy if saving fails.</p>
+<p>If another window has the same archive open, close it before saving. Make a backup before changing an important archive.</p>
+<fluent-divider></fluent-divider><footer><a href="#search">Find and preview files</a><a href="#repair">Test and troubleshoot</a></footer></article>
+<article id="sfx"><small>Windows edition<fluent-badge appearance="tint" color="brand" shape="rounded">08 / 12</fluent-badge></small><h1>Self-extracting archives</h1>
+<p>Open a ZIP or 7z archive and choose Create self-extracting EXE from the overflow menu. Select the file name and destination.</p>
+<p>Zyl builds a separate Windows EXE and tests the embedded 7z data. Converting a ZIP needs temporary space for its extracted files. Keep the original until you have checked the result.</p>
+<p>The recipient can run the EXE and choose an extraction folder without installing Zyl. Run only trusted files. For macOS and Linux, send a regular archive.</p>
+<fluent-divider></fluent-divider><footer><a href="#create">Create a ZIP or 7z archive</a><a href="#password">Passwords and split archives</a></footer></article>
+<article id="formats"><small>Windows edition<fluent-badge appearance="tint" color="brand" shape="rounded">09 / 12</fluent-badge></small><h1>Formats and disk images</h1>
+<p>ZIP and 7z support creation, extraction and editing. RAR supports browsing and extraction only. To change a RAR archive, extract it and create a new ZIP or 7z.</p>
+<p>Use TAR or a compressed TAR for a folder tree. GZ, XZ, BZ2, ZST and LZ4 alone compress one file. For several files, choose TAR.GZ, TAR.XZ, TAR.BZ2, TAR.ZST or TAR.LZ4.</p>
+<p>Open ISO, DMG, WIM and supported IMG images to browse and extract files. An IMG extension can describe different layouts. Support depends on the file system and image format.</p>
+<p>Zyl checks file contents when identifying formats. Changing an extension does not convert the data. For a damaged file, test a copy first.</p>
+<fluent-divider></fluent-divider><footer><a href="#extract">Extract all or selected files</a><a href="#repair">Test and troubleshoot</a></footer></article>
+<article id="repair"><small>Windows edition<fluent-badge appearance="tint" color="brand" shape="rounded">10 / 12</fluent-badge></small><h1>Test and troubleshoot</h1>
+<p>Choose Test to check whether the archive can be read. A successful test does not guarantee that the contents are safe to run.</p>
+<p>If ZIP filenames look wrong, change the encoding in the status bar before extracting. Text preview has its own selector. Both default to automatic detection.</p>
+<p>For a damaged ZIP, use Repair ZIP on a copy. Open and test the recovered archive. Compare the files with a backup because damaged entries may be missing.</p>
+<p>If a location in history no longer exists, open its parent or reconnect the drive. If the archive is busy, finish any active save operations and close other copies of the archive.</p>
+<fluent-divider></fluent-divider><footer><a href="#extract">Extract all or selected files</a><a href="#formats">Formats and disk images</a></footer></article>
+<article id="settings"><small>Windows edition<fluent-badge appearance="tint" color="brand" shape="rounded">11 / 12</fluent-badge></small><h1>Settings and updates</h1>
+<p>Open Settings with the gear button. Under General, select a theme and display language. Restart Zyl after changing the language.</p>
+<figure><a href="images/en-settings.webp" target="_blank" rel="noopener"><img src="images/en-settings.webp" width="1426" height="913" alt="Settings and updates"></a><figcaption><fluent-anchor-button appearance="transparent" href="images/en-settings.webp" target="_blank" rel="noopener">Open full image</fluent-anchor-button></figcaption></figure>
+<fluent-message-bar intent="info"><p>The startup folder defaults to Documents. Choose another library folder from the list or use the folder button to select your own. Opening an archive directly takes priority over this preference.</p></fluent-message-bar>
+<p>The compression and extraction sections control defaults for new operations. Leave the thread count on Automatic unless you need to limit resource use.</p>
+<p>In the portable edition, use Updates to check for releases and install them manually. Microsoft Store manages updates for its own edition. This guide is available offline from the question mark button.</p>
+<fluent-divider></fluent-divider><footer><a href="#browse">Folders and navigation</a><a href="#keys">Keyboard shortcuts</a></footer></article>
+<article id="keys"><small>Windows edition<fluent-badge appearance="tint" color="brand" shape="rounded">12 / 12</fluent-badge></small><h1>Keyboard shortcuts</h1>
+<p>Use the shortcuts with the file list in focus. Some commands are available only for editable archives.</p>
+<dl><div><dt><kbd>Ctrl+L</kbd></dt><dd>Edit the path</dd></div><div><dt><kbd>Ctrl+F</kbd></dt><dd>Search</dd></div><div><dt><kbd>Esc</kbd></dt><dd>Close search or cancel input</dd></div><div><dt><kbd>Ctrl+A</kbd></dt><dd>Select all</dd></div><div><dt><kbd>Enter</kbd></dt><dd>Open the selected item</dd></div><div><dt><kbd>Space</kbd></dt><dd>Preview the selected file</dd></div><div><dt><kbd>F2</kbd></dt><dd>Rename an entry</dd></div><div><dt><kbd>Delete</kbd></dt><dd>Remove an entry</dd></div><div><dt><kbd>Ctrl+Z</kbd></dt><dd>Undo the last pending change</dd></div><div><dt><kbd>Ctrl+S</kbd></dt><dd>Save pending changes</dd></div></dl><fluent-divider></fluent-divider><footer><a href="#search">Find and preview files</a><a href="#modify">Edit ZIP and 7z files</a></footer></article>
+<a id="top" href="#start">Back to top</a></main></div></body></html>

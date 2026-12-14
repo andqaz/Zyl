@@ -1,0 +1,45 @@
+<!-- Панель упаковки в рабочей области главного окна. -->
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Padding="16" RowSpacing="12">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <TextBlock Text="Новый архив" Style="{StaticResource SubtitleTextBlockStyle}"/>
+    <ScrollViewer x:Name="Parameters" Grid.Row="1">
+        <StackPanel Spacing="12" Padding="0,0,8,0">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock x:Name="Status" VerticalAlignment="Center"/>
+                <Button x:Name="DropSource" Grid.Column="1" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="Удалить" AutomationProperties.Name="Удалить" IsEnabled="False"><FontIcon Glyph="&#xE74D;" FontSize="16"/></Button>
+            </Grid>
+            <ListView x:Name="Inputs" SelectionMode="Extended" MaxHeight="128" CornerRadius="4" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                <ListView.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/></DataTemplate></ListView.ItemTemplate>
+            </ListView>
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Button x:Name="Include" Content="Добавить выбранное" HorizontalAlignment="Stretch"/>
+                <Button x:Name="BrowseSources" Grid.Column="1" ToolTipService.ToolTip="Добавить" AutomationProperties.Name="Добавить"><FontIcon FontSize="16" Glyph="&#xE8B7;"/></Button>
+            </Grid>
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBox x:Name="Target" Header="Путь архива"/>
+                <Button x:Name="BrowseTarget" Grid.Column="1" VerticalAlignment="Bottom" ToolTipService.ToolTip="Обзор" AutomationProperties.Name="Обзор" Content="…"/>
+            </Grid>
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ComboBox x:Name="Format" Header="Формат" HorizontalAlignment="Stretch"/>
+                <ComboBox x:Name="Level" Grid.Column="1" Header="Сжатие" HorizontalAlignment="Stretch">
+                    <ComboBoxItem Content="Быстрое"/><ComboBoxItem Content="Обычное"/><ComboBoxItem Content="Максимальное"/>
+                </ComboBox>
+            </Grid>
+            <ComboBox x:Name="Method" Header="Метод сжатия" HorizontalAlignment="Stretch"/>
+            <ComboBox x:Name="Volume" HorizontalAlignment="Stretch"/>
+            <PasswordBox x:Name="Password" Header="Пароль" MaxLength="256"/>
+            <PasswordBox x:Name="Confirm" Header="Подтвердите пароль" MaxLength="256"/>
+        </StackPanel>
+    </ScrollViewer>
+    <StackPanel Grid.Row="2" Spacing="8">
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Button x:Name="Publish" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Content="Создать"/>
+            <Button x:Name="Close" Grid.Column="1" HorizontalAlignment="Stretch" Content="Отмена"/>
+        </Grid>
+    </StackPanel>
+</Grid>

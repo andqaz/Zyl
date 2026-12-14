@@ -1,0 +1,88 @@
+// Checks the Zyl RAR fast paths against byte-level reference results.
+// The build script places these tests alongside the upstream decoder.
+package rardecode
+
+import (
+	"bytes"
+	"io"
+	"testing"
+)
+
+// TestZylBitBoundary checks partial bytes and preservation of the next block header.
+func TestZylBitBoundary(t *testing.T) {
+	data := bytes.Repeat([]byte{0xd3, 0x37, 0x81, 0x6a}, 4097)
+	for _, size := range []int{1, 7, 8, 9, 8192*8 - 1, 8192 * 8, 8192*8 + 3} {
+		var br rar5BitReader
+		br.reset(bytes.NewReader(data))
+		br.setLimit(size)
+		for i := 0; i < size; i++ {
+			got, err := br.readBits(1)
+			want := int(data[i/8] >> (7 - i%8) & 1)
+			if err != nil || got != want {
+				t.Fatalf("bit %d of %d: got %d, want %d, error %v", i, size, got, want, err)
+			}
+		}
+		if _, err := br.readBits(1); err != io.EOF {
+			t.Fatalf("block of %d bits: %v", size, err)
+		}
+		if b, err := br.ReadByte(); err != nil || b != data[(size+7)/8] {
+			t.Fatalf("incorrect header after %d bits", size)
+		}
+	}
+}
+
+// TestZylSymbols checks both lookup widths, including the end of a truncated input.
+func TestZylSymbols(t *testing.T) {
+	data := bytes.Repeat([]byte{0x0e, 0x46, 0xff, 0x85}, 2500)
+	for _, size := range []int{16, 306} {
+		var h huffmanDecoder
+		lengths := make([]byte, size)
+		copy(lengths, []byte{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 15})
+		h.init(lengths)
+		var a, b rar5BitReader
+		for _, r := range []*rar5BitReader{&a, &b} {
+			r.reset(bytes.NewReader(data))
+			r.setLimit(len(data)*8 + 1)
+		}
+		for i := 0; i <= len(data)*8; i++ {
+			want, e1 := h.readSym(&a)
+			got, e2 := h.readSym5(&b)
+			if e1 != e2 || want != got || int(a.n)+a.l != int(b.n)+b.l {
+				t.Fatalf("symbol %d: expected %d/%v, received %d/%v", i, want, e1, got, e2)
+			}
+			if e1 != nil {
+				break
+			}
+		}
+	}
+}
+
+// TestZylOverlap verifies repeated copies for short and long distances.
+func TestZylOverlap(t *testing.T) {
+	for dist := 1; dist <= 64; dist++ {
+		want := make([]byte, 1024)
+		for i := range want {
+			want[i] = byte(i % dist)
+		}
+		d := decodeReader{win: make([]byte, len(want)), size: len(want), w: dist}
+		copy(d.win, want[:dist])
+		d.copyBytes(d.size-dist, dist)
+		if d.w != len(want) || d.len != 0 || !bytes.Equal(d.win, want) {
+			t.Fatalf("copy distance %d", dist)
+		}
+	}
+}
+
+// TestCompactDistance verifies the last valid distance and the replay boundary.
+func TestCompactDistance(t *testing.T) {
+	dr := decodeReader{win: make([]byte, compactWindow), size: compactWindow, compact: true}
+	d := decoder50{length: 8}
+	d.offset[0] = compactWindow + 1
+	if err := d.copyMatch(&dr); err != ErrFullHistory || dr.w != 0 {
+		t.Fatalf("long match %v %d", err, dr.w)
+	}
+	d.offset[0] = compactWindow
+	if err := d.copyMatch(&dr); err != nil || dr.w != 8 {
+		t.Fatalf("boundary %v %d", err, dr.w)
+	}
+}
