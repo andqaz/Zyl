@@ -66,6 +66,7 @@ static BOOL editablePath(NSString *path) {
     NSString *_folder;
     NSSearchField *_search;
     NSTextField *_pathLabel;
+    NSPathControl *_diskPath;
     NSPopUpButton *_encoding;
     NSString *_language, *_updateFile, *_updateTag, *_updateDigest;
     BOOL _silentUpdate;
@@ -471,8 +472,10 @@ static BOOL editablePath(NSString *path) {
                                : nil;
         free(raw);
         if ([entries isKindOfClass:NSArray.class]) {
-            if (![_archive isEqual:_pending])
+            if (![_archive isEqual:_pending]) {
                 _folder = @"";
+                _search.stringValue = @"";
+            }
             _catalog = entries;
             _password.hidden = NO;
             _batchToggle.hidden = !editablePath(_pending);
@@ -513,6 +516,9 @@ static BOOL editablePath(NSString *path) {
     [_window.toolbar validateVisibleItems];
     if (catalog && !error)
         [self updateStatus];
+    if (!_quick && !_closing && !_archive && _directory && !error &&
+        ([_mode isEqual:@"pack"] || [_mode isEqual:@"pack-list"]))
+        [self browseDirectory:_directory];
     if ([_mode isEqual:@"batch"]) {
         if (!error) {
             for (ZylCopy *c = _copies; c; c = c->next)

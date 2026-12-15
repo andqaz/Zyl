@@ -71,6 +71,9 @@
     [_list reloadData];
     _pathLabel.stringValue = _archive ? (_folder.length ? [_archive stringByAppendingPathComponent:_folder] : _archive)
                                       : (_directory.path.stringByAbbreviatingWithTildeInPath ?: @"");
+    _pathLabel.hidden = !_archive;
+    _diskPath.hidden = _archive != nil;
+    if (!_archive) _diskPath.URL = _directory;
     _pathLabel.toolTip = _pathLabel.stringValue;
     [_window.toolbar validateVisibleItems];
     [self updateStatus];
@@ -124,12 +127,25 @@
     _encoding.hidden = ![_archive.pathExtension.lowercaseString isEqual:@"zip"];
 }
 
+- (void)followPath:(NSPathControl *)sender {
+    if (sender.clickedPathItem.URL) [self browseDirectory:sender.clickedPathItem.URL];
+}
+
 - (NSStackView *)navigation {
     NSButton *up = [NSButton buttonWithImage:[NSImage imageWithSystemSymbolName:@"chevron.up" accessibilityDescription:[self word:@"Up"]] target:self action:@selector(up:)];
-    NSButton *refresh = [NSButton buttonWithImage:[NSImage imageWithSystemSymbolName:@"arrow.clockwise" accessibilityDescription:[self word:@"Refresh"]] target:self action:@selector(reloadLocation:)];
+    NSButton *refresh = [NSButton buttonWithImage:[NSImage imageWithSystemSymbolName:@"arrow.clockwise" accessibilityDescription:nil] target:self action:@selector(reloadLocation:)];
     up.bordered = refresh.bordered = NO;
+    refresh.toolTip = [@{@"ru":@"Обновить", @"kk":@"Жаңарту"} objectForKey:_language] ?: @"Refresh";
+    [refresh setAccessibilityLabel:refresh.toolTip];
     up.toolTip = [self word:@"Up"];
+    _diskPath = [NSPathControl new];
+    _diskPath.target = self;
+    _diskPath.action = @selector(followPath:);
+    _diskPath.editable = NO;
+    [_diskPath setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [_diskPath setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     _pathLabel = [NSTextField labelWithString:@"/"];
+    _pathLabel.hidden = YES;
     [_pathLabel setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [_pathLabel setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     _pathLabel.lineBreakMode = NSLineBreakByTruncatingMiddle;
@@ -144,5 +160,5 @@
     _batchToggle =
         [NSButton checkboxWithTitle:[self word:@"BatchMode"] target:self action:@selector(toggleBatch:)];
     _batchToggle.toolTip = [self word:@"BatchHint"];
-    return [NSStackView stackViewWithViews:@[ up, refresh, _pathLabel, _batchToggle, _search ]];
+    return [NSStackView stackViewWithViews:@[ up, refresh, _diskPath, _pathLabel, _batchToggle, _search ]];
 }

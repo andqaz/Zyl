@@ -139,7 +139,7 @@
 }
 
 - (void)packFiles:(NSArray<NSURL *> *)files target:(NSString *)target {
-    if (!_archive) [self showQuick:@"pack" path:target];
+    if (!_archive && !_directory) [self showQuick:@"pack" path:target];
     if (files.count == 1) {
         [self run:@"pack" source:files.firstObject.path target:target];
         return;
