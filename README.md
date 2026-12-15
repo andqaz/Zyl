@@ -1,4 +1,4 @@
-# Zyl 1.6.1
+# Zyl 1.6.2
 
 **A fast, free archiver for Windows, macOS and Linux.** Compress a project, inspect a disk image or recover a single file from an archive. Zyl adjusts parallel work to the available CPU and memory.
 
@@ -11,16 +11,20 @@
 | System | Package |
 |---|---|
 | Windows | <a href="https://apps.microsoft.com/detail/9N7LX0B2LGSR"><img src="https://get.microsoft.com/images/en-us%20dark.svg" height="44" alt="Get Zyl from Microsoft Store"></a> |
-| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.6.1/Zyl-1.6.1-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.6.1/Zyl-1.6.1-Windows-Portable-x64.zip) |
-| Windows ARM64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.6.1/Zyl-1.6.1-Windows-Setup-arm64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.6.1/Zyl-1.6.1-Windows-Portable-arm64.zip) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.6.1/Zyl-1.6.1-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.6.1/Zyl-1.6.1-macOS-amd64.dmg) |
-| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.6.1/Zyl-1.6.1-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.6.1/Zyl-1.6.1-linux-arm64.deb) |
+| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.6.2/Zyl-1.6.2-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.6.2/Zyl-1.6.2-Windows-Portable-x64.zip) |
+| Windows ARM64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.6.2/Zyl-1.6.2-Windows-Setup-arm64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.6.2/Zyl-1.6.2-Windows-Portable-arm64.zip) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.6.2/Zyl-1.6.2-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.6.2/Zyl-1.6.2-macOS-amd64.dmg) |
+| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.6.2/Zyl-1.6.2-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.6.2/Zyl-1.6.2-linux-arm64.deb) |
 
 [Microsoft Store](https://apps.microsoft.com/detail/9N7LX0B2LGSR) updates are released separately. On Windows, choose Microsoft Store for Store-managed updates or the installer for direct updates. For a portable installation, extract the entire ZIP and run `Zyl.Desktop.exe`. Keep the accompanying files together.
 
-## What's new in 1.6.1
+## What's new in 1.6.2
 
-Zyl remains free for individuals and organizations, including commercial use at work. This release introduces the [Zyl Source Available License 1.0](LICENSE). Selling or bundling Zyl requires prior written permission from Andrey Komarov. You can inspect the source, report issues and [contribute improvements](CONTRIBUTING.md).
+- The Windows status bar now shows archive loading progress between the item count and archive size. The indicator adapts to the window width.
+- The operations center shows the current step below the archive name and groups the percentage and timing below the progress bar.
+- When extracting from File Explorer, **Apply to all** now sits beside **Cancel** in the file conflict window.
+
+Zyl remains free for personal and business use under the [Zyl Source Available License 1.0](LICENSE). Selling or bundling Zyl requires prior written permission from Andrey Komarov. You can inspect the source, report issues and [contribute improvements](CONTRIBUTING.md).
 
 ## Windows features
 
