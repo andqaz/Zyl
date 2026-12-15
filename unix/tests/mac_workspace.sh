@@ -24,6 +24,7 @@ with zipfile.ZipFile(sample/'Expedition.zip','w') as z:
 PY
 CGO_ENABLED=0 go build -o "$app/Contents/MacOS/zyl" ./cmd/zyl
 clang -O1 -fobjc-arc -mmacosx-version-min=13 -framework AppKit -framework UniformTypeIdentifiers unix/tests/mac_workspace.m unix/task.c unix/queue.c unix/editor.c -o "$app/Contents/MacOS/ZylViewer"
+codesign --force --sign - "$app/Contents/MacOS/zyl"
 codesign --force --sign - "$app"
 for theme in light dark; do
     THEME="$theme" "$app/Contents/MacOS/ZylViewer" -AppleLanguages '(ru)'
