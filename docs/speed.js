@@ -31,7 +31,7 @@ const speed = (() => {
     const times = [sample.zyl, sample.other, sample.extra[0][1]];
     const longest = Math.max(...times);
     const chart = id('speed-bars');
-    chart.replaceChildren(...['Zyl', '7-Zip 26.06', 'Windows tar'].map((name, i) => {
+    chart.replaceChildren(...[`Zyl ${sample.version}`, '7-Zip 26.06', 'Windows tar'].map((name, i) => {
       const row = document.createElement('li');
       const value = document.createElement('strong');
       value.textContent = seconds(times[i]);
