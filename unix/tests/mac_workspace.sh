@@ -16,15 +16,15 @@ import os, plistlib, zipfile
 from pathlib import Path
 sample = Path(os.environ['SAMPLE'])
 with (sample.parent/'Zyl.app/Contents/Info.plist').open('wb') as f:
-    plistlib.dump(dict(CFBundleName="Zyl", CFBundleExecutable="Zyl", CFBundleIdentifier="io.github.andqaz.Zyl.preview", CFBundlePackageType="APPL"), f)
+    plistlib.dump(dict(CFBundleName="Zyl", CFBundleExecutable="ZylViewer", CFBundleIdentifier="io.github.andqaz.Zyl.preview", CFBundlePackageType="APPL"), f)
 with zipfile.ZipFile(sample/'Expedition.zip','w') as z:
     for name in ['Photos/Almaty.jpg','Photos/Lake.jpg','Routes/Trail.gpx','Map.pdf','Notes.txt','Budget.csv','Tracks.kml','Equipment.txt']:
         z.writestr(name, name * 128)
         (sample/name).write_text(name * 128)
 PY
 CGO_ENABLED=0 go build -o "$app/Contents/MacOS/zyl" ./cmd/zyl
-clang -O1 -fobjc-arc -mmacosx-version-min=13 -framework AppKit -framework UniformTypeIdentifiers unix/tests/mac_workspace.m unix/task.c unix/queue.c unix/editor.c -o "$app/Contents/MacOS/Zyl"
+clang -O1 -fobjc-arc -mmacosx-version-min=13 -framework AppKit -framework UniformTypeIdentifiers unix/tests/mac_workspace.m unix/task.c unix/queue.c unix/editor.c -o "$app/Contents/MacOS/ZylViewer"
 codesign --force --sign - "$app"
 for theme in light dark; do
-    THEME="$theme" "$app/Contents/MacOS/Zyl" -AppleLanguages '(ru)'
+    THEME="$theme" "$app/Contents/MacOS/ZylViewer" -AppleLanguages '(ru)'
 done

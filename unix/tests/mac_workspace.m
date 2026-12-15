@@ -22,6 +22,14 @@
     NSBitmapImageRep *image = [frame bitmapImageRepForCachingDisplayInRect:frame.bounds];
     [frame cacheDisplayInRect:frame.bounds toBitmapImageRep:image];
     NSString *file = [NSString stringWithFormat:@"build/gui/%@-%@.png", @(getenv("THEME")), name];
+    NSTask *capture = [NSTask new];
+    capture.executableURL = [NSURL fileURLWithPath:@"/usr/sbin/screencapture"];
+    capture.arguments = @[@"-x", @"-o", @"-l", @(window.windowNumber).stringValue, file];
+    if ([capture launchAndReturnError:nil]) {
+        [capture waitUntilExit];
+        if (!capture.terminationStatus) return;
+    }
+    NSLog(@"Fallback to AppKit for %@", name);
     if (![[image representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:file atomically:YES])
         exit(4);
 }
