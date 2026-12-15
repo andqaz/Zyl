@@ -73,6 +73,11 @@
 <p>Zyl checks file contents when identifying formats. Changing an extension does not convert the data. For a damaged file, test a copy first.</p>
 <fluent-divider></fluent-divider><footer><a href="#extract">Extract all or selected files</a><a href="#repair">Test and troubleshoot</a></footer></article>
 <article id="repair"><small>Windows edition<fluent-badge appearance="tint" color="brand" shape="rounded">10 / 12</fluent-badge></small><h1>Test and troubleshoot</h1>
+<h2>Compare an archive with a folder</h2>
+<p>Select the archive or open it, then choose … → Compare archive with folder… and select the folder that corresponds to the archive root. Zyl compares file contents using SHA-256 without extracting them to disk.</p>
+<p>The report counts matching files and folders. Changed files have different contents. Missing items exist only in the archive. Extra items exist only in the folder. Names are case-sensitive. Save the full report as JSON.</p>
+<p>For a split archive, keep all parts in one folder. Select one part and enter the password if prompted. Comparing does not change either copy.</p>
+<p>ZIP · 7z · RAR · TAR · TAR.GZ · TAR.XZ · TAR.BZ2 · TAR.ZST · TAR.LZ4</p>
 <p>Choose Test to check whether the archive can be read. A successful test does not guarantee that the contents are safe to run.</p>
 <p>If ZIP filenames look wrong, change the encoding in the status bar before extracting. Text preview has its own selector. Both default to automatic detection.</p>
 <p>For a damaged ZIP, use Repair ZIP on a copy. Open and test the recovered archive. Compare the files with a backup because damaged entries may be missing.</p>

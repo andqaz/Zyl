@@ -22,6 +22,7 @@ constexpr Action actions[] = {{L"Rename", L"Переименовать", true},
                               {L"All", L"Извлечь всё…", false},
                               {L"SelectAll", L"Выделить всё", true},
                               {L"Convert", L"Конвертировать архивы…", true},
+                              {L"ArchiveCompare", L"Сравнить архив с папкой…", false},
                               {L"HashCreate", L"Создать список SHA-256…", false},
                               {L"HashCompare", L"Сверить список SHA-256…", false},
                               {L"Batch", L"Пакетный режим", false},
@@ -181,6 +182,13 @@ void Shell::UpdateActions()
     bool onDisk = Disk();
     bool canExtract =
         !onDisk || (file && IsDroppedArchive((directory / visible->rows[list.SelectedIndex()].name).wstring()));
+    bool canCompare = canExtract;
+    if (!canCompare && file)
+    {
+        const auto ext = fs::path(visible->rows[list.SelectedIndex()].name).extension().wstring();
+        canCompare = ext.size() == 4 && (ext[1] == L'z' || ext[1] == L'Z' || ext[1] == L'r' || ext[1] == L'R') &&
+                     ext[2] >= L'0' && ext[2] <= L'9' && ext[3] >= L'0' && ext[3] <= L'9';
+    }
     for (auto id : {L"Extract", L"Test"})
         item<controls::Button>(id).IsEnabled(canExtract && !loading);
     enable(L"Extract", canExtract);
@@ -188,7 +196,7 @@ void Shell::UpdateActions()
     for (auto &[id, button] : secondary)
     {
         bool diskOnly = id == L"HashCreate" || id == L"HashCompare" || id == L"Convert";
-        button.Visibility((onDisk == diskOnly || id == L"SelectAll") ? ui::Visibility::Visible : ui::Visibility::Collapsed);
+        button.Visibility((onDisk == diskOnly || id == L"SelectAll" || (id == L"ArchiveCompare" && canCompare)) ? ui::Visibility::Visible : ui::Visibility::Collapsed);
     }
     for (auto &[id, button] : contextItems)
     {
@@ -206,6 +214,7 @@ void Shell::UpdateActions()
     enable(L"Review", !pending.empty());
     enable(L"Undo", !pending.empty());
     enable(L"Sfx", edit);
+    enable(L"ArchiveCompare", canCompare && !loading && pending.empty() && edits.empty());
     enable(L"Repair", zip && parents.empty());
     if (auto picker = item<controls::Border>(L"ZipEncoding").Child().try_as<controls::ComboBox>())
         picker.IsEnabled(!loading && !packing && pending.empty() && edits.empty());
@@ -232,11 +241,16 @@ void Shell::CommandAction(std::wstring_view name)
         return;
     }
     Guard([&] {
+        if (name == L"ArchiveCompare")
+        {
+            Hashes(name);
+            return;
+        }
         if (Disk() && name != L"Preview" && name != L"SelectAll")
         {
             if (name == L"HashCreate" || name == L"HashCompare")
             {
-                Hashes(name == L"HashCreate");
+                Hashes(name);
                 return;
             }
             if (name == L"Create" || name == L"Save")

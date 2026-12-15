@@ -37,6 +37,17 @@ func openZIPSource(path string) (*zip.Reader, io.Closer, error) {
 		}
 		return &z.Reader, z, nil
 	}
+	return openPagedZIP(path, 64)
+}
+
+// OpenComparisonZIP открывает ZIP для сверки записей без извлечения.
+// Число страниц учитывает одновременное чтение соседних записей.
+// При успехе вызывающий код обязан закрыть возвращённый дескриптор.
+func OpenComparisonZIP(path string) (*zip.Reader, io.Closer, error) {
+	return openPagedZIP(path, 2*min(8, runtime.GOMAXPROCS(0)))
+}
+
+func openPagedZIP(path string, pages int) (*zip.Reader, io.Closer, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, nil, err
@@ -53,7 +64,7 @@ func openZIPSource(path string) (*zip.Reader, io.Closer, error) {
 		return nil, nil, err
 	}
 	if len(z.File) >= 4096 && info.Size()/int64(len(z.File)) <= 32<<10 {
-		src.pages = make([]zipPage, 64)
+		src.pages = make([]zipPage, pages)
 	}
 	return z, f, nil
 }

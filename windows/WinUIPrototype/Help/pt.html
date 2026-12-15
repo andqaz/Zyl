@@ -73,6 +73,11 @@
 <p>O Zyl verifica o conteúdo dos arquivos ao identificar os formatos. Muda de extensão não converte os dados. Para um arquivo danificado, teste uma cópia primeiro.</p>
 <fluent-divider></fluent-divider><footer><a href="#extract">Extrair todos ou arquivos selecionados</a><a href="#repair">Teste e diagnóstico</a></footer></article>
 <article id="repair"><small>Edição do Windows<fluent-badge appearance="tint" color="brand" shape="rounded">10 / 12</fluent-badge></small><h1>Teste e diagnóstico</h1>
+<h2>Comparar um arquivo compactado com uma pasta</h2>
+<p>Selecione ou abra o arquivo. No menu “…” escolha “Comparar arquivo com pasta…” e selecione a pasta correspondente à raiz do arquivo. O Zyl compara o conteúdo por SHA-256 sem extrair os arquivos para o disco.</p>
+<p>As correspondências incluem arquivos e pastas. Arquivos alterados têm conteúdo diferente. Itens ausentes estão apenas no arquivo compactado e itens extras apenas na pasta. Os nomes diferenciam maiúsculas de minúsculas. Salve o relatório completo em JSON.</p>
+<p>Coloque todas as partes na mesma pasta, selecione uma delas e digite a senha se solicitado. A comparação preserva os dados.</p>
+<p>ZIP · 7z · RAR · TAR · TAR.GZ · TAR.XZ · TAR.BZ2 · TAR.ZST · TAR.LZ4</p>
 <p>Escolha Teste para verificar se o arquivo de arquivamento pode ser lido. Um teste bem-sucedido não garante que o conteúdo seja seguro para executar.</p>
 <p>Se os nomes no ZIP aparecerem incorretos, mude a codificação na barra de status antes de extrair. A prévia de texto tem um seletor próprio. A detecção automática é o padrão nos dois casos.</p>
 <p>Para um ZIP danificado, use Recupere ZIP em uma cópia. Abra e teste o arquivo recuperado. Compare os arquivos com uma cópia de segurança, pois entradas danificadas podem estar ausentes.</p>

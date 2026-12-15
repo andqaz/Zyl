@@ -73,8 +73,8 @@ class Shell
     void Add(const std::vector<std::wstring> &paths);
     std::map<std::wstring, controls::AppBarButton> secondary;
     std::map<std::wstring, controls::MenuFlyoutItem> contextItems;
-    /// Создаёт или сверяет список SHA-256 для текущего каталога в фоне.
-    void Hashes(bool create);
+    /// Выполняет фоновую сверку папки с архивом или работу со списком SHA-256.
+    void Hashes(std::wstring_view action);
     /// Подтверждает формат и ставит выбранные архивы в очередь перепаковки.
     void ConvertBatch();
     void BindActions();

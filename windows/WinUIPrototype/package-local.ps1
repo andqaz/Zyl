@@ -28,7 +28,7 @@ if(!$Store){
 $pkg.Identity.Name = 'Zyl.WinUI.Local'
 $pkg.Identity.Publisher = 'CN=Zyl Local, OID.2.25.311729368913984317654407730594956997722=1'
 # Имя берём из общего манифеста. Ревизия нужна для обновления локального MSIX без удаления данных.
-if ($pkg.Identity.Version -eq '1.6.2.0') { $pkg.Identity.Version = '1.6.2.1' }
+if ($pkg.Identity.Version -eq '1.7.0.0') { $pkg.Identity.Version = '1.7.0.1' }
 }
 # У действий уведомлений свой протокол, чтобы повторная активация попала в нужное задание.
 $uap = $pkg.GetNamespaceOfPrefix('uap')

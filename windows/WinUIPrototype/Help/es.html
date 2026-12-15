@@ -73,6 +73,11 @@
 <p>Zyl verifica el contenido de los archivos al identificar formatos. Cambiar una extensión no convierte los datos. Para un archivo dañado, prueba primero una copia.</p>
 <fluent-divider></fluent-divider><footer><a href="#extract">Extraer todos o seleccionados archivos</a><a href="#repair">Prueba y diagnóstico</a></footer></article>
 <article id="repair"><small>Edición para Windows<fluent-badge appearance="tint" color="brand" shape="rounded">10 / 12</fluent-badge></small><h1>Prueba y diagnóstico</h1>
+<h2>Comparar un archivo comprimido con una carpeta</h2>
+<p>Selecciona o abre el archivo. En el menú «…», elige «Comparar archivo con carpeta…» y selecciona la carpeta que corresponde a la raíz del archivo. Zyl compara el contenido mediante SHA-256 sin extraerlo al disco.</p>
+<p>Las coincidencias incluyen archivos y carpetas. Los archivos modificados tienen distinto contenido. Los elementos que faltan solo están en el archivo comprimido y los adicionales solo en la carpeta. Se distinguen mayúsculas y minúsculas. Puedes guardar el informe completo en JSON.</p>
+<p>Para archivos divididos, reúne todas las partes en la misma carpeta y selecciona una. Introduce la contraseña si se solicita. Los datos no se modifican.</p>
+<p>ZIP · 7z · RAR · TAR · TAR.GZ · TAR.XZ · TAR.BZ2 · TAR.ZST · TAR.LZ4</p>
 <p>Elige Prueba para verificar si el archivo se puede leer. Una prueba exitosa no garantiza que el contenido sea seguro para ejecutar.</p>
 <p>Si los nombres del ZIP se ven mal, cambia la codificación en la barra de estado antes de extraer. La vista previa de texto tiene su propio selector. Ambas se detectan automáticamente por defecto.</p>
 <p>Para un ZIP dañado, usa Reparar ZIP en una copia. Abre y prueba el archivo recuperado. Compara los archivos con una copia de seguridad porque las entradas dañadas podrían estar ausentes.</p>

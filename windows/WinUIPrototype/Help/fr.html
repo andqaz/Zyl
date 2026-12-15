@@ -73,6 +73,11 @@
 <p>Zyl vérifie le contenu des fichiers lors de l&#x27;identification des formats. Changer une extension ne transforme pas les données. Pour un fichier endommagé, testez d&#x27;abord une copie.</p>
 <fluent-divider></fluent-divider><footer><a href="#extract">Extraire tous les fichiers ou les fichiers sélectionnés</a><a href="#repair">Test et dépannage</a></footer></article>
 <article id="repair"><small>Édition Windows<fluent-badge appearance="tint" color="brand" shape="rounded">10 / 12</fluent-badge></small><h1>Test et dépannage</h1>
+<h2>Comparer une archive à un dossier</h2>
+<p>Sélectionnez ou ouvrez l’archive. Dans le menu « … », choisissez « Comparer l’archive à un dossier… » puis le dossier correspondant à la racine de l’archive. Zyl compare les contenus par SHA-256 sans extraction sur le disque.</p>
+<p>Les correspondances incluent les fichiers et les dossiers. Les fichiers modifiés ont un contenu différent. Les éléments manquants figurent uniquement dans l’archive, les éléments supplémentaires uniquement dans le dossier. La casse compte. Le rapport complet peut être enregistré en JSON.</p>
+<p>Placez tous les volumes dans le même dossier et sélectionnez-en un. Saisissez le mot de passe si nécessaire. La comparaison ne modifie aucune donnée.</p>
+<p>ZIP · 7z · RAR · TAR · TAR.GZ · TAR.XZ · TAR.BZ2 · TAR.ZST · TAR.LZ4</p>
 <p>Choisissez Test pour vérifier si l&#x27;archive peut être lue. Un test réussi ne garantit pas que les contenus sont sûrs à exécuter.</p>
 <p>Si les noms du ZIP sont illisibles, changez l’encodage dans la barre d’état avant l’extraction. L’aperçu du texte a son propre sélecteur. Les deux utilisent la détection automatique par défaut.</p>
 <p>Pour un ZIP endommagé, utilisez Réparer ZIP sur une copie. Ouvrez et testez l&#x27;archive récupérée. Comparez les fichiers avec une sauvegarde, car certaines entrées peuvent être manquantes.</p>
