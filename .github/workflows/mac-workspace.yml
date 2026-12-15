@@ -1,0 +1,24 @@
+# Снимки настоящих окон AppKit на данных теста, без выпуска пакетов.
+name: Mac workspace
+on:
+  push:
+    branches: [MacOS]
+permissions:
+  contents: read
+jobs:
+  workspace:
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Verify AppKit workspace
+        run: bash unix/tests/mac_workspace.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: AppKit
+          path: build/gui/*.png
+          if-no-files-found: error

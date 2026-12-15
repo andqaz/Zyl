@@ -2,22 +2,10 @@
 // строк использует механизм файловых обещаний Finder.
 @interface ZylTable : NSTableView
 @property(nonatomic, copy) NSString *leftText, *rightText;
-@property(nonatomic) BOOL dropActive, splitDrop, documentOpen;
+@property(nonatomic) BOOL dropActive, splitDrop;
 @property(nonatomic) CGFloat dropX;
-@property(nonatomic, weak) NSView *welcomePanel;
 @end
 @implementation ZylTable
-
-- (void)setDropActive:(BOOL)active {
-    _dropActive = active;
-    self.welcomePanel.hidden = active || self.documentOpen;
-}
-
-- (void)setDocumentOpen:(BOOL)open {
-    _documentOpen = open;
-    self.welcomePanel.hidden = open || self.dropActive;
-    self.usesAlternatingRowBackgroundColors = open;
-}
 
 - (NSMenu *)menuForEvent:(NSEvent *)event {
     NSInteger row = [self rowAtPoint:[self convertPoint:event.locationInWindow fromView:nil]];

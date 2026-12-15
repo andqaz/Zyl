@@ -26,6 +26,7 @@ static BOOL editablePath(NSString *path) {
 #include "password.inc"
 #include "draft.inc"
 #include "drop.inc"
+#include "places.inc"
 @interface Viewer : NSObject <NSApplicationDelegate, NSWindowDelegate, NSTableViewDataSource,
                               NSTableViewDelegate, NSToolbarDelegate>
 @end
@@ -33,8 +34,15 @@ static BOOL editablePath(NSString *path) {
 @implementation Viewer {
     NSWindow *_window;
     __weak NSAlert *_draftOptions;
-    NSView *_homeUtilities, *_navigation;
-    NSTableHeaderView *_columnHeader;
+    NSSplitViewController *_split;
+    NSSplitViewItem *_inspector;
+    ZylPlaces *_places;
+    NSURL *_directory;
+    NSImageView *_badge;
+    NSTextField *_detailName, *_detailInfo;
+    NSButton *_reveal;
+    NSOperationQueue *_browserQueue;
+    NSBlockOperation *_scan;
     ZylTable *_list;
     ZylSecret *_password;
     NSTextField *_status, *_quickValue;
@@ -93,18 +101,22 @@ static BOOL editablePath(NSString *path) {
     _window =
         [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1020, 520)
                                     styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable |
-                                              NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable
+                                              NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskFullSizeContentView
                                       backing:NSBackingStoreBuffered
                                         defer:NO];
     _window.title = @"Zyl";
-    _window.minSize = NSMakeSize(540, 300);
+    _window.minSize = NSMakeSize(720, 420);
     _window.delegate = self;
     NSToolbar *tools = [[NSToolbar alloc] initWithIdentifier:@"Archive"];
     tools.delegate = self;
-    tools.displayMode = NSToolbarDisplayModeIconAndLabel;
+    tools.displayMode = NSToolbarDisplayModeIconOnly;
     _window.toolbar = tools;
-    _window.toolbarStyle = NSWindowToolbarStyleExpanded;
-    tools.visible = NO;
+    _window.toolbarStyle = NSWindowToolbarStyleUnified;
+    tools.allowsUserCustomization = YES;
+    tools.autosavesConfiguration = YES;
+    NSView *body = [self buildWorkspace];
+    _browserQueue = [NSOperationQueue new];
+    _browserQueue.maxConcurrentOperationCount = 2;
     _list = [ZylTable new];
     _list.leftText = [self word:@"DropExtract"];
     _list.rightText = [self word:@"DropPack"];
@@ -123,7 +135,9 @@ static BOOL editablePath(NSString *path) {
     for (NSString *key in @[ @"Name", @"EntryType", @"Size" ]) {
         NSTableColumn *col = [[NSTableColumn alloc] initWithIdentifier:key];
         col.title = [self word:key];
-        col.width = [key isEqual:@"Name"] ? 580 : 160;
+        col.width = [key isEqual:@"Name"] ? 320 : [key isEqual:@"Size"] ? 96 : 132;
+        col.minWidth = [key isEqual:@"Name"] ? 140 : 72;
+        col.resizingMask = NSTableColumnUserResizingMask | ([key isEqual:@"Name"] ? NSTableColumnAutoresizingMask : 0);
         NSString *field = [key isEqual:@"Name"] ? @"Leaf" : key;
         col.sortDescriptorPrototype = [NSSortDescriptor
             sortDescriptorWithKey:field
@@ -132,8 +146,10 @@ static BOOL editablePath(NSString *path) {
                                                         : @selector(localizedStandardCompare:)];
         [_list addTableColumn:col];
     }
-    _columnHeader = _list.headerView;
-    _list.headerView = nil;
+    _list.rowHeight = 28;
+    _list.style = NSTableViewStyleInset;
+    _list.columnAutoresizingStyle = NSTableViewFirstColumnOnlyAutoresizingStyle;
+    _list.autoresizingMask = NSViewWidthSizable;
     NSScrollView *scroll = [NSScrollView new];
     scroll.hasVerticalScroller = YES;
     scroll.documentView = _list;
@@ -148,28 +164,17 @@ static BOOL editablePath(NSString *path) {
     _cancel = [NSButton buttonWithTitle:[self word:@"Cancel"] target:self action:@selector(cancel:)];
     NSStackView *nav = [self navigation];
     NSStackView *footer = [NSStackView stackViewWithViews:@[ _password, _status, _progress, _encoding ]];
-    [_window.contentView addSubview:_cancel];
+    [body addSubview:_cancel];
     _cancel.translatesAutoresizingMaskIntoConstraints = NO;
     footer.spacing = 10;
-    NSView *body = _window.contentView;
-
-    _navigation = nav;
-    nav.hidden = YES;
+    _password.hidden = _batchToggle.hidden = YES;
+    [_status setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
     for (NSView *view in @[ scroll, footer, nav ]) {
         view.translatesAutoresizingMaskIntoConstraints = NO;
         [body addSubview:view];
     }
-    _homeUtilities = [self homeUtilities];
-    [body addSubview:_homeUtilities];
-    [_homeUtilities.bottomAnchor constraintEqualToAnchor:scroll.bottomAnchor constant:-6].active = YES;
-    [_homeUtilities.leadingAnchor constraintEqualToAnchor:body.leadingAnchor constant:12].active = YES;
-    NSView *welcome = [self welcomePanel];
-    _list.welcomePanel = welcome;
-    [body addSubview:welcome];
-    [welcome.centerXAnchor constraintEqualToAnchor:scroll.centerXAnchor].active = YES;
-    [welcome.centerYAnchor constraintEqualToAnchor:scroll.centerYAnchor].active = YES;
     [NSLayoutConstraint activateConstraints:@[
-        [nav.topAnchor constraintEqualToAnchor:body.topAnchor constant:5],
+        [nav.topAnchor constraintEqualToAnchor:body.safeAreaLayoutGuide.topAnchor constant:8],
         [nav.leadingAnchor constraintEqualToAnchor:body.leadingAnchor constant:8],
         [nav.trailingAnchor constraintEqualToAnchor:body.trailingAnchor constant:-8],
         [scroll.topAnchor constraintEqualToAnchor:nav.bottomAnchor constant:5],
@@ -186,6 +191,8 @@ static BOOL editablePath(NSString *path) {
     ]];
     _progress.hidden = YES;
     _cancel.hidden = YES;
+    if (!_earlyURLs.count)
+        [self browseDirectory:NSFileManager.defaultManager.homeDirectoryForCurrentUser];
     [_window center];
     [_window makeKeyAndOrderFront:nil];
     [NSApp activateIgnoringOtherApps:YES];
@@ -196,11 +203,13 @@ static BOOL editablePath(NSString *path) {
     }
 }
 
-#include "welcome.inc"
+#include "workspace.inc"
+#include "browser.inc"
 
 - (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar {
     return @[
-        @"Open", @"Create", @"ToolAdd", @"ToolDelete", NSToolbarSpaceItemIdentifier, @"Extract",
+        NSToolbarToggleSidebarItemIdentifier, NSToolbarSidebarTrackingSeparatorItemIdentifier,
+        NSToolbarFlexibleSpaceItemIdentifier, @"Inspector", @"Open", @"Create", @"ToolAdd", @"ToolDelete", NSToolbarSpaceItemIdentifier, @"Extract",
         @"TestArchive", @"ToolView", NSToolbarSpaceItemIdentifier, @"ToolSave",
         NSToolbarSpaceItemIdentifier, @"Properties", @"Settings", NSToolbarSpaceItemIdentifier,
         @"HelpGuide", @"About"
@@ -208,16 +217,27 @@ static BOOL editablePath(NSString *path) {
 }
 
 - (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar {
-    return [self toolbarAllowedItemIdentifiers:toolbar];
+    return @[NSToolbarToggleSidebarItemIdentifier, NSToolbarSidebarTrackingSeparatorItemIdentifier,
+             @"Open", @"Create", NSToolbarSpaceItemIdentifier, @"ToolAdd", @"ToolDelete", @"ToolSave",
+             NSToolbarFlexibleSpaceItemIdentifier, @"Extract", @"TestArchive", @"Inspector"];
+
 }
 
 - (NSToolbarItem *)toolbar:(NSToolbar *)toolbar
         itemForItemIdentifier:(NSString *)key
     willBeInsertedIntoToolbar:(BOOL)flag {
     NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:key];
+    if ([key isEqual:@"Inspector"]) {
+        item.label = [self word:@"Properties"];
+        item.target = self;
+        item.action = @selector(toggleDetails:);
+        item.image = [NSImage imageWithSystemSymbolName:@"sidebar.right" accessibilityDescription:item.label];
+        return item;
+    }
     NSDictionary *shortLabels =
         @{@"Open" : @"ToolOpen", @"Create" : @"ToolCreate", @"TestArchive" : @"ToolTest"};
     item.label = [self word:shortLabels[key] ?: key];
+    item.toolTip = item.label;
     item.target = self;
     NSDictionary *icons = @{
         @"ToolSave" : @"square.and.arrow.down",
@@ -253,6 +273,7 @@ static BOOL editablePath(NSString *path) {
 }
 
 - (BOOL)validateToolbarItem:(NSToolbarItem *)item {
+    if ([item.itemIdentifier isEqual:@"Inspector"]) return YES;
     if ([@[ @"HelpGuide", @"About" ] containsObject:item.itemIdentifier])
         return !_job.pid;
     if ([item.itemIdentifier isEqual:@"Settings"])
@@ -292,11 +313,8 @@ static BOOL editablePath(NSString *path) {
     if (![column.identifier isEqual:@"Name"])
         return;
     NSDictionary *entry = _rows[row];
-    NSString *symbol = [entry[@"Directory"] boolValue] ? @"folder" : @"doc";
     NSTextAttachment *attachment = [NSTextAttachment new];
-    attachment.image = [NSImage imageWithSystemSymbolName:symbol accessibilityDescription:nil];
-    const ZylFormat *type = [entry[@"Directory"] boolValue] ? NULL : zylFormatForPath([entry[@"Leaf"] UTF8String]);
-    if (type) attachment.image = [NSImage imageNamed:@(type->asset)];
+    attachment.image = [self iconForEntry:entry];
     attachment.bounds = NSMakeRect(0, -2, 16, 16);
     NSMutableAttributedString *label =
         [[NSAttributedString attributedStringWithAttachment:attachment] mutableCopy];
@@ -352,6 +370,10 @@ static BOOL editablePath(NSString *path) {
 
 - (void)saveEntry:(id)sender {
     NSInteger row = sender == _list ? _list.clickedRow : _list.selectedRow;
+    if (!_archive && !_job.pid && row >= 0 && row < _rows.count) {
+        [self openDiskEntry:_rows[row]];
+        return;
+    }
     if (!_job.pid && row >= 0 && [_rows[row][@"Directory"] boolValue]) {
         [self openFolder:_rows[row][@"Name"]];
         return;
@@ -387,6 +409,7 @@ static BOOL editablePath(NSString *path) {
         [self showError:[NSString stringWithUTF8String:strerror(error)]];
         return;
     }
+    [_scan cancel];
     _lastTarget = [target copy];
     _lastMember = [member copy];
     _pending = [source copy];
@@ -451,11 +474,12 @@ static BOOL editablePath(NSString *path) {
             if (![_archive isEqual:_pending])
                 _folder = @"";
             _catalog = entries;
-            _list.documentOpen = YES;
-            _list.headerView = _columnHeader;
-            _homeUtilities.hidden = YES;
-            _navigation.hidden = NO;
-            _window.toolbar.visible = YES;
+            _password.hidden = NO;
+            _batchToggle.hidden = !editablePath(_pending);
+            _directory = [NSURL fileURLWithPath:_pending.stringByDeletingLastPathComponent isDirectory:YES];
+            [_places highlight:_directory];
+            _window.representedURL = [NSURL fileURLWithPath:_pending];
+            [_list deselectAll:nil];
             _archive = _pending;
             stat(_archive.fileSystemRepresentation, &_stamp);
             _window.title = _archive.lastPathComponent;

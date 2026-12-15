@@ -28,6 +28,14 @@
 - (void)create:(id)sender {
   if (_job.pid)
     return;
+  if (!_archive && _list.numberOfSelectedRows) {
+    NSMutableArray *files = [NSMutableArray array];
+    [_list.selectedRowIndexes enumerateIndexesUsingBlock:^(NSUInteger index, BOOL *stop) {
+      [files addObject:self->_rows[index][@"URL"]];
+    }];
+    [self configureArchive:files];
+    return;
+  }
   ZylDraftTable *table = [ZylDraftTable new];
   table.files = [NSMutableArray array];
   table.dataSource = table;
@@ -68,7 +76,10 @@
     } else
       return;
   }
-  NSArray<NSURL *> *files = [table.files copy];
+  [self configureArchive:[table.files copy]];
+}
+
+- (void)configureArchive:(NSArray<NSURL *> *)files {
   NSString *source =
       files.count == 1 ? files.firstObject.path
                        : files.firstObject.URLByDeletingLastPathComponent.path;

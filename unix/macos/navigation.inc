@@ -1,11 +1,16 @@
 // Формирует содержимое текущей папки из каталога архива без распаковки.
 // Фильтр меняет только представление, все команды используют полное имя.
 - (void)updateStatus {
-    if (!_archive || _job.pid || _quick)
+    if (_job.pid || _quick)
         return;
     NSString *items =
         [[self word:@"EntryCount"] stringByReplacingOccurrencesOfString:@"{0}"
                                                              withString:[@(_rows.count) stringValue]];
+    if (!_archive) {
+        _status.stringValue = _list.numberOfSelectedRows ? [NSString stringWithFormat:@"%@ · %@: %ld", items,
+            [self word:@"SelectionCount"], (long)_list.numberOfSelectedRows] : items;
+        return;
+    }
     NSString *size = [NSByteCountFormatter stringFromByteCount:_stamp.st_size
                                                     countStyle:NSByteCountFormatterCountStyleFile];
     _status.stringValue =
@@ -16,6 +21,7 @@
 - (void)tableViewSelectionDidChange:(NSNotification *)notification {
     [_window.toolbar validateVisibleItems];
     [self updateStatus];
+    [self refreshInspector];
 }
 
 - (void)renderFolder {
@@ -23,6 +29,11 @@
     NSMutableSet *seen = [NSMutableSet set];
     NSMutableArray *rows = [NSMutableArray array];
     for (NSDictionary *e in _catalog) {
+        if (!_archive) {
+            if (!_search.stringValue.length || [e[@"Leaf"] localizedCaseInsensitiveContainsString:_search.stringValue])
+                [rows addObject:e];
+            continue;
+        }
         NSString *name = e[@"Name"];
         if (prefix.length && ![name hasPrefix:prefix])
             continue;
@@ -58,8 +69,12 @@
     [order addObject:byName];
     _rows = [rows sortedArrayUsingDescriptors:order];
     [_list reloadData];
-    _pathLabel.stringValue = _folder.length ? _folder : @"/";
+    _pathLabel.stringValue = _archive ? (_folder.length ? [_archive stringByAppendingPathComponent:_folder] : _archive)
+                                      : (_directory.path.stringByAbbreviatingWithTildeInPath ?: @"");
+    _pathLabel.toolTip = _pathLabel.stringValue;
+    [_window.toolbar validateVisibleItems];
     [self updateStatus];
+    [self refreshInspector];
 }
 
 - (void)openFolder:(NSString *)folder {
@@ -69,7 +84,9 @@
 }
 
 - (void)up:(id)sender {
-    [self openFolder:_folder.stringByDeletingLastPathComponent];
+    if (_job.pid) return;
+    if (_archive && _folder.length) [self openFolder:_folder.stringByDeletingLastPathComponent];
+    else if (_directory) [self browseDirectory:_archive ? _directory : _directory.URLByDeletingLastPathComponent];
 }
 
 - (void)controlTextDidChange:(NSNotification *)note {
@@ -108,9 +125,13 @@
 }
 
 - (NSStackView *)navigation {
-    NSButton *up = [NSButton buttonWithTitle:@"↑" target:self action:@selector(up:)];
+    NSButton *up = [NSButton buttonWithImage:[NSImage imageWithSystemSymbolName:@"chevron.up" accessibilityDescription:[self word:@"Up"]] target:self action:@selector(up:)];
+    NSButton *refresh = [NSButton buttonWithImage:[NSImage imageWithSystemSymbolName:@"arrow.clockwise" accessibilityDescription:[self word:@"Refresh"]] target:self action:@selector(reloadLocation:)];
+    up.bordered = refresh.bordered = NO;
     up.toolTip = [self word:@"Up"];
     _pathLabel = [NSTextField labelWithString:@"/"];
+    [_pathLabel setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [_pathLabel setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     _pathLabel.lineBreakMode = NSLineBreakByTruncatingMiddle;
     _encoding = [NSPopUpButton new];
     _encoding.target = self;
@@ -123,5 +144,5 @@
     _batchToggle =
         [NSButton checkboxWithTitle:[self word:@"BatchMode"] target:self action:@selector(toggleBatch:)];
     _batchToggle.toolTip = [self word:@"BatchHint"];
-    return [NSStackView stackViewWithViews:@[ up, _pathLabel, _batchToggle, _search ]];
+    return [NSStackView stackViewWithViews:@[ up, refresh, _pathLabel, _batchToggle, _search ]];
 }

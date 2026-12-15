@@ -9,6 +9,7 @@
     NSString *title = [self word:[mode isEqual:@"extract"] ? @"Extract" : @"Create"];
     _window.title = title;
     NSView *view = [NSView new];
+    _window.contentViewController = nil;
     _window.contentView = view;
     [_window setContentSize:NSMakeSize(420, 168)];
     NSImageView *icon = [NSImageView new];
