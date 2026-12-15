@@ -252,13 +252,15 @@
                 </ListView>
                 <Grid Grid.Row="2" Padding="16,0" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <Border x:Name="ZipEncoding" Grid.Column="2" Margin="12,3,0,3" Visibility="Collapsed"/>
+                    <Border x:Name="ZipEncoding" Grid.Column="3" Margin="12,3,0,3" Visibility="Collapsed"/>
                     <TextBlock TextTrimming="CharacterEllipsis" x:Name="Count" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}"/>
-                    <TextBlock Grid.Column="1" Margin="8,0,0,0" x:Name="Size" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}"/>
+                    <ProgressBar x:Name="Loading" Grid.Column="1" Margin="16,0,8,0" VerticalAlignment="Center" Visibility="Collapsed" IsIndeterminate="True"/>
+                    <TextBlock Grid.Column="2" Margin="8,0,0,0" x:Name="Size" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}"/>
                 </Grid>
             </Grid>
             <Border x:Name="Composer" Grid.Column="1" Grid.Row="1" Visibility="Collapsed" Width="352" CornerRadius="8" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1"/>
@@ -315,5 +317,4 @@
             </Grid>
         </Grid>
     </Grid>
-    <ProgressBar x:Name="Loading" Grid.Row="2" VerticalAlignment="Top" Visibility="Collapsed" IsIndeterminate="True"/>
 </Grid>

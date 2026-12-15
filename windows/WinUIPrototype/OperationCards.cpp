@@ -41,6 +41,17 @@ std::wstring Label(const Snapshot &row, const Options &options)
                                                                                   : L"Распаковка");
     switch (row.state)
     {
+    case State::Running:
+    {
+        // При отсутствии имён файлов прогресс может дойти до 99 % с исходной подписью.
+        const bool preparing = row.percent == 0 &&
+                               (!row.file[0] || std::wstring_view(row.file) == Tr(L"Подготовка…"));
+        if (row.kind == Kind::Extract)
+            return Tr(preparing ? L"Подготовка к распаковке архива…" : L"Распаковка архива");
+        if (row.kind == Kind::Pack)
+            return Tr(preparing ? L"Подготовка к сжатию…" : L"Сжатие архива");
+        return preparing ? title + L" · " + Tr(L"Подготовка…") : title;
+    }
     case State::Queued:
         return title + L" · " + options.text(L"Queued");
     case State::Paused:
@@ -96,7 +107,6 @@ void Paint(controls::Grid const &card, const Snapshot &row, const Options &o, bo
     progress.Visibility(Visible(active));
     progress.IsIndeterminate(row.state == State::Queued);
     progress.Value(row.percent);
-    text(L"Current", active ? row.file : L"");
     std::wstring time = std::wstring(Tr(L"Прошло")) + L" " + Interval(row.elapsed);
     if (row.state == State::Running && row.percent > 0 && row.elapsed >= 500)
         time +=

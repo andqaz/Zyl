@@ -2,6 +2,7 @@
 // Рабочий поток продолжает публикацию только после ответа или отмены.
 #pragma once
 #include "../Progress/ExtractMerge.h"
+#include "CommandPage.h"
 #include "Prompts.h"
 #include <future>
 
@@ -25,6 +26,8 @@ template <class Surface> class ConflictView
             return;
         auto send = std::exchange(reply, {});
         send(action);
+        if constexpr (std::is_same_v<Surface, CommandPage>)
+            dialog.FooterOption(nullptr);
         dialog.Content(content);
         dialog.Title(title);
         dialog.PrimaryButtonText(pause);
@@ -55,7 +58,10 @@ template <class Surface> class ConflictView
                     panel.Children().Append(path);
                     controls::CheckBox all;
                     all.Content(winrt::box_value(hstring(options.text(L"ConflictAll"))));
-                    panel.Children().Append(all);
+                    if constexpr (std::is_same_v<Surface, CommandPage>)
+                        dialog.FooterOption(all);
+                    else
+                        panel.Children().Append(all);
                     auto add = [&](const wchar_t *key, ConflictAction action) {
                         controls::Button button;
                         button.Content(winrt::box_value(hstring(options.text(key))));

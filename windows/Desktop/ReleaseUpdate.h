@@ -9,7 +9,7 @@
 #include <array>
 #include <memory>
 
-inline constexpr wchar_t ZylVersion[] = L"1.6.1";
+inline constexpr wchar_t ZylVersion[] = L"1.6.2";
 
 /// Сравнивает числовые компоненты версий. Некорректная запись вызывает исключение.
 bool IsNewerRelease(std::wstring_view candidate, std::wstring_view installed);

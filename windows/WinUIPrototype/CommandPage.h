@@ -31,6 +31,8 @@ class CommandPage
     Object Title() const;
     void Content(const Object &value);
     Object Content() const;
+    /// Размещает параметр слева от кнопок. nullptr освобождает место после ответа.
+    void FooterOption(const Object &value);
     void PrimaryButtonText(std::wstring_view text);
     hstring PrimaryButtonText() const;
     void IsPrimaryButtonEnabled(bool enabled);

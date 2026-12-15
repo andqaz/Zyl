@@ -30,8 +30,8 @@ func TestBackgroundActivation(t *testing.T) {
 		t.Fatal(err)
 	}
 	payload := []byte("new version")
-	name := platformAsset("1.6.2")
-	release := unixRelease{Tag: "v1.6.2", Assets: []releaseAsset{{Name: name, Size: int64(len(payload)), Digest: fmt.Sprintf("sha256:%x", sha256.Sum256(payload)), URL: releaseBase + "v1.6.2/" + name}}}
+	name := platformAsset("1.6.3")
+	release := unixRelease{Tag: "v1.6.3", Assets: []releaseAsset{{Name: name, Size: int64(len(payload)), Digest: fmt.Sprintf("sha256:%x", sha256.Sum256(payload)), URL: releaseBase + "v1.6.3/" + name}}}
 	var requests, installs atomic.Int32
 	client := &http.Client{Transport: updateTransport(func(r *http.Request) (*http.Response, error) {
 		requests.Add(1)

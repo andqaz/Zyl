@@ -99,6 +99,10 @@ Object CommandPage::Content() const
 {
     return body.Content();
 }
+void CommandPage::FooterOption(const Object &value)
+{
+    root.FindName(L"TaskOption").as<controls::ContentPresenter>().Content(value);
+}
 void CommandPage::PrimaryButtonText(std::wstring_view text)
 {
     primary.Visibility(text.empty() ? ui::Visibility::Collapsed : ui::Visibility::Visible);

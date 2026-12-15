@@ -3,7 +3,7 @@
     <Border x:Name="FocusRing" CornerRadius="8" BorderThickness="2" BorderBrush="{ThemeResource AccentFillColorDefaultBrush}" Visibility="Collapsed"/>
     <Grid Padding="14,12" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" RowSpacing="8">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Grid ColumnSpacing="10">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -12,23 +12,21 @@
                 <TextBlock x:Name="Name" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis"/>
                 <TextBlock x:Name="Action" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
             </StackPanel>
-            <StackPanel Grid.Column="2" HorizontalAlignment="Right">
-                <TextBlock x:Name="Timestamp" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                <TextBlock x:Name="Percent" HorizontalAlignment="Right" Style="{StaticResource BodyStrongTextBlockStyle}"/>
-            </StackPanel>
+            <TextBlock Grid.Column="2" x:Name="Timestamp" HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
             <Button x:Name="Dismiss" Grid.Column="3" Width="32" Height="32" Padding="0" Margin="0,-6,-6,0"
                     VerticalAlignment="Top" Visibility="Collapsed" Style="{StaticResource SubtleButtonStyle}">
                 <FontIcon Glyph="&#xE711;" FontSize="12"/>
             </Button>
         </Grid>
         <ProgressBar Grid.Row="1" x:Name="Progress" Maximum="100"/>
-        <TextBlock Grid.Row="2" x:Name="Current" TextTrimming="CharacterEllipsis" FontSize="13"/>
-        <Grid Grid.Row="3" ColumnSpacing="6">
+        <Grid Grid.Row="2" ColumnSpacing="6" RowSpacing="8">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <TextBlock x:Name="Timing" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
-            <Button Grid.Column="1" Grid.ColumnSpan="2" x:Name="Retry" Visibility="Collapsed" Padding="10,4"/>
-            <Button Grid.Column="1" x:Name="Pause" MinWidth="36" Height="32" Padding="8,0"><FontIcon x:Name="PauseIcon" FontSize="14" Glyph="&#xE769;"/></Button>
-            <Button Grid.Column="2" x:Name="Cancel" MinWidth="36" Height="32" Padding="8,0"><FontIcon FontSize="14" Glyph="&#xE711;"/></Button>
+            <TextBlock Grid.RowSpan="2" x:Name="Timing" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Top"/>
+            <TextBlock Grid.Column="1" Grid.ColumnSpan="2" x:Name="Percent" HorizontalAlignment="Right" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+            <Button Grid.RowSpan="2" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Retry" Visibility="Collapsed" Padding="10,4"/>
+            <Button Grid.Row="1" Grid.Column="1" x:Name="Pause" MinWidth="36" Height="32" Padding="8,0"><FontIcon x:Name="PauseIcon" FontSize="14" Glyph="&#xE769;"/></Button>
+            <Button Grid.Row="1" Grid.Column="2" x:Name="Cancel" MinWidth="36" Height="32" Padding="8,0"><FontIcon FontSize="14" Glyph="&#xE711;"/></Button>
         </Grid>
     </Grid>
 </Grid>

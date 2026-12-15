@@ -133,14 +133,14 @@ static void utility(GtkMenuItem *item, gpointer data) {
         return;
     }
     if (!strcmp(key, "About")) {
-        g_autofree char *version=g_strdup_printf("1.6.1 (%s)",tr(update_status()));
+        g_autofree char *version=g_strdup_printf("1.6.2 (%s)",tr(update_status()));
         g_autofree char *icon_path = g_build_filename(home, "Zyl.png", NULL);
         g_autoptr(GError) error = NULL;
         g_autoptr(GdkPixbuf) logo = gdk_pixbuf_new_from_file_at_scale(icon_path, 64, 64, TRUE, &error);
         if (!logo)
             g_warning("About dialog icon: %s", error->message);
         gtk_show_about_dialog(GTK_WINDOW(window), "logo", logo, "program-name", "Zyl", "version", version, "copyright",
-                              "Copyright © 2026 Andrey Komarov", "license", "Zyl Source Available License 1.0\nhttps://github.com/andqaz/Zyl/blob/v1.6.1/LICENSE",
+                              "Copyright © 2026 Andrey Komarov", "license", "Zyl Source Available License 1.0\nhttps://github.com/andqaz/Zyl/blob/v1.6.2/LICENSE",
                               "website", "https://github.com/andqaz/Zyl", NULL);
         return;
     }
