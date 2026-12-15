@@ -13,6 +13,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"time"
 	"zyl/internal/workload"
 )
 
@@ -95,6 +96,11 @@ func verifyManifest(path, dir string) (int, error) {
 type hashResult func([sha256.Size]byte) error
 
 func scanHashes(dir string, count int, skip string, prepare func(string) (hashResult, error)) error {
+	return scanTree(dir, count, map[string]bool{skip: true}, false, prepare)
+}
+
+// В отчёте по архиву каталоги имеют суффикс / и не требуют чтения с диска.
+func scanTree(dir string, count int, skip map[string]bool, directories bool, prepare func(string) (hashResult, error)) error {
 	root, err := os.OpenRoot(dir)
 	if err != nil {
 		return err
@@ -109,30 +115,49 @@ func scanHashes(dir string, count int, skip string, prepare func(string) (hashRe
 	defer cancel(nil)
 	jobs := make(chan hashJob, workers*2)
 	var wg sync.WaitGroup
-	for range workers {
+	for id := range workers {
 		wg.Go(func() {
-			if err := checkFiles(ctx, tree, jobs); err != nil {
+			if err := checkFiles(ctx, tree, jobs, directories && id >= 2); err != nil {
 				cancel(err)
 			}
 		})
 	}
+	var stamp *treeStamp
+	if directories {
+		stamp = newTreeStamp()
+	}
 	// Только обход изменяет карту. Работники получают копии ожидаемых сумм.
 	err = fs.WalkDir(tree, ".", func(name string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
+		if err != nil || name == "." {
+			return err
+		}
+		if ctx.Err() != nil {
+			return context.Cause(ctx)
+		}
+		if stamp != nil && !skip[name] {
+			if err := stamp.add(name, d); err != nil {
+				return err
+			}
+		}
+		if d.IsDir() {
+			if directories {
+				_, err = prepare(name + "/")
+			}
 			return err
 		}
 		if !d.Type().IsRegular() {
 			return fmt.Errorf("неожиданный файл или ссылка %q", name)
 		}
-		if name == skip {
+		if skip[name] {
 			return nil
 		}
 		finish, err := prepare(name)
 		if err != nil || finish == nil {
 			return err
 		}
+		job := hashJob{name: name, finish: finish}
 		select {
-		case jobs <- hashJob{name, finish}:
+		case jobs <- job:
 			return nil
 		case <-ctx.Done():
 			return context.Cause(ctx)
@@ -143,7 +168,13 @@ func scanHashes(dir string, count int, skip string, prepare func(string) (hashRe
 	}
 	close(jobs)
 	wg.Wait()
-	return context.Cause(ctx)
+	if failure := context.Cause(ctx); failure != nil {
+		return failure
+	}
+	if stamp != nil {
+		return stamp.verify(tree, skip)
+	}
+	return nil
 }
 
 type hashJob struct {
@@ -153,7 +184,10 @@ type hashJob struct {
 
 // Каждый работник использует свой буфер и завершает чтение текущего файла
 // перед выходом. Корневой каталог остаётся открытым до остановки всего пула.
-func checkFiles(ctx context.Context, tree fs.FS, jobs <-chan hashJob) error {
+func checkFiles(ctx context.Context, tree fs.FS, jobs <-chan hashJob, sample bool) error {
+	started := time.Now()
+	var readBytes int64
+	var completed int
 	buf := make([]byte, 128<<10)
 	hash := sha256.New()
 	for job := range jobs {
@@ -165,7 +199,7 @@ func checkFiles(ctx context.Context, tree fs.FS, jobs <-chan hashJob) error {
 			return err
 		}
 		hash.Reset()
-		_, err = io.CopyBuffer(hash, struct{ io.Reader }{file}, buf)
+		n, err := io.CopyBuffer(hash, struct{ io.Reader }{file}, buf)
 		closeErr := file.Close()
 		if err != nil {
 			return fmt.Errorf("%s: %w", job.name, err)
@@ -177,6 +211,19 @@ func checkFiles(ctx context.Context, tree fs.FS, jobs <-chan hashJob) error {
 		hash.Sum(got[:0])
 		if err := job.finish(got); err != nil {
 			return err
+		}
+		// На медленном случайном чтении оставляем два постоянных потока.
+		// Большие файлы не участвуют в оценке задержки открытия.
+		if sample {
+			const sampleFiles = 16
+			readBytes += n
+			completed++
+			if completed == sampleFiles {
+				if readBytes <= sampleFiles*(128<<10) && time.Since(started) > 160*time.Millisecond {
+					return nil
+				}
+				sample = false
+			}
 		}
 	}
 	return nil

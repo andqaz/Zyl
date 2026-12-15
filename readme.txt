@@ -1,5 +1,10 @@
-Zyl 1.6.2 — Руководство пользователя
+Zyl 1.7.0 — Руководство пользователя
 Архиватор для Windows, macOS и Linux.
+
+Как сравнить архив с папкой
+Windows: Выделите архив или откройте его. В меню «…» нажмите «Сравнить архив с папкой…» и выберите папку, соответствующую корню архива. Zyl сверит содержимое файлов по SHA-256 без распаковки на диск.
+В число совпадений входят файлы и папки. У изменённых файлов отличается содержимое. Отсутствующие объекты есть только в архиве, лишние — только в папке. Регистр имён важен. Полный отчёт можно сохранить в JSON.
+zyl compare -- Documents.zip Documents
 
 Поддерживаемые форматы
 Создание и распаковка архивов и образов: ZIP, 7z, TAR, TAR.GZ, TAR.XZ,
@@ -117,8 +122,13 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 
 ------------------------------
 
-Zyl 1.6.2 — Пайдаланушы нұсқаулығы
+Zyl 1.7.0 — Пайдаланушы нұсқаулығы
 Windows, macOS және Linux жүйелеріне арналған архиватор.
+
+Архивті қалтамен салыстыру
+Windows: Архивті белгілеңіз немесе ашыңыз. «…» мәзірінен «Архивті қалтамен салыстыру…» пәрменін таңдап, архивтің түбіріне сәйкес қалтаны көрсетіңіз. Zyl файлдарды дискіге шығармай, мазмұнын SHA-256 арқылы салыстырады.
+Сәйкестіктер санына файлдар мен қалталар кіреді. Өзгерген файлдардың мазмұны бөлек. Жетіспейтін нысандар тек архивте, артық нысандар тек қалтада бар. Атауларда бас және кіші әріптер ажыратылады. Толық есепті JSON пішімінде сақтауға болады.
+zyl compare -- Documents.zip Documents
 
 Қолдау көрсетілетін пішімдер
 Архивтер мен диск бейнелерін жасау және ашып шығару: ZIP, 7z, TAR, TAR.GZ,
@@ -239,8 +249,13 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 
 ------------------------------
 
-Zyl 1.6.2 — User guide
+Zyl 1.7.0 — User guide
 An archiver for Windows, macOS and Linux.
+
+Compare an archive with a folder
+Windows: Select the archive or open it, then choose … → Compare archive with folder… and select the folder that corresponds to the archive root. Zyl compares file contents using SHA-256 without extracting them to disk.
+The report counts matching files and folders. Changed files have different contents. Missing items exist only in the archive. Extra items exist only in the folder. Names are case-sensitive. Save the full report as JSON.
+zyl compare -- Documents.zip Documents
 
 Supported formats
 Create and extract archives and disk images: ZIP, 7z, TAR, TAR.GZ, TAR.XZ,

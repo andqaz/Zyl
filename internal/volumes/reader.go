@@ -8,18 +8,24 @@ import (
 	"io"
 	"math"
 	"os"
+	"sort"
 )
 
-// Reader хранит открытые тома одинаковой длины, последний может быть короче.
+// Reader объединяет равные двоичные части либо тома WinZip с разными границами.
 // После завершения всех декодеров владелец обязан вызвать Close.
 type Reader struct {
-	files        []*os.File
-	width, total int64
+	files         []*os.File
+	width, total  int64
+	ends          []int64
+	locatorOffset int64
+	locator       []byte
 }
 
 // ErrManyParts переключает декодирование на последовательную сборку,
 // ограничивая число одновременно открытых дескрипторов.
 var ErrManyParts = errors.New("слишком много томов для одновременного открытия")
+
+const maxOpenParts = 64
 
 // Open проверяет наличие и длину частей. При ошибке закрывает уже открытые тома.
 func Open(path string) (*Reader, error) {
@@ -37,7 +43,6 @@ func Open(path string) (*Reader, error) {
 	if count == 0 {
 		return nil, os.ErrNotExist
 	}
-	const maxOpenParts = 64
 	if count > maxOpenParts {
 		return nil, ErrManyParts
 	}
@@ -57,6 +62,15 @@ func Open(path string) (*Reader, error) {
 		r.total += n
 	}
 	return r, nil
+}
+
+// Paths возвращает упорядоченные пути открытых частей для повторной проверки их идентичности.
+func (r *Reader) Paths() []string {
+	paths := make([]string, len(r.files))
+	for i, f := range r.files {
+		paths[i] = f.Name()
+	}
+	return paths
 }
 
 // Size возвращает суммарную длину контейнера в байтах.
@@ -83,9 +97,25 @@ func (r *Reader) ReadAt(p []byte, off int64) (int, error) {
 		if off >= r.total {
 			return n, io.EOF
 		}
-		pos := off % r.width
-		block := min(int64(len(p)), r.width-pos, r.total-off)
-		got, err := r.files[off/r.width].ReadAt(p[:block], pos)
+		var index, pos, available int64
+		if r.ends == nil {
+			index, pos = off/r.width, off%r.width
+			available = min(r.width-pos, r.total-off)
+		} else {
+			i := sort.Search(len(r.ends), func(i int) bool { return r.ends[i] > off })
+			index = int64(i)
+			pos = off - r.start(i)
+			available = r.ends[i] - off
+		}
+		block := min(int64(len(p)), available)
+		got, err := r.files[index].ReadAt(p[:block], pos)
+		if len(r.locator) > 0 {
+			start := max(off, r.locatorOffset)
+			end := min(off+int64(got), r.locatorOffset+int64(len(r.locator)))
+			if start < end {
+				copy(p[start-off:end-off], r.locator[start-r.locatorOffset:])
+			}
+		}
 		n += got
 		if err != nil {
 			return n, err
