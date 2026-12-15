@@ -1,4 +1,4 @@
-# Zyl 1.6.2
+# Zyl 1.7.0
 
 **A fast, free archiver for Windows, macOS and Linux.** Compress a project, inspect a disk image or recover a single file from an archive. Zyl adjusts parallel work to the available CPU and memory.
 
@@ -11,18 +11,21 @@
 | System | Package |
 |---|---|
 | Windows | <a href="https://apps.microsoft.com/detail/9N7LX0B2LGSR"><img src="https://get.microsoft.com/images/en-us%20dark.svg" height="44" alt="Get Zyl from Microsoft Store"></a> |
-| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.6.2/Zyl-1.6.2-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.6.2/Zyl-1.6.2-Windows-Portable-x64.zip) |
-| Windows ARM64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.6.2/Zyl-1.6.2-Windows-Setup-arm64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.6.2/Zyl-1.6.2-Windows-Portable-arm64.zip) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.6.2/Zyl-1.6.2-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.6.2/Zyl-1.6.2-macOS-amd64.dmg) |
-| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.6.2/Zyl-1.6.2-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.6.2/Zyl-1.6.2-linux-arm64.deb) |
+| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.7.0/Zyl-1.7.0-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.7.0/Zyl-1.7.0-Windows-Portable-x64.zip) |
+| Windows ARM64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v1.7.0/Zyl-1.7.0-Windows-Setup-arm64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v1.7.0/Zyl-1.7.0-Windows-Portable-arm64.zip) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v1.7.0/Zyl-1.7.0-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v1.7.0/Zyl-1.7.0-macOS-amd64.dmg) |
+| Linux, Ubuntu 24.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v1.7.0/Zyl-1.7.0-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v1.7.0/Zyl-1.7.0-linux-arm64.deb) |
 
 [Microsoft Store](https://apps.microsoft.com/detail/9N7LX0B2LGSR) updates are released separately. On Windows, choose Microsoft Store for Store-managed updates or the installer for direct updates. For a portable installation, extract the entire ZIP and run `Zyl.Desktop.exe`. Keep the accompanying files together.
 
-## What's new in 1.6.2
+## What's new in 1.7.0
 
-- The Windows status bar now shows archive loading progress between the item count and archive size. The indicator adapts to the window width.
-- The operations center shows the current step below the archive name and groups the percentage and timing below the progress bar.
-- When extracting from File Explorer, **Apply to all** now sits beside **Cancel** in the file conflict window.
+Compare an archive with a folder before restoring a backup or replacing a project.
+
+- In Windows, select an archive or open it and choose **… → Compare archive with folder…**. Zyl uses SHA-256 to check file contents without extracting them to disk.
+- See changed, missing and extra items, including empty folders. Export the complete report as JSON. Comparison leaves your files untouched.
+- Compare ZIP, 7z, RAR and supported TAR archives. Password-protected ZIP, 7z and RAR files and multi-volume ZIP, 7z and RAR sets are supported.
+- On macOS and Linux, use `zyl compare -- Documents.zip Documents` in the terminal. The desktop interfaces are unchanged.
 
 Zyl remains free for personal and business use under the [Zyl Source Available License 1.0](LICENSE). Selling or bundling Zyl requires prior written permission from Andrey Komarov. You can inspect the source, report issues and [contribute improvements](CONTRIBUTING.md).
 
