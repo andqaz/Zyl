@@ -170,6 +170,12 @@ void Shell::Tick()
                 folder = view->prefix;
                 BindZipEncoding();
             }
+            constexpr size_t largeCatalog = 50000;
+            if (catalog && catalog != view->data && catalog->entries.size() >= largeCatalog)
+            {
+                releaseMemory.Stop();
+                releaseMemory.Start();
+            }
             catalog = view->data;
             loading = false;
             item<controls::CommandBar>(L"Tools").IsEnabled(true);

@@ -11,7 +11,7 @@ inline constexpr size_t historyLimit = 25;
 
 /// Возвращает записи от новых к старым и удаляет лишние завершённые записи.
 /// Указатели действительны только пока вызывающий код удерживает журнал.
-inline std::vector<Snapshot *> Recent(std::span<Snapshot> entries, bool clear = false,
+inline std::vector<Snapshot *> Recent(std::span<Snapshot> entries,
                                        void (*discard)(std::wstring_view) = nullptr)
 {
     std::vector<Snapshot *> rows;
@@ -28,7 +28,7 @@ inline std::vector<Snapshot *> Recent(std::span<Snapshot> entries, bool clear = 
     std::stable_sort(rows.begin(), rows.end(),
                      [](const Snapshot *a, const Snapshot *b) { return a->created > b->created; });
     // Активная запись служит каналом отмены и паузы. Не вытесняем её из-за истории.
-    size_t available = clear || active >= historyLimit ? 0 : historyLimit - active;
+    size_t available = active >= historyLimit ? 0 : historyLimit - active;
     std::erase_if(rows, [&](Snapshot *row) {
         if (row->Active())
             return false;
@@ -43,6 +43,27 @@ inline std::vector<Snapshot *> Recent(std::span<Snapshot> entries, bool clear = 
         return true;
     });
     return rows;
+}
+
+/// Сверяет состояние под блокировкой журнала. Повторный запуск использует тот же ID.
+inline void ClearDisplayed(std::span<Snapshot> entries, std::span<const Snapshot> displayed,
+                           void (*discard)(std::wstring_view) = nullptr)
+{
+    for (auto &row : entries)
+    {
+        if (row.state == State::Empty || row.Active())
+            continue;
+        const std::wstring_view id(row.id, 36);
+        if (std::any_of(displayed.begin(), displayed.end(), [&](const Snapshot &old) {
+                return old.state == row.state && old.updated == row.updated && old.created == row.created &&
+                       std::wstring_view(old.id, 36) == id;
+            }))
+        {
+            if (discard)
+                discard(id);
+            row = {};
+        }
+    }
 }
 
 /// Форматирует UTC FILETIME относительно местной даты. При ошибке скрывает метку.

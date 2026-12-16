@@ -30,6 +30,13 @@ func ExtractProgressCodePage(path, dir string, workers int, progress func(int), 
 
 // ExtractFormat распаковывает архив с уже определённым типом, сохраняя исходный путь для томов.
 func ExtractFormat(path, dir, format string, workers int, progress func(int), cp uint) error {
+	return ExtractWithLinkPolicy(path, dir, format, workers, progress, cp, nil)
+}
+
+// ExtractWithLinkPolicy работает как ExtractFormat. Если передан onAbsolute,
+// вместо создания абсолютной Unix-ссылки сообщает о ней вызывающему коду.
+// До согласия пользователя временное дерево нельзя публиковать.
+func ExtractWithLinkPolicy(path, dir, format string, workers int, progress func(int), cp uint, onAbsolute func()) error {
 	if workers < 0 || workers > 8 {
 		return fmt.Errorf("допустимо 0–8 работников")
 	}
@@ -121,7 +128,7 @@ func ExtractFormat(path, dir, format string, workers int, progress func(int), cp
 			return err
 		}
 	}
-	if err := restoreLinks(root, c.links); err != nil {
+	if err := restoreLinks(root, c.links, onAbsolute); err != nil {
 		return err
 	}
 	// Устанавливаем времена каталогов после создания всех дочерних файлов.

@@ -91,6 +91,17 @@ void Shell::Connect()
     BindActions();
     BindSearch();
     BindComposer();
+    // После серии переходов даём WinUI время освободить контейнеры.
+    // Возвращаем только свободные страницы, не вытесняем рабочий набор.
+    releaseMemory.Interval(std::chrono::seconds(2));
+    releaseMemory.Tick([this](auto &&, auto &&) {
+        if (loading || packing || busy || reading)
+            return;
+        releaseMemory.Stop();
+        HEAP_OPTIMIZE_RESOURCES_INFORMATION settings{HEAP_OPTIMIZE_RESOURCES_CURRENT_VERSION, 0};
+        if (!HeapSetInformation(nullptr, HeapOptimizeResources, &settings, sizeof(settings)))
+            OutputDebugStringW(L"Zyl: HeapOptimizeResources failed");
+    });
     timer.Interval(std::chrono::milliseconds(10));
     timer.Tick([this](auto &&, auto &&) { Tick(); });
     root.Loaded([this](auto &&, auto &&) { SetPropW(hwnd, L"ZylLoaded", HANDLE(1)); });
@@ -262,18 +273,31 @@ void Shell::Connect()
     root.AllowDrop(true);
     root.DragOver([this](auto &&, ui::DragEventArgs const &e) {
         using namespace winrt::Windows::ApplicationModel::DataTransfer;
-        if (!inSettings && !popup && !packing && !busy && !loading && !reading &&
-            e.DataView().Contains(StandardDataFormats::StorageItems()))
+        if (CanDropFiles() && e.DataView().Contains(StandardDataFormats::StorageItems()) &&
+            !e.DataView().Properties().HasKey(L"Zyl.Source"))
+        {
             e.AcceptedOperation(DataPackageOperation::Copy);
+            e.Handled(true);
+        }
     });
     root.Drop([this](auto &&, ui::DragEventArgs const &e) {
-        if (!inSettings && !popup)
+        if (CanDropFiles() && !e.DataView().Properties().HasKey(L"Zyl.Source"))
+        {
+            e.Handled(true);
             Drop(e);
+        }
     });
+}
+
+bool Shell::CanDropFiles() const
+{
+    return !inSettings && !popup && !packing && !busy && !loading && !reading && (composer || Disk() || Editable());
 }
 
 winrt::fire_and_forget Shell::Drop(ui::DragEventArgs args)
 {
+    const auto destination = archive;
+    const auto prefix = folder;
     auto deferral = args.GetDeferral();
     try
     {
@@ -282,19 +306,18 @@ winrt::fire_and_forget Shell::Drop(ui::DragEventArgs args)
         for (auto file : files)
             if (!file.Path().empty())
                 paths.emplace_back(file.Path());
-        Guard([&] {
-            if (paths.empty())
-                return;
-            if (composer)
-                Create(paths);
-            else if ((!Editable() || pending.empty()) && paths.size() == 1 && fs::is_regular_file(paths.front()) &&
-                     IsDroppedArchive(paths.front()))
-                OpenNew(paths.front());
-            else if (Editable())
-                Add(paths);
-            else
-                Create(paths);
-        });
+        // Guard сам устанавливает busy. Проверяем назначение до входа в него.
+        if (!paths.empty() && CanDropFiles() && archive == destination && folder == prefix)
+            Guard([&] {
+                if (composer)
+                    Create(paths);
+                else if (Editable())
+                    Add(paths);
+                else if (paths.size() == 1 && fs::is_regular_file(paths.front()) && IsDroppedArchive(paths.front()))
+                    OpenNew(paths.front());
+                else
+                    Create(paths);
+            });
     }
     catch (const winrt::hresult_error &e)
     {

@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"testing"
+	"time"
 )
 
 func TestBzip2BatchPreservesMembers(t *testing.T) {
@@ -32,6 +33,14 @@ func TestBzip2BatchPreservesMembers(t *testing.T) {
 		}
 		name := filepath.Join(dir, group, fmt.Sprintf("файл-%03d", i))
 		if err := os.WriteFile(name, bytes.Repeat([]byte{byte(i)}, size), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// На NTFS время каталога после создания файлов может уточниться между
+	// двумя обходами. Задаём разные фиксированные даты после наполнения дерева.
+	for i, sub := range []string{"a", "b", "пустой"} {
+		stamp := time.Unix(1700000000+int64(i), 0)
+		if err := os.Chtimes(filepath.Join(dir, sub), stamp, stamp); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -73,6 +82,11 @@ func TestBzip2BatchPreservesMembers(t *testing.T) {
 	original := snapshot(func(w *tar.Writer) error { return writeMembers(w, dir, 4, nil, nil) })
 	ordered := snapshot(func(w *tar.Writer) error { return writeBzip2Members(w, dir, 4, nil) })
 	if !reflect.DeepEqual(original, ordered) {
-		t.Fatal("после перестановки изменились записи TAR")
+		for name, want := range original {
+			if got, ok := ordered[name]; !ok || got != want {
+				t.Errorf("%q: исходная запись %+v, после перестановки %+v", name, want, got)
+			}
+		}
+		t.Fatalf("после перестановки изменились записи TAR (%d → %d)", len(original), len(ordered))
 	}
 }

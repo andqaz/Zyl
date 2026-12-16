@@ -197,7 +197,7 @@ void Activity::Publish()
         if (row->state != State::Empty && std::wstring_view(row->id, 36) != data.id)
             ForgetPlan(std::wstring_view(row->id, 36));
         *row = data;
-        Recent(access.j->entries, false, ForgetPlan);
+        Recent(access.j->entries, ForgetPlan);
     }
     else
         ForgetPlan(data.id);
@@ -256,12 +256,23 @@ Activity::~Activity()
         Publish();
     }
 }
-std::vector<Snapshot> Activities(bool clear)
+void ClearFinished(const std::vector<Snapshot> &displayed)
+{
+    Access access;
+    if (access.j)
+        ClearDisplayed(access.j->entries, displayed, ForgetPlan);
+}
+std::vector<Snapshot> Activities()
 {
     std::vector<Snapshot> rows;
+    ReadActivities(rows);
+    return rows;
+}
+bool ReadActivities(std::vector<Snapshot> &rows)
+{
     Access access;
     if (!access.j)
-        return rows;
+        return false;
     for (auto &row : access.j->entries)
     {
         if (row.state == State::Empty)
@@ -276,11 +287,12 @@ std::vector<Snapshot> Activities(bool clear)
             row.request = Request::None;
         }
     }
-    auto recent = Recent(access.j->entries, clear, ForgetPlan);
+    auto recent = Recent(access.j->entries, ForgetPlan);
+    rows.clear();
     rows.reserve(recent.size());
     for (auto row : recent)
         rows.push_back(*row);
-    return rows;
+    return true;
 }
 bool Dismiss(std::wstring_view id)
 {

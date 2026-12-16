@@ -73,11 +73,31 @@ def check_batch(core, run):
                 "замена.txt",
             } <= names
             assert not {"Каталог/Бала.txt", "старое.txt", "удалить.txt"} & names
+            edits = [
+                {"op": "copy", "name": "Папка", "target": "Вторая/Копия"},
+                {"op": "rename", "name": "нетронутый.txt", "target": "Вторая/перенос.txt"},
+                {"op": "folder", "name": "Пустая"},
+                {"op": "file", "name": "Новый.txt"},
+            ]
+            manifest.write_text(json.dumps(edits), encoding="utf-8")
+            run("batch", archive, manifest, password=password)
+            run("test", archive, password=password)
+            rows = json.loads(run("catalog", archive, password=password))
+            names = {r["Name"].rstrip("/") for r in rows}
+            assert {"Вторая/Копия/Бала.txt", "Вторая/перенос.txt", "Пустая", "Новый.txt"} <= names
+            assert "нетронутый.txt" not in names
+            before = hashlib.sha256(archive.read_bytes()).digest()
+            for target in ("Папка/Внутри", "../outside", "Вторая", "Новый.txt/child"):
+                invalid = [{"op": "copy", "name": "Папка", "target": target}]
+                manifest.write_text(json.dumps(invalid), encoding="utf-8")
+                run("batch", archive, manifest, password=password, success=False)
+                assert hashlib.sha256(archive.read_bytes()).digest() == before
             for i, (name, expected) in enumerate(
                 [
                     ("қосу.txt", b"updated"),
                     ("замена.txt", b"updated"),
                     ("Папка/Бала.txt", b"folder"),
+                    ("Вторая/Копия/Бала.txt", b"folder"),
                     ("новое.txt", "старое.txt".encode()),
                 ]
             ):

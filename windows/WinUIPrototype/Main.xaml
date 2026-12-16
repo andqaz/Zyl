@@ -74,7 +74,7 @@
                 <FontIcon FontSize="14" Glyph=""/>
             </Button>
         </StackPanel>
-        <Button x:Name="Operations" Grid.Column="2" Style="{StaticResource SubtleButtonStyle}" Height="36" MinWidth="36" Padding="8,0" ToolTipService.ToolTip="Центр операций" AutomationProperties.Name="Центр операций">
+        <Button ToolTipService.ToolTip="Открыть текущие операции и историю" x:Name="Operations" Grid.Column="2" Style="{StaticResource SubtleButtonStyle}" Height="36" MinWidth="36" Padding="8,0" AutomationProperties.Name="Центр операций">
             <StackPanel Orientation="Horizontal" Spacing="6">
                 <FontIcon Glyph="&#xE9D5;" FontSize="16"/>
                 <TextBlock x:Name="OperationCount" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Visibility="Collapsed" VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}"/>
@@ -161,27 +161,27 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <CommandBar x:Name="Tools" DefaultLabelPosition="Right" Background="Transparent" IsDynamicOverflowEnabled="True" HorizontalAlignment="Left" ClosedDisplayMode="Compact">
-                    <AppBarButton x:Name="BrowseFolder" Label="Папка" Icon="Folder"/>
-                    <AppBarButton x:Name="Open" Label="Открыть">
+                    <AppBarButton ToolTipService.ToolTip="Открыть папку для выбора файлов" x:Name="BrowseFolder" Label="Папка" Icon="Folder"/>
+                    <AppBarButton ToolTipService.ToolTip="Открыть архив для просмотра" x:Name="Open" Label="Открыть">
                         <AppBarButton.Icon>
                             <FontIcon Glyph=""/>
                         </AppBarButton.Icon>
                     </AppBarButton>
-                    <AppBarButton x:Name="Create" Label="Создать">
+                    <AppBarButton ToolTipService.ToolTip="Создать архив из выбранных файлов и папок" x:Name="Create" Label="Создать">
                         <AppBarButton.Icon>
                             <FontIcon Glyph=""/>
                         </AppBarButton.Icon>
                     </AppBarButton>
-                    <AppBarButton x:Name="Add" Label="Добавить" Icon="Add"/>
+                    <AppBarButton ToolTipService.ToolTip="Добавить файлы в текущую папку архива" x:Name="Add" Label="Добавить" Icon="Add"/>
                     <AppBarButton x:Name="Remove" Label="Удалить" LabelPosition="Collapsed" Width="40" Icon="Delete" ToolTipService.ToolTip="Удалить (Del)"/>
                     <AppBarSeparator/>
-                    <AppBarButton x:Name="Extract" Label="Извлечь всё">
+                    <AppBarButton ToolTipService.ToolTip="Извлечь выбранные элементы или весь архив" x:Name="Extract" Label="Извлечь всё">
                         <AppBarButton.Icon>
                             <FontIcon Glyph=""/>
                         </AppBarButton.Icon>
                     </AppBarButton>
                     <AppBarSeparator/>
-                    <AppBarButton x:Name="Preview" LabelPosition="Collapsed" Width="40" Label="Просмотр" ToolTipService.ToolTip="Просмотр (пробел)" IsEnabled="False">
+                    <AppBarButton ToolTipService.ToolTip="Предпросмотр выбранного файла" x:Name="Preview" LabelPosition="Collapsed" Width="40" Label="Просмотр" IsEnabled="False">
                         <AppBarButton.Icon>
                             <FontIcon Glyph=""/>
                         </AppBarButton.Icon>
@@ -192,15 +192,15 @@
                         </AppBarButton.Icon>
                     </AppBarButton>
                     <AppBarSeparator/>
-                    <AppBarButton x:Name="Test" Label="Проверить" Icon="Accept"/>
-                    <AppBarToggleButton x:Name="Pane" Label="Сведения" IsChecked="True" ToolTipService.ToolTip="Панель сведений">
+                    <AppBarButton ToolTipService.ToolTip="Проверить целостность архива без распаковки на диск" x:Name="Test" Label="Проверить" Icon="Accept"/>
+                    <AppBarToggleButton ToolTipService.ToolTip="Показать или скрыть панель сведений" x:Name="Pane" Label="Сведения" IsChecked="True">
                         <AppBarToggleButton.Icon><FontIcon Glyph="&#xE90C;"/></AppBarToggleButton.Icon>
                     </AppBarToggleButton>
-                    <AppBarButton x:Name="Save" Label="Сохранить" Icon="Save" Visibility="Collapsed"/>
+                    <AppBarButton ToolTipService.ToolTip="Сохранить изменения в архиве" x:Name="Save" Label="Сохранить" Icon="Save" Visibility="Collapsed"/>
                 </CommandBar>
                 <StackPanel Orientation="Horizontal" Grid.Column="1" Spacing="4" VerticalAlignment="Center">
                     <Button x:Name="Settings" Height="36" Style="{StaticResource SubtleButtonStyle}" AutomationProperties.Name="Настройки" ToolTipService.ToolTip="Настройки"><FontIcon Glyph="&#xE713;" FontSize="16"/></Button>
-                    <Button x:Name="Help" Height="36" Style="{StaticResource SubtleButtonStyle}" AutomationProperties.Name="Справка" ToolTipService.ToolTip="Справка">
+                    <Button ToolTipService.ToolTip="Открыть локальную справку" x:Name="Help" Height="36" Style="{StaticResource SubtleButtonStyle}" AutomationProperties.Name="Справка">
                         <Button.KeyboardAccelerators>
                             <KeyboardAccelerator Key="F1"/>
                         </Button.KeyboardAccelerators>
@@ -222,10 +222,10 @@
                         <ColumnDefinition Width="112"/>
                         <ColumnDefinition Width="104"/>
                     </Grid.ColumnDefinitions>
-                    <Button x:Name="NameOrder" Style="{StaticResource SubtleButtonStyle}" Content="Имя   ↑"/>
+                    <Button ToolTipService.ToolTip="Сортировать по этому столбцу" x:Name="NameOrder" Style="{StaticResource SubtleButtonStyle}" Content="Имя   ↑"/>
                     <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="Дата изменения" VerticalAlignment="Center"/>
-                    <Button x:Name="TypeOrder" Grid.Column="2" Padding="11,5" Style="{StaticResource SubtleButtonStyle}" Content="Тип"/>
-                    <Button x:Name="SizeOrder" Padding="3,5" Grid.Column="3" HorizontalAlignment="Right" Style="{StaticResource SubtleButtonStyle}" Content="Размер"/>
+                    <Button ToolTipService.ToolTip="Сортировать по этому столбцу" x:Name="TypeOrder" Grid.Column="2" Padding="11,5" Style="{StaticResource SubtleButtonStyle}" Content="Тип"/>
+                    <Button ToolTipService.ToolTip="Сортировать по этому столбцу" x:Name="SizeOrder" Padding="3,5" Grid.Column="3" HorizontalAlignment="Right" Style="{StaticResource SubtleButtonStyle}" Content="Размер"/>
                 </Grid>
                 <ListView x:Name="Rows" Grid.Row="1" SelectionMode="Extended" IsItemClickEnabled="False">
                     <ListView.ItemTemplate>
@@ -272,8 +272,8 @@
                     <RowDefinition/>
                 </Grid.RowDefinitions>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-                    <ToggleButton x:Name="InfoTab" MinWidth="108" Content="Подробно" IsChecked="True"/>
-                    <ToggleButton x:Name="ViewTab" MinWidth="128" Content="Предпросмотр"/>
+                    <ToggleButton ToolTipService.ToolTip="Панель сведений" x:Name="InfoTab" MinWidth="108" Content="Подробно" IsChecked="True"/>
+                    <ToggleButton ToolTipService.ToolTip="Предпросмотр выбранного файла" x:Name="ViewTab" MinWidth="128" Content="Предпросмотр"/>
                 </StackPanel>
                 <ScrollViewer x:Name="InspectorDetails" Grid.Row="1" Margin="0,16,0,0">
                     <StackPanel Spacing="8">
@@ -294,9 +294,9 @@
                             </StackPanel>
                         </StackPanel>
                         <TextBlock x:Name="FileInfo" TextWrapping="Wrap" IsTextSelectionEnabled="True" Visibility="Collapsed"/>
-                        <Button x:Name="RevealArchive" Content="Показать в проводнике" Visibility="Collapsed"
+                        <Button ToolTipService.ToolTip="Показать файл в папке" x:Name="RevealArchive" Content="Показать в проводнике" Visibility="Collapsed"
                                 HorizontalAlignment="Stretch" Margin="0,8,0,0"/>
-                        <Button x:Name="ShowPreview" Content="Открыть просмотр" HorizontalAlignment="Stretch" Margin="0,8,0,0"/>
+                        <Button ToolTipService.ToolTip="Открыть просмотр" x:Name="ShowPreview" Content="Открыть просмотр" HorizontalAlignment="Stretch" Margin="0,8,0,0"/>
                     </StackPanel>
                 </ScrollViewer>
                 <Grid x:Name="TextPanel" Grid.Row="1" Margin="0,16,0,0" RowSpacing="8" Visibility="Collapsed">
@@ -312,7 +312,7 @@
                              VerticalAlignment="Stretch" VerticalContentAlignment="Top" IsSpellCheckEnabled="False"
                              ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollMode="Disabled"/>
                     <Border x:Name="TextEncoding" Grid.Row="2"/>
-                    <Button x:Name="OpenTextPreview" Grid.Row="3" Content="Открыть просмотр" HorizontalAlignment="Stretch"/>
+                    <Button ToolTipService.ToolTip="Открыть просмотр" x:Name="OpenTextPreview" Grid.Row="3" Content="Открыть просмотр" HorizontalAlignment="Stretch"/>
                 </Grid>
             </Grid>
         </Grid>

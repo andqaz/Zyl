@@ -9,6 +9,9 @@
 @end
 
 @implementation SmokeViewer
+- (void)dailyUpdate {}
+- (NSURL *)initialDirectory { return [NSURL fileURLWithPath:self.fixture.stringByDeletingLastPathComponent]; }
+
 
 - (void)capture:(NSString *)name {
     NSWindow *window = [self valueForKey:@"window"];
@@ -38,25 +41,31 @@
     NSString *mode = NSProcessInfo.processInfo.environment[@"ZYL_TEST_CANCEL"];
     if (mode) {
         NSString *out = [self.fixture stringByAppendingString:[mode isEqual:@"pack"] ? @".out.zip" : @".out"];
-        if ([mode isEqual:@"pack"])
-            [self packFiles:@[[NSURL fileURLWithPath:self.fixture]] target:out];
-        else {
-            [self showQuick:mode path:self.fixture];
-            [self run:mode source:self.fixture target:out];
-        }
-        NSButton *button = [self valueForKey:@"cancel"];
-        NSView *body = button.window.contentView;
-        [body layoutSubtreeIfNeeded];
-        NSRect bounds = [button convertRect:button.bounds toView:body];
-        if (!body || button.isHiddenOrHasHiddenAncestor || !button.isEnabled ||
-            NSIsEmptyRect(bounds) || !NSContainsRect(body.bounds,bounds)) exit(6);
-        [self capture:[mode stringByAppendingString:@"-progress.png"]];
-        [button performClick:nil];
-        if (![[self valueForKey:@"cancelled"] boolValue]) exit(7);
+        [self run:mode source:self.fixture target:out];
+        ZylOperation *operation = [[self valueForKey:@"active"] firstObject];
+        if (!operation) exit(6);
+        [operation pauseOrResume];
+        __block BOOL clicked = NO;
+        [NSTimer scheduledTimerWithTimeInterval:0.04 repeats:YES block:^(NSTimer *timer) {
+            if (operation.finished) {
+                if (!clicked || !operation.cancelled || [NSFileManager.defaultManager fileExistsAtPath:out]) exit(7);
+                NSLog(@"PASS cancel %@", mode);
+                exit(0);
+            }
+            if (clicked || !operation->task.paused) return;
+            NSPanel *panel = [self valueForKey:@"panel"];
+            for (ZylOperationCard *card in [[self valueForKey:@"cards"] allObjects]) {
+                if (card.window != panel || card.operation != operation || !panel.visible) continue;
+                NSButton *button = card.cancelButton;
+                if (button.isHiddenOrHasHiddenAncestor || !button.enabled || NSIsEmptyRect(button.bounds)) exit(6);
+                [button performClick:nil];
+                clicked = YES;
+                break;
+            }
+        }];
         return;
     }
-    [self capture:@"welcome.png"];
-    [(NSSecureTextField *)[self valueForKey:@"password"] setStringValue:@"fixture"];
+    [self capture:@"workspace.png"];
     [self run:@"catalog" source:self.fixture target:nil];
     __block int stage = 0;
     NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:35];
@@ -64,6 +73,12 @@
         scheduledTimerWithTimeInterval:.1
                                repeats:YES
                                  block:^(NSTimer *timer) {
+                                   NSAlert *alert = [self valueForKey:@"passwordDialog"];
+                                   if (alert.window.sheetParent) {
+                                       [(ZylSecret *)alert.accessoryView setStringValue:@"fixture"];
+                                       [alert.buttons.firstObject performClick:nil];
+                                       return;
+                                   }
                                    NSTableView *table = [self valueForKey:@"list"];
                                    NSString *entry =
                                        table.numberOfRows
@@ -153,6 +168,7 @@
 
 int main(int argc, char **argv) {
     @autoreleasepool {
+        alarm(50);
         if (argc != 2)
             return 1;
         NSApplication *app = NSApplication.sharedApplication;

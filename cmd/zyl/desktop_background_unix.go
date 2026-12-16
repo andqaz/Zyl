@@ -16,8 +16,8 @@ import (
 
 // backgroundUpdate загружает проверенный пакет и дожидается закрытия окон.
 // Ошибка сети или установки сохраняется для страницы настроек.
-func backgroundUpdate(dir, target string) error {
-	return runBackgroundUpdate(&http.Client{Timeout: 3 * time.Minute}, dir, target, installBackgroundPackage)
+func backgroundUpdate(dir, target string, manual bool) error {
+	return checkAndStageUpdate(&http.Client{Timeout: 3 * time.Minute}, dir, target, installBackgroundPackage, manual)
 }
 
 func installBackgroundPackage(pkg, target, tag, digest string) error {
@@ -27,7 +27,13 @@ func installBackgroundPackage(pkg, target, tag, digest string) error {
 	return activateDeb(pkg, tag)
 }
 
-func runBackgroundUpdate(client *http.Client, dir, target string, install func(string, string, string, string) error) (err error) {
+func runBackgroundUpdate(client *http.Client, dir, target string, install func(string, string, string, string) error) error {
+	return checkAndStageUpdate(client, dir, target, install, false)
+}
+
+// Ручная проверка пропускает только суточное ограничение. Блокировки
+// загрузки и установки общие для всех способов запуска.
+func checkAndStageUpdate(client *http.Client, dir, target string, install func(string, string, string, string) error, manual bool) (err error) {
 	lock, err := os.OpenFile(filepath.Join(dir, "worker"), os.O_CREATE|os.O_RDWR, 0600)
 	if err != nil {
 		return err
@@ -39,7 +45,7 @@ func runBackgroundUpdate(client *http.Client, dir, target string, install func(s
 		return err
 	}
 	stamp := filepath.Join(dir, "last-check")
-	if info, e := os.Stat(stamp); e == nil && time.Since(info.ModTime()) < 24*time.Hour {
+	if info, e := os.Stat(stamp); !manual && e == nil && time.Since(info.ModTime()) < 24*time.Hour {
 		return nil
 	}
 	if err = os.WriteFile(stamp, []byte(unixVersion), 0600); err != nil {
@@ -87,7 +93,7 @@ func runBackgroundUpdate(client *http.Client, dir, target string, install func(s
 	}
 	defer activity.Close()
 	for {
-		if _, e := os.Stat(filepath.Join(dir, "disabled")); e == nil {
+		if _, e := os.Stat(filepath.Join(dir, "disabled")); !manual && e == nil {
 			state("idle")
 			return nil
 		}

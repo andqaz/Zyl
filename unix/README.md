@@ -1,12 +1,12 @@
 # Zyl for macOS and Linux
 
 The desktop port uses AppKit on macOS and GTK 3 on Linux. Both front ends call
-the same Zyl core and include the full 7-Zip command-line codec. The system
-language selects English, Kazakh or Russian. Archive operations run outside
-the UI process. A password is sent over a pipe; closing the window during an
-operation cancels the job and cleans up its staging directory.
+the same Zyl core and include the full 7-Zip command-line codec. The Mac app
+ships with eleven interface languages and offline guides. GTK uses English,
+Kazakh or Russian. Archive operations run outside the UI process. Passwords
+travel through a pipe.
 
-## Supported formats in 1.7.0
+## Supported formats in 1.8.0
 
 - Create and extract archives and disk images: ZIP, 7z, TAR, TAR.GZ, TAR.XZ, TAR.ZST, TAR.BZ2, TAR.LZ4, CAB, ISO, DMG.
 - Compress and decompress a single file: GZ, XZ, ZST, BZ2, LZ4.
@@ -18,7 +18,7 @@ operation cancels the job and cleans up its staging directory.
 - **macOS:** open the DMG for your architecture, drag Zyl.app onto Applications,
   then eject the image. CI produces ad hoc signed development builds.
 - **Ubuntu 24.04:** install the downloaded Debian package with
-  `sudo apt install ./Zyl-1.7.0-linux-amd64.deb`. Use the `arm64` package
+  `sudo apt install ./Zyl-1.8.0-linux-amd64.deb`. Use the `arm64` package
   on ARM. Open Zyl from the application launcher or the file manager’s
   **Open With** menu. The package also installs `/usr/bin/zyl`.
 
@@ -37,6 +37,42 @@ Packages are written to `build/unix-release`. The package builds libdeflate and
 7-Zip at pinned Git commits with the Zyl Deflate, LZMA2 and ZIP descriptor
 patches. The POSIX decoder also honors legacy ZIP code pages. The optimized
 Deflate encoder is statically linked and tested before packaging.
+
+## macOS workspace
+
+Use ⌘O to browse an archive and ⌘N to start creating one. The Zyl menu
+contains Settings (⌘,) and About Zyl. Use Window to open the Operation Center.
+Closing the main window leaves ongoing jobs in the floating panel. Quitting
+Zyl cancels running jobs.
+
+Press ⌘F and use the search menu to switch between the current folder and the
+whole archive. For example, `*.csv size:>1KB date:>=2026-01-01` matches CSV
+files larger than 1024 bytes modified on or after January 1, 2026. Use Go
+to locate the selected result in its parent folder.
+
+Press Space to preview a file. The text viewer supports automatic detection
+and a manual encoding override independent of the ZIP name encoding.
+Quick Look handles other preview types. Nested archives open read-only up to
+three levels deep, with a 256 MiB limit per nested archive.
+
+Use Tools to convert archives, compare an archive with a folder or check a
+SHA-256 manifest. Select changes from a ZIP comparison to save an updated
+copy. The original stays intact.
+
+### Testing the macOS package
+
+Run `python3 unix/package.py --mac-arch arm64` or use `--mac-arch amd64`
+for Intel. Cross-testing Intel binaries on Apple silicon requires Rosetta.
+The package tests verify each executable architecture and the ad hoc signature.
+For example, run the operation tests with the packaged codecs using
+
+```sh
+ZYL_TEST_APP="$PWD/build/unix-release/darwin-arm64/Zyl.app" ZYL_TEST_OPERATIONS=1 bash unix/tests/mac_workspace.sh
+```
+
+Use `ZYL_TEST_LARGE=1` for search and cancellation on 100,000 entries,
+`ZYL_TEST_MENU=1` for menu commands or `ZYL_TEST_LANGUAGES=1` for locale
+selection, restart and layout checks. Screenshots are saved in `build/gui`.
 
 ## Archive window
 

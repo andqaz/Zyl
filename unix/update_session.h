@@ -51,8 +51,9 @@ static void update_preference(int enabled) {
 static int update_due(void) {
   struct stat st;
   char path[PATH_MAX];
-  if (geteuid() == 0 || updateLease < 0 ||
-      strcmp(getenv("ZYL_AUTO_UPDATE"), "Enabled") ||
+  const char *setting = getenv("ZYL_AUTO_UPDATE");
+  if (geteuid() == 0 || updateLease < 0 || !setting ||
+      strcmp(setting, "Enabled") ||
       !update_path(path, "last-check"))
     return 0;
   return stat(path, &st) ? errno == ENOENT

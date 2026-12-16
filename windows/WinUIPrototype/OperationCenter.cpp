@@ -18,6 +18,13 @@ struct Center : OperationCards
 {
     controls::Flyout flyout;
     std::vector<Snapshot> pending;
+    std::vector<Snapshot> displayed;
+
+    void Refresh(const Options &options)
+    {
+        if (ReadActivities(displayed))
+            Draw(displayed, options);
+    }
 };
 } // namespace
 
@@ -75,10 +82,13 @@ void Shell::BindCenter(std::wstring focus, bool restoreInterrupted)
             center->panel.FindName(L"Clear").as<controls::Button>().Click(
                 [this, weak = std::weak_ptr<Center>(center)](auto &&, auto &&) {
                     if (auto state = weak.lock())
-                        state->Draw(Activities(true), options);
+                    {
+                        ClearFinished(state->displayed);
+                        state->Refresh(options);
+                    }
                 });
         }
-        center->Draw(Activities(), options);
+        center->Refresh(options);
         if (!center->flyout.IsOpen())
             center->flyout.ShowAt(anchor);
         if (auto it = center->cards.find(center->focus); it != center->cards.end())
@@ -99,7 +109,9 @@ void Shell::BindCenter(std::wstring focus, bool restoreInterrupted)
                 LeavePreferences();
             open();
         }
-        auto rows = Activities();
+        auto &rows = center->displayed;
+        if (!ReadActivities(rows))
+            return;
         auto active = std::count_if(rows.begin(), rows.end(), [](auto &row) { return row.Active(); });
         count.Visibility(Visible(active > 0));
         if (active)

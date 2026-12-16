@@ -12,6 +12,7 @@ bool ConfirmAction(const ui::FrameworkElement &root, std::wstring_view title, st
 /// Запрашивает непустой пароль, при отмене сохраняет старое значение.
 bool AskSecret(const ui::FrameworkElement &root, const Options &options, std::wstring &secret);
 /// Проверяет новое имя как один компонент архивного пути. Отмена возвращает пустую строку.
-std::wstring AskName(const ui::FrameworkElement &root, const Options &options, const std::wstring &name);
+std::wstring AskName(const ui::FrameworkElement &root, const Options &options, const std::wstring &name,
+                     std::wstring title = {});
 /// Отображает сообщение с возможностью копировать текст и прокручивать длинные пути.
 controls::TextBlock PromptText(std::wstring_view value);

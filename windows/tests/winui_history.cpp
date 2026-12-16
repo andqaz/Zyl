@@ -22,13 +22,36 @@ int main()
         assert(rows[i]->created == 40 - i);
     assert(std::count_if(std::begin(entries), std::end(entries), [](auto &e) { return e.state != State::Empty; }) ==
            25);
-    assert(Recent(entries, true).size() == 1 && entries[0].state == State::Paused);
+    auto clear = [&] {
+        std::vector<Snapshot> visible;
+        for (auto row : Recent(entries))
+            visible.push_back(*row);
+        ClearDisplayed(entries, visible);
+        return Recent(entries);
+    };
+    assert(clear().size() == 1 && entries[0].state == State::Paused);
     for (auto &entry : entries)
         entry.state = State::Running;
-    assert(Recent(entries, true).size() == 40);
+    assert(clear().size() == 40);
     for (auto &entry : entries)
         entry.state = State::Cancelled;
-    assert(Recent(entries).size() == 25 && Recent(entries, true).empty());
+    assert(Recent(entries).size() == 25 && clear().empty());
+    State states[] = {State::Queued, State::Running, State::Paused, State::Waiting,
+                      State::Done, State::Cancelled, State::Failed, State::Interrupted, State::Failed, State::Running};
+    for (size_t i = 0; i < std::size(states); ++i)
+    {
+        entries[i].state = states[i];
+        entries[i].id[0] = wchar_t('a' + i);
+        entries[i].percent = 47;
+    }
+    std::vector<Snapshot> displayed(std::begin(entries), std::end(entries));
+    entries[8].state = State::Queued;
+    entries[9].state = State::Done;
+    ClearDisplayed(entries, displayed);
+    assert(Recent(entries).size() == 6);
+    for (size_t i = 0; i < 4; ++i)
+        assert(entries[i].state == states[i] && entries[i].percent == 47);
+    assert(entries[8].Active() && entries[9].state == State::Done);
 
     SYSTEMTIME local{2026, 12, 0, 31, 23, 59}, tomorrow{2027, 1, 0, 1}, utc{};
     FILETIME ft{};

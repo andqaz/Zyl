@@ -130,6 +130,22 @@ void Shell::Commit()
         std::rethrow_exception(failure);
     if (!saved)
         return;
+    // Разрешаем многократную вставку после добавления копий. Удаление,
+    // замена или перемещение исходных записей сбрасывают старое выделение.
+    if (clipboard.archive == archive && clipboard.stamp == session.stamp)
+    {
+        if (std::any_of(job.batch.begin(), job.batch.end(), [](const auto &item) {
+                return item.source.empty() || item.replace;
+            }))
+            clipboard = {};
+        else
+        {
+            std::error_code error;
+            clipboard.stamp = fs::last_write_time(archive, error);
+            if (error)
+                clipboard = {};
+        }
+    }
     pending.clear();
     ClearEdits();
     Open(archive, job.password, session.codePage, {}, folder);

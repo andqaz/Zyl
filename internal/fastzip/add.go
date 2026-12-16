@@ -46,7 +46,7 @@ func Add(archive, dir string, output io.Writer, workers int) error {
 			}
 		}
 		// Сжатые байты старой записи копируются без повторного кодирования.
-		if err := copyRawEntry(z, f); err != nil {
+		if err := CopyRawEntry(z, f); err != nil {
 			return err
 		}
 	}

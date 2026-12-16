@@ -110,7 +110,7 @@ func buildBatch(source, candidate, manifest string) error {
 	if err = copyBatchFile(source, candidate); err != nil {
 		return err
 	}
-	var remove, rename []string
+	var remove, rename, copies []string
 	inputs := false
 	for _, e := range plan.edits {
 		switch e.Op {
@@ -118,6 +118,26 @@ func buildBatch(source, candidate, manifest string) error {
 			remove = append(remove, e.Name)
 		case "rename":
 			rename = append(rename, e.Name, e.Target)
+		case "copy":
+			copies = append(copies, e.Name)
+		case "file", "folder":
+			dst := filepath.Join(root, filepath.FromSlash(e.Name))
+			if err = os.MkdirAll(filepath.Dir(dst), 0700); err != nil {
+				return err
+			}
+			if e.Op == "file" {
+				var f *os.File
+				f, err = os.OpenFile(dst, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+				if err == nil {
+					err = f.Close()
+				}
+			} else {
+				err = os.Mkdir(dst, 0700)
+			}
+			if err != nil {
+				return err
+			}
+			inputs = true
 		default:
 			dst := filepath.Join(root, filepath.FromSlash(e.Name))
 			if err = os.MkdirAll(filepath.Dir(dst), 0700); err != nil {
@@ -148,6 +168,25 @@ func buildBatch(source, candidate, manifest string) error {
 			opts = append(opts, "-mcp="+cp)
 		}
 	}
+	if len(copies) != 0 {
+		// Один проход декодера для всего выделения, включая solid-блоки.
+		stage := filepath.Join(filepath.Dir(candidate), "copies")
+		if err = os.Mkdir(stage, 0700); err != nil {
+			return err
+		}
+		list := filepath.Join(filepath.Dir(candidate), "members")
+		if err = os.WriteFile(list, []byte(strings.Join(copies, "\n")+"\n"), 0600); err != nil {
+			return err
+		}
+		args := append([]string{"x", "-y", "-aos", "-scsUTF-8", "-i@" + list, "-o" + stage}, opts...)
+		if err = run(15, 20, append(args, "--", source)...); err != nil {
+			return err
+		}
+		if err = stageCopies(plan, stage, root); err != nil {
+			return err
+		}
+		inputs = true
+	}
 	if password != "" {
 		opts = append(opts, "-p")
 		if strings.EqualFold(filepath.Ext(source), ".7z") {
@@ -159,6 +198,13 @@ func buildBatch(source, candidate, manifest string) error {
 	change := func(lo, hi int, op string, extra, names []string) error {
 		args := append([]string{op}, opts...)
 		args = append(args, extra...)
+		if op == "rn" || op == "d" {
+			list := filepath.Join(filepath.Dir(candidate), op+".txt")
+			if err := os.WriteFile(list, []byte(strings.Join(names, "\n")+"\n"), 0600); err != nil {
+				return err
+			}
+			return run(lo, hi, append(args, "-scsUTF-8", candidate, "@"+list)...)
+		}
 		args = append(args, "--", candidate)
 		return run(lo, hi, append(args, names...)...)
 	}

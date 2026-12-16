@@ -13,10 +13,11 @@ import tempfile
 from pathlib import Path
 
 from codecs_build import build_codecs
+from mac_locales import LOCALIZATIONS, build_languages
 from document_types import TYPES, linux_documents, mac_documents
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = "1.7.0"
+RELEASE = "1.8.0"
 
 
 def run(*cmd, **kwargs):
@@ -26,9 +27,15 @@ def run(*cmd, **kwargs):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, default=ROOT / "build" / "unix-release")
+    parser.add_argument("--mac-arch", choices=("arm64", "amd64"), help="Target architecture on macOS")
     args = parser.parse_args()
     system = platform.system().lower()
     arch = {"x86_64": "amd64", "aarch64": "arm64", "arm64": "arm64"}[platform.machine()]
+    if args.mac_arch and system != "darwin":
+        parser.error("--mac-arch requires macOS")
+    if args.mac_arch:
+        arch = args.mac_arch
+    mac_cpu = "x86_64" if arch == "amd64" else "arm64"
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     work = output / (system + "-" + arch)
@@ -44,23 +51,28 @@ def main():
     licenses = resources / "Licenses"
     for path in [bin_dir, licenses, resources / "Languages"]:
         path.mkdir(parents=True, exist_ok=True)
-    for lang in ["en", "ru", "kk"]:
-        shutil.copy2(
-            ROOT / f"windows/Zyl.Desktop/Languages/{lang}.json", resources / "Languages"
-        )
-    shutil.copytree(ROOT / "unix/help", resources / "Help", dirs_exist_ok=True)
-    shutil.copy2(ROOT / "docs/help/help.css", resources / "Help")
+    if system == "darwin":
+        build_languages(resources)
+    else:
+        for lang in ["en", "ru", "kk"]:
+            shutil.copy2(
+                ROOT / f"windows/Zyl.Desktop/Languages/{lang}.json", resources / "Languages"
+            )
+        shutil.copytree(ROOT / "unix/help", resources / "Help", dirs_exist_ok=True)
+        shutil.copy2(ROOT / "docs/help/help.css", resources / "Help")
     shutil.copy2(ROOT / "LICENSE", licenses / "Zyl-License.txt")
     shutil.copy2(ROOT / "internal/unpack/rardecode-LICENSE.txt", licenses)
     shutil.copy2(ROOT / "internal/zipname/chardet-LICENSE.txt", licenses)
-    icon = ROOT / "windows/Zyl.Desktop/Assets/Zyl.png"
-    shutil.copy2(icon, resources)
-    for asset in {f.asset + ".png" for f in TYPES}:
-        shutil.copy2(icon.parent / asset, resources)
+    if system == "linux":
+        icon = ROOT / "windows/Zyl.Desktop/Assets/Zyl.png"
+        shutil.copy2(icon, resources)
+        for asset in {f.asset + ".png" for f in TYPES}:
+            shutil.copy2(icon.parent / asset, resources)
     if system == "darwin":
         os.environ.setdefault("MACOSX_DEPLOYMENT_TARGET", "13.0")
+        os.environ.update(GOARCH=arch, CC=f"clang -arch {mac_cpu}", CXX=f"clang++ -arch {mac_cpu}")
     native = ROOT / "build" / "unix-codecs" / (system + "-" + arch)
-    build_codecs(native)
+    build_codecs(native, mac_cpu if system == "darwin" else None)
     run(sys.executable, ROOT / "native/rar/build.py", "--out", native / "rar")
     shutil.copy2(native / "7zz", bin_dir)
     for license in native.glob("*.txt"):
@@ -149,6 +161,7 @@ def main():
     else:
         run(
             "clang",
+            "-arch", mac_cpu,
             "-O2",
             "-fobjc-arc",
             "-mmacosx-version-min=13",
@@ -156,6 +169,8 @@ def main():
             "AppKit",
             "-framework",
             "UniformTypeIdentifiers",
+            "-framework",
+            "Quartz",
             "unix/macos/viewer.m",
             "unix/task.c",
             "unix/queue.c",
@@ -169,12 +184,12 @@ def main():
             "CFBundleName": "Zyl",
             "CFBundleExecutable": "ZylViewer",
             "CFBundlePackageType": "APPL",
-            "CFBundleVersion": "10205",
+            "CFBundleVersion": str(sum(int(n) * scale for n, scale in zip(RELEASE.split("."), (10000, 100, 1)))),
             "CFBundleShortVersionString": RELEASE,
             "CFBundleIconFile": "Zyl.icns",
             "LSMinimumSystemVersion": "13.0",
             "CFBundleDevelopmentRegion": "en",
-            "CFBundleLocalizations": ["en", "ru", "kk"],
+            "CFBundleLocalizations": LOCALIZATIONS,
             "NSHighResolutionCapable": True,
             "NSDownloadsFolderUsageDescription": "Zyl reads selected archives and writes extracted files in Downloads.",
             "NSDocumentsFolderUsageDescription": "Zyl reads selected archives and writes extracted files in Documents.",
@@ -201,6 +216,7 @@ def main():
         }
         (package / "Contents/Info.plist").write_bytes(plistlib.dumps(info))
         for binary in ["7zz", "zyl", "ZylViewer"]:
+            run("lipo", bin_dir / binary, "-verify_arch", mac_cpu)
             run("codesign", "--force", "--sign", "-", bin_dir / binary)
         run("codesign", "--force", "--sign", "-", package)
         run("codesign", "--verify", "--deep", "--strict", package)

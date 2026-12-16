@@ -302,8 +302,11 @@ void UpdateArchive(HWND w, Operation &op)
                 if (!_wcsicmp(op.source.extension().c_str(), L".7z")) args.push_back(L"-mhe=on");
             }
             if (!_wcsicmp(op.source.extension().c_str(), L".zip")) args.push_back(L"-mcu=on");
-            args.insert(args.end(), {L"--", edits ? intermediate.wstring() : op.source.wstring()});
-            args.insert(args.end(), renames.begin(), renames.end());
+            // Пары имён могут превышать лимит строки CreateProcess. Оба пути
+            // абсолютные, имена из архива передаём только как данные списка.
+            ListFile(list, renames);
+            args.insert(args.end(), {L"-scsUTF-8", fs::absolute(edits ? intermediate : op.source).wstring(),
+                                     L"@" + list.wstring()});
             auto result = Run(w, op, args, input);
             if (cancelled()) return;
             if (result.code) throw std::runtime_error(Utf8(Error(result)));

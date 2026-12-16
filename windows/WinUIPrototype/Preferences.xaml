@@ -66,7 +66,7 @@
                         <TextBlock Text="Язык интерфейса" TextWrapping="Wrap"/>
                         <TextBlock x:Name="Restart" Visibility="Collapsed" TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"/>
                     </StackPanel>
-                    <ComboBox x:Name="Language" Grid.Column="2" AutomationProperties.Name="Язык интерфейса" VerticalAlignment="Center" Width="218">
+                    <ComboBox ToolTipService.ToolTip="Язык изменится после перезапуска Zyl" x:Name="Language" Grid.Column="2" AutomationProperties.Name="Язык интерфейса" VerticalAlignment="Center" Width="218">
                         <ComboBoxItem Content="Как в Windows"/>
                     </ComboBox>
                 </Grid>
@@ -120,7 +120,7 @@
                     </Grid.ColumnDefinitions>
                     <FontIcon Glyph="&#xE8B7;" FontSize="18"/>
                     <TextBlock Grid.Column="1" Text="Формат архива" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                    <ComboBox x:Name="Format" Grid.Column="2" AutomationProperties.Name="Формат архива" VerticalAlignment="Center" Width="218"/>
+                    <ComboBox ToolTipService.ToolTip="Выберите формат нового архива" x:Name="Format" Grid.Column="2" AutomationProperties.Name="Формат архива" VerticalAlignment="Center" Width="218"/>
                 </Grid>
                 <Grid Style="{StaticResource SettingRow}">
                     <Grid.ColumnDefinitions>
@@ -130,7 +130,7 @@
                     </Grid.ColumnDefinitions>
                     <FontIcon Glyph="&#xE9E9;" FontSize="18"/>
                     <TextBlock Grid.Column="1" Text="Сжатие" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                    <ComboBox x:Name="Level" Grid.Column="2" AutomationProperties.Name="Сжатие" VerticalAlignment="Center" Width="218"/>
+                    <ComboBox ToolTipService.ToolTip="Более сильное сжатие может занять больше времени" x:Name="Level" Grid.Column="2" AutomationProperties.Name="Сжатие" VerticalAlignment="Center" Width="218"/>
                 </Grid>
                 <Grid Style="{StaticResource SettingRow}">
                     <Grid.ColumnDefinitions>
@@ -140,7 +140,7 @@
                     </Grid.ColumnDefinitions>
                     <FontIcon Glyph="&#xE950;" FontSize="18"/>
                     <TextBlock Grid.Column="1" Text="Потоки сжатия" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                    <ComboBox x:Name="Pack" Grid.Column="2" AutomationProperties.Name="Потоки сжатия" VerticalAlignment="Center" Width="218"/>
+                    <ComboBox ToolTipService.ToolTip="Ограничьте число потоков или оставьте автоматический выбор" x:Name="Pack" Grid.Column="2" AutomationProperties.Name="Потоки сжатия" VerticalAlignment="Center" Width="218"/>
                 </Grid>
             </StackPanel>
             <StackPanel x:Name="ExtractPage" Spacing="4" Visibility="Collapsed">
@@ -172,7 +172,7 @@
                     </Grid.ColumnDefinitions>
                     <FontIcon Glyph="&#xE8C8;" FontSize="18"/>
                     <TextBlock Grid.Column="1" Text="При совпадении имён" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                    <ComboBox x:Name="Conflict" Grid.Column="2" AutomationProperties.Name="При совпадении имён" VerticalAlignment="Center" Width="218"/>
+                    <ComboBox ToolTipService.ToolTip="Выберите действие, если файл с таким именем уже есть" x:Name="Conflict" Grid.Column="2" AutomationProperties.Name="При совпадении имён" VerticalAlignment="Center" Width="218"/>
                 </Grid>
                 <Grid Style="{StaticResource SettingRow}">
                     <Grid.ColumnDefinitions>
@@ -182,7 +182,7 @@
                     </Grid.ColumnDefinitions>
                     <FontIcon Glyph="&#xE950;" FontSize="18"/>
                     <TextBlock Grid.Column="1" Text="Потоки распаковки" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                    <ComboBox x:Name="Unpack" Grid.Column="2" AutomationProperties.Name="Потоки распаковки" VerticalAlignment="Center" Width="218"/>
+                    <ComboBox ToolTipService.ToolTip="Ограничьте число потоков или оставьте автоматический выбор" x:Name="Unpack" Grid.Column="2" AutomationProperties.Name="Потоки распаковки" VerticalAlignment="Center" Width="218"/>
                 </Grid>
             </StackPanel>
             <StackPanel x:Name="UpdatesPage" Spacing="4" Visibility="Collapsed">

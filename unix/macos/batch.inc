@@ -1,10 +1,9 @@
 // Меню пакетных операций AppKit. Очередь принадлежит документу до успешного
 // завершения транзакции; закрытие окна и Cmd-Q проходят одну проверку.
-- (void)installEditMenu:(NSMenu *)menu {
-    NSMenuItem *root = [menu addItemWithTitle:[self word:@"BatchMode"] action:nil keyEquivalent:@""];
-    NSMenu *edits = [NSMenu new];
-    root.submenu = edits;
+- (void)installArchiveMenu:(NSMenu *)menu {
+    NSMenu *edits = [self submenu:@"Archive" in:menu];
     _editMenu = edits;
+    [self addArchiveCommands:edits];
     NSArray *labels = @[
         @"AddFiles", @"RemoveEntries", @"ReplaceEntry", @"RenameEntry", @"ReviewChanges", @"UndoEdit",
         @"ToolSave", @"ExtractSelected", @"QueueEdit"
@@ -21,10 +20,25 @@
         }
         item.target = self;
         item.representedObject = commands[i];
+        if ([commands[i] isEqual:@"delete"])
+            item.keyEquivalent = [NSString stringWithFormat:@"%C", (unichar)NSBackspaceCharacter];
     }
 }
 
 - (BOOL)validateMenuItem:(NSMenuItem *)item {
+    if (item.action == @selector(archiveFileAction:))
+        return [self archiveCommand:item.representedObject perform:NO];
+    if (item.action == @selector(open:) || item.action == @selector(create:))
+        return !_job.pid && !_queue.count && !_window.attachedSheet;
+    if (item.action == @selector(extract:) || item.action == @selector(testArchive:))
+        return _window.keyWindow && _archive && !_job.pid;
+    if (item.action == @selector(toggleDetails:) || item.action == @selector(toggleNavigationSidebar:)) {
+        NSSplitViewItem *pane = item.action == @selector(toggleDetails:) ? _inspector : _split.splitViewItems.firstObject;
+        item.state = pane.collapsed ? NSControlStateValueOff : NSControlStateValueOn;
+        return _window.keyWindow;
+    }
+    if (item.action == @selector(navigateFromMenu:)) return [self canNavigate:item.representedObject];
+    if (item.action == @selector(fileTool:)) return [self toolAvailable:item.representedObject];
     if (item.action == @selector(utility:)) {
         NSString *kind = item.representedObject;
         if ([kind isEqual:@"Settings"] || [kind isEqual:@"CheckUpdates"])
@@ -37,7 +51,7 @@
     if (!_archive || _job.pid)
         return NO;
     NSString *op = item.representedObject;
-    if (!editablePath(_archive) && ![op isEqual:@"selected"]) return NO;
+    if (![self canEditArchive] && ![op isEqual:@"selected"]) return NO;
     if ([@[ @"review", @"undo", @"save" ] containsObject:op])
         return _queue.count > 0;
     if ([op isEqual:@"add"])
@@ -50,7 +64,7 @@
 
 - (void)refreshQueue {
     _window.documentEdited = _queue.count > 0;
-    _batchToggle.enabled = editablePath(_archive);
+    _batchToggle.enabled = [self canEditArchive];
     for (NSToolbarItem *item in _window.toolbar.items)
         if ([item.itemIdentifier isEqual:@"ToolSave"])
             item.label = [NSString stringWithFormat:@"%@ (%zu)", [self word:@"ToolSave"], _queue.count];
@@ -77,7 +91,7 @@
 }
 
 - (void)queueOp:(NSString *)op name:(NSString *)name target:(NSString *)target {
-    if (!editablePath(_archive)) return;
+    if (![self canEditArchive]) return;
     if ([op isEqual:@"add"]) {
         NSString *prefix = [name stringByAppendingString:@"/"];
         for (NSDictionary *row in _catalog) {
@@ -113,11 +127,7 @@
 - (void)saveQueue:(id)sender {
     if (_job.pid || !_queue.count)
         return;
-    struct stat st;
-    if (stat(_archive.fileSystemRepresentation, &st) || st.st_dev != _stamp.st_dev ||
-        st.st_ino != _stamp.st_ino || st.st_size != _stamp.st_size ||
-        st.st_mtimespec.tv_sec != _stamp.st_mtimespec.tv_sec ||
-        st.st_mtimespec.tv_nsec != _stamp.st_mtimespec.tv_nsec) {
+    if (![self currentArchiveUnchanged]) {
         [self showError:[self word:@"UpdateLocked"]];
         return;
     }
@@ -156,13 +166,16 @@
             @"add" : @"ToolAdd",
             @"delete" : @"ToolDelete",
             @"rename" : @"RenameEntry",
+            @"copy" : @"Copy",
+            @"file" : @"NewFile",
+            @"folder" : @"NewFolder",
             @"replace" : @"ConflictReplace"
         };
         for (size_t i = 0; i < _queue.count; i++) {
             ZylEdit e = _queue.edits[i];
             NSString *kind = @(e.op);
             [lines addObject:[NSString stringWithFormat:@"%@  %@%@", [self word:labels[kind]], @(e.name),
-                                                        [kind isEqual:@"rename"]
+                                                        ([kind isEqual:@"rename"] || [kind isEqual:@"copy"])
                                                             ? [@" → " stringByAppendingString:@(e.target)]
                                                             : @""]];
         }

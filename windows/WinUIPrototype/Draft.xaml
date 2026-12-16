@@ -7,14 +7,14 @@
             <Grid ColumnSpacing="8">
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBlock x:Name="Status" VerticalAlignment="Center"/>
-                <Button x:Name="DropSource" Grid.Column="1" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="Удалить" AutomationProperties.Name="Удалить" IsEnabled="False"><FontIcon Glyph="&#xE74D;" FontSize="16"/></Button>
+                <Button ToolTipService.ToolTip="Убрать из списка. Файл останется на диске." x:Name="DropSource" Grid.Column="1" Style="{StaticResource SubtleButtonStyle}" AutomationProperties.Name="Удалить" IsEnabled="False"><FontIcon Glyph="&#xE74D;" FontSize="16"/></Button>
             </Grid>
             <ListView x:Name="Inputs" SelectionMode="Extended" MaxHeight="128" CornerRadius="4" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
                 <ListView.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/></DataTemplate></ListView.ItemTemplate>
             </ListView>
             <Grid ColumnSpacing="8">
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <Button x:Name="Include" Content="Добавить выбранное" HorizontalAlignment="Stretch"/>
+                <Button ToolTipService.ToolTip="Добавить выбранное" x:Name="Include" Content="Добавить выбранное" HorizontalAlignment="Stretch"/>
                 <Button x:Name="BrowseSources" Grid.Column="1" ToolTipService.ToolTip="Добавить" AutomationProperties.Name="Добавить"><FontIcon FontSize="16" Glyph="&#xE8B7;"/></Button>
             </Grid>
             <Grid ColumnSpacing="8">
@@ -24,13 +24,13 @@
             </Grid>
             <Grid ColumnSpacing="8">
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-                <ComboBox x:Name="Format" Header="Формат" HorizontalAlignment="Stretch"/>
-                <ComboBox x:Name="Level" Grid.Column="1" Header="Сжатие" HorizontalAlignment="Stretch">
+                <ComboBox ToolTipService.ToolTip="Выберите формат нового архива" x:Name="Format" Header="Формат" HorizontalAlignment="Stretch"/>
+                <ComboBox ToolTipService.ToolTip="Более сильное сжатие может занять больше времени" x:Name="Level" Grid.Column="1" Header="Сжатие" HorizontalAlignment="Stretch">
                     <ComboBoxItem Content="Быстрое"/><ComboBoxItem Content="Обычное"/><ComboBoxItem Content="Максимальное"/>
                 </ComboBox>
             </Grid>
             <ComboBox x:Name="Method" Header="Метод сжатия" HorizontalAlignment="Stretch"/>
-            <ComboBox x:Name="Volume" HorizontalAlignment="Stretch"/>
+            <ComboBox ToolTipService.ToolTip="Выберите размер одного тома для разделения архива" x:Name="Volume" HorizontalAlignment="Stretch"/>
             <PasswordBox x:Name="Password" Header="Пароль" MaxLength="256"/>
             <PasswordBox x:Name="Confirm" Header="Подтвердите пароль" MaxLength="256"/>
         </StackPanel>
@@ -38,7 +38,7 @@
     <StackPanel Grid.Row="2" Spacing="8">
         <Grid ColumnSpacing="8">
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-            <Button x:Name="Publish" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Content="Создать"/>
+            <Button ToolTipService.ToolTip="Создать архив из выбранных файлов и папок" x:Name="Publish" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Content="Создать"/>
             <Button x:Name="Close" Grid.Column="1" HorizontalAlignment="Stretch" Content="Отмена"/>
         </Grid>
     </StackPanel>

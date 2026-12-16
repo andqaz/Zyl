@@ -5,7 +5,7 @@
     <StackPanel>
     <Grid ColumnSpacing="8">
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <Button x:Name="HideStack" Grid.Column="2" Visibility="Collapsed" Style="{StaticResource SubtleButtonStyle}" Width="32" Height="32" Padding="0"><FontIcon Glyph="&#xE711;" FontSize="12"/></Button>
+        <Button x:Name="HideStack" Grid.Column="2" Visibility="Collapsed" Style="{StaticResource SubtleButtonStyle}" Width="32" Height="32" Padding="0"><FontIcon Glyph="&#xE921;" FontSize="12"/></Button>
         <Grid x:Name="DragArea" Background="Transparent">
             <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
                 <FontIcon x:Name="StackIcon" Glyph="&#xE9D5;" FontSize="16" Visibility="Collapsed"/>
@@ -13,7 +13,7 @@
             </StackPanel>
         </Grid>
         <Button x:Name="Position" Grid.Column="1" Width="32" Height="32" Padding="0" Style="{StaticResource SubtleButtonStyle}" Visibility="Collapsed"><FontIcon Glyph="&#xE7C2;" FontSize="15"/></Button>
-        <Button Grid.Column="2" x:Name="Clear" Content="Очистить завершённые" FontSize="12"/>
+        <Button Grid.Column="2" x:Name="Clear" ToolTipService.ToolTip="Удалить завершённые записи. Активные задачи останутся." Content="Очистить завершённые" FontSize="12"/>
     </Grid>
     <Button x:Name="RetryAll" Visibility="Collapsed" Margin="0,8,0,0" HorizontalAlignment="Stretch"
             Content="Повторить неудачные и прерванные"/>

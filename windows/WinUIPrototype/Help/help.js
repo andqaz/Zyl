@@ -22,8 +22,9 @@ const icons = [
   "shield_checkmark",
   "settings",
   "keyboard",
+  "arrow_download",
 ];
-menu.forEach((link, i) => link.prepend(guideIcon(icons[i])));
+menu.forEach((link, i) => link.prepend(guideIcon(link.dataset.icon || icons[i])));
 language.parentElement.prepend(guideIcon("globe"));
 input.prepend(guideIcon("search", "start"));
 for (const meta of document.querySelectorAll("small"))
@@ -68,7 +69,7 @@ function search() {
   results.hidden = false;
   for (const article of articles) {
     article.hidden = true;
-    const blocks = [...article.querySelectorAll("h1,p,dl div")].map(
+    const blocks = [...article.querySelectorAll("h1,h2,p,dl div,li,pre")].map(
       (node) => node.textContent,
     );
     const text = blocks.join(" ").toLowerCase();

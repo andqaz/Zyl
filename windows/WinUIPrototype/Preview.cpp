@@ -205,6 +205,7 @@ void Shell::Preview(bool side)
 
 Shell::~Shell()
 {
+    releaseMemory.Stop();
     if (centerTimer)
     {
         centerTimer.Stop();
@@ -219,6 +220,9 @@ Shell::~Shell()
     opening.reset();
     archiveLocks.clear();
     ClearEdits();
+    pending.clear();
+    for (const auto &path : editInputs)
+        scratch.push_back(path);
     for (const auto &p : scratch)
     {
         std::error_code ec;

@@ -1,0 +1,223 @@
+--- a/CPP/Common/MyVector.h
++++ b/CPP/Common/MyVector.h
+@@ -558,6 +558,13 @@
+   
+   void MoveToFront(unsigned index) { _v.MoveToFront(index); }
+ 
++
++  // Free a consumed object while keeping all remaining indices stable.
++  void ReleaseItem(unsigned index)
++  {
++    delete (T *)_v[index];
++    _v[index] = NULL;
++  }
+ 
+   void MoveOneItem(unsigned destIndex, unsigned srcIndex)
+   {
+--- a/CPP/7zip/Archive/7z/7zOut.h
++++ b/CPP/7zip/Archive/7z/7zOut.h
+@@ -110,6 +110,7 @@
+ 
+ struct COutFolders
+ {
++  bool ZylUniformFolders = false;
+   CUInt32DefVector FolderUnpackCRCs; // Now we use it for headers only.
+ 
+   CRecordVector<CNum> NumUnpackStreamsVector;
+@@ -117,6 +118,7 @@
+ 
+   void OutFoldersClear()
+   {
++    ZylUniformFolders = false;
+     FolderUnpackCRCs.Clear();
+     NumUnpackStreamsVector.Clear();
+     CoderUnpackSizes.Clear();
+@@ -331,7 +333,7 @@
+   void Close();
+   HRESULT WriteDatabase(
+       DECL_EXTERNAL_CODECS_LOC_VARS
+-      const CArchiveDatabaseOut &db,
++      CArchiveDatabaseOut &db,
+       const CCompressionMethodMode *options,
+       const CHeaderOptions &headerOptions);
+ 
+--- a/CPP/7zip/Archive/7z/7zOut.cpp
++++ b/CPP/7zip/Archive/7z/7zOut.cpp
+@@ -386,11 +386,13 @@
+   WriteByte(NID::kUnpackInfo);
+ 
+   WriteByte(NID::kFolder);
+-  WriteNumber(folders.Size());
++  const unsigned count = outFolders.ZylUniformFolders ?
++      outFolders.NumUnpackStreamsVector.Size() : folders.Size();
++  WriteNumber(count);
+   {
+     WriteByte(0);
+-    FOR_VECTOR (i, folders)
+-      WriteFolder(folders[i]);
++    for (unsigned i = 0; i < count; i++)
++      WriteFolder(folders[outFolders.ZylUniformFolders ? 0 : i]);
+   }
+   
+   WriteByte(NID::kCodersUnpackSize);
+@@ -441,7 +443,7 @@
+   CUInt32DefVector digests2;
+ 
+   unsigned digestIndex = 0;
+-  for (i = 0; i < folders.Size(); i++)
++  for (i = 0; i < (outFolders.ZylUniformFolders ? numUnpackStreamsInFolders.Size() : folders.Size()); i++)
+   {
+     unsigned numSubStreams = (unsigned)numUnpackStreamsInFolders[i];
+     if (numSubStreams == 1 && outFolders.FolderUnpackCRCs.ValidAndDefined(i))
+@@ -882,7 +884,7 @@
+ 
+ HRESULT COutArchive::WriteDatabase(
+     DECL_EXTERNAL_CODECS_LOC_VARS
+-    const CArchiveDatabaseOut &db,
++    CArchiveDatabaseOut &db,
+     const CCompressionMethodMode *options,
+     const CHeaderOptions &headerOptions)
+ {
+@@ -930,6 +932,13 @@
+       if (_countSize != _outByte2.GetPos())
+         return E_FAIL;
+ 
++      // Both passes have serialized all metadata. Drop it before allocating
++      // the match finder for the compressed header.
++      if (db.ZylUniformFolders)
++      {
++        db.Clear();
++        db.ReserveDown();
++      }
+       CCompressionMethodMode encryptOptions;
+       encryptOptions.PasswordIsDefined = options->PasswordIsDefined;
+       encryptOptions.Password = options->Password;
+--- a/CPP/7zip/Archive/7z/7zUpdate.cpp
++++ b/CPP/7zip/Archive/7z/7zUpdate.cpp
+@@ -22,6 +22,7 @@
+ #include "7zHandler.h"
+ #include "7zOut.h"
+ #include "7zUpdate.h"
++#include "ZylSmallFiles.h"
+ 
+ namespace NArchive {
+ namespace N7z {
+@@ -2730,6 +2731,16 @@
+       */
+     }
+     
++    refItems.ClearAndFree();
++    CZylSmallFiles small;
++    // Share one decoder description only for identical independent LZMA2 streams.
++    // Large jobs reclaim enough metadata to cover the bounded worker pool.
++    const bool parallel = !db && groups.Size() == 1 && numSolidFiles == 1 &&
++        numFiles >= 65536 && inSizeForReduce >= CZylSmallFiles::kLimit &&
++        !method.PasswordIsDefined && method.Methods.Size() == 1 &&
++        method.Methods[0].Id == k_LZMA2 && method.NumThreads >= 8 &&
++        method.Methods[0].GetLevel() == 5;
++    newDatabase.ZylUniformFolders = parallel;
+     for (i = 0; i < numFiles;)
+     {
+       UInt64 totalSize = 0;
+@@ -2772,46 +2783,36 @@
+       */
+ 
+ 
+-      CMyComPtr2_Create<ISequentialInStream, CFolderInStream> inStreamSpec; // solidInStream;
+-
+-      // inStreamSpec->_reportArcProp = reportArcProp;
+-      
+-      inStreamSpec->Need_CTime = options.Need_CTime;
+-      inStreamSpec->Need_ATime = options.Need_ATime;
+-      inStreamSpec->Need_MTime = options.Need_MTime;
+-      inStreamSpec->Need_Attrib = options.Need_Attrib;
+-      // inStreamSpec->Need_Crc = options.Need_Crc;
+-
+-      inStreamSpec->Init(updateCallback, &indices[i], numSubFiles);
+-      
+       unsigned startPackIndex = newDatabase.PackSizes.Size();
+-      // UInt64 curFolderUnpackSize = totalSize;
+-      // curFolderUnpackSize = (UInt64)(Int64)-1; // for debug
+-      const UInt64 expectedDataSize = totalSize;
+-
+-      // const unsigned folderIndex_New = newDatabase.Folders.Size();
+-      
+-      RINOK(encoder.Encode1(
+-          EXTERNAL_CODECS_LOC_VARS
+-          inStreamSpec,
+-          // NULL,
+-          &inSizeForReduce,
+-          expectedDataSize, // expected size
+-          newDatabase.Folders.AddNew(),
+-          // newDatabase.CoderUnpackSizes, curFolderUnpackSize,
+-          archive.SeqStream, newDatabase.PackSizes, lps))
+-
+-      if (!inStreamSpec->WasFinished())
+-        return E_FAIL;
+-
+-      /*
+-      if (inStreamSpec->Need_FolderCrc)
+-        newDatabase.FolderUnpackCRCs.SetItem(folderIndex_New,
+-            true, inStreamSpec->GetFolderCrc());
+-      */
+-
++      if (parallel && i && !small.Pending())
++      {
++        RINOK(small.Prepare(method, options, updateCallback, updateItems,
++            &indices[i], numFiles - i))
++      }
++      CMyComPtr<ISequentialInStream> owner;
++      CFolderInStream *inStreamSpec;
++      if (small.Pending())
++      {
++        RINOK(small.Write(inStreamSpec, archive.SeqStream, newDatabase))
++      }
++      else
++      {
++        inStreamSpec = new CFolderInStream;
++        owner = inStreamSpec;
++        inStreamSpec->Need_CTime = options.Need_CTime;
++        inStreamSpec->Need_ATime = options.Need_ATime;
++        inStreamSpec->Need_MTime = options.Need_MTime;
++        inStreamSpec->Need_Attrib = options.Need_Attrib;
++        inStreamSpec->Init(updateCallback, &indices[i], numSubFiles);
++        CFolder temp;
++        CFolder &folder = parallel && i ? temp : newDatabase.Folders.AddNew();
++        RINOK(encoder.Encode1(EXTERNAL_CODECS_LOC_VARS inStreamSpec,
++            &inSizeForReduce, totalSize, folder,
++            archive.SeqStream, newDatabase.PackSizes, lps))
++        if (!inStreamSpec->WasFinished()) return E_FAIL;
++        encoder.Encode_Post(inStreamSpec->Get_TotalSize_for_Coder(), newDatabase.CoderUnpackSizes);
++      }
+       const UInt64 curFolderUnpackSize = inStreamSpec->Get_TotalSize_for_Coder();
+-      encoder.Encode_Post(curFolderUnpackSize, newDatabase.CoderUnpackSizes);
+ 
+       UInt64 packSize = 0;
+       // const UInt32 numStreams = newDatabase.PackSizes.Size() - startPackIndex;
+@@ -2977,6 +2978,7 @@
+       // numUnpackStreams = 0 is very bad case for locked files
+       // v3.13 doesn't understand it.
+       newDatabase.NumUnpackStreamsVector.Add(numUnpackStreams);
++      if (parallel) updateItems.ReleaseItem(indices[i]);
+       i += numSubFiles;
+ 
+       if (skippedSize != 0 && complexity >= skippedSize)
+@@ -3057,7 +3059,8 @@
+   */
+ 
+   {
+-    const unsigned numFolders = newDatabase.Folders.Size();
++    const unsigned numFolders = newDatabase.ZylUniformFolders ?
++        newDatabase.PackSizes.Size() : newDatabase.Folders.Size();
+     if (newDatabase.NumUnpackStreamsVector.Size() != numFolders
+         || newDatabase.FolderUnpackCRCs.Defs.Size() > numFolders)
+       return E_FAIL;
+@@ -3066,6 +3069,8 @@
+   
+   updateItems.ClearAndFree();
+   newDatabase.ReserveDown();
++  if (newDatabase.ZylUniformFolders)
++    malloc_zone_pressure_relief(malloc_default_zone(), 0);
+ 
+   if (opCallback)
+     RINOK(opCallback->ReportOperation(NEventIndexType::kNoIndex, (UInt32)(Int32)-1, NUpdateNotifyOp::kHeader))

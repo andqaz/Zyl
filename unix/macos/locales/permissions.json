@@ -1,0 +1,13 @@
+{
+  "en": "Zyl reads the archives you select and saves extracted files in this folder.",
+  "ru": "Zyl читает выбранные архивы и сохраняет в этой папке извлечённые файлы.",
+  "kk": "Zyl таңдалған архивтерді оқып, шығарылған файлдарды осы қалтаға сақтайды.",
+  "de": "Zyl liest ausgewählte Archive und sichert entpackte Dateien in diesem Ordner.",
+  "es": "Zyl lee los archivos comprimidos que seleccionas y guarda los archivos extraídos en esta carpeta.",
+  "fr": "Zyl lit les archives sélectionnées et enregistre les fichiers extraits dans ce dossier.",
+  "it": "Zyl legge gli archivi selezionati e salva i file estratti in questa cartella.",
+  "pt": "O Zyl lê os arquivos compactados selecionados e salva os arquivos extraídos nesta pasta.",
+  "zh": "Zyl 会读取你选择的归档文件，并将解压的文件存储在此文件夹中。",
+  "ja": "Zylは選択したアーカイブを読み込み、展開したファイルをこのフォルダに保存します。",
+  "ko": "Zyl은 선택한 압축 파일을 읽고 압축을 푼 파일을 이 폴더에 저장합니다."
+}

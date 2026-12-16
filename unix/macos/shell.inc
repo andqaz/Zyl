@@ -1,18 +1,10 @@
 // Finder Services и перетаскивание передают URL файлов, а ядро получает
 // локальные пути без интерпретации оболочкой. Отмена очищает очередь архивов.
-- (void)nextArchive {
-    if (!_shellArchives.count)
-        return;
-    NSString *path = _shellArchives.firstObject;
-    [_shellArchives removeObjectAtIndex:0];
-    [self showQuick:@"extract" path:path];
-    [self run:@"extract" source:path target:path.stringByDeletingPathExtension];
-}
-
 - (void)handleFiles:(NSArray<NSURL *> *)files action:(NSString *)action {
     if (_job.pid || !files.count)
         return;
     if ([action isEqual:@"view"]) {
+        [self bringWorkspace];
         if (!_queue.count)
             [self run:@"catalog" source:files.firstObject.path target:nil];
         return;
@@ -25,16 +17,15 @@
         return;
     }
     if ([action isEqual:@"extract"]) {
-        _shellArchives = [NSMutableArray array];
-        for (NSURL *f in files) {
-            if (![archiveExtensions() containsObject:f.pathExtension.lowercaseString]) {
-                [_shellArchives removeAllObjects];
+        for (NSURL *file in files) {
+            if (![archiveExtensions() containsObject:file.pathExtension.lowercaseString]) {
                 [self showError:[self word:@"Invalid"]];
+                if (_quick && !_active.count) [NSApp terminate:nil];
                 return;
             }
-            [_shellArchives addObject:f.path];
         }
-        [self nextArchive];
+        for (NSURL *file in files)
+            [self run:@"extract" source:file.path target:file.path.stringByDeletingPathExtension];
         return;
     }
     NSURL *first = files.firstObject, *parent = first.URLByDeletingLastPathComponent;
@@ -82,32 +73,39 @@
         }
         urls = files;
     }
-    if (_job.pid && _silentUpdate && [_mode isEqual:@"update-info"] && urls.count && !_earlyURLs.count) {
-        _earlyURLs = [urls mutableCopy];
-        _deferredService = [action copy];
-        [self cancel:nil];
-        return;
-    }
     if (_job.pid || !urls.count) {
         if (error)
             *error = [self word:@"Busy"];
         return;
     }
     [self handleFiles:urls action:action];
-    [_window makeKeyAndOrderFront:nil];
+}
+
+- (NSArray<NSURL *> *)dropURLs:(id<NSDraggingInfo>)info forTable:(NSTableView *)table {
+    if (_job.pid || _window.attachedSheet || info.draggingSource == table ||
+        (_archive && ![self canEditArchive]))
+        return @[];
+    NSArray<NSURL *> *urls = [info.draggingPasteboard readObjectsForClasses:@[NSURL.class]
+        options:@{NSPasteboardURLReadingFileURLsOnlyKey : @YES}];
+    if (_archive) {
+        for (NSURL *url in urls)
+            if ([url.path.stringByStandardizingPath isEqual:_archive.stringByStandardizingPath])
+                return @[];
+    }
+    return urls;
 }
 
 - (NSDragOperation)tableView:(NSTableView *)table
                 validateDrop:(id<NSDraggingInfo>)info
                  proposedRow:(NSInteger)row
        proposedDropOperation:(NSTableViewDropOperation)operation {
-    if (_job.pid || info.draggingSource == table)
+    NSArray<NSURL *> *urls = [self dropURLs:info forTable:table];
+    if (!urls.count) {
+        _list.dropActive = NO;
+        [_list setNeedsDisplay:YES];
         return NSDragOperationNone;
-    NSArray<NSURL *> *urls =
-        [info.draggingPasteboard readObjectsForClasses:@[ NSURL.class ]
-                                               options:@{
-                                                   NSPasteboardURLReadingFileURLsOnlyKey : @YES
-                                               }];
+    }
+    [table setDropRow:-1 dropOperation:NSTableViewDropOn];
     BOOL archives = urls.count > 0;
     for (NSURL *url in urls)
         archives &= [archiveExtensions() containsObject:url.pathExtension.lowercaseString];
@@ -123,11 +121,10 @@
        acceptDrop:(id<NSDraggingInfo>)info
               row:(NSInteger)row
     dropOperation:(NSTableViewDropOperation)operation {
-    NSArray<NSURL *> *urls =
-        [info.draggingPasteboard readObjectsForClasses:@[ NSURL.class ]
-                                               options:@{
-                                                   NSPasteboardURLReadingFileURLsOnlyKey : @YES
-                                               }];
+    _list.dropActive = NO;
+    [_list setNeedsDisplay:YES];
+    NSArray<NSURL *> *urls = [self dropURLs:info forTable:table];
+    if (!urls.count) return NO;
     BOOL archives = urls.count > 0;
     for (NSURL *f in urls)
         archives &= [archiveExtensions() containsObject:f.pathExtension.lowercaseString];
@@ -139,7 +136,6 @@
 }
 
 - (void)packFiles:(NSArray<NSURL *> *)files target:(NSString *)target {
-    if (!_archive) [self showQuick:@"pack" path:target];
     if (files.count == 1) {
         [self run:@"pack" source:files.firstObject.path target:target];
         return;

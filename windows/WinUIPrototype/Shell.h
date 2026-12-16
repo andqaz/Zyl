@@ -4,6 +4,9 @@
 #include "WinUI.h"
 #include <optional>
 
+// Источник индексов для ListView. Создаёт объекты только при запросе строки.
+Object VirtualIndices(uint32_t count);
+
 struct CatalogData
 {
     std::vector<Entry> entries;
@@ -61,6 +64,19 @@ class Shell
     std::vector<fs::path> parents, scratch;
     void Navigate(std::wstring prefix);
     std::vector<PendingChange> pending;
+    struct ArchiveClipboard
+    {
+        fs::path archive;
+        fs::file_time_type stamp;
+        std::vector<std::wstring> names;
+        DWORD sequence{};
+        bool move{};
+    } clipboard;
+    bool CanPaste() const;
+    void FileAction(std::wstring_view action);
+    std::vector<fs::path> editInputs;
+    std::vector<std::future<void>> inputCleanup;
+    void ReleaseInputs();
     std::map<std::wstring, Session> edits;
     bool batch{}, busy{};
     bool CanLeave();
@@ -75,6 +91,10 @@ class Shell
     std::map<std::wstring, controls::MenuFlyoutItem> contextItems;
     /// Выполняет фоновую сверку папки с архивом или работу со списком SHA-256.
     void Hashes(std::wstring_view action);
+    /// Предлагает изменения открытого ZIP по готовому отчёту, не отмечая их автоматически.
+    void SelectZIPChanges(const fs::path &source, const fs::path &dir, std::shared_ptr<const fs::path> plan);
+    /// Собирает и проверяет временный ZIP. Заменяет открытый архив только после проверки.
+    void ApplyZIPChanges(const fs::path &dir, std::shared_ptr<const fs::path> plan, std::string selection);
     /// Подтверждает формат и ставит выбранные архивы в очередь перепаковки.
     void ConvertBatch();
     void BindActions();
@@ -176,6 +196,7 @@ class Shell
     std::future<std::shared_ptr<ViewData>> result;
     std::jthread worker;
     ui::DispatcherTimer timer;
+    ui::DispatcherTimer releaseMemory;
     template <typename T> T item(const wchar_t *name)
     {
         auto element = root.FindName(name);
@@ -213,6 +234,7 @@ class Shell
     void BindUpdates(const controls::NavigationView &panel);
     ui::DispatcherTimer centerTimer{nullptr};
     ui::DispatcherTimer updateTimer{nullptr};
+    bool CanDropFiles() const;
     winrt::fire_and_forget Drop(ui::DragEventArgs args);
 
   public:

@@ -84,7 +84,13 @@ static void scan_progress(ZylTask *t) {
                 t->line[t->length] = 0;
                 if (!strncmp(t->line, "CONFLICT ", 9))
                     snprintf(t->conflict, sizeof(t->conflict), "%s", t->line + 9);
+                if (!strcmp(t->line, "ZYL_STATE PAUSE")) t->paused = 1;
+                if (!strcmp(t->line, "ZYL_STATE RESUME")) t->paused = 0;
+                if (!strcmp(t->line, "ZYL_STATE ERROR")) t->pauseError = 1;
+                if (!strcmp(t->line, "ZYL_STATE FINAL")) t->finalizing = 1;
                 int value;
+                if (sscanf(t->line, "ZYL_LINKS %d", &value) == 1 && value > 0)
+                    t->absoluteLinks = value;
                 char suffix;
                 if ((sscanf(t->line, "PROGRESS %d", &value) == 1 ||
                      (sscanf(t->line, " %d%c", &value, &suffix) == 2 && suffix == '%')) &&

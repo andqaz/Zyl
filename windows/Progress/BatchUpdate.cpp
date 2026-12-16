@@ -73,8 +73,14 @@ std::vector<std::wstring> PlanRenames(const Operation &op, CatalogMap &expected)
     for (const auto &item : op.batch) {
         if (item.renameTo.empty()) continue;
         auto from = MemberPath(item.member), to = MemberPath(item.renameTo);
-        if (from == to || fs::path(from).parent_path() != fs::path(to).parent_path())
+        if (from == to || to.starts_with(from + L"/") || from.starts_with(to + L"/"))
             throw std::runtime_error(Utf8(op.options.text(L"Invalid")));
+        for (auto slash = to.find(L'/'); slash != to.npos; slash = to.find(L'/', slash + 1))
+        {
+            auto parent = expected.find(to.substr(0, slash));
+            if (parent != expected.end() && !parent->second.folder)
+                throw std::runtime_error(Utf8(op.options.text(L"Invalid")));
+        }
         auto child = expected.lower_bound(to + L"/");
         if (expected.contains(to) || (child != expected.end() && child->first.starts_with(to + L"/")))
             throw std::runtime_error(Utf8(op.options.text(L"Exists") + L": " + to));

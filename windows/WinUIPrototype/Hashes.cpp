@@ -135,7 +135,7 @@ std::wstring CompareResult(const fs::path &file)
 }
 
 std::wstring RunHashes(const fs::path &exe, const fs::path &folder, const fs::path &list, bool create,
-                       std::optional<unsigned> archivePage, const std::wstring &password, const HashWorkspace &stage,
+                       std::optional<unsigned> archivePage, bool editable, const std::wstring &password, const HashWorkspace &stage,
                        std::stop_token stop)
 {
     // Нельзя включать собственные потоки stdout и stderr в контрольный список.
@@ -152,6 +152,8 @@ std::wstring RunHashes(const fs::path &exe, const fs::path &folder, const fs::pa
     if (archivePage)
     {
         args = {L"compare", L"-cp", std::to_wstring(*archivePage)};
+        if (editable && password.empty())
+            args.insert(args.end(), {L"-plan", (stage.path / L"update.plan").wstring()});
         if (!password.empty())
             args.push_back(L"-password");
         args.insert(args.end(), {L"--", list.wstring()});
@@ -204,7 +206,8 @@ void Shell::Hashes(std::wstring_view action)
     popup.CloseButtonText(Tr(L"Отмена"));
     const auto page = compare ? std::optional<unsigned>(disk ? 0 : session.codePage) : std::nullopt;
     // Повтор использует тот же архив и папку, даже если выделение успело измениться.
-    auto start = [owner = hwnd, exe = options.home / L"zyl.exe", dir = folder, path, create, page,
+    bool editable = compare && !disk && Editable() && !_wcsicmp(path.extension().c_str(), L".zip");
+    auto start = [this, editable, owner = hwnd, exe = options.home / L"zyl.exe", dir = folder, path, create, page,
                   text, progress, secret, unlock = options.text(L"Unlock")](controls::ContentDialog const &dialog,
                                                                           std::wstring password) {
         secret.Visibility(ui::Visibility::Collapsed);
@@ -212,7 +215,7 @@ void Shell::Hashes(std::wstring_view action)
         dialog.CloseButtonText(Tr(L"Отмена"));
         progress.Visibility(ui::Visibility::Visible);
         text.Text(hstring(dir.wstring()));
-        auto task = std::make_shared<std::jthread>([owner, exe, dir, path, create, page, password = std::move(password),
+        auto task = std::make_shared<std::jthread>([this, editable, owner, exe, dir, path, create, page, password = std::move(password),
                                                     queue = dialog.DispatcherQueue(), weak = winrt::make_weak(dialog),
                                                     text, progress, secret, unlock](std::stop_token stop) {
             std::wstring result;
@@ -221,7 +224,7 @@ void Shell::Hashes(std::wstring_view action)
             {
                 WorkerApartment apartment;
                 auto stage = std::make_shared<HashWorkspace>();
-                result = RunHashes(exe, dir, path, create, page, password, *stage, stop);
+                result = RunHashes(exe, dir, path, create, page, editable, password, *stage, stop);
                 if (page && !result.empty())
                 {
                     result = path.filename().wstring() + L"\n" + dir.wstring() + L"\n\n" + result;
@@ -237,14 +240,27 @@ void Shell::Hashes(std::wstring_view action)
                 result = Wide(e.what());
             }
             if (!stop.stop_requested())
-                queue.TryEnqueue([weak, text, progress, owner, path, report, page, secret, unlock, result = std::move(result)] {
+                queue.TryEnqueue([this, dir, weak, text, progress, owner, path, report, page, secret, unlock, result = std::move(result)] {
                     if (auto dialog = weak.get())
                     {
                         progress.Visibility(ui::Visibility::Collapsed);
                         text.Text(hstring(result));
                         dialog.CloseButtonText(Tr(L"Закрыть"));
                         if (report)
+                        {
                             BindExport(dialog, owner, path, report, text);
+                            std::error_code ec;
+                            if (fs::exists(report->path / L"update.plan", ec))
+                            {
+                                dialog.SecondaryButtonText(Tr(L"Обновить ZIP…"));
+                                dialog.Closed([this, report, path, dir](auto &&, const controls::ContentDialogClosedEventArgs &e) {
+                                    if (e.Result() == controls::ContentDialogResult::Secondary)
+                                        root.DispatcherQueue().TryEnqueue([this, report, path, dir] {
+                                            Guard([&] { SelectZIPChanges(path, dir, std::shared_ptr<const fs::path>(report, &report->path)); });
+                                        });
+                                });
+                            }
+                        }
                         else if (page && (StrStrIW(result.c_str(), L"password") || StrStrIW(result.c_str(), L"парол") ||
                                           StrStrIW(result.c_str(), L"encrypted")))
                         {
@@ -259,6 +275,8 @@ void Shell::Hashes(std::wstring_view action)
         dialog.Closing([task](auto &&, auto &&) { task->request_stop(); });
     };
     popup.SecondaryButtonClick([start, secret](auto const &sender, controls::ContentDialogButtonClickEventArgs const &args) {
+        if (secret.Visibility() != ui::Visibility::Visible)
+            return;
         args.Cancel(true);
         if (secret.Password().empty())
             return;

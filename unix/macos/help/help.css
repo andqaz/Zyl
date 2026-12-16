@@ -1,0 +1,12 @@
+/* Дополнения к общей теме Fluent для снимков Retina и примеров команд macOS. */
+#Operations figure { max-width: 398px; }
+#Settings figure { max-width: 562px; }
+pre {
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--borderRadiusLarge);
+  background: var(--colorNeutralBackground2);
+}
+article li { margin-block: 8px; }
+kbd { white-space: nowrap; }

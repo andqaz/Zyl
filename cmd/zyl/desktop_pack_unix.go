@@ -70,8 +70,9 @@ func packSelection(manifest, candidate string) error {
 			return err
 		}
 	}
-	args := []string{"pack", "-progress", "-level", envDefault("ZYL_LEVEL", "5"), "-j", envDefault("ZYL_PACK_THREADS", "0")}
-	if os.Getenv("ZYL_MULTI_ENCRYPT") == "1" {
+	encrypted := os.Getenv("ZYL_MULTI_ENCRYPT") == "1"
+	args := desktopPackArgs(encrypted)
+	if encrypted {
 		args = append(args, "-password")
 	}
 	return run(append(args, "--", root, candidate))

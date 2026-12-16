@@ -1,7 +1,6 @@
 """Готовит ресурсы значка приложения из утверждённого изображения бегунка.
 Для меню и заголовков использует оптический вариант с укрупнёнными зубьями.
 """
-import io
 import struct
 from pathlib import Path
 
@@ -42,7 +41,7 @@ def main():
     """Записывает Windows ICO, комплект PNG hicolor и многомасштабный ICNS."""
     master = Image.open(ICONS / "zipper-master.png").convert("RGBA")
     frames = {}
-    for size in sorted(set(SIZES) | {512, 1024}):
+    for size in sorted(set(SIZES) | {512}):
         frame = small_slider(size) if size <= 32 else master.resize((size,size), Image.Resampling.LANCZOS)
         if 32 < size <= 96:
             frame = frame.filter(ImageFilter.UnsharpMask(0.6, 90, 3))
@@ -57,15 +56,6 @@ def main():
     frames[256].save(ASSETS / "Zyl.png")
     for size in [16, 24, 32, 48, 64, 128, 256, 512]:
         frames[size].save(ICONS / f"zyl-{size}.png", optimize=True)
-    chunks = []
-    for kind,size in [(b"icp4",16),(b"icp5",32),(b"icp6",64),(b"ic07",128),(b"ic08",256),
-                      (b"ic09",512),(b"ic10",1024),(b"ic11",32),(b"ic12",64),(b"ic13",256),(b"ic14",512)]:
-        stream = io.BytesIO()
-        frames[size].save(stream, format="PNG")
-        payload = stream.getvalue()
-        chunks.append(struct.pack(">4sI", kind, len(payload)+8) + payload)
-    data = b"".join(chunks)
-    (ICONS / "Zyl.icns").write_bytes(struct.pack(">4sI", b"icns", len(data)+8) + data)
 
 
 if __name__ == "__main__":

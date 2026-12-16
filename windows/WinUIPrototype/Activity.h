@@ -79,7 +79,11 @@ class Activity
     }
 };
 /// Получает актуальный список, применяет лимит истории и отмечает остановленные процессы.
-std::vector<Snapshot> Activities(bool clear = false);
+std::vector<Snapshot> Activities();
+/// При занятом журнале возвращает false и сохраняет предыдущий снимок интерфейса.
+bool ReadActivities(std::vector<Snapshot> &rows);
+/// Очищает только завершённые попытки, показанные пользователю перед нажатием.
+void ClearFinished(const std::vector<Snapshot> &displayed);
 /// Удаляет из журнала только завершённую запись с указанным идентификатором.
 /// Возвращает false, если запись недоступна или задание ещё выполняется.
 bool Dismiss(std::wstring_view id);

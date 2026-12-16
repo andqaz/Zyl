@@ -14,10 +14,11 @@ namespace
 constexpr int margin = 12;
 constexpr ULONGLONG duration = 220;
 
-RECT WorkArea(HWND window)
+RECT WorkArea(HWND window, HMONITOR target = nullptr)
 {
     MONITORINFO monitor{sizeof(monitor)};
-    winrt::check_bool(GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor));
+    if (!target || !GetMonitorInfoW(target, &monitor))
+        winrt::check_bool(GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor));
     return monitor.rcWork;
 }
 void Move(HWND hwnd, POINT point)
@@ -40,10 +41,10 @@ void StackPlacement::Stop()
     animation.Stop();
 }
 
-void StackPlacement::Snap(bool animate)
+void StackPlacement::Snap(bool animate, HMONITOR monitor)
 {
     Stop();
-    auto area = WorkArea(hwnd);
+    auto area = WorkArea(hwnd, monitor);
     RECT bounds{};
     GetWindowRect(hwnd, &bounds);
     int pad = MulDiv(margin, GetDpiForWindow(hwnd), 96);
@@ -56,6 +57,8 @@ void StackPlacement::Snap(bool animate)
         corner & 1 ? area.right - pad - (visible.right - bounds.left) : area.left + pad - (visible.left - bounds.left),
         corner & 2 ? area.bottom - pad - (visible.bottom - bounds.top) : area.top + pad - (visible.top - bounds.top)};
     start = {bounds.left, bounds.top};
+    if (start.x == end.x && start.y == end.y)
+        return;
     BOOL allowed{};
     if (!animate || !SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &allowed, 0) || !allowed)
     {
@@ -66,10 +69,10 @@ void StackPlacement::Snap(bool animate)
     animation.Start();
 }
 
-void StackPlacement::Choose(int index)
+void StackPlacement::Choose(int index, HMONITOR monitor)
 {
     corner = index;
-    Snap(true);
+    Snap(true, monitor);
     std::error_code ec;
     fs::create_directories(settings.parent_path(), ec);
     if (ec || !WritePrivateProfileStringW(L"Zyl", L"StackCorner", std::to_wstring(corner).c_str(), settings.c_str()))
@@ -84,37 +87,32 @@ void StackPlacement::Bind(HWND window, const controls::Grid &panel, const fs::pa
     animation.Interval(std::chrono::milliseconds(16));
     animation.Tick([this](auto &&, auto &&) { Frame(); });
     auto handle = panel.FindName(L"DragArea").as<controls::Grid>();
+    controls::ToolTipService::SetToolTip(handle, winrt::box_value(hstring(Tr(L"Перетащите панель к нужному углу экрана"))));
     handle.PointerPressed([this](Object const &sender, ui::Input::PointerRoutedEventArgs const &args) {
         auto grid = sender.as<controls::Grid>();
-        if (dragging || !args.GetCurrentPoint(grid).Properties().IsLeftButtonPressed() ||
+        if (dragging || !GetCursorPos(&pressed) || !args.GetCurrentPoint(grid).Properties().IsLeftButtonPressed() ||
             !grid.CapturePointer(args.Pointer()))
             return;
-        Stop();
-        RECT bounds{};
-        GetWindowRect(hwnd, &bounds);
-        GetCursorPos(&offset);
-        offset.x -= bounds.left;
-        offset.y -= bounds.top;
         dragging = true;
         args.Handled(true);
     });
-    handle.PointerMoved([this](auto &&, auto &&) {
-        POINT p{};
-        if (dragging && GetCursorPos(&p))
-            Move(hwnd, {p.x - offset.x, p.y - offset.y});
-    });
-    handle.PointerReleased([](Object const &sender, ui::Input::PointerRoutedEventArgs const &args) {
-        sender.as<controls::Grid>().ReleasePointerCapture(args.Pointer());
-    });
-    handle.PointerCaptureLost([this](auto &&, auto &&) {
+    // Жест выбирает угол. До отпускания указателя панель не следует за мышью.
+    handle.PointerReleased([this](Object const &sender, ui::Input::PointerRoutedEventArgs const &args) {
         if (!dragging)
             return;
         dragging = false;
-        auto area = WorkArea(hwnd);
+        sender.as<controls::Grid>().ReleasePointerCapture(args.Pointer());
         POINT cursor{};
-        GetCursorPos(&cursor);
-        Choose((cursor.x * 2 >= area.left + area.right ? 1 : 0) | (cursor.y * 2 >= area.top + area.bottom ? 2 : 0));
+        if (!GetCursorPos(&cursor) ||
+            (std::abs(cursor.x - pressed.x) < GetSystemMetrics(SM_CXDRAG) &&
+             std::abs(cursor.y - pressed.y) < GetSystemMetrics(SM_CYDRAG)))
+            return;
+        auto monitor = MonitorFromPoint(cursor, MONITOR_DEFAULTTONEAREST);
+        auto area = WorkArea(hwnd, monitor);
+        Choose((cursor.x * 2 >= area.left + area.right ? 1 : 0) |
+               (cursor.y * 2 >= area.top + area.bottom ? 2 : 0), monitor);
     });
+    handle.PointerCaptureLost([this](auto &&, auto &&) { dragging = false; });
     auto menu = controls::MenuFlyout();
     const wchar_t *labels[] = {L"Слева вверху", L"Справа вверху", L"Слева внизу", L"Справа внизу"};
     for (int i = 0; i < 4; ++i)
@@ -127,8 +125,8 @@ void StackPlacement::Bind(HWND window, const controls::Grid &panel, const fs::pa
     auto button = panel.FindName(L"Position").as<controls::Button>();
     button.Visibility(ui::Visibility::Visible);
     button.Flyout(menu);
-    ui::Automation::AutomationProperties::SetName(button, Tr(L"Положение панели"));
-    controls::ToolTipService::SetToolTip(button, winrt::box_value(hstring(Tr(L"Положение панели"))));
+    ui::Automation::AutomationProperties::SetName(button, Tr(L"Выбрать угол экрана для панели"));
+    controls::ToolTipService::SetToolTip(button, winrt::box_value(hstring(Tr(L"Выбрать угол экрана для панели"))));
 }
 
 void StackPlacement::Layout(const controls::Grid &panel)
@@ -150,7 +148,10 @@ void StackPlacement::Layout(const controls::Grid &panel)
     RECT client{};
     GetClientRect(hwnd, &client);
     if (IsWindowVisible(hwnd) && client.right == w && client.bottom == h)
+    {
+        Snap(false);
         return;
+    }
     bool first = !IsWindowVisible(hwnd);
     w += bounds.right - bounds.left - client.right;
     h += bounds.bottom - bounds.top - client.bottom;

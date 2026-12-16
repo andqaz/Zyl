@@ -31,5 +31,11 @@ static const ZylPreference preferences[] = {
     {Integration, "ZYL_MENU_VIEW", "BrowseVerb", {"Enabled", "Disabled", 0}},
     {Integration, "ZYL_MENU_EXTRACT", "ExtractVerb", {"Enabled", "Disabled", 0}},
     {Integration, "ZYL_MENU_PACK", "CreateVerb", {"Enabled", "Disabled", 0}},
-    {Appearance, "ZYL_LANGUAGE", "Language", {"System", "en", "ru", "kk", 0}}};
+    {Appearance, "ZYL_LANGUAGE", "Language", {"System", "en",
+#ifdef __APPLE__
+        "zh", "es", "fr", "pt", "ru", "de", "ja", "ko", "it",
+#else
+        "ru",
+#endif
+        "kk", 0}}};
 #define ZYL_PREF_COUNT (sizeof(preferences) / sizeof(preferences[0]))

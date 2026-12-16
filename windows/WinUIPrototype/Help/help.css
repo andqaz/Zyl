@@ -167,6 +167,7 @@ figure {
   border: 1px solid var(--edge);
   box-shadow: var(--shadow4);
 }
+#operations figure { max-width: 412px; }
 figure img {
   display: block;
   width: 100%;

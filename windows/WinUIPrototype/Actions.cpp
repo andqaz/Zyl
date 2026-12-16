@@ -1,15 +1,65 @@
 // Связывает команды WinUI с выделением, клавиатурой и контекстным меню.
 // Обе точки входа используют одну проверку доступности команды.
 #include "../Desktop/ArchiveDrop.h"
-#include "../Desktop/ArchiveExport.h"
+#include "../Desktop/ExtractSelection.h"
+#include "../Desktop/Process.h"
 #include "Locale.h"
 #include "Prompts.h"
 #include "SelfExtract.h"
 #include "Shell.h"
-#include <shlobj.h>
+#include <mutex>
 
 namespace
 {
+namespace transferData = winrt::Windows::ApplicationModel::DataTransfer;
+
+// Проводник может запросить один пакет несколько раз в рамках одного жеста.
+// Повторный запрос должен получить то же дерево без повторной распаковки.
+struct DragFiles
+{
+    std::once_flag prepared;
+    std::shared_ptr<Operation> operation;
+    std::exception_ptr failure;
+};
+
+winrt::fire_and_forget ProvideFiles(transferData::DataProviderRequest request, std::shared_ptr<DragFiles> drag)
+{
+    try
+    {
+        auto deferral = request.GetDeferral();
+        try
+        {
+            co_await winrt::resume_background();
+            auto &op = *drag->operation;
+            std::call_once(drag->prepared, [&] {
+                try
+                {
+                    InitJob(op);
+                    op.extractSelection(nullptr, op);
+                }
+                catch (...)
+                {
+                    drag->failure = std::current_exception();
+                }
+            });
+            if (drag->failure)
+                std::rethrow_exception(drag->failure);
+            auto directory = co_await winrt::Windows::Storage::StorageFolder::GetFolderFromPathAsync(op.output.wstring());
+            auto files = co_await directory.GetItemsAsync();
+            request.SetData(files);
+        }
+        catch (...)
+        {
+            OutputDebugStringW(winrt::to_message().c_str());
+        }
+        deferral.Complete();
+    }
+    catch (...)
+    {
+        OutputDebugStringW(winrt::to_message().c_str());
+    }
+}
+
 struct Action
 {
     const wchar_t *id, *label;
@@ -48,6 +98,16 @@ void Shell::BindActions()
     add(L"Preview", Tr(L"Открыть"));
     add(L"Create", Tr(L"Создать архив"));
     add(L"Extract", Tr(L"Извлечь…"));
+    add(L"NewFolder", Tr(L"Новая папка"));
+    add(L"NewFile", Tr(L"Новый файл"));
+    add(L"Add", Tr(L"Добавить"));
+    add(L"Cut", Tr(L"Вырезать"));
+    add(L"Copy", Tr(L"Копировать"));
+    add(L"Paste", Tr(L"Вставить"));
+    add(L"Duplicate", Tr(L"Дублировать"));
+    context.Opening([this](auto &&, auto &&) {
+        contextItems.at(L"Paste").IsEnabled(Editable() && CanPaste());
+    });
     for (auto [id, label, inMenu] : actions)
     {
         controls::AppBarButton button;
@@ -63,15 +123,11 @@ void Shell::BindActions()
     list.ContextFlyout(context);
     list.CanDragItems(true);
     list.DragItemsStarting([this](auto &&, controls::DragItemsStartingEventArgs const &args) {
-        // Передаём виртуальные файлы через IDataObject. Синхронное чтение
-        // удерживает исходный архив открытым до окончания копирования.
         args.Cancel(true);
-        if (Disk())
-            return;
+        if (Disk()) return;
         Guard([&] {
             auto names = Selection();
-            if (!catalog || names.empty())
-                return;
+            if (!catalog || names.empty()) return;
             if (session.password.empty())
             {
                 for (const auto &entry : catalog->entries)
@@ -88,17 +144,16 @@ void Shell::BindActions()
                     }
                 }
             }
-            Handle lock(
-                CreateFileW(archive.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr));
-            winrt::check_bool(lock.value != INVALID_HANDLE_VALUE);
-            if (fs::last_write_time(archive) != session.stamp || fs::file_size(archive) != session.size)
-                throw std::runtime_error(Utf8(options.text(L"UpdateLocked")));
-            winrt::com_ptr<IDataObject> data;
-            winrt::check_hresult(
-                CreateArchiveExport(options, session, catalog->entries, visible->prefix, names, data.put()));
-            winrt::check_hresult(data.as<IDataObjectAsyncCapability>()->SetAsyncMode(FALSE));
-            DWORD effect = 0;
-            winrt::check_hresult(SHDoDragDrop(hwnd, data.get(), nullptr, DROPEFFECT_COPY, &effect));
+            auto dir = Workspace(fs::temp_directory_path());
+            scratch.push_back(dir);
+            auto drag = std::make_shared<DragFiles>();
+            drag->operation = PlanSelection(options, session, catalog->entries, visible->prefix, names, dir);
+            auto data = args.Data();
+            data.Properties().Insert(L"Zyl.Source", winrt::box_value(true));
+            data.RequestedOperation(transferData::DataPackageOperation::Copy);
+            data.SetDataProvider(transferData::StandardDataFormats::StorageItems(),
+                                 [drag](auto const &request) { ProvideFiles(request, drag); });
+            args.Cancel(false);
         });
     });
     list.RightTapped([this](auto &&, ui::Input::RightTappedRoutedEventArgs const &args) {
@@ -115,12 +170,31 @@ void Shell::BindActions()
         if (!container.as<controls::ListViewItem>().IsSelected())
             list.SelectedIndex(list.IndexFromContainer(container));
     });
+    // После входа в пустую папку у ListView нет строки для фокуса.
+    // В адресной строке, поиске и редакторах оставляем штатную вставку.
+    root.PreviewKeyDown([this](auto &&, ui::Input::KeyRoutedEventArgs const &args) {
+        using Key = winrt::Windows::System::VirtualKey;
+        if ((args.Key() != Key::V && args.Key() != Key::N) || GetKeyState(VK_CONTROL) >= 0 ||
+            inSettings || popup || busy || packing || !Editable())
+            return;
+        for (auto node = args.OriginalSource().try_as<ui::DependencyObject>(); node && node != root;
+             node = ui::Media::VisualTreeHelper::GetParent(node))
+            if (node.try_as<controls::TextBox>() || node.try_as<controls::RichEditBox>() ||
+                node.try_as<controls::PasswordBox>())
+                return;
+        args.Handled(true);
+        if (!args.KeyStatus().WasKeyDown)
+            CommandAction(args.Key() == Key::V ? L"Paste" : GetKeyState(VK_SHIFT) < 0 ? L"NewFolder" : L"NewFile");
+    });
     list.PreviewKeyDown([this](auto &&, ui::Input::KeyRoutedEventArgs const &args) {
         using Key = winrt::Windows::System::VirtualKey;
         auto ctrl = GetKeyState(VK_CONTROL) < 0;
         auto key = args.Key();
         const wchar_t *id = key == Key::F2          ? L"Rename"
                             : key == Key::Delete    ? L"Remove"
+                            : ctrl && key == Key::C ? L"Copy"
+                            : ctrl && key == Key::X ? L"Cut"
+                            : ctrl && key == Key::D ? L"Duplicate"
                             : ctrl && key == Key::S ? L"Save"
                             : ctrl && key == Key::Z ? L"Undo"
                             : ctrl && key == Key::A ? L"SelectAll"
@@ -205,6 +279,11 @@ void Shell::UpdateActions()
                                                                    : ui::Visibility::Collapsed);
     }
     enable(L"Remove", edit && count);
+    for (auto id : {L"NewFolder", L"NewFile", L"Add"})
+        enable(id, edit);
+    for (auto id : {L"Copy", L"Cut", L"Duplicate"})
+        enable(id, edit && count);
+    enable(L"Paste", edit && CanPaste());
     enable(L"Rename", edit && single);
     enable(L"Replace", edit && file);
     enable(L"Preview", single);
@@ -286,6 +365,9 @@ void Shell::CommandAction(std::wstring_view name)
             list.SelectAll();
         else if (name == L"External")
             ShowExternal();
+        else if (name == L"Cut" || name == L"Copy" || name == L"Paste" || name == L"Duplicate" ||
+                 name == L"NewFile" || name == L"NewFolder")
+            FileAction(name);
         else if (name == L"Extract" || name == L"All")
             Extract(name == L"All");
         else if (name == L"Locate")

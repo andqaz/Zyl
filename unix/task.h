@@ -8,6 +8,8 @@
 typedef struct {
     pid_t pid;
     int input, percent, status;
+    int paused, finalizing, pauseError;
+    int absoluteLinks;
     FILE *output, *errors;
     off_t position;
     time_t started;

@@ -1,0 +1,112 @@
+{
+  "de": {
+    "title": "Benutzerhandbuch",
+    "language": "Sprache",
+    "search": "Diese Anleitung durchsuchen",
+    "contents": "In diesem Handbuch",
+    "empty": "Keine Treffer. Probieren Sie einen anderen Formatnamen oder eine kürzere Wortform.",
+    "keys": "Tastenkombinationen",
+    "zoom": "Vollbild öffnen",
+    "top": "Zurück zum Anfang"
+  },
+  "en": {
+    "title": "User guide",
+    "language": "Language",
+    "search": "Search this guide",
+    "contents": "In this guide",
+    "empty": "No matches. Try a format or a shorter word.",
+    "keys": "Keyboard shortcuts",
+    "zoom": "Open full image",
+    "top": "Back to top"
+  },
+  "es": {
+    "title": "Guía del usuario",
+    "language": "Idioma",
+    "search": "Buscar en esta guía",
+    "contents": "En esta guía",
+    "empty": "No se encontraron coincidencias. Intente con un formato diferente o una palabra más corta.",
+    "keys": "Atajos de teclado",
+    "zoom": "Abrir imagen completa",
+    "top": "Volver al principio"
+  },
+  "fr": {
+    "title": "Manuel utilisateur",
+    "language": "Langue",
+    "search": "Rechercher dans ce manuel",
+    "contents": "Dans ce manuel",
+    "empty": "Aucun résultat. Essayez un format ou un mot plus court.",
+    "keys": "Raccourcis clavier",
+    "zoom": "Afficher l'image en plein écran",
+    "top": "Retour en haut"
+  },
+  "it": {
+    "title": "Guida utente",
+    "language": "Lingua",
+    "search": "Cerca in questa guida",
+    "contents": "In questa guida",
+    "empty": "Nessun risultato. Prova un formato o una parola più breve.",
+    "keys": "Abbreviazioni da tastiera",
+    "zoom": "Apri l'immagine completa",
+    "top": "Torna in cima"
+  },
+  "ja": {
+    "title": "ユーザーガイド",
+    "language": "言語",
+    "search": "このガイドを検索",
+    "contents": "このガイドの内容",
+    "empty": "マッチなし。フォーマットや短い単語を試してください。",
+    "keys": "キーボードショートカット",
+    "zoom": "全体画像を表示",
+    "top": "トップへ戻る"
+  },
+  "kk": {
+    "title": "Пайдаланушы нұсқаулығы",
+    "language": "Тіл",
+    "search": "Нұсқаулықтан іздеу",
+    "contents": "Мазмұны",
+    "empty": "Ештеңе табылмады. Пішім атауын немесе қысқа сөзді енгізіңіз.",
+    "keys": "Перне тіркесімдері",
+    "zoom": "Суретті толық ашу",
+    "top": "Жоғарыға"
+  },
+  "ko": {
+    "title": "사용자 가이드",
+    "language": "언어",
+    "search": "이 가이드에서 검색",
+    "contents": "이 가이드에서",
+    "empty": "결과 없음. 형식을 확인하거나 더 짧은 단어를 사용해 보세요.",
+    "keys": "키보드 단축키",
+    "zoom": "전체 이미지 열기",
+    "top": "맨 위로"
+  },
+  "pt": {
+    "title": "Guia do usuário",
+    "language": "Idioma",
+    "search": "Procurar neste guia",
+    "contents": "Neste guia",
+    "empty": "Nenhum resultado. Tente um formato ou uma palavra mais curta.",
+    "keys": "Atalhos do teclado",
+    "zoom": "Abrir imagem completa",
+    "top": "Voltar ao topo"
+  },
+  "ru": {
+    "title": "Руководство пользователя",
+    "language": "Язык",
+    "search": "Поиск по справке",
+    "contents": "Содержание",
+    "empty": "Ничего не найдено. Попробуйте указать формат или часть слова.",
+    "keys": "Сочетания клавиш",
+    "zoom": "Увеличить снимок",
+    "top": "Наверх"
+  },
+  "zh": {
+    "title": "操作指南",
+    "language": "语言",
+    "search": "在本指南中搜索",
+    "contents": "本指南内容",
+    "empty": "无匹配结果。请尝试不同的格式或更短的关键词。",
+    "keys": "快捷键",
+    "zoom": "查看大图",
+    "top": "返回顶部"
+  }
+}

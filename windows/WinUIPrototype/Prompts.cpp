@@ -64,7 +64,8 @@ bool AskSecret(const ui::FrameworkElement &root, const Options &options, std::ws
     return true;
 }
 
-std::wstring AskName(const ui::FrameworkElement &root, const Options &options, const std::wstring &name)
+std::wstring AskName(const ui::FrameworkElement &root, const Options &options, const std::wstring &name,
+                     std::wstring title)
 {
     controls::TextBox box;
     box.Text(name);
@@ -74,8 +75,10 @@ std::wstring AskName(const ui::FrameworkElement &root, const Options &options, c
         input.Focus(ui::FocusState::Programmatic);
         input.SelectAll();
     });
-    auto title = options.text(L"RenameEntry");
-    if (AskUser(root, title, box, title, {}, true) != controls::ContentDialogResult::Primary)
+    bool creating = !title.empty();
+    if (!creating)
+        title = options.text(L"RenameEntry");
+    if (AskUser(root, title, box, creating ? Tr(L"Создать") : title, {}, true) != controls::ContentDialogResult::Primary)
         return {};
     std::wstring value = box.Text().c_str();
     try

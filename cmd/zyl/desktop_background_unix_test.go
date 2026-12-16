@@ -30,8 +30,8 @@ func TestBackgroundActivation(t *testing.T) {
 		t.Fatal(err)
 	}
 	payload := []byte("new version")
-	name := platformAsset("1.7.1")
-	release := unixRelease{Tag: "v1.7.1", Assets: []releaseAsset{{Name: name, Size: int64(len(payload)), Digest: fmt.Sprintf("sha256:%x", sha256.Sum256(payload)), URL: releaseBase + "v1.7.1/" + name}}}
+	name := platformAsset("1.8.1")
+	release := unixRelease{Tag: "v1.8.1", Assets: []releaseAsset{{Name: name, Size: int64(len(payload)), Digest: fmt.Sprintf("sha256:%x", sha256.Sum256(payload)), URL: releaseBase + "v1.8.1/" + name}}}
 	var requests, installs atomic.Int32
 	client := &http.Client{Transport: updateTransport(func(r *http.Request) (*http.Response, error) {
 		requests.Add(1)
@@ -78,5 +78,8 @@ func TestBackgroundActivation(t *testing.T) {
 	}
 	if err = runBackgroundUpdate(client, dir, "", install); err != nil || requests.Load() != 2 || installs.Load() != 1 {
 		t.Fatalf("requests=%d installs=%d err=%v", requests.Load(), installs.Load(), err)
+	}
+	if err = checkAndStageUpdate(client, dir, "", install, true); err != nil || requests.Load() != 4 || installs.Load() != 2 {
+		t.Fatalf("manual check: requests=%d installs=%d err=%v", requests.Load(), installs.Load(), err)
 	}
 }

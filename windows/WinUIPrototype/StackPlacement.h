@@ -11,13 +11,13 @@ class StackPlacement
     HWND hwnd{};
     fs::path settings;
     int corner{1};
-    POINT offset{}, start{}, end{};
+    POINT pressed{}, start{}, end{};
     bool dragging{};
     ULONGLONG began{};
     ui::DispatcherTimer animation;
-    void Snap(bool animate);
+    void Snap(bool animate, HMONITOR monitor = nullptr);
     void Frame();
-    void Choose(int index);
+    void Choose(int index, HMONITOR monitor = nullptr);
 
   public:
     /// Подключает перетаскивание заголовка и команды выбора угла из XAML.

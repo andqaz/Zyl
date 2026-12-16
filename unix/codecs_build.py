@@ -26,11 +26,15 @@ def checkout(root, repo, revision):
     )
 
 
-def build_codecs(output):
+def build_codecs(output, mac_cpu=None):
     """Возвращает каталог заголовка, статической библиотеки и полного 7zz."""
     output.mkdir(parents=True, exist_ok=True)
     stamp = output / "ready"
     digest = hashlib.sha256(Path(__file__).read_bytes())
+    apple_silicon = sys.platform == "darwin" and (mac_cpu or os.uname().machine) == "arm64"
+    batch_header = ROOT / "native/lzma2/ZylSmallFiles.h"
+    if apple_silicon:
+        digest.update(batch_header.read_bytes())
     for patch in sorted((ROOT / "native").glob("*/*.patch")):
         digest.update(patch.read_bytes())
     identity = digest.hexdigest()
@@ -52,6 +56,7 @@ def build_codecs(output):
                 "-B",
                 obj,
                 "-DCMAKE_BUILD_TYPE=Release",
+                *([f"-DCMAKE_OSX_ARCHITECTURES={mac_cpu}"] if mac_cpu else []),
                 "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                 "-DLIBDEFLATE_BUILD_SHARED_LIB=OFF",
                 "-DLIBDEFLATE_BUILD_GZIP=OFF",
@@ -85,6 +90,13 @@ def build_codecs(output):
             check=True,
         )
         bundle = seven / "CPP/7zip/Bundles/Alone2"
+        if apple_silicon:
+            subprocess.run(
+                ["git", "apply", ROOT / "native/lzma2/mac-files.patch"],
+                cwd=seven,
+                check=True,
+            )
+            shutil.copy2(batch_header, seven / "CPP/7zip/Archive/7z")
         subprocess.run(
             [
                 "make",
@@ -92,6 +104,7 @@ def build_codecs(output):
                 "makefile.gcc",
                 f"-j{min(os.cpu_count() or 2, 8)}",
                 *(["MY_LIBS=-liconv"] if sys.platform == "darwin" else []),
+                *([f"CC=clang -arch {mac_cpu}", f"CXX=clang++ -arch {mac_cpu}"] if mac_cpu else []),
             ],
             cwd=bundle,
             check=True,

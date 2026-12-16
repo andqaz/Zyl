@@ -1,28 +1,49 @@
 // Рисует подсказку и зоны поверх нативной таблицы. Внутреннее перетаскивание
 // строк использует механизм файловых обещаний Finder.
 @interface ZylTable : NSTableView
+@property(nonatomic, copy) void (^previewSelection)(void);
+@property(nonatomic, copy) BOOL (^fileCommand)(NSString *, BOOL);
 @property(nonatomic, copy) NSString *leftText, *rightText;
-@property(nonatomic) BOOL dropActive, splitDrop, documentOpen;
+@property(nonatomic) BOOL dropActive, splitDrop;
 @property(nonatomic) CGFloat dropX;
-@property(nonatomic, weak) NSView *welcomePanel;
 @end
 @implementation ZylTable
-
-- (void)setDropActive:(BOOL)active {
-    _dropActive = active;
-    self.welcomePanel.hidden = active || self.documentOpen;
+// Стандартные команды попадают сюда только при фокусе таблицы.
+// В текстовых полях остаётся штатный редактор AppKit.
+- (void)copy:(id)sender { if (_fileCommand) _fileCommand(@"copy", YES); }
+- (void)cut:(id)sender { if (_fileCommand) _fileCommand(@"cut", YES); }
+- (void)paste:(id)sender { if (_fileCommand) _fileCommand(@"paste", YES); }
+- (BOOL)validateMenuItem:(NSMenuItem *)item {
+    if (item.action == @selector(copy:) || item.action == @selector(cut:) || item.action == @selector(paste:))
+        return _fileCommand && _fileCommand([NSStringFromSelector(item.action) componentsSeparatedByString:@":"].firstObject, NO);
+    return [super validateMenuItem:item];
+}
+// Флажок должен получить первый щелчок до обычного выделения строки таблицей.
+- (BOOL)validateProposedFirstResponder:(NSResponder *)responder forEvent:(NSEvent *)event {
+    if ([responder isKindOfClass:NSButton.class] &&
+        [[(NSButton *)responder superview] isKindOfClass:ZylSelectionIcon.class]) return YES;
+    return [super validateProposedFirstResponder:responder forEvent:event];
 }
 
-- (void)setDocumentOpen:(BOOL)open {
-    _documentOpen = open;
-    self.welcomePanel.hidden = open || self.dropActive;
-    self.usesAlternatingRowBackgroundColors = open;
+- (void)keyDown:(NSEvent *)event {
+    NSEventModifierFlags modifiers = event.modifierFlags & NSEventModifierFlagDeviceIndependentFlagsMask;
+    if (modifiers == (NSEventModifierFlagCommand | NSEventModifierFlagOption) &&
+        [event.charactersIgnoringModifiers.lowercaseString isEqual:@"v"] &&
+        _fileCommand && _fileCommand(@"moveHere", !event.isARepeat)) return;
+    if ([event.charactersIgnoringModifiers isEqual:@" "] &&
+        !(event.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagControl | NSEventModifierFlagOption))) {
+        if (!event.isARepeat && self.previewSelection) self.previewSelection();
+        return;
+    }
+    [super keyDown:event];
 }
+
 
 - (NSMenu *)menuForEvent:(NSEvent *)event {
     NSInteger row = [self rowAtPoint:[self convertPoint:event.locationInWindow fromView:nil]];
     if (row >= 0 && ![self.selectedRowIndexes containsIndex:row])
         [self selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
+    if (row < 0) [self deselectAll:nil];
     return [super menuForEvent:event];
 }
 

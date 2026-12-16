@@ -20,14 +20,15 @@ int zyl_enqueue(ZylQueue *q, const char *op, const char *name, const char *targe
         return EINVAL;
     if (!target)
         target = "";
-    int rename = !strcmp(op, "rename");
+    int rename = !strcmp(op, "rename") || !strcmp(op, "copy");
     if (rename && overlaps(name, target))
         return EINVAL;
     for (size_t i = 0; i < q->count; i++) {
         ZylEdit e = q->edits[i];
         if (overlaps(name, e.name) || (rename && overlaps(target, e.name)))
             return EEXIST;
-        if (!strcmp(e.op, "rename") && (overlaps(name, e.target) || (rename && overlaps(target, e.target))))
+        if ((!strcmp(e.op, "rename") || !strcmp(e.op, "copy")) &&
+            (overlaps(name, e.target) || (rename && overlaps(target, e.target))))
             return EEXIST;
     }
     ZylEdit *next = realloc(q->edits, (q->count + 1) * sizeof(*next));

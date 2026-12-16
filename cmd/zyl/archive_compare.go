@@ -24,13 +24,14 @@ import (
 // Архив внутри выбранной папки исключается из результата, как и файл манифеста.
 func compareArchive(out io.Writer, args []string) error {
 	flags := flag.NewFlagSet("compare", flag.ContinueOnError)
+	plan := flags.String("plan", "", "сохранить план обновления обычного ZIP")
 	password := flags.Bool("password", false, "прочитать пароль из stdin")
 	cp := flags.Uint("cp", 0, "кодовая страница ZIP")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
 	if flags.NArg() != 2 {
-		return fmt.Errorf("zyl compare [-password] [-cp N] АРХИВ КАТАЛОГ")
+		return fmt.Errorf("zyl compare [-password] [-cp N] [-plan ПЛАН] АРХИВ КАТАЛОГ")
 	}
 	src, dir := flags.Arg(0), flags.Arg(1)
 	info, err := os.Stat(src)
@@ -52,10 +53,10 @@ func compareArchive(out io.Writer, args []string) error {
 			return fmt.Errorf("некорректный пароль")
 		}
 	}
-	return compareSource(out, src, dir, *cp, pass)
+	return compareSource(out, src, dir, *cp, pass, *plan)
 }
 
-func compareSource(out io.Writer, src, dir string, cp uint, pass string) error {
+func compareSource(out io.Writer, src, dir string, cp uint, pass, plan string) error {
 	format := tarstream.Detect(src)
 	paths := []string{src}
 	var parts *volumes.Reader
@@ -94,6 +95,14 @@ func compareSource(out io.Writer, src, dir string, cp uint, pass string) error {
 		}
 		originals[path] = info
 	}
+	var snapshot *zipUpdatePlan
+	if plan != "" && format == ".zip" && parts == nil && pass == "" && strings.EqualFold(filepath.Ext(src), ".zip") {
+		var err error
+		snapshot, err = beginZIPPlan(src, plan, cp)
+		if err != nil {
+			return err
+		}
+	}
 	var expected map[string][sha256.Size]byte
 	var err error
 	switch format {
@@ -118,7 +127,7 @@ func compareSource(out io.Writer, src, dir string, cp uint, pass string) error {
 	if err != nil {
 		return err
 	}
-	return compareTree(out, dir, src, expected, originals)
+	return compareWithPlan(out, dir, src, expected, originals, snapshot)
 }
 
 // В Windows os.Stat может запросить идентификатор файла только при os.SameFile.

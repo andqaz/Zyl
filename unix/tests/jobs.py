@@ -87,7 +87,7 @@ with tempfile.TemporaryDirectory() as td:
     assert result.count(b"SKIP ") == 2 and packed.stat().st_mtime_ns == first
     assert (restored / name).read_bytes() == (src / name).read_bytes()
     # Имя папки распаковки совпадает с уже скачанным пакетом.
-    package = base / "Zyl-1.7.0-linux-amd64.deb"
+    package = base / "Zyl-1.8.0-linux-amd64.deb"
     package.write_bytes(b"archived package")
     archive = base / (package.name + ".zip")
     run_job("pack", package, archive)

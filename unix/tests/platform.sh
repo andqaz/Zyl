@@ -2,7 +2,7 @@
 # Проверяет поставку с её собственным кодеком и открытие тестового ZIP в нативном окне.
 set -euo pipefail
 mkdir -p build/gui
-fixture="$(mktemp -d)"
+fixture="$(mktemp -d "$PWD/build/platform-XXXXXX")"
 trap 'rm -rf "$fixture"' EXIT
 python3 -c 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],"w"); z.writestr("Құжаттар/Отчёт.txt",b"Zyl"); z.close()' "$fixture/check.zip"
 make_encrypted_gui_archives() {
@@ -79,7 +79,7 @@ else
     bash unix/tests/mac_update.sh "$app" "$fixture"
     bash unix/tests/mac_finder.sh "$app" "$fixture"
     cp -R "$app" "$fixture/Smoke.app"
-    clang -O1 -fobjc-arc -framework AppKit -framework UniformTypeIdentifiers unix/tests/mac_viewer.m unix/task.c unix/queue.c unix/editor.c -o "$fixture/Smoke.app/Contents/MacOS/ZylViewer"
+    clang -O1 -fobjc-arc -framework AppKit -framework Quartz -framework UniformTypeIdentifiers unix/tests/mac_viewer.m unix/task.c unix/queue.c unix/editor.c -o "$fixture/Smoke.app/Contents/MacOS/ZylViewer"
     codesign --force --sign - "$fixture/Smoke.app"
     check_cancel "$fixture/Smoke.app/Contents/MacOS/ZylViewer"
     make_encrypted_gui_archives "$app/Contents/MacOS/7zz"

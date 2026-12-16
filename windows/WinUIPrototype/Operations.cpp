@@ -22,6 +22,7 @@ void Shell::Guard(std::function<void()> action)
     {
         Dialog(Tr(L"Ошибка операции"), Wide(e.what()));
     }
+    ReleaseInputs();
     busy = false;
 }
 

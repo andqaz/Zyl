@@ -13,5 +13,5 @@
         <HyperlinkButton Content="GitHub" NavigateUri="https://github.com/andqaz/Zyl"/>
     </StackPanel>
     <TextBlock Text="© 2026 Andrey Komarov" Style="{ThemeResource CaptionTextBlockStyle}" HorizontalAlignment="Center"/>
-    <HyperlinkButton x:Name="License" HorizontalAlignment="Center" NavigateUri="https://github.com/andqaz/Zyl/blob/v1.7.0/LICENSE"/>
+    <HyperlinkButton x:Name="License" HorizontalAlignment="Center" NavigateUri="https://github.com/andqaz/Zyl/blob/main/LICENSE"/>
 </StackPanel>

@@ -175,6 +175,11 @@ void PrepareMark(const controls::ListView &list, const controls::ListViewItem &i
 }
 } // namespace
 
+Object VirtualIndices(uint32_t count)
+{
+    return winrt::make<Indices>(count);
+}
+
 void Shell::Prepare(controls::ContainerContentChangingEventArgs const &args)
 {
     auto i = args.ItemIndex();
@@ -281,7 +286,7 @@ void Shell::Display(std::shared_ptr<ViewData> view, bool complete)
     visible = std::move(view);
     const auto n = uint32_t(visible->rows.size());
     list.IsEnabled(complete);
-    list.ItemsSource(winrt::make<Indices>(n));
+    list.ItemsSource(VirtualIndices(n));
     item<controls::Grid>(L"Browser").Visibility(ui::Visibility::Visible);
 
     item<controls::TextBlock>(L"Count").Text(complete ? Tr(L"Элементов: ") + std::to_wstring(n)

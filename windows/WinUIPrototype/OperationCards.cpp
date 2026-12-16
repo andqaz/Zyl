@@ -182,7 +182,7 @@ void transfer::OperationCards::Draw(const std::vector<Snapshot> &rows, const Opt
             auto dismiss = card.FindName(L"Dismiss").as<controls::Button>();
             Hint(dismiss, Tr(L"Убрать из истории"));
             dismiss.Click([id](auto &&, auto &&) { Dismiss(id); });
-            Hint(cancel, options.text(L"Cancel"));
+            Hint(cancel, Tr(L"Отменить только эту операцию"));
             cancel.Click([id](auto &&, auto &&) { Control(id, Request::Cancel); });
             card.FindName(L"Pause").as<controls::Button>().Click([id](Object const &sender, auto &&) {
                 auto paused = winrt::unbox_value<bool>(sender.as<controls::Button>().Tag());

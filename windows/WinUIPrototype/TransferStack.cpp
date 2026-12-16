@@ -45,6 +45,12 @@ void ApplyFrame(HWND hwnd, const controls::Grid &panel)
     panel.ActualThemeChanged(theme);
     theme(panel, nullptr);
     constexpr DWM_WINDOW_CORNER_PREFERENCE corners = DWMWCP_ROUND;
+    // Для окна без системного заголовка оставляем узкую область композиции.
+    // За внешнюю тень, активность и настройки контрастности отвечает DWM.
+    constexpr DWMNCRENDERINGPOLICY policy = DWMNCRP_ENABLED;
+    DwmSetWindowAttribute(hwnd, DWMWA_NCRENDERING_POLICY, &policy, sizeof(policy));
+    constexpr MARGINS frame{1, 1, 1, 1};
+    DwmExtendFrameIntoClientArea(hwnd, &frame);
     constexpr COLORREF border = DWMWA_COLOR_DEFAULT;
     DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, &corners, sizeof(corners));
     DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, &border, sizeof(border));
@@ -61,7 +67,9 @@ struct Banner
 
     bool Refresh(HWND hwnd, const Options &options)
     {
-        auto rows = Activities();
+        std::vector<Snapshot> rows;
+        if (!ReadActivities(rows))
+            return true;
         auto now = Clock::now();
         // Фильтруем только копию журнала. Окончание соседней задачи не
         // продлевает показ карточки и не удаляет её из основного центра.
@@ -152,7 +160,8 @@ void ShowStack(ui::Window const &window, const Options &options)
     view.panel.FindName(L"Clear").as<controls::Button>().Visibility(ui::Visibility::Collapsed);
     auto hide = view.panel.FindName(L"HideStack").as<controls::Button>();
     hide.Visibility(ui::Visibility::Visible);
-    ui::Automation::AutomationProperties::SetName(hide, Tr(L"Закрыть"));
+    ui::Automation::AutomationProperties::SetName(hide, Tr(L"Скрыть панель. Операции продолжатся."));
+    controls::ToolTipService::SetToolTip(hide, winrt::box_value(hstring(Tr(L"Скрыть панель. Операции продолжатся."))));
     auto weak = winrt::make_weak(window);
     hide.Click([weak](auto &&, auto &&) {
         if (auto w = weak.get())

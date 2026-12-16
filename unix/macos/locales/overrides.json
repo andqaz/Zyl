@@ -1,0 +1,65 @@
+{
+  "de": {
+    "Downloads": "Downloads",
+    "Desktop": "Schreibtisch",
+    "UseArchiveRoot": "Einzelnen Stammordner beibehalten",
+    "Extraction": "Entpacken",
+    "UpdatesTab": "Updates",
+    "Modified": "Geändert",
+    "PackThreads": "Threads zum Packen",
+    "ExtractThreads": "Threads zum Entpacken"
+  },
+  "ja": {
+    "Compression": "圧縮",
+    "Appearance": "外観",
+    "Pictures": "ピクチャ",
+    "Documents": "書類",
+    "Movies": "ムービー",
+    "ReloadLocation": "再読み込み"
+  },
+  "ko": {
+    "Extraction": "압축 해제",
+    "Pictures": "그림",
+    "Movies": "동영상"
+  },
+  "zh": {
+    "Extraction": "解压",
+    "Movies": "影片"
+  },
+  "fr": {
+    "Settings": "Réglages",
+    "Pictures": "Images",
+    "Movies": "Films",
+    "ReloadLocation": "Actualiser",
+    "LanguageRestart": "La langue changera au prochain démarrage."
+  },
+  "es": {
+    "Settings": "Ajustes",
+    "Pictures": "Imágenes",
+    "Movies": "Películas",
+    "ReloadLocation": "Actualizar"
+  },
+  "it": {
+    "Pictures": "Immagini",
+    "Desktop": "Scrivania",
+    "Movies": "Film"
+  },
+  "pt": {
+    "Settings": "Ajustes",
+    "Appearance": "Aparência",
+    "Pictures": "Imagens",
+    "Movies": "Filmes"
+  },
+  "en": {
+    "Movies": "Movies"
+  },
+  "ru": {
+    "CloudStorage": "Облачные хранилища",
+    "About": "О программе Zyl",
+    "AssociateArchives": "Открывать архивы с помощью Zyl"
+  },
+  "kk": {
+    "Extraction": "Шығару",
+    "About": "Zyl туралы"
+  }
+}

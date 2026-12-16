@@ -163,29 +163,7 @@ if __name__ == "__main__":
             write_assets(f.asset, f.ext.upper(), palette, kind)
         icons = ASSETS.parents[2] / "unix/icons/documents"
         icons.mkdir(exist_ok=True)
-        chunks = []
+        # Для Linux нужны только малые PNG. У macOS отдельные ресурсы ICNS.
         with Image.open(ASSETS / (f.asset + ".ico")) as source:
-            for size, tag in [
-                (16, b"icp4"),
-                (32, b"icp5"),
-                (64, b"icp6"),
-                (128, b"ic07"),
-                (256, b"ic08"),
-                (512, b"ic09"),
-            ]:
-                if size <= 256:
-                    frame = source.ico.getimage((size, size))
-                elif f.role != "edit":
-                    frame = render(f.ext.upper(), palette, size, kind)
-                else:
-                    frame = source.resize((size, size), Image.Resampling.LANCZOS)
-                png = io.BytesIO()
-                frame.save(png, format="PNG")
-                data = png.getvalue()
-                chunks.append(tag + struct.pack(">I", len(data) + 8) + data)
-                if size in (16, 32):
-                    frame.save(icons / f"{f.asset}-{size}.png")
-        data = b"".join(chunks)
-        (icons / (f.asset + ".icns")).write_bytes(
-            b"icns" + struct.pack(">I", len(data) + 8) + data
-        )
+            for size in (16, 32):
+                source.ico.getimage((size, size)).save(icons / f"{f.asset}-{size}.png")

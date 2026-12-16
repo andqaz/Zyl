@@ -55,7 +55,7 @@ func Replace(source, name, replacement string, output io.Writer) error {
 	for _, f := range src.File {
 		if f != selected {
 			// Сжатые байты старой записи копируются без повторного кодирования.
-			if err := copyRawEntry(z, f); err != nil {
+			if err := CopyRawEntry(z, f); err != nil {
 				return err
 			}
 			continue
