@@ -20,6 +20,7 @@ import (
 	"zyl/internal/publish"
 	"zyl/internal/sevenzip"
 	"zyl/internal/tarstream"
+	"zyl/internal/volumes"
 )
 
 func desktopJob(args []string) error {
@@ -64,17 +65,34 @@ func desktopJob(args []string) error {
 		return fmt.Errorf("desktop-job: invalid input: %w", err)
 	}
 	secret := strings.TrimSuffix(string(password), "\n")
+	// 7zz ищет соседние тома только при запуске с первой части серии.
+	if mode == "selection" || mode == "export" || mode == "test" {
+		if base, split := volumes.Base(source); split {
+			if _, err := os.Lstat(source); err != nil {
+				return err
+			}
+			source = base + ".001"
+		}
+	}
 	var stage, candidate, volume string
 	cp := "0"
 	var kind string
 	if mode == "compare" || mode == "selection" || mode == "export" || mode == "test" || mode == "extract" || mode == "catalog" || mode == "save-entry" || mode == "nested" {
-		kind = tarstream.Detect(source)
+		// У второго и следующих томов нет заголовка формата. Имя серии
+		// определяет поддержку кодовой страницы так же, как в каталоге.
+		if base, split := volumes.Base(source); split {
+			kind = strings.ToLower(filepath.Ext(base))
+		} else {
+			kind = tarstream.Detect(source)
+		}
 	}
 	if kind == ".zip" {
 		cp = envDefault("ZYL_ENCODING", "0")
 	}
 	command := []string{"catalog", "-cp", cp, "--", source}
-	reportLinks := runtime.GOOS == "darwin" && mode == "extract" && (kind == ".zip" || kind == ".7z")
+	// Старые клиенты GTK не умеют отвечать на ZYL_LINKS.
+	reportLinks := (runtime.GOOS == "darwin" || os.Getenv("ZYL_REPORT_LINKS") == "1") &&
+		mode == "extract" && (kind == ".zip" || kind == ".7z")
 	var original *os.File
 	var snapshot os.FileInfo
 	if mode == "batch" {
@@ -114,8 +132,11 @@ func desktopJob(args []string) error {
 			parent = dest
 		}
 		stage, err = os.MkdirTemp(parent, ".zyl-job-")
-		if mode == "extract" && (errors.Is(err, os.ErrPermission) || errors.Is(err, syscall.EROFS)) {
-			return fmt.Errorf("ZYL_DESTINATION_DENIED %w", err)
+		switch mode {
+		case "extract", "selection", "pack", "pack-list", "repair":
+			if errors.Is(err, os.ErrPermission) || errors.Is(err, syscall.EROFS) {
+				return fmt.Errorf("ZYL_DESTINATION_DENIED %w", err)
+			}
 		}
 		if err != nil {
 			return err
@@ -257,7 +278,7 @@ func desktopJob(args []string) error {
 		defer close(stopped)
 		scanner := bufio.NewScanner(input)
 		for scanner.Scan() {
-			if runtime.GOOS == "darwin" && (scanner.Text() == "PAUSE" || scanner.Text() == "RESUME") {
+			if scanner.Text() == "PAUSE" || scanner.Text() == "RESUME" {
 				select {
 				case control <- scanner.Text():
 				case <-codecDone:
@@ -318,7 +339,7 @@ waitCodec:
 			break waitCodec
 		}
 	}
-	if runtime.GOOS == "darwin" && (mode == "extract" || mode == "selection") {
+	if (runtime.GOOS == "darwin" || os.Getenv("ZYL_GTK4") == "1") && (mode == "extract" || mode == "selection") {
 		fmt.Println("ZYL_STATE FINAL")
 	}
 	if links != nil {

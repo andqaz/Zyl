@@ -34,7 +34,7 @@ func ValidLinkTarget(name, target string) bool {
 	return target != "." && fs.ValidPath(target)
 }
 
-func restoreLinks(root *os.Root, links []entry, onAbsolute func()) error {
+func restoreLinks(root *os.Root, links []entry, onSkipped func()) error {
 	sort.Slice(links, func(i, j int) bool { return strings.Count(links[i].name, "/") > strings.Count(links[j].name, "/") })
 	var pending []archiveLink
 	for _, e := range links {
@@ -72,8 +72,12 @@ func restoreLinks(root *os.Root, links []entry, onAbsolute func()) error {
 				return fmt.Errorf("%s: %w", name, err)
 			}
 		}
-		if onAbsolute != nil && !e.reparse && path.IsAbs(target) && !strings.ContainsRune(target, 0) {
-			onAbsolute()
+		// Unix-приложения сохраняют служебные ссылки вида «адрес:PID».
+		// Как и абсолютные пути, их нельзя восстанавливать автоматически.
+		// Только интерактивный клиент может согласовать пропуск всей группы.
+		if onSkipped != nil && !e.reparse && !strings.ContainsRune(target, 0) &&
+			(path.IsAbs(target) || strings.ContainsRune(target, ':')) {
+			onSkipped()
 			continue
 		}
 		if !ValidLinkTarget(e.name, target) {

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	sz "github.com/bodgit/sevenzip"
 	"os"
 	"path/filepath"
 	"runtime/debug"
@@ -35,7 +36,7 @@ func extractCommand(args []string) error {
 	// Отчёты служат протоколом обмена с окном прогресса.
 	files := flags.Bool("progress-files", false, "показывать текущий файл")
 	showProgress := flags.Bool("progress", false, "выводить процент записи")
-	linkReport := flags.Bool("report-absolute-links", false, "сообщить число пропущенных абсолютных ссылок через дескриптор 3")
+	linkReport := flags.Bool("report-absolute-links", false, "сообщить число пропущенных системных ссылок через дескриптор 3")
 	// Ошибка разбора возвращается до открытия файлов.
 	if err := flags.Parse(args); err != nil {
 		return err
@@ -83,10 +84,10 @@ func extractCommand(args []string) error {
 	defer func() { os.RemoveAll(stage) }()
 	builtIn := !diskimage.Readable(format) && !*native && (*cp == 0 || (format == ".zip" && zipname.Supported(*cp)))
 	var notify func(int)
-	var onAbsolute func()
+	var onSkipped func()
 	var skipped int
 	if *linkReport {
-		onAbsolute = func() { skipped++ }
+		onSkipped = func() { skipped++ }
 	}
 	if *showProgress {
 		notify = func(v int) { fmt.Fprintln(os.Stdout, "PROGRESS", v) }
@@ -103,7 +104,13 @@ func extractCommand(args []string) error {
 		fileprogress.Current(name)
 		err = decompressFile(archive, filepath.Join(stage, name), single, *workers, notify)
 	} else if builtIn {
-		err = unpack.ExtractWithLinkPolicy(archive, stage, format, *workers, notify, *cp, onAbsolute)
+		err = unpack.ExtractWithLinkPolicy(archive, stage, format, *workers, notify, *cp, onSkipped)
+		// При незашифрованном заголовке 7z запрос пароля возникает лишь
+		// во время чтения данных. Не путать его с повреждением потока LZMA.
+		var encrypted *sz.ReadError
+		if errors.As(err, &encrypted) && encrypted.Encrypted {
+			return fmt.Errorf("encrypted 7z data: %w", err)
+		}
 	}
 	// Для внешнего декодера и очень длинных серий нужен единый путь.
 	retry := errors.Is(err, volumes.ErrManyParts)
@@ -115,7 +122,7 @@ func extractCommand(args []string) error {
 		}
 		defer os.Remove(archive)
 		if retry {
-			err = unpack.ExtractWithLinkPolicy(archive, stage, format, *workers, notify, *cp, onAbsolute)
+			err = unpack.ExtractWithLinkPolicy(archive, stage, format, *workers, notify, *cp, onSkipped)
 			nativeRequired = errors.Is(err, unpack.ErrNative)
 		}
 	}

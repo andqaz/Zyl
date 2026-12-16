@@ -17,7 +17,6 @@ import (
 	"zyl/internal/publish"
 	"zyl/internal/tarstream"
 	"zyl/internal/unpack"
-	"zyl/internal/zipname"
 )
 
 func selectionCommand(archive, dest, manifest, stage, cp, volume string) ([]string, error) {
@@ -50,7 +49,7 @@ func selectionCommand(archive, dest, manifest, stage, cp, volume string) ([]stri
 	args := []string{"x", "-y", "-spd", "-ssc", "-sccUTF-8", "-scsUTF-8", "-bsp1", "-bso0", "-i@" + list, "-o" + dest}
 	if tarstream.Detect(archive) == ".zip" {
 		if cp == "0" {
-			detected, err := zipname.DetectFile(archive)
+			detected, err := selectionCodePage(archive)
 			if err != nil {
 				return nil, err
 			}

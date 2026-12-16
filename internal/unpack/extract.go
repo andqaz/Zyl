@@ -33,10 +33,10 @@ func ExtractFormat(path, dir, format string, workers int, progress func(int), cp
 	return ExtractWithLinkPolicy(path, dir, format, workers, progress, cp, nil)
 }
 
-// ExtractWithLinkPolicy работает как ExtractFormat. Если передан onAbsolute,
-// вместо создания абсолютной Unix-ссылки сообщает о ней вызывающему коду.
+// ExtractWithLinkPolicy работает как ExtractFormat. Если передан onSkipped,
+// сообщает вызывающему коду о пропущенных абсолютных и служебных Unix-ссылках.
 // До согласия пользователя временное дерево нельзя публиковать.
-func ExtractWithLinkPolicy(path, dir, format string, workers int, progress func(int), cp uint, onAbsolute func()) error {
+func ExtractWithLinkPolicy(path, dir, format string, workers int, progress func(int), cp uint, onSkipped func()) error {
 	if workers < 0 || workers > 8 {
 		return fmt.Errorf("допустимо 0–8 работников")
 	}
@@ -128,7 +128,7 @@ func ExtractWithLinkPolicy(path, dir, format string, workers int, progress func(
 			return err
 		}
 	}
-	if err := restoreLinks(root, c.links, onAbsolute); err != nil {
+	if err := restoreLinks(root, c.links, onSkipped); err != nil {
 		return err
 	}
 	// Устанавливаем времена каталогов после создания всех дочерних файлов.
