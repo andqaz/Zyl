@@ -13,15 +13,14 @@ const speed = (() => {
   const dialog = id('measurements');
   const tasks = ['extract', 'create'];
   const buttons = [...id('speed-tasks').children];
-  const systems = [...id('speed-systems').children];
-  const platform = new URLSearchParams(location.search).get('platform');
-  let mac = platform === 'macos' || (platform !== 'windows' &&
-    /Mac/.test(navigator.platform) && navigator.maxTouchPoints < 2);
+  let mac;
   let index = 0;
   let language;
 
   /** Показывает один замер. Отношение рассчитано до округления времени. */
-  function update(lang) {
+  function update(lang, useMac = mac) {
+    mac = useMac;
+    if (!mac && index === 2) index = 0;
     language = lang;
     const copy = speedCopy[lang];
     const task = tasks[index];
@@ -32,7 +31,6 @@ const speed = (() => {
     const ratio = (sample.other / sample.zyl).toLocaleString(lang, {maximumFractionDigits: 1});
     const text = macSpeedCopy[lang];
     const saving = (1-sample.zyl/sample.other).toLocaleString(lang,{style:'percent'});
-    systems.forEach((button,i) => button.setAttribute('aria-pressed', String(i === Number(mac))));
     id('speed-format').textContent = mac ? sample.format : 'Windows · ZIP';
     id('speed-files').textContent = mac ? fileCount(sample.files, lang) : copy.files;
     id('speed-time').textContent = copy.time.replace('@', seconds(sample.zyl));
@@ -66,16 +64,6 @@ const speed = (() => {
   buttons.forEach((button, i) => {
     button.onclick = () => {
       index = i;
-      update(language);
-    };
-  });
-  systems.forEach((button,i) => {
-    button.onclick = () => {
-      mac = Boolean(i);
-      if (!mac && index === 2) index = 0;
-      const url = new URL(location.href);
-      url.searchParams.set('platform', mac ? 'macos' : 'windows');
-      history.replaceState(history.state, '', url);
       update(language);
     };
   });
