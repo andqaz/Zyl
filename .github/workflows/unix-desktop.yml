@@ -6,7 +6,7 @@ on:
       macos:
         description: "Platform to build and verify"
         type: choice
-        options: [macos-26, xcode-27, macos-26-intel, ubuntu-24.04, ubuntu-24.04-arm]
+        options: [macos-26, xcode-27, macos-15-intel, macos-26-intel, ubuntu-24.04, ubuntu-24.04-arm]
         default: macos-26
   push:
     branches: [main]
@@ -18,10 +18,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', inputs.macos)) || fromJSON('["ubuntu-24.04","ubuntu-24.04-arm","macos-26","xcode-27","macos-26-intel"]') }}
+        os: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', inputs.macos)) || fromJSON('["ubuntu-24.04","ubuntu-24.04-arm","macos-26","xcode-27","macos-15-intel"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
+      - name: Use the Liquid Glass SDK and test the pre-26 AppKit fallback on Intel
+        if: matrix.os == 'macos-15-intel'
+        run: |
+          echo "DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer" >> "$GITHUB_ENV"
       - name: Record macOS version
         if: runner.os == 'macOS'
         run: sw_vers
