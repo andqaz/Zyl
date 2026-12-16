@@ -11,18 +11,26 @@ const gallery = (() => {
   const track = section.querySelector('.feature-track');
   let current = -1;
   let language;
-  let mac;
+  let platform;
+  const linuxViews = ['archive','create','preview','settings','floating'];
   let visible = false;
 
   /** Переключает слайд и повторяет анимацию при входе в раздел. */
-  function show(index, lang, active, useMac) {
-    const switched = mac !== useMac;
-    mac = useMac;
+  function show(index, lang, active, system) {
+    const switched = platform !== system;
+    platform = system;
+    const mac = platform === 'macos';
+    const linux = platform === 'linux';
     if (current !== index || language !== lang || switched) {
       const copy = featureCopy[lang];
-      const [heading] = copy.slides[index];
-      if (lang !== language) {
-        pages.replaceChildren(...copy.slides.map(([name, description]) => {
+      const slides = copy.slides.slice();
+      if (linux) {
+        slides[0] = ['Zyl · Linux', 'GNOME · GTK 4 · Libadwaita. ' + slides[0][1]];
+        slides[3] = copy.settings;
+      }
+      const [heading] = slides[index];
+      if (lang !== language || switched) {
+        pages.replaceChildren(...slides.map(([name, description]) => {
           const page = document.createElement('div');
           const title = document.createElement('h2');
           title.textContent = name;
@@ -36,14 +44,14 @@ const gallery = (() => {
       for (const [i, page] of [...pages.children].entries()) {
         page.setAttribute('aria-hidden', String(i !== index));
       }
-      picture.alt = 'Zyl · ' + (mac ? 'macOS' : 'Windows') + ' · ' + heading;
-      picture.src = 'assets/features/' + lang + '/' + (mac ? 'mac-' + views[index] + '.webp' : views[index] + '.png?v=180');
-      picture.classList.toggle('compact', views[index] === 'stack' || (mac && views[index] === 'create'));
+      picture.alt = 'Zyl · ' + (linux ? 'Linux' : mac ? 'macOS' : 'Windows') + ' · ' + heading;
+      picture.src = 'assets/features/' + lang + '/' + (linux ? 'linux-' + linuxViews[index] + '.png' : mac ? 'mac-' + views[index] + '.webp' : views[index] + '.png?v=180');
+      picture.classList.toggle('compact', views[index] === 'stack' || ((mac || linux) && views[index] === 'create'));
       section.querySelector('.count').textContent = String(index + 1).padStart(2, '0');
       previous.setAttribute('aria-label', index ? copy.prev : flightCopy[lang].stops[1]);
       next.setAttribute('aria-label', index === views.length - 1 ? flightCopy[lang].stops[3] : copy.next);
       for (const [i, button] of [...track.children].entries()) {
-        button.setAttribute('aria-label', copy.slides[i][0]);
+        button.setAttribute('aria-label', slides[i][0]);
         button.setAttribute('aria-pressed', String(i === index));
       }
       language = lang;

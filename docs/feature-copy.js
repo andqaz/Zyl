@@ -25,6 +25,10 @@ const featureCopy = {
         "Ход работы",
         "Сверните главное окно. Плавающая панель покажет прогресс и оставшееся время для каждого архива."
       ]
+    ],
+    "settings": [
+      "Настройки",
+      "Нажмите Ctrl+, чтобы изменить начальную папку, тему, язык и автообновление."
     ]
   },
   "en": {
@@ -52,6 +56,10 @@ const featureCopy = {
         "Floating progress",
         "Minimize the main window. A floating panel shows progress and time remaining for each archive."
       ]
+    ],
+    "settings": [
+      "Settings",
+      "Press Ctrl+, to change the startup folder, theme, language or automatic updates."
     ]
   },
   "kk": {
@@ -79,6 +87,10 @@ const featureCopy = {
         "Жұмыс барысы",
         "Негізгі терезені қайырыңыз. Қалқымалы панель әр архивтің орындалу барысы мен қалған уақытын көрсетеді."
       ]
+    ],
+    "settings": [
+      "Параметрлер",
+      "Ctrl+, арқылы бастапқы қалтаны, тақырыпты, тілді және автоматты жаңартуды өзгертіңіз."
     ]
   },
   "de": {
@@ -106,6 +118,10 @@ const featureCopy = {
         "Fortschritt",
         "Minimieren Sie das Hauptfenster. Ein kleines Fenster zeigt Fortschritt und Restzeit für jedes Archiv."
       ]
+    ],
+    "settings": [
+      "Einstellungen",
+      "Mit Strg+, ändern Sie Startordner, Design, Sprache und automatische Updates."
     ]
   },
   "fr": {
@@ -133,6 +149,10 @@ const featureCopy = {
         "Suivi flottant",
         "Réduisez la fenêtre principale. Un panneau flottant indique la progression et le temps restant pour chaque archive."
       ]
+    ],
+    "settings": [
+      "Réglages",
+      "Appuyez sur Ctrl+, pour changer le dossier initial, le thème, la langue et les mises à jour automatiques."
     ]
   },
   "it": {
@@ -160,6 +180,10 @@ const featureCopy = {
         "Avanzamento",
         "Riduci a icona la finestra principale. Un pannello mobile mostra i progressi e il tempo rimasto per ogni archivio."
       ]
+    ],
+    "settings": [
+      "Impostazioni",
+      "Premi Ctrl+, per modificare cartella iniziale, tema, lingua e aggiornamenti automatici."
     ]
   },
   "es": {
@@ -187,6 +211,10 @@ const featureCopy = {
         "Panel flotante",
         "Minimiza la ventana principal. Consulta el progreso y el tiempo restante de cada tarea en el panel flotante."
       ]
+    ],
+    "settings": [
+      "Ajustes",
+      "Pulsa Ctrl+, para cambiar la carpeta inicial, el tema, el idioma y las actualizaciones automáticas."
     ]
   },
   "pt": {
@@ -214,6 +242,10 @@ const featureCopy = {
         "Painel flutuante",
         "Minimize a janela principal. Veja o progresso e o tempo restante de cada arquivo no painel flutuante."
       ]
+    ],
+    "settings": [
+      "Ajustes",
+      "Pressione Ctrl+, para alterar a pasta inicial, o tema, o idioma e as atualizações automáticas."
     ]
   },
   "zh": {
@@ -241,6 +273,10 @@ const featureCopy = {
         "悬浮进度窗",
         "最小化主窗口后，悬浮面板会显示每个压缩包的处理进度和剩余时间。"
       ]
+    ],
+    "settings": [
+      "设置",
+      "按 Ctrl+, 可更改起始文件夹、主题、语言和自动更新设置。打开或直接解压的选项适用于从文件管理器启动的情况。可在 Nautilus 选项卡中配置右键菜单。"
     ]
   },
   "ja": {
@@ -268,6 +304,10 @@ const featureCopy = {
         "進捗パネル",
         "メイン画面を最小化しても、各アーカイブの進捗と残り時間を小さなパネルで確認できます。"
       ]
+    ],
+    "settings": [
+      "設定",
+      "Ctrl+, で開始フォルダー、テーマ、言語、自動更新を変更できます。開くか展開するかの設定はファイルマネージャーから起動した場合に適用されます。右クリックメニューは Nautilus タブで設定します。"
     ]
   },
   "ko": {
@@ -295,6 +335,10 @@ const featureCopy = {
         "진행 상황",
         "기본 창을 최소화해도 플로팅 패널에서 각 작업의 진행률과 남은 시간을 볼 수 있습니다."
       ]
+    ],
+    "settings": [
+      "설정",
+      "Ctrl+,를 눌러 시작 폴더, 테마, 언어 및 자동 업데이트를 변경합니다."
     ]
   }
 };

@@ -41,7 +41,7 @@
   background:#100f23de;
   font-size:clamp(14px,1.1vw,19px);
 }
-#feature-systems button {padding:0 1.35em;min-height:38px;border-radius:32px;color:#eee9f5;font-weight:600}
+#feature-systems button {padding:0 clamp(8px,1.5vw,21px);min-height:38px;border-radius:32px;color:#eee9f5;font-weight:600}
 #feature-systems button[aria-pressed=true] {background:linear-gradient(110deg,#f7c3a1,#ffe5c6);color:#241725}
 #feature-systems button[aria-pressed=false]:hover {background:#ffffff14}
 #features img {
