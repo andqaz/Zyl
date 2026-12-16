@@ -20,7 +20,7 @@ class Table:
         checks.set_exclusive(True)
         checks.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
         checks.connect("pressed", self.check_pressed)
-        self.view.add_controller(checks)
+        owner.add_controller(checks)
         self.view.connect("activate", lambda _, i: owner.open_entry(self.entries[i]))
         self.entries = []
         self.columns = []
@@ -42,8 +42,10 @@ class Table:
 
     def check_pressed(self, gesture, count, x, y):
         """Отмечает только указанный флажок, оставляя обычные щелчки таблице."""
-        target = self.view.pick(x, y, Gtk.PickFlags.DEFAULT)
-        slot = target.get_ancestor(Gtk.Stack) if target else None
+        target = self.owner.pick(x, y, Gtk.PickFlags.DEFAULT)
+        if target is None or not target.is_ancestor(self.view):
+            return
+        slot = target.get_ancestor(Gtk.Stack)
         check = slot.get_visible_child() if slot else None
         if isinstance(check, Gtk.CheckButton):
             gesture.set_state(Gtk.EventSequenceState.CLAIMED)
