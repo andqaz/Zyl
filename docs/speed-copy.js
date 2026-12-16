@@ -133,3 +133,105 @@ const speedCopy = {
     "close": "닫기"
   }
 };
+
+const macSpeedCopy = {
+  "ru": {
+    "claim": "В нашем тесте на @ у Zyl ушло на % меньше времени, чем у Archive Utility.",
+    "actions": [
+      "распаковку ZIP",
+      "создание ZIP",
+      "распаковку 7z"
+    ],
+    "method": "Медиана 3 запусков. Для Zyl измеряли запуск ядра, для Archive Utility — приложения целиком."
+  },
+  "en": {
+    "claim": "Zyl took % less time to @ than Archive Utility in this test.",
+    "actions": [
+      "extract a ZIP",
+      "create a ZIP",
+      "extract a 7z archive"
+    ],
+    "method": "Median of 3 runs. Timing includes engine startup for Zyl and full app launch for Archive Utility."
+  },
+  "kk": {
+    "claim": "Сынақта Zyl @ Archive Utility-ге қарағанда % аз уақыт жұмсады.",
+    "actions": [
+      "ZIP архивін ашуға",
+      "ZIP архивін жасауға",
+      "7z архивін ашуға"
+    ],
+    "method": "3 іске қосудың медианасы. Zyl ядросының және Archive Utility қолданбасының толық іске қосылу уақыты есепке алынды."
+  },
+  "de": {
+    "claim": "Zyl benötigte in diesem Test % weniger Zeit als Archive Utility, um @.",
+    "actions": [
+      "eine ZIP-Datei zu entpacken",
+      "eine ZIP-Datei zu erstellen",
+      "ein 7z-Archiv zu entpacken"
+    ],
+    "method": "Median aus 3 Läufen. Inklusive Start der Zyl-Engine bzw. der gesamten App Archive Utility."
+  },
+  "es": {
+    "claim": "En esta prueba, Zyl tardó un % menos que Archive Utility en @.",
+    "actions": [
+      "extraer un ZIP",
+      "crear un ZIP",
+      "extraer un archivo 7z"
+    ],
+    "method": "Mediana de 3 ejecuciones. Se incluye el inicio del motor de Zyl y de la aplicación completa Archive Utility."
+  },
+  "fr": {
+    "claim": "Dans ce test, Zyl a mis % de temps en moins qu’Archive Utility pour @.",
+    "actions": [
+      "extraire un ZIP",
+      "créer un ZIP",
+      "extraire une archive 7z"
+    ],
+    "method": "Médiane de 3 essais. Démarrage du moteur Zyl et lancement complet d’Archive Utility compris."
+  },
+  "it": {
+    "claim": "In questo test Zyl ha impiegato il % di tempo in meno rispetto ad Archive Utility per @.",
+    "actions": [
+      "estrarre uno ZIP",
+      "creare uno ZIP",
+      "estrarre un archivio 7z"
+    ],
+    "method": "Mediana di 3 prove. Include l’avvio del motore Zyl e dell’intera app Archive Utility."
+  },
+  "pt": {
+    "claim": "Neste teste, o Zyl levou % menos tempo que o Archive Utility para @.",
+    "actions": [
+      "extrair um ZIP",
+      "criar um ZIP",
+      "extrair um arquivo 7z"
+    ],
+    "method": "Mediana de 3 execuções. Inclui a inicialização do mecanismo do Zyl e do aplicativo Archive Utility completo."
+  },
+  "zh": {
+    "claim": "在本次测试中，Zyl @所用时间比 Archive Utility 少 %。",
+    "actions": [
+      "解压 ZIP",
+      "创建 ZIP",
+      "解压 7z"
+    ],
+    "method": "3 次测试的中位数。计时包括 Zyl 引擎启动和 Archive Utility 整个应用的启动。"
+  },
+  "ja": {
+    "claim": "今回のテストで、Zyl の@にかかった時間は Archive Utility より % 短くなりました。",
+    "actions": [
+      "ZIP の展開",
+      "ZIP の作成",
+      "7z の展開"
+    ],
+    "method": "3 回の中央値。Zyl はエンジンの起動、Archive Utility はアプリ全体の起動を含みます。"
+  },
+  "ko": {
+    "claim": "이번 테스트에서 Zyl의 @ 시간은 Archive Utility보다 % 짧았습니다.",
+    "actions": [
+      "ZIP 압축 해제",
+      "ZIP 생성",
+      "7z 압축 해제"
+    ],
+    "method": "3회 실행의 중앙값입니다. Zyl 엔진과 Archive Utility 전체 앱의 시작 시간을 포함합니다."
+  }
+};
