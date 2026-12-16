@@ -26,6 +26,29 @@
     return supportedLanguage(saved) || supportedLanguage(navigator.language) || 'en';
   }
   let lang=initialLanguage(), motion=!reduced.matches, station=0,frame;
+  const platform = new URLSearchParams(location.search).get('platform');
+  let mac = platform === 'macos' || (platform !== 'windows' &&
+    /Mac/.test(navigator.platform) && navigator.maxTouchPoints < 2);
+  const platformGroups = [$('speed-systems'), $('feature-systems')];
+  function syncPlatform() {
+    for (const group of platformGroups) {
+      [...group.children].forEach((button, i) => button.setAttribute('aria-pressed', String(i === Number(mac))));
+    }
+  }
+  for (const group of platformGroups) {
+    [...group.children].forEach((button, i) => {
+      button.onclick = () => {
+        mac = Boolean(i);
+        const url = new URL(location.href);
+        url.searchParams.set('platform', mac ? 'macos' : 'windows');
+        history.replaceState(history.state, '', url);
+        syncPlatform();
+        speed.update(lang, mac);
+        render();
+      };
+    });
+  }
+  syncPlatform();
   const firstSlide = scenes.indexOf($('features'));
   const lastSlide = firstSlide + gallery.length - 1;
   const end = lastSlide + 1;
@@ -50,7 +73,7 @@
     step = Math.round(progress);
     // На участке галереи камера остаётся в одной плоскости.
     const pos = Math.min(progress, firstSlide) + Math.max(0, progress - lastSlide);
-    gallery.show(Math.max(0, Math.min(gallery.length - 1, step - firstSlide)), lang, Math.round(pos) === firstSlide);
+    gallery.show(Math.max(0, Math.min(gallery.length - 1, step - firstSlide)), lang, Math.round(pos) === firstSlide, mac);
     lightfield.travel(pos);
     for(const [i,scene] of scenes.entries()){
       const distance=i-pos, depth=Math.sign(distance)*Math.max(0,Math.abs(distance)-.09);
@@ -77,10 +100,14 @@
     const c=flightCopy[lang];document.documentElement.lang=lang;$('locale').value=lang;
     document.title = 'Zyl · ' + c.stops[0];
     $('feature-label').textContent = c.stops[firstSlide];
+    for (const group of platformGroups) {
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', c.os);
+    }
     render();
     document.querySelectorAll('[data-copy]').forEach(el=>el.textContent=c[el.dataset.copy]);
     $('speed-next').textContent = c.stops[firstSlide];
-    speed.update(lang);
+    speed.update(lang, mac);
     refreshBenchmark();
     $('store-badge-image').src = 'assets/store-' + (['ru','kk'].includes(lang) ? lang : 'en') + '.svg';
     $('package').setAttribute('aria-label',c.os);updatePackage();

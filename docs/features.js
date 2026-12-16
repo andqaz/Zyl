@@ -11,11 +11,14 @@ const gallery = (() => {
   const track = section.querySelector('.feature-track');
   let current = -1;
   let language;
+  let mac;
   let visible = false;
 
   /** Переключает слайд и повторяет анимацию при входе в раздел. */
-  function show(index, lang, active) {
-    if (current !== index || language !== lang) {
+  function show(index, lang, active, useMac) {
+    const switched = mac !== useMac;
+    mac = useMac;
+    if (current !== index || language !== lang || switched) {
       const copy = featureCopy[lang];
       const [heading] = copy.slides[index];
       if (lang !== language) {
@@ -33,9 +36,9 @@ const gallery = (() => {
       for (const [i, page] of [...pages.children].entries()) {
         page.setAttribute('aria-hidden', String(i !== index));
       }
-      picture.alt = 'Zyl · Windows · ' + heading;
-      picture.src = 'assets/features/' + lang + '/' + views[index] + '.png';
-      picture.classList.toggle('compact', views[index] === 'stack');
+      picture.alt = 'Zyl · ' + (mac ? 'macOS' : 'Windows') + ' · ' + heading;
+      picture.src = 'assets/features/' + lang + '/' + (mac ? 'mac-' + views[index] + '.webp' : views[index] + '.png?v=180');
+      picture.classList.toggle('compact', views[index] === 'stack' || (mac && views[index] === 'create'));
       section.querySelector('.count').textContent = String(index + 1).padStart(2, '0');
       previous.setAttribute('aria-label', index ? copy.prev : flightCopy[lang].stops[1]);
       next.setAttribute('aria-label', index === views.length - 1 ? flightCopy[lang].stops[3] : copy.next);
@@ -45,7 +48,7 @@ const gallery = (() => {
       }
       language = lang;
     }
-    if (active && (!visible || current !== index) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (active && (!visible || switched || current !== index) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const direction = current > index ? -1 : 1;
       for (const [element, offset] of [[picture, 42], [pages.children[index], 10]]) {
         element.getAnimations().forEach(animation => animation.cancel());
