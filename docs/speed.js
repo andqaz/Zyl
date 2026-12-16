@@ -1,37 +1,58 @@
-/* Сравнение времени создания и распаковки ZIP на полном профиле.
-   Использует те же медианы, что и подробный отчёт в benchmarks.js. */
+/* Замеры берутся из benchmarks.js. У разных операций на Mac разные наборы. */
+function fileCount(n, lang) {
+  return speedCopy[lang].files.replace(/[0-9][0-9 ,.  ]*[0-9]/, () =>
+    n.toLocaleString(lang, {useGrouping:true}));
+}
+
+function macContext(sample, lang) {
+  return `MacBook Pro 16″ (2021) · M1 Pro · 16 GB · macOS 27.2.1 · ${fileCount(sample.files,lang)}. ${macSpeedCopy[lang].method}`;
+}
+
 const speed = (() => {
   const id = name => document.getElementById(name);
   const dialog = id('measurements');
   const tasks = ['extract', 'create'];
   const buttons = [...id('speed-tasks').children];
-  let task = 'extract';
+  const systems = [...id('speed-systems').children];
+  const platform = new URLSearchParams(location.search).get('platform');
+  let mac = platform === 'macos' || (platform !== 'windows' &&
+    /Mac/.test(navigator.platform) && navigator.maxTouchPoints < 2);
+  let index = 0;
   let language;
 
   /** Показывает один замер. Отношение рассчитано до округления времени. */
   function update(lang) {
     language = lang;
     const copy = speedCopy[lang];
-    const sample = siteBenchmarks.find(row => row.format === 'ZIP · 24 CPU' && row.task === task);
+    const task = tasks[index];
+    const sample = mac ? macSamples[index] : siteBenchmarks.find(row => row.format === 'ZIP · 24 CPU' && row.task === task);
     const seconds = value => value.toLocaleString(lang, {
-      minimumFractionDigits: 2, maximumFractionDigits: 2
+      minimumFractionDigits: mac ? 3 : 2, maximumFractionDigits: mac ? 3 : 2
     }) + ' ' + flightCopy[lang].seconds;
     const ratio = (sample.other / sample.zyl).toLocaleString(lang, {maximumFractionDigits: 1});
-    id('speed-files').textContent = copy.files;
+    const text = macSpeedCopy[lang];
+    const saving = (1-sample.zyl/sample.other).toLocaleString(lang,{style:'percent'});
+    systems.forEach((button,i) => button.setAttribute('aria-pressed', String(i === Number(mac))));
+    id('speed-format').textContent = mac ? sample.format : 'Windows · ZIP';
+    id('speed-files').textContent = mac ? fileCount(sample.files, lang) : copy.files;
     id('speed-time').textContent = copy.time.replace('@', seconds(sample.zyl));
-    id('speed-claim').textContent = copy[task].replace('#', ratio);
+    id('speed-claim').textContent = mac
+      ? text.claim.replace('@', text.actions[index]).replace('%',saving)
+      : copy[task].replace('#', ratio);
     id('speed-legend').textContent = copy.legend;
-    id('speed-conditions').textContent = copy.conditions;
+    id('speed-conditions').textContent = mac ? macContext(sample, lang) : copy.conditions;
     id('show-tests').textContent = copy.more;
     id('close-tests').setAttribute('aria-label', copy.close);
     buttons.forEach((button, i) => {
-      button.textContent = i ? copy.zip : copy.unzip;
-      button.setAttribute('aria-pressed', String(tasks[i] === task));
+      button.hidden = i === 2 && !mac;
+      button.textContent = [copy.unzip,copy.zip,copy.unzip.replace('ZIP','7z')][i];
+      button.setAttribute('aria-pressed', String(i === index));
     });
-    const times = [sample.zyl, sample.other, sample.extra[0][1]];
+    const times = [sample.zyl, sample.other, ...(sample.extra || []).map(pair => pair[1])];
     const longest = Math.max(...times);
     const chart = id('speed-bars');
-    chart.replaceChildren(...[`Zyl ${sample.version}`, '7-Zip 26.06', 'Windows tar'].map((name, i) => {
+    const tools = [`Zyl ${sample.version}`, sample.tool || '7-Zip 26.06', ...(sample.extra || []).map(pair => pair[0])];
+    chart.replaceChildren(...tools.map((name, i) => {
       const row = document.createElement('li');
       const value = document.createElement('strong');
       value.textContent = seconds(times[i]);
@@ -44,12 +65,26 @@ const speed = (() => {
 
   buttons.forEach((button, i) => {
     button.onclick = () => {
-      if (task === tasks[i]) return;
-      task = tasks[i];
+      index = i;
       update(language);
     };
   });
-  id('show-tests').onclick = () => dialog.showModal();
+  systems.forEach((button,i) => {
+    button.onclick = () => {
+      mac = Boolean(i);
+      if (!mac && index === 2) index = 0;
+      const url = new URL(location.href);
+      url.searchParams.set('platform', mac ? 'macos' : 'windows');
+      history.replaceState(history.state, '', url);
+      update(language);
+    };
+  });
+  id('show-tests').onclick = () => {
+    const field = id('benchmark-case');
+    field.selectedIndex = mac ? siteBenchmarks.indexOf(macSamples[index]) + 1 : 0;
+    field.dispatchEvent(new Event('change'));
+    dialog.showModal();
+  };
   id('close-tests').onclick = () => dialog.close();
   return {update};
 })();

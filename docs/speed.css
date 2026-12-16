@@ -69,3 +69,14 @@
   #speed #speed-claim {font-size:16px}
   .speed-links {gap:12px;font-size:14px}
 }
+
+/* Выбор платформы отделён от выбора операции. */
+#speed-systems {display:flex;gap:22px;margin-bottom:14px;border-bottom:1px solid #ffffff29}
+#speed-systems button {padding:6px 1px 9px;color:#ccc6dd;border-bottom:2px solid transparent;font-weight:600}
+#speed-systems button[aria-pressed=true] {color:var(--gold);border-color:currentColor}
+#speed-tasks button[hidden] {display:none}
+#speed-tasks button {padding:5px;line-height:1.15}
+#speed-bars li {column-gap:10px}
+#speed-bars strong {white-space:nowrap}
+#speed-conditions {text-wrap:pretty}
+@media(max-width:580px){#speed-systems{margin-bottom:8px} #speed-tasks{font-size:13px}}
