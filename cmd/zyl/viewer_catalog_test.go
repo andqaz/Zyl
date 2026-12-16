@@ -69,4 +69,9 @@ func TestViewerCatalogDates(t *testing.T) {
 	if bytes.Contains(plain.Bytes(), []byte("20240229")) {
 		t.Fatal("unexpected date in JSON")
 	}
+	t.Setenv("ZYL_APPKIT_CATALOG", "1")
+	plain.Reset()
+	if err := writeMembers(&plain, entries); err != nil || !bytes.Contains(plain.Bytes(), []byte(`"ModifiedDay":20240229`)) {
+		t.Fatalf("AppKit date missing: %s, %v", plain.String(), err)
+	}
 }

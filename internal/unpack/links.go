@@ -34,7 +34,7 @@ func ValidLinkTarget(name, target string) bool {
 	return target != "." && fs.ValidPath(target)
 }
 
-func restoreLinks(root *os.Root, links []entry) error {
+func restoreLinks(root *os.Root, links []entry, onAbsolute func()) error {
 	sort.Slice(links, func(i, j int) bool { return strings.Count(links[i].name, "/") > strings.Count(links[j].name, "/") })
 	var pending []archiveLink
 	for _, e := range links {
@@ -71,6 +71,10 @@ func restoreLinks(root *os.Root, links []entry) error {
 			if err != nil {
 				return fmt.Errorf("%s: %w", name, err)
 			}
+		}
+		if onAbsolute != nil && !e.reparse && path.IsAbs(target) && !strings.ContainsRune(target, 0) {
+			onAbsolute()
+			continue
 		}
 		if !ValidLinkTarget(e.name, target) {
 			return fmt.Errorf("%s: unsupported link target %q", name, target)

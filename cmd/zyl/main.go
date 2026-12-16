@@ -42,11 +42,14 @@ func main() {
 
 func run(args []string) error {
 	if len(args) == 1 && args[0] == "--version" {
-		fmt.Println("Zyl 1.7.0")
+		fmt.Println("Zyl 1.8.0")
 		return nil
 	}
 	if len(args) == 0 {
-		return fmt.Errorf("zyl repair ИСХОДНЫЙ_ZIP НОВЫЙ_ZIP | compress ФАЙЛ СЖАТЫЙ_ФАЙЛ | decompress СЖАТЫЙ_ФАЙЛ НОВЫЙ_ФАЙЛ | hash [-algo sha256|sha512|crc32|md5] ФАЙЛ [СУММА] | hash [-create-manifest | -compare SHA256.json | -manifest SHA256.json] КАТАЛОГ | compare [-password] [-cp N] АРХИВ КАТАЛОГ | pack [-volume МиБ] [-j N] [-password] [-solid] [-verify] [-skip-empty-dirs] ИСТОЧНИК АРХИВ | extract [-j N] [-native] АРХИВ НОВАЯ_ПАПКА | add [-j N] АРХИВ КАТАЛОГ НОВЫЙ_АРХИВ | list [-cp N] АРХИВ | read [-cp N] АРХИВ ФАЙЛ | replace ZIP ЭЛЕМЕНТ ФАЙЛ НОВЫЙ_ZIP")
+		return fmt.Errorf("zyl repair ИСХОДНЫЙ_ZIP НОВЫЙ_ZIP | compress ФАЙЛ СЖАТЫЙ_ФАЙЛ | decompress СЖАТЫЙ_ФАЙЛ НОВЫЙ_ФАЙЛ | hash [-algo sha256|sha512|crc32|md5] ФАЙЛ [СУММА] | hash [-create-manifest | -compare SHA256.json | -manifest SHA256.json] КАТАЛОГ | compare [-password] [-cp N] [-plan ПЛАН] АРХИВ КАТАЛОГ | update-zip ZIP КАТАЛОГ ПЛАН ВЫБОР НОВЫЙ_ZIP | pack [-volume МиБ] [-j N] [-password] [-solid] [-verify] [-skip-empty-dirs] ИСТОЧНИК АРХИВ | extract [-j N] [-native] АРХИВ НОВАЯ_ПАПКА | add [-j N] АРХИВ КАТАЛОГ НОВЫЙ_АРХИВ | list [-cp N] АРХИВ | read [-cp N] АРХИВ ФАЙЛ | replace ZIP ЭЛЕМЕНТ ФАЙЛ НОВЫЙ_ZIP")
+	}
+	if args[0] == "update-zip" {
+		return updateZIP(args[1:])
 	}
 	if args[0] == "compare" {
 		return compareArchive(os.Stdout, args[1:])

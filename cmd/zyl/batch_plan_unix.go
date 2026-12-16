@@ -68,47 +68,33 @@ func planBatch(archive, manifest, password string) (batchPlan, error) {
 	for _, row := range p.expected {
 		p.encrypted = p.encrypted || row.Encrypted
 	}
-	var reserved []string
+	sets, err := indexBatch(p)
+	if err != nil {
+		return p, err
+	}
 	for _, e := range p.edits {
-		names := []string{e.Name}
-		if e.Op == "rename" {
-			names = append(names, e.Target)
-		}
-		for _, n := range names {
-			if !batchName(n) {
-				return p, fmt.Errorf("invalid archive path: %q", n)
-			}
-			for _, prior := range reserved {
-				if within(n, prior) || within(prior, n) {
-					return p, fmt.Errorf("overlapping changes: %q", n)
-				}
-			}
-			reserved = append(reserved, n)
-		}
 		original, exists := p.expected[e.Name]
 		switch e.Op {
-		case "delete", "rename":
-			if e.Op == "rename" && path.Dir(e.Name) != path.Dir(e.Target) {
-				return p, fmt.Errorf("rename must keep parent folder")
-			}
-			moved := map[string]memberInfo{}
-			for n, row := range p.expected {
-				if e.Op == "rename" && within(n, e.Target) {
-					return p, fmt.Errorf("entry exists: %q", e.Target)
-				}
-				if within(n, e.Name) {
-					exists = true
-					delete(p.expected, n)
-					if e.Op == "rename" {
-						moved[e.Target+n[len(e.Name):]] = row
-					}
-				}
-			}
-			if !exists {
+		case "file", "folder":
+			p.expected[e.Name] = memberInfo{Name: e.Name, Directory: e.Op == "folder", Encrypted: e.Op == "file" && password != ""}
+		case "delete", "rename", "copy":
+			if len(sets[e.Name]) == 0 {
 				return p, fmt.Errorf("entry missing: %q", e.Name)
 			}
-			for n, row := range moved {
-				p.expected[n] = row
+			for _, n := range sets[e.Name] {
+				row := p.expected[n]
+				if e.Op != "copy" {
+					delete(p.expected, n)
+				} else if !batchName(n) {
+					return p, fmt.Errorf("invalid archive path: %q", n)
+				}
+				if e.Op != "delete" {
+					row.Name = e.Target + n[len(e.Name):]
+					if e.Op == "copy" && !row.Directory {
+						row.Encrypted = password != ""
+					}
+					p.expected[row.Name] = row
+				}
 			}
 		case "add", "replace", "merge":
 			if e.Op != "merge" && ((e.Op == "replace") != exists || original.Directory) || e.Op == "merge" && exists && !original.Directory {

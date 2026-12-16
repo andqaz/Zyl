@@ -55,6 +55,10 @@ func manifestReport(out io.Writer, dir, path string) error {
 // Сопоставляет дерево с эталоном, удаляя из карты найденные пути.
 // Выводит JSON только после успешного чтения всех файлов.
 func compareTree(out io.Writer, dir, path string, expected map[string][sha256.Size]byte, archive map[string]os.FileInfo) error {
+	return compareWithPlan(out, dir, path, expected, archive, nil)
+}
+
+func compareWithPlan(out io.Writer, dir, path string, expected map[string][sha256.Size]byte, archive map[string]os.FileInfo, plan *zipUpdatePlan) error {
 	var mu sync.Mutex
 	skip := make(map[string]bool)
 	base, err := filepath.Abs(dir)
@@ -79,11 +83,34 @@ func compareTree(out io.Writer, dir, path string, expected map[string][sha256.Si
 			return err
 		}
 	}
+	var stream *zipPlanStream
+	if plan != nil {
+		if err := exclude(plan.path); err != nil {
+			return err
+		}
+		stream, err = plan.createStream()
+		if err != nil {
+			return err
+		}
+		defer stream.discard()
+	}
 	r := hashReport{Changed: []string{}, Missing: []string{}, Extra: []string{}}
 	err = scanTree(dir, len(expected), skip, archive != nil, func(name string) (hashResult, error) {
 		want, ok := expected[name]
 		if !ok {
 			r.Extra = append(r.Extra, name)
+			if stream != nil {
+				if strings.HasSuffix(name, "/") {
+					mu.Lock()
+					defer mu.Unlock()
+					return nil, stream.record(addZIP, name, [sha256.Size]byte{})
+				}
+				return func(got [sha256.Size]byte) error {
+					mu.Lock()
+					defer mu.Unlock()
+					return stream.record(addZIP, name, got)
+				}, nil
+			}
 			return nil, nil
 		}
 		delete(expected, name)
@@ -100,6 +127,9 @@ func compareTree(out io.Writer, dir, path string, expected map[string][sha256.Si
 				r.Matched++
 			} else {
 				r.Changed = append(r.Changed, name)
+				if stream != nil {
+					return stream.record(replaceZIP, name, got)
+				}
 			}
 			return nil
 		}, nil
@@ -120,6 +150,16 @@ func compareTree(out io.Writer, dir, path string, expected map[string][sha256.Si
 		}
 		if !os.SameFile(original, current) || !sameMetadata(original, current) {
 			return changedDuringScan(list)
+		}
+	}
+	if stream != nil {
+		for _, name := range r.Missing {
+			if err := stream.record(deleteZIP, name, [sha256.Size]byte{}); err != nil {
+				return err
+			}
+		}
+		if err := stream.finish(); err != nil {
+			return err
 		}
 	}
 	return json.NewEncoder(out).Encode(r)

@@ -170,13 +170,29 @@ func emitCatalog(path string, cp uint, input io.Reader, output io.Writer, emit f
 // в канале частичный результат.
 func writeMembers(output io.Writer, entries []memberInfo) error {
 	const batchSize = 512
-	if len(entries) <= batchSize {
+	// Только дочерний процесс AppKit запрашивает даты. Формат CLI остаётся прежним.
+	withDates := os.Getenv("ZYL_APPKIT_CATALOG") == "1"
+	if len(entries) == 0 || (!withDates && len(entries) <= batchSize) {
 		return json.NewEncoder(output).Encode(entries)
 	}
 	first := true
 	for len(entries) > 0 {
 		n := min(len(entries), batchSize)
-		part, err := json.Marshal(entries[:n])
+		var part []byte
+		var err error
+		if withDates {
+			type datedEntry struct {
+				memberInfo
+				ModifiedDay uint32 `json:",omitempty"`
+			}
+			rows := make([]datedEntry, n)
+			for i, entry := range entries[:n] {
+				rows[i] = datedEntry{entry, entry.modifiedDay}
+			}
+			part, err = json.Marshal(rows)
+		} else {
+			part, err = json.Marshal(entries[:n])
+		}
 		if err != nil {
 			return err
 		}

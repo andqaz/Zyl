@@ -8,7 +8,14 @@ import (
 	"io"
 )
 
-func copyRawEntry(dst *zip.Writer, entry *zip.File) error {
+// CopyRawEntry переносит сжатые данные и метаданные в новый ZIP. Ошибки чтения и записи передаются вызывающему коду.
+func CopyRawEntry(dst *zip.Writer, entry *zip.File) error {
+	return CopyRawEntryBuffer(dst, entry, nil)
+}
+
+// CopyRawEntryBuffer переносит запись без пересжатия, используя общий рабочий буфер
+// последовательной записи. При nil буфер выделяет io.CopyBuffer. Возвращает ошибки ввода-вывода.
+func CopyRawEntryBuffer(dst *zip.Writer, entry *zip.File, buf []byte) error {
 	header := entry.FileHeader
 	var extra []byte
 	fields := header.Extra
@@ -37,7 +44,7 @@ func copyRawEntry(dst *zip.Writer, entry *zip.File) error {
 	if err != nil {
 		return err
 	}
-	written, err := io.Copy(out, src)
+	written, err := io.CopyBuffer(out, src, buf)
 	if err == nil && uint64(written) != entry.CompressedSize64 {
 		return io.ErrUnexpectedEOF
 	}

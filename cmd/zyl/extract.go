@@ -35,6 +35,7 @@ func extractCommand(args []string) error {
 	// Отчёты служат протоколом обмена с окном прогресса.
 	files := flags.Bool("progress-files", false, "показывать текущий файл")
 	showProgress := flags.Bool("progress", false, "выводить процент записи")
+	linkReport := flags.Bool("report-absolute-links", false, "сообщить число пропущенных абсолютных ссылок через дескриптор 3")
 	// Ошибка разбора возвращается до открытия файлов.
 	if err := flags.Parse(args); err != nil {
 		return err
@@ -82,6 +83,11 @@ func extractCommand(args []string) error {
 	defer func() { os.RemoveAll(stage) }()
 	builtIn := !diskimage.Readable(format) && !*native && (*cp == 0 || (format == ".zip" && zipname.Supported(*cp)))
 	var notify func(int)
+	var onAbsolute func()
+	var skipped int
+	if *linkReport {
+		onAbsolute = func() { skipped++ }
+	}
 	if *showProgress {
 		notify = func(v int) { fmt.Fprintln(os.Stdout, "PROGRESS", v) }
 	}
@@ -97,7 +103,7 @@ func extractCommand(args []string) error {
 		fileprogress.Current(name)
 		err = decompressFile(archive, filepath.Join(stage, name), single, *workers, notify)
 	} else if builtIn {
-		err = unpack.ExtractFormat(archive, stage, format, *workers, notify, *cp)
+		err = unpack.ExtractWithLinkPolicy(archive, stage, format, *workers, notify, *cp, onAbsolute)
 	}
 	// Для внешнего декодера и очень длинных серий нужен единый путь.
 	retry := errors.Is(err, volumes.ErrManyParts)
@@ -109,8 +115,22 @@ func extractCommand(args []string) error {
 		}
 		defer os.Remove(archive)
 		if retry {
-			err = unpack.ExtractFormat(archive, stage, format, *workers, notify, *cp)
+			err = unpack.ExtractWithLinkPolicy(archive, stage, format, *workers, notify, *cp, onAbsolute)
 			nativeRequired = errors.Is(err, unpack.ErrNative)
+		}
+	}
+	if err == nil && skipped > 0 {
+		report := os.NewFile(3, "absolute-links")
+		if report == nil {
+			return fmt.Errorf("missing link report channel")
+		}
+		if info, err := report.Stat(); err != nil || info.Mode()&os.ModeNamedPipe == 0 {
+			return fmt.Errorf("invalid link report channel")
+		}
+		_, writeErr := fmt.Fprintln(report, skipped)
+		closeErr := report.Close()
+		if err := errors.Join(writeErr, closeErr); err != nil {
+			return err
 		}
 	}
 	if nativeRequired {
