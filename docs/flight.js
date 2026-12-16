@@ -27,20 +27,22 @@
   }
   let lang=initialLanguage(), motion=!reduced.matches, station=0,frame;
   const platform = new URLSearchParams(location.search).get('platform');
-  let mac = platform === 'macos' || (platform !== 'windows' &&
+  let linux = platform === 'linux' || (!platform && /Linux/.test(navigator.platform) && !/Android/.test(navigator.userAgent));
+  let mac = platform === 'macos' || (!platform &&
     /Mac/.test(navigator.platform) && navigator.maxTouchPoints < 2);
   const platformGroups = [$('speed-systems'), $('feature-systems')];
   function syncPlatform() {
     for (const group of platformGroups) {
-      [...group.children].forEach((button, i) => button.setAttribute('aria-pressed', String(i === Number(mac))));
+      [...group.children].forEach((button, i) => button.setAttribute('aria-pressed', String(i === (linux && group === $('feature-systems') ? 2 : Number(mac)))));
     }
   }
   for (const group of platformGroups) {
     [...group.children].forEach((button, i) => {
       button.onclick = () => {
-        mac = Boolean(i);
+        linux = i === 2;
+        mac = i === 1;
         const url = new URL(location.href);
-        url.searchParams.set('platform', mac ? 'macos' : 'windows');
+        url.searchParams.set('platform', linux ? 'linux' : mac ? 'macos' : 'windows');
         history.replaceState(history.state, '', url);
         syncPlatform();
         speed.update(lang, mac);
@@ -73,7 +75,7 @@
     step = Math.round(progress);
     // На участке галереи камера остаётся в одной плоскости.
     const pos = Math.min(progress, firstSlide) + Math.max(0, progress - lastSlide);
-    gallery.show(Math.max(0, Math.min(gallery.length - 1, step - firstSlide)), lang, Math.round(pos) === firstSlide, mac);
+    gallery.show(Math.max(0, Math.min(gallery.length - 1, step - firstSlide)), lang, Math.round(pos) === firstSlide, linux ? 'linux' : mac ? 'macos' : 'windows');
     lightfield.travel(pos);
     for(const [i,scene] of scenes.entries()){
       const distance=i-pos, depth=Math.sign(distance)*Math.max(0,Math.abs(distance)-.09);
@@ -151,7 +153,7 @@
     }
     download.removeAttribute('aria-disabled');
     $('compatibility').textContent = c.supported + ' · ' + selected[2];
-    const version = '1.8.0';
+    const version = '1.8.1';
     download.href = selected[3] ?? `https://github.com/andqaz/Zyl/releases/download/v${version}/Zyl-${version}-${selected[1]}`;
   }
   // Выпадающий список находится в верхнем слое браузера, а сцена использует
