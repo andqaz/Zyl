@@ -131,6 +131,16 @@ else:
     # Xvfb без оконного менеджера не всегда передаёт фокус первому окну.
     subprocess.run(["xdotool", "windowfocus", str(win.get_surface().get_xid())], check=True)
     wait(win.is_active)
+
+    def trace_press(gesture, count, x, y):
+        """Показывает реальную цель щелчка при расхождениях разметки GTK в Xvfb."""
+        print("X11 press", x, y, win.pick(x, y, Gtk.PickFlags.DEFAULT), flush=True)
+
+    trace = Gtk.GestureClick(button=1)
+    trace.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+    trace.connect("pressed", trace_press)
+    win.add_controller(trace)
+    win.table.selection.connect("selection-changed", lambda *_: print("X11 selection", len(win.table.selected()), flush=True))
 points = sorted(check_positions(win.table.view), key=lambda p: p[1])
 for index, expected in ((0, 1), (1, 2), (0, 1), (1, 0)):
     x, y = points[index]
@@ -157,6 +167,12 @@ for index, expected in ((0, 1), (1, 2), (0, 1), (1, 0)):
     if pointer:
         pointer.click()
     else:
+        # После первого наведения GTK может ещё переразмечать колонки.
+        frame = win.get_frame_clock()
+        tick = frame.get_frame_counter()
+        win.queue_draw()
+        wait(lambda: frame.get_frame_counter() > tick)
+        print("X11 target", x, y, win.pick(x, y, Gtk.PickFlags.DEFAULT), flush=True)
         subprocess.run(["xdotool", "mousedown", "1"], check=True)
         try:
             end = time.monotonic() + 0.1
