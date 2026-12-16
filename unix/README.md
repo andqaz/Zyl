@@ -1,12 +1,11 @@
 # Zyl for macOS and Linux
 
-The desktop port uses AppKit on macOS and GTK 3 on Linux. Both front ends call
+The desktop port uses AppKit on macOS and GTK 4 with Libadwaita on Linux. Both front ends call
 the same Zyl core and include the full 7-Zip command-line codec. The Mac app
-ships with eleven interface languages and offline guides. GTK uses English,
-Kazakh or Russian. Archive operations run outside the UI process. Passwords
+ships with eleven interface languages and offline guides. The GTK workspace shares all eleven interface languages. The offline Linux guide includes five GTK screenshots per language. Press F1 to open it. Archive operations run outside the UI process. Passwords
 travel through a pipe.
 
-## Supported formats in 1.8.0
+## Supported formats in 1.8.1
 
 - Create and extract archives and disk images: ZIP, 7z, TAR, TAR.GZ, TAR.XZ, TAR.ZST, TAR.BZ2, TAR.LZ4, CAB, ISO, DMG.
 - Compress and decompress a single file: GZ, XZ, ZST, BZ2, LZ4.
@@ -18,7 +17,7 @@ travel through a pipe.
 - **macOS:** open the DMG for your architecture, drag Zyl.app onto Applications,
   then eject the image. CI produces ad hoc signed development builds.
 - **Ubuntu 24.04:** install the downloaded Debian package with
-  `sudo apt install ./Zyl-1.8.0-linux-amd64.deb`. Use the `arm64` package
+  `sudo apt install ./Zyl-1.8.1-linux-amd64.deb`. Use the `arm64` package
   on ARM. Open Zyl from the application launcher or the file manager’s
   **Open With** menu. The package also installs `/usr/bin/zyl`.
 
@@ -26,7 +25,7 @@ travel through a pipe.
 
 Use the Go toolchain specified in go.mod, Git, Make, CMake and Python 3. macOS builds require
 the macOS SDK and clang. On Ubuntu install build-essential, pkg-config,
-libgtk-3-dev, libjson-glib-dev and dpkg-dev. From the repository root run:
+libgtk-3-dev, libgtk-4-dev, libjson-glib-dev, dpkg-dev, python3-gi, gir1.2-gtk-4.0 and gir1.2-adw-1. From the repository root run:
 
 ```sh
 go test ./cmd/... ./internal/...
@@ -37,6 +36,48 @@ Packages are written to `build/unix-release`. The package builds libdeflate and
 7-Zip at pinned Git commits with the Zyl Deflate, LZMA2 and ZIP descriptor
 patches. The POSIX decoder also honors legacy ZIP code pages. The optimized
 Deflate encoder is statically linked and tested before packaging.
+
+## Opening archives
+
+Double-click an archive in the Zyl file list to browse its contents. The
+preference for opening or extracting an archive applies to launches from
+Finder or the Linux file manager. Use Extract in Zyl to unpack files.
+
+## Linux workspace
+
+Use Search to filter the current folder. In an archive, select Whole archive
+to search from its root. For example, `*.csv size:>1KB date:>=2026-01-01`
+finds CSV files larger than 1024 bytes modified on or after January 1, 2026.
+Right-click a match and choose Open containing folder to select it in context.
+
+ZIP and 7z edits are saved immediately by default. Enable Batch mode to review
+several changes before saving. If another application replaces the archive,
+Zyl checks the original file identity before writing pending changes.
+
+### GTK checks on Wayland
+
+On an Ubuntu desktop with GNOME Shell and dbus-run-session, run
+`bash unix/tests/wayland.sh /usr/lib/zyl`. The test starts a private virtual
+monitor, sends mouse and keyboard events to Mutter, and exercises the
+installed workspace with XWayland disabled. Pass a staged package directory
+instead to check it before installation.
+
+With Nautilus and `7zz` installed, run
+`ZYL_WAYLAND_DROP=1 bash unix/tests/wayland.sh /usr/lib/zyl`.
+The test drags files, folders and mixed selections between two tiled windows,
+checks ZIP and 7z contents in both directions, and saves screenshots under
+`build/wayland-drop`.
+
+Run `ZYL_ENDURANCE_ROUNDS=20 bash unix/tests/wayland.sh /usr/lib/zyl` to
+exercise the queue in a single GTK process. Each round creates and extracts
+ZIP, 7z, TAR, TAR.GZ and TAR.ZST archives. The test verifies file hashes,
+reports idle memory and descriptor counts, then searches a 100,000-entry ZIP.
+
+To refresh the five screenshots per language, run
+`ZYL_GUIDE_LANGUAGES="en zh es fr pt ru de ja ko it kk" bash unix/tests/wayland.sh`.
+Review the images in `build/gtk-guide` before copying them into
+`unix/linux/help/images`. The DEB build includes the offline pages, local
+scripts and styles, and checks for missing images.
 
 ## macOS workspace
 

@@ -12,7 +12,14 @@ sys.path.insert(0, str(ROOT / "shared"))
 from file_formats import formats
 
 TYPES = formats()
-ASSETS = ROOT / "windows/Zyl.Desktop/Assets"
+LINUX_ICONS = ROOT / "unix/linux/icons"
+ICON_SIZES = (16, 24, 32, 48, 64, 128, 256, 512)
+# В новых версиях shared-mime-info исходные имена остаются псевдонимами.
+LINUX_MIME_NAMES = {
+    "application/x-cd-image": "application/vnd.efi.iso",
+    "application/x-raw-disk-image": "application/vnd.efi.img",
+    "application/x-bzip-compressed-tar": "application/x-bzip2-compressed-tar",
+}
 DOCUMENTS = ROOT / "unix/icons/documents"
 
 
@@ -54,6 +61,27 @@ def mac_documents(resources):
 
 def linux_documents(package):
     """Устанавливает MIME-маски и значки с разными уровнями детализации."""
+    for size in ICON_SIZES:
+        directory = f"{size}x{size}"
+        source = LINUX_ICONS / directory
+        dest = package / "usr/share/icons/hicolor" / directory
+        for category, names in (
+            ("apps", ["zyl"]),
+            ("mimetypes", ["zyl-" + f.asset.lower() for f in TYPES if f.role != "alias"]),
+        ):
+            (dest / category).mkdir(parents=True, exist_ok=True)
+            for name in names:
+                shutil.copy2(source / category / (name + ".png"), dest / category)
+        # GTK ищет все варианты имени в Yaru до перехода к hicolor.
+        # Регистрируем только собственные имена, не заменяя значки темы.
+        if size in (16, 24, 32, 48, 256):
+            yaru = package / "usr/share/icons/Yaru" / directory / "mimetypes"
+            yaru.mkdir(parents=True, exist_ok=True)
+            for image in (dest / "mimetypes").glob("zyl-*.png"):
+                link = yaru / image.name
+                target = Path("../../../hicolor") / directory / "mimetypes" / image.name
+                if not link.is_symlink() or link.readlink() != target:
+                    link.symlink_to(target)
     mime = ET.Element(
         "mime-info", xmlns="http://www.freedesktop.org/standards/shared-mime-info"
     )
@@ -64,18 +92,12 @@ def linux_documents(package):
         ET.SubElement(entry, "comment").text = f.ext.upper()
         icon = "zyl-" + f.asset.lower()
         ET.SubElement(entry, "icon", name=icon)
+        if f.mime in LINUX_MIME_NAMES:
+            canonical = ET.SubElement(mime, "mime-type", type=LINUX_MIME_NAMES[f.mime])
+            ET.SubElement(canonical, "icon", name=icon)
         for row in TYPES:
             if row.mime == f.mime:
                 ET.SubElement(entry, "glob", pattern="*." + row.ext)
-        for size in (16, 32, 256):
-            dest = package / f"usr/share/icons/hicolor/{size}x{size}/mimetypes"
-            dest.mkdir(parents=True, exist_ok=True)
-            source = (
-                ASSETS / (f.asset + ".png")
-                if size == 256
-                else DOCUMENTS / f"{f.asset}-{size}.png"
-            )
-            shutil.copy2(source, dest / (icon + ".png"))
     dest = package / "usr/share/mime/packages"
     dest.mkdir(parents=True, exist_ok=True)
     ET.ElementTree(mime).write(

@@ -25,11 +25,20 @@ struct Storage
     Storage()
     {
         mutex.attach(CreateMutexW(nullptr, FALSE, L"Local\\Zyl.Operations.v1"));
+#ifdef ZYL_TEST_ASYNC_TRANSFERS
+        // Нагрузочный прогон не должен вытеснять операции пользователя из журнала.
+        wchar_t testPath[32768]{};
+        auto length = GetEnvironmentVariableW(L"ZYL_ASYNC_TEST", testPath, ARRAYSIZE(testPath));
+        if (!length || length >= ARRAYSIZE(testPath))
+            return;
+        auto folder = fs::path(testPath) / L"Activity";
+#else
         PWSTR local{};
         if (!mutex || FAILED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &local)))
             return;
         auto folder = fs::path(local) / L"Zyl";
         CoTaskMemFree(local);
+#endif
         std::error_code ec;
         fs::create_directories(folder, ec);
         if (ec)

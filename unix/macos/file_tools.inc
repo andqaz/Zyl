@@ -33,7 +33,7 @@
     if ([key isEqual:@"QuickView"]) return !_job.pid && _list.numberOfSelectedRows == 1 &&
         ![_rows[_list.selectedRow][@"Directory"] boolValue];
     if (_archive && _nested[_archive] && ([key isEqual:@"convert"] || [key isEqual:@"RepairZip"])) return NO;
-    if ([key isEqual:@"convert"]) return !_job.pid && [self conversionInputs].count > 0;
+    if ([key isEqual:@"convert"]) return !_job.pid && [self archiveInputs].count > 0;
     if ([key isEqual:@"compare"]) return !_job.pid && [self toolPath] != nil;
     if ([key isEqual:@"manifest"] || [key isEqual:@"audit"]) return [self selectedDirectory] != nil;
     if (_archive && _list.numberOfSelectedRows) return NO;
@@ -44,7 +44,7 @@
 - (void)fileTool:(NSMenuItem *)sender {
     NSString *key = sender.representedObject;
     if (![self toolAvailable:key]) return;
-    if ([key isEqual:@"convert"]) [self convertArchives:[self conversionInputs]];
+    if ([key isEqual:@"convert"]) [self convertArchives:[self archiveInputs]];
     else if ([key isEqual:@"compare"]) [self chooseComparisonFolder];
     else if ([key isEqual:@"manifest"] || [key isEqual:@"audit"]) [self manifestTool:key];
     else if ([key isEqual:@"Operations"]) {
@@ -53,21 +53,37 @@
     } else if ([key isEqual:@"CopyPath"]) [self copyPath:nil];
     else if ([key isEqual:@"QuickView"]) [self togglePreview:nil];
     else if ([key isEqual:@"RepairZip"]) {
-        NSString *path = [self toolPath];
-        NSSavePanel *panel = [NSSavePanel savePanel];
-        panel.allowedContentTypes = @[UTTypeZIP];
-        panel.message = [self word:@"OfferRepair"];
-        panel.directoryURL = [NSURL fileURLWithPath:path.stringByDeletingLastPathComponent];
-        panel.nameFieldStringValue = [path.lastPathComponent.stringByDeletingPathExtension stringByAppendingString:@"-recovered.zip"];
-        [panel beginSheetModalForWindow:_window completionHandler:^(NSModalResponse answer) {
-            if (answer != NSModalResponseOK) return;
-            if ([NSFileManager.defaultManager fileExistsAtPath:panel.URL.path]) {
-                [self showError:[self word:@"VolumeExists"]];
-                return;
-            }
-            [self run:@"repair" source:path target:panel.URL.path];
-        }];
+        [self repairZipAtPath:[self toolPath]];
     } else [self run:@"hash" source:[self toolPath] target:key];
+}
+
+// Повреждённый архив может не открыться в таблице. Для ремонта нужен путь
+// исходного документа независимо от текущего выделения.
+- (void)repairZipAtPath:(NSString *)path {
+    NSSavePanel *panel = [NSSavePanel savePanel];
+    panel.allowedContentTypes = @[UTTypeZIP];
+    panel.message = [self word:@"OfferRepair"];
+    panel.directoryURL = [NSURL fileURLWithPath:path.stringByDeletingLastPathComponent];
+    panel.nameFieldStringValue = [path.lastPathComponent.stringByDeletingPathExtension stringByAppendingString:@"-recovered.zip"];
+    [panel beginSheetModalForWindow:_window completionHandler:^(NSModalResponse answer) {
+        if (answer != NSModalResponseOK) return;
+        if ([NSFileManager.defaultManager fileExistsAtPath:panel.URL.path]) {
+            [self showError:[self word:@"VolumeExists"]];
+            return;
+        }
+        [self run:@"repair" source:path target:panel.URL.path];
+    }];
+}
+
+- (void)offerRepairForZip:(NSString *)path {
+    NSAlert *alert = [NSAlert new];
+    alert.messageText = [self word:@"RepairZip"];
+    alert.informativeText = [NSString stringWithFormat:@"%@\n%@", path.lastPathComponent, [self word:@"OfferRepair"]];
+    [alert addButtonWithTitle:[self word:@"RepairZip"]];
+    [alert addButtonWithTitle:[self word:@"Cancel"]];
+    [alert beginSheetModalForWindow:_window completionHandler:^(NSModalResponse choice) {
+        if (choice == NSAlertFirstButtonReturn) [self repairZipAtPath:path];
+    }];
 }
 
 - (void)displayHash:(NSString *)digest operation:(ZylOperation *)op {

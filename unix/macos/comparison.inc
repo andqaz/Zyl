@@ -8,6 +8,8 @@
 @property(strong) NSButton *toggle;
 @property(strong) NSTextField *counter;
 @property(strong) NSAlert *dialog;
+@property(copy) NSDictionary *report;
+@property(strong) NSButton *exportButton;
 @property BOOL editable;
 @property(copy) NSString *selectionTitle;
 - (NSView *)build:(NSDictionary *)report word:(NSString *(^)(NSString *))word;
@@ -15,6 +17,30 @@
 @end
 
 @implementation ZylComparison
+
+// Отчёт содержит все результаты, даже когда для обновления ZIP отмечена только их часть.
+- (void)writeReportToURL:(NSURL *)url {
+    NSDictionary *snapshot = self.report;
+    self.exportButton.enabled = NO;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSError *error = nil;
+        NSData *data = [NSJSONSerialization dataWithJSONObject:snapshot options:NSJSONWritingPrettyPrinted error:&error];
+        if (data) [data writeToURL:url options:NSDataWritingWithoutOverwriting error:&error];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.exportButton.enabled = YES;
+            if (error) [NSApp presentError:error];
+        });
+    });
+}
+
+- (void)exportReport:(id)sender {
+    NSSavePanel *panel = [NSSavePanel savePanel];
+    panel.allowedContentTypes = @[UTTypeJSON];
+    panel.nameFieldStringValue = @"Zyl.compare.json";
+    [panel beginSheetModalForWindow:self.dialog.window completionHandler:^(NSModalResponse choice) {
+        if (choice == NSModalResponseOK) [self writeReportToURL:panel.URL];
+    }];
+}
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)table {
     return _groups[_group.indexOfSelectedItem].count;
 }
@@ -100,7 +126,11 @@
     _counter.hidden = !_editable;
     NSTextField *same = [NSTextField labelWithString:[NSString stringWithFormat:@"%@: %@", word(@"Matched"), report[@"Matched"]]];
     same.textColor = NSColor.secondaryLabelColor;
-    NSStackView *top = [NSStackView stackViewWithViews:@[_group, same]];
+    self.report = report;
+    _exportButton = [NSButton buttonWithImage:[NSImage imageWithSystemSymbolName:@"square.and.arrow.up"
+        accessibilityDescription:word(@"SaveReport")] target:self action:@selector(exportReport:)];
+    _exportButton.toolTip = word(@"SaveReport");
+    NSStackView *top = [NSStackView stackViewWithViews:@[_group, same, _exportButton]];
     [_group setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     _table = [NSTableView new];
     _table.headerView = nil;

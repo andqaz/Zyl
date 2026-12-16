@@ -175,7 +175,12 @@
     }
     _pathLabel.hidden = !_archive;
     _diskPath.hidden = _archive != nil;
-    if (!_archive) _diskPath.URL = _directory;
+    if (!_archive) {
+        // В длинной цепочке NSPathControl оставляет от названия последней папки одну букву.
+        _diskPath.pathStyle = _directory.pathComponents.count > 5 ? NSPathStylePopUp : NSPathStyleStandard;
+        _diskPath.URL = _directory;
+        _diskPath.toolTip = _directory.path;
+    }
     [self recordLocation];
     [_window.toolbar validateVisibleItems];
     [self updateStatus];
@@ -230,7 +235,10 @@
     for (NSMenuItem *item in _encoding.itemArray)
         if ([item.representedObject isEqual:@(getenv("ZYL_ENCODING"))])
             [_encoding selectItem:item];
-    _encoding.hidden = ![_archive.pathExtension.lowercaseString isEqual:@"zip"];
+    NSString *base = _archive;
+    if (base && !zylFormatForPath(base.UTF8String) && isArchiveFile(base))
+        base = base.stringByDeletingPathExtension;
+    _encoding.hidden = ![base.pathExtension.lowercaseString isEqual:@"zip"];
 }
 
 - (void)followPath:(NSPathControl *)sender {

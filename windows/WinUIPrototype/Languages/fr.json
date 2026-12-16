@@ -1,4 +1,5 @@
 {
+  "ChooseWritableFolder": "Écriture impossible ici. Choisissez un autre dossier.",
   "ArchiveDestinationConflict": "Choisissez un emplacement en dehors des dossiers sélectionnés et un nom différent de celui des fichiers d'entrée.",
   "ShowPassword": "Afficher le mot de passe",
   "HidePassword": "Cacher le mot de passe",

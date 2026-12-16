@@ -1,4 +1,5 @@
 {
+  "ChooseWritableFolder": "書き込み権限がありません。別のフォルダを選択してください。",
   "ArchiveDestinationConflict": "選択されたフォルダの外側の場所に、入力ファイルと異なる名前で保存してください。",
   "ShowPassword": "パスワードを表示",
   "HidePassword": "パスワードを非表示",

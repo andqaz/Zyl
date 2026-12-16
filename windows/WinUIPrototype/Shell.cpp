@@ -85,6 +85,9 @@ Shell::Shell(ui::Window w, controls::Grid layout, Options preferences, fs::path 
 
 void Shell::Connect()
 {
+#ifdef ZYL_TEST_ASYNC_TRANSFERS
+#include "../tests/winui_async.inc"
+#endif
     BindPlaces();
     BindHistory();
     BindDividers();
@@ -107,7 +110,7 @@ void Shell::Connect()
     root.Loaded([this](auto &&, auto &&) { SetPropW(hwnd, L"ZylLoaded", HANDLE(1)); });
     list.ContainerContentChanging(
         [this](auto &&, controls::ContainerContentChangingEventArgs const &e) { Prepare(e); });
-    list.DoubleTapped([this](auto &&, auto &&) { Enter(true); });
+    list.DoubleTapped([this](auto &&, auto &&) { Enter(); });
     list.PreviewKeyDown([this](auto &&, ui::Input::KeyRoutedEventArgs const &e) {
         if (e.Key() == winrt::Windows::System::VirtualKey::Enter ||
             e.Key() == winrt::Windows::System::VirtualKey::Space)

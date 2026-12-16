@@ -1,4 +1,5 @@
 {
+  "ChooseWritableFolder": "没有写入权限。请选择其他文件夹。",
   "ArchiveDestinationConflict": "选择一个位于所选文件夹之外且名称不同于任一输入文件的位置",
   "ShowPassword": "显示密码",
   "HidePassword": "隐藏密码",

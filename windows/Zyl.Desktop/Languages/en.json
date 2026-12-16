@@ -1,4 +1,5 @@
 {
+  "ChooseWritableFolder": "You can’t save here. Choose another folder.",
   "ArchiveDestinationConflict": "Choose a location outside the selected folders and a name different from any input file.",
   "ShowPassword": "Show password",
   "HidePassword": "Hide password",

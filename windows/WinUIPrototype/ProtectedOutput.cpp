@@ -2,6 +2,7 @@
 // Кодеки, обработка пароля и разбор архива остаются в обычном процессе.
 #include "ProtectedOutput.h"
 #include "../Desktop/Process.h"
+#include <appmodel.h>
 #include <future>
 #include <shobjidl.h>
 #include <winrt/base.h>
@@ -76,16 +77,47 @@ fs::path WorkspaceFor(const fs::path &parent, bool &fallback)
     }
 }
 
-void Publish(Operation &job, const Moves &files, HWND owner)
+fs::path Publish(Operation &job, const Moves &files, const fs::path &requested, HWND owner, bool contents)
 {
     if (files.empty())
-        return;
+        return requested;
     // Рабочие потоки WinUI используют MTA. Оболочке нужен отдельный STA.
     try
     {
-        std::async(std::launch::async, [&] {
+        return std::async(std::launch::async, [&] {
             WorkerApartment apartment(winrt::apartment_type::single_threaded);
-            Transfer(files, owner, job.cancel.value);
+            CheckCancel(job.cancel.value);
+            // TEMP может находиться на другом диске. При запрете создания
+            // папок сам файл часто можно перенести без повышения прав.
+            if (files.size() == 1)
+            {
+                const auto &[from, to] = files.front();
+                if (fs::is_regular_file(from) && !fs::exists(to))
+                {
+                    if (MoveFileExW(from.c_str(), to.c_str(), MOVEFILE_COPY_ALLOWED))
+                        return requested;
+                    auto code = GetLastError();
+                    if (!Denied(code))
+                        throw std::system_error(code, std::system_category());
+                }
+            }
+#ifdef ZYL_TEST_STORE_DESTINATION
+            // Автономный тест того же диалога без регистрации тестового MSIX.
+            return SaveElsewhere(job, files, requested, owner, contents);
+#else
+            UINT32 length = 0;
+            if (GetCurrentPackageFullName(&length, nullptr) == ERROR_INSUFFICIENT_BUFFER)
+            {
+                // В обычной поставке Store нет allowElevation. Пробовать
+                // повышение через COM здесь нельзя даже после согласия UAC.
+                if (!fs::exists(job.options.home / L"Zyl.Publish.exe"))
+                    return SaveElsewhere(job, files, requested, owner, contents);
+                PublishPackage(job, files, owner);
+            }
+            else
+                Transfer(files, owner, job.cancel.value);
+            return requested;
+#endif
         }).get();
     }
     catch (const winrt::hresult_error &error)
@@ -97,18 +129,18 @@ void Publish(Operation &job, const Moves &files, HWND owner)
     }
 }
 
-void Move(Operation &job, const fs::path &source, const fs::path &target, bool replace, bool fallback)
+fs::path Move(Operation &job, const fs::path &source, const fs::path &target, bool replace, bool fallback)
 {
     if (!fallback)
     {
         if (MoveFileExW(source.c_str(), target.c_str(), replace ? MOVEFILE_REPLACE_EXISTING : 0))
-            return;
+            return target;
         DWORD code = GetLastError();
         if (!Denied(code))
             throw std::system_error(code, std::system_category());
     }
     if (!replace && fs::exists(target))
         throw std::system_error(ERROR_FILE_EXISTS, std::system_category());
-    Publish(job, {{source, target}});
+    return Publish(job, {{source, target}}, target);
 }
 } // namespace protected_output

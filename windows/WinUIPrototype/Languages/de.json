@@ -1,4 +1,5 @@
 {
+  "ChooseWritableFolder": "Keine Schreibberechtigung. Wählen Sie einen anderen Ordner.",
   "ArchiveDestinationConflict": "Wählen Sie einen Ort außerhalb der ausgewählten Ordner und einen Namen, der von keinem Eingabedatei abweicht.",
   "ShowPassword": "Passwort anzeigen",
   "HidePassword": "Passwort verstecken",

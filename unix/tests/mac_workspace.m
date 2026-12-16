@@ -141,6 +141,7 @@
     }
     [self verifyMainMenu:window];
     [self browseDirectory:self.sample];
+    if (getenv("CHECK_DISK_COMMANDS")) { [self checkFolderCommands]; return; }
     if (getenv("CHECK_ENDURANCE")) { [self checkEndurance]; return; }
     if (getenv("CHECK_LARGE")) { [self checkLargeSearch]; return; }
     if (getenv("CHECK_MENU")) { [self checkMenuWindows]; return; }
@@ -206,6 +207,7 @@
             NSUInteger ini = [[rows valueForKey:@"Leaf"] indexOfObject:@"Travel.ini"];
             if (ini == NSNotFound) exit(114);
             [table selectRowIndexes:[NSIndexSet indexSetWithIndex:ini] byExtendingSelection:NO];
+            if ([self canRunArchiveCommand]) exit(201);
             [self togglePreview:nil];
             stage = 16;
         } else if (stage == 16) {
@@ -230,8 +232,21 @@
             }];
             [NSRunLoop.mainRunLoop addTimer:shot forMode:NSModalPanelRunLoopMode];
             [self create:nil];
-            [self run:@"catalog" source:[self.sample.path stringByAppendingPathComponent:@"Expedition.zip"] target:nil];
+            NSArray *rows = [self valueForKey:@"rows"];
+            NSUInteger zip = [[rows valueForKey:@"Leaf"] indexOfObject:@"Expedition.zip"];
+            if (zip == NSNotFound || table.doubleAction != @selector(saveEntry:)) exit(202);
+            [table selectRowIndexes:[NSIndexSet indexSetWithIndex:zip] byExtendingSelection:NO];
+            if (![self canRunArchiveCommand] || [self archiveInputs].count != 1) exit(203);
+            stage = 22;
+        } else if (stage == 22) {
+            [self capture:window name:@"selected-archive"];
+            stage = 1;
+            [NSApp sendAction:table.doubleAction to:table.target from:nil];
         } else if (stage == 1 && [self valueForKey:@"archive"] && table.numberOfRows > 2) {
+            if ([[self valueForKey:@"active"] count] ||
+                [NSFileManager.defaultManager fileExistsAtPath:[self.sample.path stringByAppendingPathComponent:@"Expedition"]]) exit(204);
+            if ([table.menu indexOfItemWithTarget:self andAction:@selector(extractAll:)] < 0) exit(213);
+            NSLog(@"PASS internal archive activation without extraction and extract all menu");
             [table selectRowIndexes:[NSIndexSet indexSetWithIndex:2] byExtendingSelection:NO];
             stage = 11;
         } else if (stage == 11) {

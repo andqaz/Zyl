@@ -19,7 +19,7 @@ jobs:
         with:
           go-version-file: go.mod
       - if: runner.os == 'Linux'
-        run: sudo apt-get update -qq && sudo apt-get install -y libgtk-3-dev libjson-glib-dev libarchive-tools
+        run: sudo apt-get update -qq && sudo apt-get install -y libgtk-3-dev libgtk-4-dev libjson-glib-dev libarchive-tools
       - uses: actions/cache@v4
         with:
           path: build/unix-codecs

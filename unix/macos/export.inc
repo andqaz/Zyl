@@ -22,7 +22,8 @@
 - (void)filePromiseProvider:(NSFilePromiseProvider *)provider
           writePromiseToURL:(NSURL *)url
           completionHandler:(void (^)(NSError *))done {
-    if (![_archive isEqual:provider.userInfo[@"archive"]] || (_job.pid && ![_mode isEqual:@"export"])) {
+    if (![_archive isEqual:provider.userInfo[@"archive"]] || ![self currentArchiveUnchanged] ||
+        (_job.pid && ![_mode isEqual:@"export"])) {
         done([NSError errorWithDomain:NSCocoaErrorDomain code:NSUserCancelledError userInfo:nil]);
         return;
     }
@@ -37,6 +38,12 @@
     if (!_promises.count || _job.pid)
         return;
     NSDictionary *item = _promises.firstObject;
+    if (![self currentArchiveUnchanged]) {
+        [self finishPromise:[NSError errorWithDomain:NSCocoaErrorDomain
+                                               code:NSFileReadUnknownError
+                                           userInfo:@{NSLocalizedDescriptionKey:[self word:@"UpdateLocked"]}]];
+        return;
+    }
     NSURL *url = item[@"url"];
     _promiseDir = [url.URLByDeletingLastPathComponent
         URLByAppendingPathComponent:[@".zyl-drop-" stringByAppendingString:NSUUID.UUID.UUIDString]];

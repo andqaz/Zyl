@@ -54,8 +54,8 @@
     [field selectText:nil];
 }
 
-// Вся группа либо попадает в очередь, либо откатывается до исходной длины.
-- (void)pasteMembers:(NSArray<NSString *> *)names move:(BOOL)move duplicate:(BOOL)duplicate {
+// Учитывает неявные папки ZIP и имена, уже зарезервированные в очереди.
+- (NSMutableSet<NSString *> *)reservedMembers {
     NSMutableSet *taken = [NSMutableSet set];
     for (NSDictionary *row in _catalog) {
         NSString *path = row[@"Name"];
@@ -72,17 +72,31 @@
         [taken addObject:@(edit.name)];
         if (!strcmp(edit.op,"copy") || !strcmp(edit.op,"rename")) [taken addObject:@(edit.target)];
     }
+    return taken;
+}
+
+// Сохраняет расширение файла при вставке и выборе «Сохранить оба» в Finder.
+- (NSString *)freeMember:(NSString *)path taken:(NSSet<NSString *> *)taken {
+    NSString *leaf = path.lastPathComponent;
+    NSString *dest = path;
+    for (NSUInteger i = 2; [taken containsObject:dest]; i++) {
+        NSString *copy = [leaf.stringByDeletingPathExtension stringByAppendingFormat:@" (%lu)", (unsigned long)i];
+        if (leaf.pathExtension.length) copy = [copy stringByAppendingPathExtension:leaf.pathExtension];
+        dest = [path.stringByDeletingLastPathComponent stringByAppendingPathComponent:copy];
+    }
+    return dest;
+}
+
+// Вся группа либо попадает в очередь, либо откатывается до исходной длины.
+- (void)pasteMembers:(NSArray<NSString *> *)names move:(BOOL)move duplicate:(BOOL)duplicate {
+    NSMutableSet *taken = [self reservedMembers];
     size_t start = _queue.count;
     for (NSString *name in names) {
         NSString *parent = duplicate ? name.stringByDeletingLastPathComponent : (_folder ?: @"");
         NSString *leaf = name.lastPathComponent;
         NSString *dest = [parent stringByAppendingPathComponent:leaf];
         if (move && [dest isEqual:name]) continue;
-        for (NSUInteger i = 2; [taken containsObject:dest]; i++) {
-            NSString *copy = [leaf.stringByDeletingPathExtension stringByAppendingFormat:@" (%lu)", (unsigned long)i];
-            if (leaf.pathExtension.length) copy = [copy stringByAppendingPathExtension:leaf.pathExtension];
-            dest = [parent stringByAppendingPathComponent:copy];
-        }
+        dest = [self freeMember:dest taken:taken];
         int err = zyl_enqueue(&_queue, move ? "rename" : "copy", name.UTF8String, dest.UTF8String);
         if (err) {
             while (_queue.count > start) zyl_undo(&_queue);

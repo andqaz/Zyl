@@ -66,9 +66,10 @@
         [panel beginSheetModalForWindow:[self operationPromptWindow] completionHandler:^(NSModalResponse choice) {
             if (op.finished || op.cancelled) return;
             if (choice != NSModalResponseOK) { [op cancel]; return; }
-            op.target = [panel.URL.path stringByAppendingPathComponent:op.name.stringByDeletingPathExtension];
+            op.target = [op.mode isEqual:@"selection"] ? panel.URL.path :
+                [panel.URL.path stringByAppendingPathComponent:op.target.lastPathComponent];
             op.destinationFolder = panel.URL.path;
-            [self queueRetry:op password:nil];
+            [self queueRetry:op password:op.queuedPassword];
         }];
         return YES;
     }

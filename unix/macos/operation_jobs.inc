@@ -123,7 +123,13 @@
         [op.target.stringByDeletingLastPathComponent isEqual:_directory.path])
         [self browseDirectory:_directory];
     if (op.failure && !op.cancelled && !_closing && ![op.mode isEqual:@"batch"] && ![op.mode isEqual:@"export"]) {
-        [self showError:op.failure];
+        if (!_quick && [op.mode isEqual:@"test"] && !_nested[op.source] &&
+            [op.source.pathExtension.lowercaseString isEqual:@"zip"] &&
+            [NSFileManager.defaultManager isReadableFileAtPath:op.source] &&
+            ([op.failure containsString:@"Unexpected end of archive"] ||
+             [op.failure containsString:@"CRC Failed"] || [op.failure containsString:@"Headers Error"]))
+            [self offerRepairForZip:op.source];
+        else [self showError:op.failure];
     }
     if (!_active.count) {
         [_operationsTimer invalidate];
@@ -201,6 +207,19 @@
                 NSDictionary *report = json ? [NSJSONSerialization JSONObjectWithData:json options:0 error:&error] : nil;
                 if ([report isKindOfClass:NSDictionary.class]) [self displayComparison:report operation:op];
                 else op.failure = error.localizedDescription ?: [self word:@"Error"];
+            }
+            if (!task->status && !_closing && !_quick && [op.mode isEqual:@"repair"]) {
+                char *report = zyl_text(task->output, 65536);
+                const char *counts = report ? strstr(report, "RECOVERED ") : NULL;
+                unsigned long long recovered, skipped;
+                NSAlert *summary = [NSAlert new];
+                summary.messageText = [self word:@"RepairZip"];
+                summary.informativeText = op.target;
+                if (counts && sscanf(counts, "RECOVERED %llu SKIPPED %llu", &recovered, &skipped) == 2)
+                    summary.informativeText = [NSString stringWithFormat:@"%@%llu\n%@%llu\n\n%@",
+                        [self word:@"RepairCount"], recovered, [self word:@"RepairSkipped"], skipped, op.target];
+                free(report);
+                [summary beginSheetModalForWindow:_window completionHandler:nil];
             }
             if (!task->status && [op.mode isEqual:@"hash"] && !_closing) {
                 char *raw = zyl_text(task->output, 512);

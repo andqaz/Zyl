@@ -1,16 +1,51 @@
 // Системные панели для пакетной конвертации и проверки SHA-256.
 // Новые архивы всегда получают отдельные имена, исходник не заменяется.
-- (NSArray<NSString *> *)conversionInputs {
+- (NSArray<NSString *> *)archiveInputs {
     if (_archive) return @[_archive];
     NSMutableArray *paths = [NSMutableArray array];
     [_list.selectedRowIndexes enumerateIndexesUsingBlock:^(NSUInteger row, BOOL *stop) {
         NSDictionary *entry = self->_rows[row];
-        if ([entry[@"Directory"] boolValue] || !zylFormatForPath([entry[@"Leaf"] UTF8String])) {
+        if ([entry[@"Directory"] boolValue] || !isArchiveFile(entry[@"Leaf"])) {
             [paths removeAllObjects];
             *stop = YES;
         } else [paths addObject:entry[@"Name"]];
     }];
-    return paths;
+    return [self uniqueArchiveInputs:paths];
+}
+
+// В папке команда применима только к однородному выбору архивов.
+- (BOOL)canRunArchiveCommand {
+    return !_job.pid && !_window.attachedSheet && (_archive || [self archiveInputs].count > 0);
+}
+
+// Одна задача на серию томов. Сохраняем порядок и путь выбранной части
+// для проверки существования исходника ядром перед переходом к первому тому.
+- (NSArray<NSString *> *)uniqueArchiveInputs:(NSArray<NSString *> *)paths {
+    NSMutableSet *series = [NSMutableSet set];
+    NSMutableArray *inputs = [NSMutableArray array];
+    for (NSString *path in paths) {
+        if (!zylFormatForPath(path.UTF8String) && isArchiveFile(path)) {
+            NSString *key = path.stringByDeletingPathExtension;
+            if ([series containsObject:key]) continue;
+            [series addObject:key];
+        }
+        [inputs addObject:path];
+    }
+    return inputs;
+}
+
+- (void)extractArchives:(NSArray<NSString *> *)paths into:(NSURL *)folder {
+    for (NSString *path in [self uniqueArchiveInputs:paths]) {
+        NSString *base = path.lastPathComponent.stringByDeletingPathExtension;
+        if (!zylFormatForPath(path.UTF8String) && isArchiveFile(path))
+            base = base.stringByDeletingPathExtension;
+        if ([base isEqual:@"."] || [base isEqual:@".."] || !base.length) {
+            [self showError:[self word:@"Invalid"]];
+            continue;
+        }
+        NSString *directory = folder.path ?: path.stringByDeletingLastPathComponent;
+        [self run:@"extract" source:path target:[directory stringByAppendingPathComponent:base]];
+    }
 }
 
 - (void)convertArchives:(NSArray<NSString *> *)paths {
@@ -130,6 +165,7 @@
         if (model.editable && result == NSAlertFirstButtonReturn)
             [self saveComparison:op selection:model.selection];
         else if (op.member) [self removeComparison:op.member];
+        model.report = nil;
         model.dialog = nil;
     }];
 }

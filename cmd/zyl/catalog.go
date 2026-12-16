@@ -11,11 +11,13 @@ import (
 	rar "github.com/nwaples/rardecode/v2"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 	"zyl/internal/cab"
 	"zyl/internal/tarstream"
 	"zyl/internal/unpack"
+	"zyl/internal/volumes"
 	"zyl/internal/zipname"
 )
 
@@ -50,6 +52,16 @@ func emitCatalog(path string, cp uint, input io.Reader, output io.Writer, emit f
 	// Пустой каталог сериализуется как массив, который ожидает просмотрщик.
 	entries := []memberInfo{}
 	format := tarstream.Detect(path)
+	var parts *volumes.Reader
+	if base, split := volumes.Base(path); split {
+		var err error
+		parts, err = volumes.Open(path)
+		if err != nil {
+			return err
+		}
+		defer parts.Close()
+		format = strings.ToLower(filepath.Ext(base))
+	}
 	switch format {
 	case ".gz", ".xz", ".bz2", ".zst", ".lz4":
 		entry, err := singleMember(path, format)
@@ -66,22 +78,29 @@ func emitCatalog(path string, cp uint, input io.Reader, output io.Writer, emit f
 			return err
 		}
 	case ".zip":
-		file, err := os.Open(path)
-		if err != nil {
-			return err
-		}
-		defer file.Close()
-		info, err := file.Stat()
-		if err != nil {
-			return err
+		var file io.ReaderAt = parts
+		var size int64
+		if parts != nil {
+			size = parts.Size()
+		} else {
+			f, err := os.Open(path)
+			if err != nil {
+				return err
+			}
+			defer f.Close()
+			info, err := f.Stat()
+			if err != nil {
+				return err
+			}
+			file, size = f, info.Size()
 		}
 		if cp == 0 {
-			if compact := compactZIPCatalog(file, info.Size()); compact != nil {
+			if compact := compactZIPCatalog(file, size); compact != nil {
 				return emit(output, compact)
 			}
 		}
 		// Читатель держит открытым файл архива до завершения работы с его центральным каталогом.
-		z, err := zip.NewReader(file, info.Size())
+		z, err := zip.NewReader(file, size)
 		if err != nil {
 			return err
 		}
@@ -146,7 +165,18 @@ func emitCatalog(path string, cp uint, input io.Reader, output io.Writer, emit f
 			return err
 		}
 		// Пароль может понадобиться ещё до получения имён записей 7z.
-		z, err := sz.OpenReaderWithPassword(path, strings.TrimRight(string(pass), "\r\n"))
+		password := strings.TrimRight(string(pass), "\r\n")
+		var z *sz.Reader
+		if parts != nil {
+			z, err = sz.NewReaderWithPassword(parts, parts.Size(), password)
+		} else {
+			var archive *sz.ReadCloser
+			archive, err = sz.OpenReaderWithPassword(path, password)
+			if err == nil {
+				defer archive.Close()
+				z = &archive.Reader
+			}
+		}
 		if err != nil {
 			var readErr *sz.ReadError
 			if errors.As(err, &readErr) && readErr.Encrypted {
@@ -154,7 +184,6 @@ func emitCatalog(path string, cp uint, input io.Reader, output io.Writer, emit f
 			}
 			return err
 		}
-		defer z.Close()
 		entries = make([]memberInfo, 0, len(z.File))
 		for _, f := range z.File {
 			entries = append(entries, memberInfo{f.Name, f.UncompressedSize, f.Mode().IsDir(), false, 0, "", catalogDay(f.Modified)})
@@ -211,4 +240,26 @@ func writeMembers(output io.Writer, entries []memberInfo) error {
 		}
 	}
 	return nil
+}
+
+// Центральный каталог ZIP может находиться целиком в последнем томе.
+// Для обычных серий читаем его через ReaderAt без копирования архива.
+func selectionCodePage(archive string) (uint, error) {
+	if _, split := volumes.Base(archive); !split {
+		return zipname.DetectFile(archive)
+	}
+	parts, err := volumes.Open(archive)
+	if errors.Is(err, volumes.ErrManyParts) {
+		// Большие серии обрабатывает сам 7zz с автоопределением кодировки.
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	defer parts.Close()
+	reader, err := zip.NewReader(parts, parts.Size())
+	if err != nil {
+		return 0, err
+	}
+	return zipname.Detect(reader.File), nil
 }

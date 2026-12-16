@@ -68,8 +68,7 @@ static fs::path Publish(const fs::path &candidate, fs::path target, bool file, O
         {
             if (fs::exists(dest))
                 continue;
-            protected_output::Move(job, candidate, dest, false, true);
-            return dest;
+            return protected_output::Move(job, candidate, dest, false, true);
         }
 #endif
         if (MoveFileExW(candidate.c_str(), dest.c_str(), 0))
@@ -241,7 +240,11 @@ void Execute(HWND window, Operation &op)
             {
                 // Сообщение кодировщика нужно для запроса пароля или показа ошибки.
                 auto message = Wide(result.diagnostics);
-                if (!op.create && op.password.empty() && PasswordError(message))
+                // После первой попытки приглашение 7-Zip остаётся в журнале
+                // даже при ошибках диска. Повторяем только при неверном пароле.
+                if (!op.create && (op.password.empty() ? PasswordError(message)
+                    : message.find(L"Wrong password") != message.npos ||
+                      message.find(L"Wrong Password") != message.npos))
                 {
                     op.needsPassword = true;
                     break;
@@ -262,7 +265,7 @@ void Execute(HWND window, Operation &op)
                 op.published = volumes::PublishSet(candidate, target, op, fallback);
             } else if (op.create && op.destinationMode != Operation::Destination::Automatic) {
 #ifdef ZYL_WINUI
-                protected_output::Move(op, candidate, target, op.destinationMode == Operation::Destination::Replace, fallback);
+                target = protected_output::Move(op, candidate, target, op.destinationMode == Operation::Destination::Replace, fallback);
 #else
                 DWORD flags = op.destinationMode == Operation::Destination::Replace ? MOVEFILE_REPLACE_EXISTING : 0;
                 if (!MoveFileExW(candidate.c_str(), target.c_str(), flags))

@@ -36,6 +36,9 @@ if [[ "$(uname)" == Linux ]]; then
     sudo apt-get install -y ./build/unix-release/*.deb
     ZYL_TEST_DEB="$(realpath ./build/unix-release/*.deb)" go test -count=1 -run="^TestActivatePackagedDeb$" ./cmd/zyl
     python3 unix/tests/jobs.py /usr/lib/zyl/zyl
+    ZYL_REQUIRE_DENIED=1 python3 unix/tests/archive_reliability.py /usr/lib/zyl/zyl
+    python3 unix/tests/mac_formats.py /usr/lib/zyl/zyl
+    GDK_BACKEND=x11 GSK_RENDERER=cairo xvfb-run -a dbus-run-session -- /usr/bin/python3 -B unix/tests/gtk4_workspace.py /usr/lib/zyl
     curl -fsSL --retry 3 https://github.com/noah-nuebling/mac-mouse-fix/releases/download/3.1.0/MacMouseFixApp.zip -o "$fixture/MacMouseFixApp.zip"
     (cd "$fixture" && echo 'afee98a91e86b287cc28c652fddefeeb02e17573af0e666d1ffa542f1025308f  MacMouseFixApp.zip' | sha256sum -c -)
     /usr/lib/zyl/zyl extract "$fixture/MacMouseFixApp.zip" "$fixture/output"
@@ -76,6 +79,7 @@ else
     hdiutil detach "$fixture/volume"
     codesign --verify --deep --strict "$app"
     python3 unix/tests/jobs.py "$app/Contents/MacOS/zyl"
+    ZYL_REQUIRE_DENIED=1 python3 unix/tests/archive_reliability.py "$app/Contents/MacOS/zyl"
     bash unix/tests/mac_update.sh "$app" "$fixture"
     bash unix/tests/mac_finder.sh "$app" "$fixture"
     cp -R "$app" "$fixture/Smoke.app"

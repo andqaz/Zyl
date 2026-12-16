@@ -23,6 +23,20 @@
     return item;
 }
 
+// Меню папки отделено от команд редактирования записей открытого архива.
+- (NSMenu *)diskMenu {
+    NSMenu *menu = [NSMenu new];
+    [self command:@"OpenItem" menu:menu action:@selector(saveEntry:) shortcut:@""];
+    [self fileCommand:@"QuickView" menu:menu shortcut:@""];
+    [self command:@"Create" menu:menu action:@selector(create:) shortcut:@""];
+    [self command:@"Extract" menu:menu action:@selector(extract:) shortcut:@""];
+    [self command:@"TestArchive" menu:menu action:@selector(testArchive:) shortcut:@""];
+    [self fileCommand:@"convert" menu:menu shortcut:@""];
+    [menu addItem:NSMenuItem.separatorItem];
+    [self fileCommand:@"CopyPath" menu:menu shortcut:@""];
+    return menu;
+}
+
 - (void)installApplicationMenu:(NSMenu *)menu {
     NSMenu *app = [self submenu:@"Zyl" in:menu];
     [self command:@"About" menu:app action:@selector(utility:) shortcut:@""];

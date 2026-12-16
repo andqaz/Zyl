@@ -49,9 +49,12 @@ def check_icons(core):
     xml = ET.parse(share / "mime/packages/io.github.andqaz.Zyl.xml")
     for f in types:
         icon = xml.find(f'.//{{*}}mime-type[@type="{f.mime}"]/{{*}}icon').get("name")
-        for size in (16, 32, 256):
+        for size in (16, 24, 32, 48, 64, 128, 256, 512):
             asset = share / f"icons/hicolor/{size}x{size}/mimetypes/{icon}.png"
-            assert asset.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+            for image in (asset, asset.parent.parent / "apps/zyl.png"):
+                header = image.read_bytes()[:24]
+                assert header[:8] == b"\x89PNG\r\n\x1a\n"
+                assert header[16:24] == size.to_bytes(4, "big") * 2, image
 
 
 def job(core, *args, destination="UseArchiveName"):

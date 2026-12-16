@@ -22,6 +22,17 @@
             }
         }
         NSArray *names = sets[index];
+        if (!index && !submitted) {
+            NSString *archive = [self valueForKey:@"archive"];
+            NSString *alias = [archive stringByAppendingString:@".link"];
+            if (link(archive.fileSystemRepresentation, alias.fileSystemRepresentation) ||
+                ![self sourceIncludesArchive:alias] ||
+                ![self sourceIncludesArchive:archive.stringByDeletingLastPathComponent] ||
+                [self sourceIncludesArchive:self.sample.path]) exit(168);
+            NSSet *taken = [NSSet setWithArray:@[@"Photos/Lake.jpg", @"Photos/Lake (2).jpg"]];
+            if (![[self freeMember:@"Photos/Lake.jpg" taken:taken] isEqual:@"Photos/Lake (3).jpg"]) exit(169);
+            NSLog(@"PASS archive source guard and keep both");
+        }
         if (!submitted) {
             NSMutableArray *urls = [NSMutableArray array];
             for (NSString *name in names) [urls addObject:[self.sample URLByAppendingPathComponent:name]];

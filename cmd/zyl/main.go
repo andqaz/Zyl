@@ -22,7 +22,7 @@ import (
 	"zyl/internal/sevenzip"
 	"zyl/internal/tarstream"
 	"zyl/internal/unpack"
-	"zyl/internal/zipname"
+	"zyl/internal/volumes"
 )
 
 var operationLease func([]string) func()
@@ -42,7 +42,7 @@ func main() {
 
 func run(args []string) error {
 	if len(args) == 1 && args[0] == "--version" {
-		fmt.Println("Zyl 1.8.0")
+		fmt.Println("Zyl 1.8.1")
 		return nil
 	}
 	if len(args) == 0 {
@@ -208,6 +208,20 @@ func run(args []string) error {
 	}
 	// Список ключей уточняется по режиму и кодовой странице.
 	format := tarstream.Detect(archive)
+	if base, split := volumes.Base(archive); split {
+		if _, err := os.Lstat(archive); err != nil {
+			return err
+		}
+		archive = base + ".001"
+		format = strings.ToLower(filepath.Ext(base))
+		if format == ".zip" && *cp == 0 {
+			page, err := selectionCodePage(archive)
+			if err != nil {
+				return err
+			}
+			*cp = page
+		}
+	}
 	if tarstream.SingleFormat(format) != "" {
 		if read {
 			return readSingle(archive, flags.Arg(1), format, os.Stdout)
@@ -256,7 +270,8 @@ func run(args []string) error {
 		}
 	}
 	options := []string{"l", "-sccUTF-8"}
-	if !read && *cp == 0 && format == ".zip" {
+	_, split := volumes.Base(archive)
+	if !read && !split && *cp == 0 && format == ".zip" {
 		// Только специальная ошибка требует повторной попытки через внешний декодер.
 		if err := fastzip.List(archive, os.Stdout); !errors.Is(err, fastzip.ErrBackend) {
 			return err
@@ -272,7 +287,7 @@ func run(args []string) error {
 	if read {
 		// Внутреннее имя файла передаётся декодеру отдельно от пути к архиву.
 		member := flags.Arg(1)
-		if *cp == 0 && format == ".zip" {
+		if !split && *cp == 0 && format == ".zip" {
 			// Ошибку самого файла нужно отличить от запроса другого декодера.
 			err := fastzip.Read(archive, member, os.Stdout)
 			if !errors.Is(err, fastzip.ErrBackend) {
@@ -313,8 +328,8 @@ func run(args []string) error {
 		}
 		options = append(options, member)
 	}
-	if read && *cp == 0 && format == ".zip" {
-		page, err := zipname.DetectFile(archive)
+	if read && !split && *cp == 0 && format == ".zip" {
+		page, err := selectionCodePage(archive)
 		if err != nil {
 			return err
 		}

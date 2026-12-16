@@ -1,5 +1,5 @@
 # Автономная сборка C++/WinRT. Использует готовое ядро Win32 и пакеты NuGet.
-param([string]$Core = 'build/Zyl.Native',[string]$OutputName = 'winui-main')
+param([string]$Core = 'build/Zyl.Native',[string]$OutputName = 'winui-main',[switch]$AsyncTest,[switch]$StoreDestinationTest)
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 $src=$PSScriptRoot
@@ -25,6 +25,9 @@ foreach($name in 'zyl.exe','zyl-core.dll','zyl-deflate.dll','zyl-7zr.exe','7z.ex
 }
 Copy-Item "$repo/windows/Zyl.Desktop/Assets" $out -Recurse -Force
 Copy-Item "$base/*.txt" $out -Force
+# При повторном использовании кодеков в каталоге ядра могут быть документы прежнего выпуска.
+Copy-Item "$repo/LICENSE" "$out/LICENSE.txt" -Force
+Copy-Item "$repo/readme.txt" $out -Force
 foreach($package in $foundation,$ui,$ix,"$nuget/microsoft.windowsappsdk.dwrite/1.8.25122902","$nuget/microsoft.windowsappsdk.base/1.8.251216001") {
     $dest=New-Item -ItemType Directory -Force "$out/Licenses/$(Split-Path (Split-Path $package) -Leaf)"
     Get-ChildItem "$package/*" -File -Include '*license*.txt','*notice*.txt' | Copy-Item -Destination $dest.FullName -Force
@@ -69,7 +72,7 @@ try {
     if($LASTEXITCODE){throw 'SFXWin'}
     Copy-Item $arch-zyl/7z.sfx $out -Force
 } finally {Pop-Location}
-Copy-Item "$src/Languages/*.json" "$out/Languages/" -Force
+Copy-Item "$repo/windows/Zyl.Desktop/Languages/*.json","$src/Languages/*.json" "$out/Languages/" -Force
 Copy-Item "$src/Strings" $out -Recurse -Force
 Copy-Item "$src/Help" $out -Recurse -Force
 Push-Location $desktop
@@ -93,7 +96,7 @@ try {
     }
     $objects=$common | ForEach-Object {[IO.Path]::GetFileNameWithoutExtension($_)+'.obj'}
     $sources=@((Get-ChildItem "$src/*.cpp").FullName)
-    $headers=(Get-ChildItem "$src/*.h" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
+    $headers=(Get-ChildItem "$src/*.h","$repo/windows/Publish/*.h" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
     if($operationHeader -gt $headers){$headers=$operationHeader}
     $changed=@($sources | Where-Object {
         $target=[IO.Path]::GetFileNameWithoutExtension($_)+'.obj'
@@ -104,6 +107,20 @@ try {
         if($LASTEXITCODE){throw "WinUI C++"}
     }
     $objects+=@($sources | ForEach-Object {[IO.Path]::GetFileNameWithoutExtension($_)+'.obj'})
-    cl.exe @flags @objects desktop.res /link dwmapi.lib uxtheme.lib oleaut32.lib "/MANIFESTDEPENDENCY:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'" /OPT:REF /OPT:ICF /SUBSYSTEM:WINDOWS "/OUT:$out/Zyl.Desktop.exe" /MANIFEST:EMBED "/MANIFESTINPUT:$manifest" "/MANIFESTINPUT:$repo/windows/Zyl.Desktop/app.manifest" "$foundation/lib/native/$arch/Microsoft.WindowsAppRuntime.lib" windowsapp.lib user32.lib gdi32.lib shell32.lib shlwapi.lib comctl32.lib ole32.lib uuid.lib advapi32.lib
+    if ($AsyncTest) {
+        cl.exe @flags /DZYL_TEST_ASYNC_TRANSFERS /c "$src/Shell.cpp" /FoAsyncShell.obj
+        if($LASTEXITCODE){throw "WinUI transfer test"}
+        cl.exe @flags /DZYL_TEST_ASYNC_TRANSFERS /c "$src/Activity.cpp" /FoAsyncActivity.obj
+        if($LASTEXITCODE){throw "WinUI test journal"}
+        $objects=@($objects | Where-Object {$_ -notin 'Shell.obj','Activity.obj'}) + 'AsyncShell.obj','AsyncActivity.obj'
+    }
+    if ($StoreDestinationTest) {
+        if ($AsyncTest) {throw 'Choose a single probe'}
+        cl.exe @flags /DZYL_TEST_STORE_DESTINATION /c "$src/ProtectedOutput.cpp" /FoStoreOutputProbe.obj
+        if($LASTEXITCODE){throw 'Store destination test'}
+        $objects=@($objects | Where-Object {$_ -ne 'ProtectedOutput.obj'}) + 'StoreOutputProbe.obj'
+    }
+    $viewer=if ($AsyncTest) {'AsyncProbe.exe'} elseif ($StoreDestinationTest) {'StoreOutputProbe.exe'} else {'Zyl.Desktop.exe'}
+    cl.exe @flags @objects desktop.res /link dwmapi.lib uxtheme.lib oleaut32.lib "/MANIFESTDEPENDENCY:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'" /OPT:REF /OPT:ICF /SUBSYSTEM:WINDOWS "/OUT:$out/$viewer" /MANIFEST:EMBED "/MANIFESTINPUT:$manifest" "/MANIFESTINPUT:$repo/windows/Zyl.Desktop/app.manifest" "$foundation/lib/native/$arch/Microsoft.WindowsAppRuntime.lib" windowsapp.lib user32.lib gdi32.lib shell32.lib shlwapi.lib comctl32.lib ole32.lib uuid.lib advapi32.lib
     if($LASTEXITCODE){throw "WinUI"}
 } finally { Pop-Location }

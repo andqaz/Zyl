@@ -8,6 +8,7 @@
 #import <Quartz/Quartz.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <unistd.h>
 #include "../update_session.h"
 #include "localization.inc"
@@ -22,6 +23,16 @@ static NSArray<NSString *> *archiveExtensions(void) {
 static BOOL editablePath(NSString *path) {
     const ZylFormat *type = path ? zylFormatForPath(path.UTF8String) : NULL;
     return type && !strcmp(type->role, "edit");
+}
+
+// Нумерованные части ZIP и 7z открываются через общий каталог томов ядра.
+static BOOL isArchiveFile(NSString *name) {
+    if (zylFormatForPath(name.UTF8String)) return YES;
+    NSString *ext = name.pathExtension;
+    if (ext.length < 3 || ext.length > 9 || ext.integerValue < 1) return NO;
+    NSString *number = [NSString stringWithFormat:@"%03ld", (long)ext.integerValue];
+    return [number isEqual:ext] &&
+        [@[@"zip", @"7z"] containsObject:name.stringByDeletingPathExtension.pathExtension.lowercaseString];
 }
 
 #include "search.inc"
@@ -77,6 +88,9 @@ static BOOL editablePath(NSString *path) {
     NSString *_archive, *_pending, *_mode, *_lastTarget, *_lastMember;
     ZylTask _job;
     struct stat _stamp;
+    struct stat _watchedStamp;
+    NSString *_watchedPath;
+    dispatch_source_t _archiveWatch;
     ZylQueue _queue, _selection, _packFiles;
     NSMutableArray<ZylOperation *> *_active, *_completed;
     NSHashTable<ZylOperationCard *> *_cards;
@@ -191,7 +205,7 @@ static BOOL editablePath(NSString *path) {
     _list.leftText = [self word:@"DropExtract"];
     _list.rightText = [self word:@"DropPack"];
     _list.allowsMultipleSelection = YES;
-    _list.menu = [_editMenu copy];
+    _list.menu = [self diskMenu];
     [_list registerForDraggedTypes:@[ NSPasteboardTypeFileURL ]];
     [_list setDraggingSourceOperationMask:NSDragOperationCopy forLocal:NO];
     _list.target = self;
@@ -260,6 +274,7 @@ static BOOL editablePath(NSString *path) {
 }
 
 #include "nested.inc"
+#include "archive_watch.inc"
 #include "archive_tools.inc"
 #include "file_tools.inc"
 #include "operation_views.inc"
@@ -340,6 +355,8 @@ static BOOL editablePath(NSString *path) {
 }
 
 - (BOOL)validateToolbarItem:(NSToolbarItem *)item {
+    if ([item.itemIdentifier isEqual:@"Extract"] || [item.itemIdentifier isEqual:@"TestArchive"])
+        return [self canRunArchiveCommand];
     if ([item.itemIdentifier isEqual:@"Inspector"]) return YES;
     if ([item.itemIdentifier isEqual:@"CopyPath"]) return _directory != nil;
     if ([item.itemIdentifier isEqual:@"ToolView"])
@@ -436,18 +453,22 @@ static BOOL editablePath(NSString *path) {
 #include "create.inc"
 
 - (void)extract:(id)sender {
-    if (_list.numberOfSelectedRows) { [self extractSelection]; return; }
+    if (![self canRunArchiveCommand]) return;
+    if (_archive && _list.numberOfSelectedRows) { [self extractSelection]; return; }
+    [self extractAll:sender];
+}
+
+// Явное извлечение всего архива не сбрасывает выделение в таблице.
+- (void)extractAll:(id)sender {
+    if (![self canRunArchiveCommand]) return;
+    NSArray<NSString *> *sources = [self archiveInputs];
     NSOpenPanel *panel = [NSOpenPanel openPanel];
     panel.canChooseDirectories = YES;
     panel.canChooseFiles = NO;
+    panel.directoryURL = _directory;
     [panel beginSheetModalForWindow:_window
                   completionHandler:^(NSModalResponse choice) {
-                    if (choice == NSModalResponseOK)
-                        [self run:@"extract"
-                            source:self->_archive
-                            target:[panel.URL.path
-                                       stringByAppendingPathComponent:self->_archive.lastPathComponent
-                                                                          .stringByDeletingPathExtension]];
+                    if (choice == NSModalResponseOK) [self extractArchives:sources into:panel.URL];
                   }];
 }
 
@@ -462,8 +483,9 @@ static BOOL editablePath(NSString *path) {
 }
 
 - (void)testArchive:(id)sender {
-    if (_archive)
-        [self run:@"test" source:_archive target:nil];
+    if (![self canRunArchiveCommand]) return;
+    for (NSString *path in [self archiveInputs])
+        [self run:@"test" source:path target:nil];
 }
 
 - (void)saveEntry:(id)sender {
@@ -588,10 +610,12 @@ static BOOL editablePath(NSString *path) {
             _window.representedURL = [NSURL fileURLWithPath:root];
             [_list deselectAll:nil];
             _archive = _pending;
+            _list.menu = [_editMenu copy];
             if (_historyTarget >= 0) _folder = _history[_historyTarget][2];
             else if (_returnFolder) _folder = _returnFolder;
             _returnFolder = nil;
             stat(_archive.fileSystemRepresentation, &_stamp);
+            [self watchArchive];
             _window.title = _archive.lastPathComponent;
             [self renderFolder];
             [self updateEncoding];
@@ -680,7 +704,11 @@ static BOOL editablePath(NSString *path) {
     if (error && !_cancelled && !_closing) {
         _previewTarget = nil;
         [self refreshInspector];
-        [self showError:error];
+        if (catalog && !_nested[_pending] && [_pending.pathExtension.lowercaseString isEqual:@"zip"] &&
+            [NSFileManager.defaultManager isReadableFileAtPath:_pending] &&
+            [error containsString:@"zip: not a valid zip file"])
+            [self offerRepairForZip:_pending];
+        else [self showError:error];
     }
 }
 

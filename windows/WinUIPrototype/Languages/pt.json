@@ -1,4 +1,5 @@
 {
+  "ChooseWritableFolder": "Sem permissão de gravação. Escolha outra pasta.",
   "ArchiveDestinationConflict": "Escolha um local fora dos pastas selecionadas e um nome diferente de qualquer arquivo de entrada.",
   "ShowPassword": "Mostrar senha",
   "HidePassword": "Ocultar senha",

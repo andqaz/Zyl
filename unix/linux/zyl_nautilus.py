@@ -1,6 +1,7 @@
 """Adds optional Zyl commands to Nautilus. The .deb owns this file and removes it on uninstall."""
 
 import configparser
+import json
 import os
 import re
 import subprocess
@@ -28,8 +29,55 @@ class ZylActions(GObject.GObject, Nautilus.MenuProvider):
             "kk": ["Zyl арқылы қарау", "Zyl арқылы шығару", "Zyl арқылы сығу"],
             "en": ["View in Zyl", "Extract with Zyl", "Compress with Zyl"],
         }.get(lang, ["View in Zyl", "Extract with Zyl", "Compress with Zyl"])
+        if lang not in ("ru", "kk", "en") and lang in (
+            "de",
+            "it",
+            "zh",
+            "es",
+            "fr",
+            "pt",
+            "ko",
+            "ja",
+        ):
+            path = f"/usr/lib/zyl/Languages/{lang}.json"
+            if os.path.isfile(path):
+                with open(path, encoding="utf8") as stream:
+                    words = json.load(stream)
+                labels = [
+                    words[key] for key in ("BrowseVerb", "ExtractVerb", "CreateVerb")
+                ]
         archives = all(
-            not f.is_directory() and p.lower().endswith(('.zip', '.7z', '.rar', '.cab', '.iso', '.img', '.wim', '.dmg', '.tar', '.gz', '.gzip', '.xz', '.zst', '.bz2', '.lz4', '.tgz', '.txz', '.tbz', '.tbz2'))
+            not f.is_directory()
+            and (
+                re.search(
+                    r"\.(?:zip|7z)\.(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,8})$",
+                    p,
+                    re.IGNORECASE,
+                )
+                or p.lower().endswith(
+                    (
+                        ".zip",
+                        ".7z",
+                        ".rar",
+                        ".cab",
+                        ".iso",
+                        ".img",
+                        ".wim",
+                        ".dmg",
+                        ".tar",
+                        ".gz",
+                        ".gzip",
+                        ".xz",
+                        ".zst",
+                        ".bz2",
+                        ".lz4",
+                        ".tgz",
+                        ".txz",
+                        ".tbz",
+                        ".tbz2",
+                    )
+                )
+            )
             for f, p in zip(files, paths)
         )
         choices = [2]
@@ -38,7 +86,10 @@ class ZylActions(GObject.GObject, Nautilus.MenuProvider):
         result = []
         for i in choices:
             action = ["view", "extract", "pack"][i]
-            if prefs.get("Desktop", "ZYL_MENU_" + action.upper(), fallback="Enabled") != "Enabled":
+            if (
+                prefs.get("Desktop", "ZYL_MENU_" + action.upper(), fallback="Enabled")
+                != "Enabled"
+            ):
                 continue
             item = Nautilus.MenuItem(name="Zyl::" + action, label=labels[i], icon="zyl")
             item.connect("activate", self._launch, action, paths)

@@ -1,10 +1,12 @@
 """Проверяет имена старых зашифрованных ZIP и каталог ZIP64 с 65536 записями."""
 
 import json
+import os
 import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 
 def check_compatibility(core, run):
@@ -32,6 +34,23 @@ def check_compatibility(core, run):
             archive.write_bytes(raw)
             rows = json.loads(run("catalog", archive, password="fixture"))
             assert rows[0]["AutoEncoding"] == f"CP{cp}", rows
+            # Второй том не содержит сигнатуру ZIP. Проверяем, что явное
+            # указание кодировки действует и для него, включая просмотр.
+            first = root / f"legacy-{cp}.zip.001"
+            second = root / f"legacy-{cp}.zip.002"
+            boundary = (len(raw) + 1) // 2
+            first.write_bytes(raw[:boundary])
+            second.write_bytes(raw[boundary:])
+            with patch.dict(os.environ, ZYL_ENCODING=str(1251 if cp == 866 else 866)):
+                wrong = json.loads(run("catalog", second, password="fixture"))
+                assert names[0] not in [row["Name"] for row in wrong], wrong
+            with patch.dict(os.environ, ZYL_ENCODING=str(cp)):
+                correct = json.loads(run("catalog", second, password="fixture"))
+                assert names[0] in [row["Name"] for row in correct], correct
+                saved = root / f"split-{cp}"
+                run("save-entry", second, saved, names[0], password="fixture")
+                assert saved.read_bytes() == b"("
+            print("PASS encrypted split ZIP encoding", cp, flush=True)
             dest = root / f"selected-{cp}"
             dest.mkdir()
             plan = root / "plan"

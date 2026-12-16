@@ -11,6 +11,7 @@
     NSString *folder = [self.featureRoot stringByAppendingPathComponent:@"Travel"];
     NSString *archive = [self.sample.path stringByAppendingPathComponent:@"Expedition.zip"];
     NSString *manifest = [self.featureRoot stringByAppendingPathComponent:@"Checksums.json"];
+    NSURL *exported = [NSURL fileURLWithPath:[self.featureRoot stringByAppendingPathComponent:@"Comparison.json"]];
     if (![fs createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil]) exit(60);
     for (NSString *name in @[@"Photos", @"Routes", @"Equipment.txt", @"Map.pdf"]) {
         if (![fs copyItemAtPath:[self.sample.path stringByAppendingPathComponent:name]
@@ -36,8 +37,13 @@
                 [model.marks[0] addIndex:0];
                 [model.marks[1] addIndex:0];
                 [model changeGroup:nil];
+                [model writeReportToURL:exported];
                 break;
             case 2:
+                if (!model.exportButton.enabled) return;
+                if (![[NSJSONSerialization JSONObjectWithData:[NSData dataWithContentsOfURL:exported]
+                    options:0 error:nil] isEqual:model.report]) exit(69);
+                NSLog(@"PASS full JSON comparison export");
                 [self capture:window name:@"compare"];
                 [model.dialog.buttons.firstObject performClick:nil];
                 break;

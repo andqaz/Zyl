@@ -89,9 +89,8 @@ def check():
         job("pack", source, output, ZYL_MAC_VOLUME="1", ZYL_MAC_SOLID=str(int(ext == "7z")))
         parts = sorted(root.glob(output.name + ".*"))
         assert len(parts) == 3 and parts[0].stat().st_size == 1048576
-        output.write_bytes(b"".join(p.read_bytes() for p in parts))
         result = root / ("Read-" + ext)
-        job("extract", output, result)
+        job("extract", parts[1], result)
         assert {p.name: p.read_bytes() for p in result.iterdir()} == content
     print("PASS 3 volumes ZIP and solid 7z")
     (source / "Алматы.txt").write_bytes(b"new")

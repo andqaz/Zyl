@@ -212,11 +212,11 @@ class Merge
             throw std::runtime_error(Utf8(op.error));
     }
 
-    void Finish()
+    void Finish(fs::path &result, bool contents)
     {
 #ifdef ZYL_WINUI
         if (deferred)
-            protected_output::Publish(op, pending, owner);
+            result = protected_output::Publish(op, pending, result, owner, contents);
 #endif
         for (const auto &backup : backups)
         {
@@ -261,6 +261,6 @@ void PublishExtracted(HWND owner, Operation &op, const fs::path &source, const f
         merge.Rollback();
         throw;
     }
-    merge.Finish();
+    merge.Finish(result, contents);
     op.published = std::move(result);
 }

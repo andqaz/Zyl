@@ -1,8 +1,13 @@
 # Проверяет перенос между окном WinUI и Проводником в отдельном рабочем каталоге.
 # Запускайте в отдельном pwsh -STA с интерактивным экраном. Тест управляет мышью.
 # Сценарии 1–6 проверяют файл, два файла, папку, две папки, смесь и архив.
+# Для Store передайте -Installed и -FixtureCore с путём к отдельному zyl.exe.
 param(
-    [Parameter(Mandatory)][string]$Desktop,
+    [Parameter(Mandatory,ParameterSetName='Desktop')][string]$Desktop,
+    [Parameter(Mandatory,ParameterSetName='MSIX')][switch]$Installed,
+    [Parameter(Mandatory,ParameterSetName='MSIX')][string]$FixtureCore,
+    [switch]$Capture,
+    [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$ReportFolder='desktop-check',
     [ValidateSet('zip','7z')][string]$Format='zip',
     [ValidateRange(1,6)][int]$Case=1
 )
@@ -18,21 +23,41 @@ public static class DragInput {
  [DllImport("user32")]public static extern bool SetForegroundWindow(IntPtr h);
  [DllImport("user32")]public static extern bool SetWindowPos(IntPtr h,IntPtr order,int x,int y,int width,int height,uint flags);
  [DllImport("user32")]public static extern bool SetProcessDPIAware();
+ [DllImport("user32")]public static extern IntPtr WindowFromPoint(System.Drawing.Point p);
+ [DllImport("user32")]public static extern IntPtr GetAncestor(IntPtr h,uint flags);
 
 }
 '@
 [void][DragInput]::SetProcessDPIAware()
 $screen=[Windows.Forms.Screen]::PrimaryScreen.Bounds
 if($screen.Width -lt 2240 -or $screen.Height -lt 900){throw 'Requires a 2240 x 900 desktop or larger'}
-$bin=(Resolve-Path -LiteralPath $Desktop).Path
+if($Installed){
+ . "$PSScriptRoot/msix_activation.ps1"
+ $core=(Resolve-Path -LiteralPath $FixtureCore).Path
+}else{
+ $bin=(Resolve-Path -LiteralPath $Desktop).Path
+ $core="$bin/zyl.exe"
+}
 $build=(Resolve-Path -LiteralPath "$PSScriptRoot/../../build").Path
 if((Get-Item $build).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Unexpected build path'}
 $any=[Windows.Automation.Condition]::TrueCondition
+if($Capture){[void][IO.Directory]::CreateDirectory("$build/$ReportFolder")}
 
 $shell=New-Object -ComObject Shell.Application
 $activate=New-Object -ComObject WScript.Shell
 
 $root=New-Item -ItemType Directory -Path "$build/run-$Format-$Case-$([guid]::NewGuid().ToString('N').Substring(0,5))"
+function Save-TestWindow([string]$step) {
+ if(!$Capture){return}
+ if([DragInput]::GetForegroundWindow() -notin $bw,$ew){return}
+ $bounds=[Windows.Automation.AutomationElement]::FromHandle($bw).Current.BoundingRectangle
+ $bitmap=[Drawing.Bitmap]::new([int]$bounds.Width,[int]$bounds.Height)
+ $graphics=[Drawing.Graphics]::FromImage($bitmap)
+ try {
+  $graphics.CopyFromScreen([int]$bounds.X,[int]$bounds.Y,0,0,$bitmap.Size)
+  $bitmap.Save("$build/$ReportFolder/$Format-$Case-$step.png",[Drawing.Imaging.ImageFormat]::Png)
+ }finally{$graphics.Dispose();$bitmap.Dispose()}
+}
 try {
 $src=New-Item -ItemType Directory -Path "$root/source"
 $out=New-Item -ItemType Directory -Path "$root/out"
@@ -43,11 +68,11 @@ foreach($name in $names){
  if($name.StartsWith('Folder')){
   $null=New-Item -ItemType Directory -Path "$src/$name/Inside","$src/$name/Empty"
   Set-Content "$src/$name/Inside/leaf.txt" "$name leaf"
- }elseif($name -eq 'inner.zip'){ & "$bin/zyl.exe" pack $seed.FullName "$src/$name" | Out-Null }
+ }elseif($name -eq 'inner.zip'){ & $core pack $seed.FullName "$src/$name" | Out-Null }
  else{Set-Content "$src/$name" "Contents $name"}
 }
 $archive="$root/proof.$Format"
-& "$bin/zyl.exe" pack $seed.FullName $archive | Out-Null
+& $core pack $seed.FullName $archive | Out-Null
 if($LASTEXITCODE){throw 'pack'}
 function Find-ItemRow($h,$name) {
  $view=[Windows.Automation.AutomationElement]::FromHandle([intptr]$h)
@@ -70,6 +95,12 @@ function Set-ActiveWindow($h){
 # Проводник и Zyl используют разные отступы перед именем.
 function Invoke-FileDrag($rect,[int]$endX,[int]$endY){
  $x=[int]$rect.Left+$(if($endX -lt 800){84}else{45});$y=[int]($rect.Top+$rect.Height/2)
+ # Прерываем тест до нажатия, если хотя бы одну точку перекрыло чужое окно.
+ foreach($point in ([Drawing.Point]::new($x,$y)),([Drawing.Point]::new($endX,$endY))){
+  $target=[DragInput]::GetAncestor([DragInput]::WindowFromPoint($point),2)
+  $expected=if($point.X -lt 800){$ew}else{$bw}
+  if($target -ne $expected){throw "Test window covered at $point (expected $expected, found $target)"}
+ }
  [void][DragInput]::SetCursorPos($x,$y);Start-Sleep -Milliseconds 80
  [DragInput]::mouse_event(2,0,0,0,0);Start-Sleep -Milliseconds 120
  try {
@@ -80,6 +111,7 @@ function Invoke-FileDrag($rect,[int]$endX,[int]$endY){
    Start-Sleep -Milliseconds 34
   }
   Start-Sleep -Milliseconds 240
+  if($endX -gt 800){Save-TestWindow 'hover'}
   $position=[Windows.Forms.Cursor]::Position
   if([math]::Abs($position.X-$endX) -gt 10 -or [math]::Abs($position.Y-$endY) -gt 10){
    $activate.SendKeys("{ESC}")
@@ -92,7 +124,11 @@ function Invoke-FileDrag($rect,[int]$endX,[int]$endY){
  $shell.Explore($src.FullName)
  foreach($i in 1..40){Start-Sleep -Milliseconds 125;$explorer=$shell.Windows()|Where-Object {$_.Document.Folder.Self.Path -eq $src.FullName}|Select-Object -Last 1;if($explorer){break}}
  if(!$explorer){throw 'Explorer'}
- $browser=Start-Process "$bin/Zyl.Desktop.exe" -ArgumentList "browse `"$archive`"" -PassThru
+ if($Installed){
+  $browser=Start-ZylPackageTest "browse `"$archive`""
+ }else{
+  $browser=Start-Process "$bin/Zyl.Desktop.exe" -ArgumentList "browse `"$archive`"" -PassThru
+ }
  foreach($i in 1..60){Start-Sleep -Milliseconds 120;$browser.Refresh();if($browser.MainWindowHandle -ne [intptr]::Zero -and $browser.MainWindowTitle){break}}
  $bw=$browser.MainWindowHandle;$ew=[intptr]$explorer.HWND
  Write-Output "hwnd $bw $ew"; if($bw -eq [intptr]::Zero){throw 'Zyl window'}
@@ -103,14 +139,23 @@ function Invoke-FileDrag($rect,[int]$endX,[int]$endY){
  Set-ActiveWindow $ew
  $explorer.Document.CurrentViewMode=4
  Start-Sleep -Milliseconds 450
- foreach($n in $names){$it=Find-ItemRow $ew $n;Write-Output "select $n";$p=$it.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern); if($n -eq $names[0]){$p.Select()}else{$p.AddToSelection()}}
- Start-Sleep -Milliseconds 200
+ # В некоторых сборках Explorer SelectionItem.Select возвращает E_FAIL.
+ # Каталог создан только для этого теста и содержит ровно нужные объекты.
+ $null=Find-ItemRow $ew $names[0]
+ if([DragInput]::GetForegroundWindow() -ne $ew){throw 'Explorer lost focus'}
+ foreach($n in $names){
+  $item=$explorer.Document.Folder.ParseName($n)
+  if(!$item){throw "Missing Explorer item $n"}
+  $explorer.Document.SelectItem($item, $(if($n -eq $names[0]){29}else{1}))
+ }
+ Start-Sleep -Milliseconds 300
+ if($explorer.Document.SelectedItems().Count -ne $names.Count){throw "Unexpected Explorer selection $($explorer.Document.SelectedItems().Count) / $($names.Count)"}
  $row=Find-ItemRow $ew $names[0];
  Write-Output "Import $($row.Current.BoundingRectangle) "
  Invoke-FileDrag $row.Current.BoundingRectangle 1390 516
  Start-Sleep -Milliseconds 1400
  $null=Find-ItemRow $bw $names[0]
- $entries=(& "$bin/zyl.exe" catalog $archive | ConvertFrom-Json)
+ $entries=(& $core catalog $archive | ConvertFrom-Json)
  if('zzz.txt' -notin $entries.Name){throw 'Original entry missing'}
  if(@(Get-ChildItem $src).Count -ne $names.Count){throw 'Source changed'}
  [void]$explorer.Navigate2($out.FullName); for($i=0;$i -lt 50;$i++){if($explorer.Document.Folder.Self.Path -eq $out.FullName){break}; Start-Sleep -Milliseconds 100}; if($explorer.Document.Folder.Self.Path -ne $out.FullName){throw "Navigate failed"}
@@ -123,6 +168,11 @@ function Invoke-FileDrag($rect,[int]$endX,[int]$endY){
   if ($n -eq $names[0]){$pat.Select();$rect=$row.Current.BoundingRectangle}else{$pat.AddToSelection()}
  }
  Start-Sleep -Milliseconds 300
+ if($Capture){
+  # Даём итоговой карточке исчезнуть до захвата выделенных строк.
+  Start-Sleep -Seconds 5
+  Save-TestWindow 'selected'
+ }
  Write-Output "Export $rect"
  Invoke-FileDrag $rect 530 540; Start-Sleep -Milliseconds 500;
  foreach($i in 1..50){Start-Sleep -Milliseconds 100;if(@(Get-ChildItem $out).Count -eq $names.Count){break}}

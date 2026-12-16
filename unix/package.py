@@ -3,6 +3,7 @@ GTK и AppKit берутся из системного SDK. Пароли и ар
 """
 
 import argparse
+import json
 import os
 import platform
 import plistlib
@@ -13,11 +14,12 @@ import tempfile
 from pathlib import Path
 
 from codecs_build import build_codecs
-from mac_locales import LOCALIZATIONS, build_languages
-from document_types import TYPES, linux_documents, mac_documents
+from document_types import LINUX_ICONS, TYPES, linux_documents, mac_documents
+from mac_guide import build_guides
+from mac_locales import LOCALIZATIONS, build_languages, translations
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = "1.8.0"
+RELEASE = "1.8.1"
 
 
 def run(*cmd, **kwargs):
@@ -54,20 +56,22 @@ def main():
     if system == "darwin":
         build_languages(resources)
     else:
-        for lang in ["en", "ru", "kk"]:
-            shutil.copy2(
-                ROOT / f"windows/Zyl.Desktop/Languages/{lang}.json", resources / "Languages"
-            )
-        shutil.copytree(ROOT / "unix/help", resources / "Help", dirs_exist_ok=True)
-        shutil.copy2(ROOT / "docs/help/help.css", resources / "Help")
+        languages = translations()
+        for lang, words in languages.items():
+            (resources / "Languages" / f"{lang}.json").write_text(
+                json.dumps(words, ensure_ascii=False), encoding="utf8")
+        (resources / "version").write_text(RELEASE)
+        (resources / "formats.json").write_text(
+            json.dumps({f.ext: [f.role, f.asset] for f in TYPES}), encoding="utf8")
+        build_guides(resources / "Help", languages, linux=True)
     shutil.copy2(ROOT / "LICENSE", licenses / "Zyl-License.txt")
     shutil.copy2(ROOT / "internal/unpack/rardecode-LICENSE.txt", licenses)
     shutil.copy2(ROOT / "internal/zipname/chardet-LICENSE.txt", licenses)
     if system == "linux":
-        icon = ROOT / "windows/Zyl.Desktop/Assets/Zyl.png"
-        shutil.copy2(icon, resources)
-        for asset in {f.asset + ".png" for f in TYPES}:
-            shutil.copy2(icon.parent / asset, resources)
+        shutil.copy2(LINUX_ICONS / "256x256/apps/zyl.png", resources / "Zyl.png")
+        for asset in {f.asset for f in TYPES}:
+            icon = LINUX_ICONS / f"256x256/mimetypes/zyl-{asset.lower()}.png"
+            shutil.copy2(icon, resources / (asset + ".png"))
     if system == "darwin":
         os.environ.setdefault("MACOSX_DEPLOYMENT_TARGET", "13.0")
         os.environ.update(GOARCH=arch, CC=f"clang -arch {mac_cpu}", CXX=f"clang++ -arch {mac_cpu}")
@@ -99,6 +103,9 @@ def main():
         env=build_env,
     )
     if system == "linux":
+        gtk4 = subprocess.check_output(["pkg-config", "--cflags", "--libs", "gtk4"], text=True)
+        run("cc", "-O2", "-shared", "-fPIC", "unix/linux/file_provider.c",
+            "-o", bin_dir / "file-provider.so", *gtk4.split())
         flags = subprocess.check_output(
             [
                 "pkg-config",
@@ -118,9 +125,17 @@ def main():
             "unix/queue.c",
             "unix/editor.c",
             "-o",
-            bin_dir / "Zyl",
+            bin_dir / "Zyl-classic",
             *flags,
         )
+        shutil.copytree(ROOT / "unix/linux/desktop", bin_dir / "desktop", dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        entry = bin_dir / "desktop/app.py"
+        entry.chmod(0o755)
+        viewer = bin_dir / "Zyl"
+        if viewer.exists() or viewer.is_symlink():
+            viewer.unlink()
+        viewer.symlink_to("desktop/app.py")
         for name in [
             "usr/bin",
             "usr/share/applications",
@@ -143,13 +158,13 @@ def main():
             ROOT / "unix/linux/zyl_nautilus.py",
             package / "usr/share/nautilus-python/extensions",
         )
-        for size in (16, 24, 32, 48, 64, 128, 256, 512):
-            apps = package / f"usr/share/icons/hicolor/{size}x{size}/apps"
-            apps.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(ROOT / f"unix/icons/zyl-{size}.png", apps / "zyl.png")
         linux_documents(package)
+        for hook in ("postinst", "postrm"):
+            script = package / "DEBIAN" / hook
+            script.write_text((ROOT / "unix/linux/icon-cache.sh").read_text(encoding="utf-8"), encoding="utf-8")
+            script.chmod(0o755)
         (package / "DEBIAN/control").write_text(
-            f"Package: zyl\nVersion: {RELEASE}\nArchitecture: {arch}\nMaintainer: Zyl project <andqaz@users.noreply.github.com>\nDepends: libgtk-3-0, libjson-glib-1.0-0, libglib2.0-0, libarchive-tools\nRecommends: python3-nautilus, pkexec\nDescription: Native GTK archive viewer for ZIP and 7z\n"
+            f"Package: zyl\nVersion: {RELEASE}\nArchitecture: {arch}\nMaintainer: Zyl project <andqaz@users.noreply.github.com>\nDepends: python3-gi, gir1.2-gtk-4.0 (>= 4.10), gir1.2-adw-1 (>= 1.4), libgtk-3-0, libjson-glib-1.0-0, libglib2.0-0, libarchive-tools\nRecommends: python3-nautilus, pkexec\nDescription: Native GTK 4 archive manager\n"
         )
         run(
             "dpkg-deb",

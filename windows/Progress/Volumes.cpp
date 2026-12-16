@@ -26,8 +26,7 @@ fs::path PublishSet(const fs::path &source, const fs::path &target, Operation &o
     std::iter_swap(it, parts.end()-1);
 #ifdef ZYL_WINUI
     if (fallback) {
-        protected_output::Publish(op, parts);
-        return first;
+        return protected_output::Publish(op, parts, first);
     }
 #endif
     for (auto current = parts.begin(); current != parts.end(); ++current) {

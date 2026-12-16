@@ -1,4 +1,5 @@
 {
+  "ChooseWritableFolder": "No tienes permiso de escritura. Elige otra carpeta.",
   "ArchiveDestinationConflict": "Elige una ubicación fuera de las carpetas seleccionadas y un nombre diferente al de cualquier archivo de entrada.",
   "ShowPassword": "Mostrar contraseña",
   "HidePassword": "Ocultar contraseña",

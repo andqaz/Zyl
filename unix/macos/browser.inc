@@ -58,9 +58,11 @@
 }
 
 - (void)displayDirectory:(NSURL *)url rows:(NSArray *)rows {
+    [self stopArchiveWatch];
     _directory = url;
     _clipboardMembers = nil;
     _archive = nil;
+    _list.menu = [self diskMenu];
     _folder = @"";
     _catalog = rows;
     _search.stringValue = @"";
@@ -85,8 +87,8 @@
 - (void)openDiskEntry:(NSDictionary *)entry {
     NSURL *url = entry[@"URL"];
     if ([entry[@"Directory"] boolValue]) [self browseDirectory:url];
-    else if (zylFormatForPath(url.lastPathComponent.UTF8String)) [self run:@"catalog" source:url.path target:nil];
-    else [self reveal:nil];
+    else if (isArchiveFile(url.lastPathComponent)) [self run:@"catalog" source:url.path target:nil];
+    else if (_list.numberOfSelectedRows == 1 && _detailMode.selectedSegment != 1) [self togglePreview:nil];
 }
 
 - (void)reloadLocation:(id)sender {

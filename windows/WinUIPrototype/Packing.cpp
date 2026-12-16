@@ -1,5 +1,5 @@
-// Выполняет сжатие и распаковку в рабочем потоке. ContentDialog остаётся
-// открытым до завершения обработки и очистки временных файлов ядром.
+// Выполняет операции в рабочем потоке. Для независимых заданий возвращает
+// управление главному окну сразу после регистрации таймера.
 #include "../Desktop/Process.h"
 #include "../Progress/ExtractMerge.h"
 #include "../Progress/Volumes.h"
@@ -47,14 +47,23 @@ std::wstring ActionLabel(const Operation &job)
 
 // Задание живёт до закрытия диалога. Таймер никогда не ждёт завершения кодека.
 template <class Surface>
-void RunTransfer(HWND owner, Operation &job, Surface &dialog, bool converting, QuickTask *quick,
-                 transfer::Activity &activity, const bool &closeRequested)
+wf::IAsyncAction RunTransfer(HWND owner, Operation &job, Surface &dialog, bool converting, QuickTask *quick,
+                 transfer::Activity &activity, const bool &closeRequested, bool independent = false)
 {
     TransferView view(job);
     std::optional<OperationQueue> local;
     auto &slots = quick ? quick->slots : local.emplace();
     ConflictView conflicts(dialog, job.options);
     auto queue = view.panel.DispatcherQueue();
+    winrt::handle completed;
+    if (independent)
+        completed.attach(winrt::check_pointer(CreateEventW(nullptr, TRUE, FALSE, nullptr)));
+    auto complete = [&] {
+        if (independent)
+            SetEvent(completed.get());
+        else
+            queue.EnqueueEventLoopExit();
+    };
     constexpr bool standalone = std::is_same_v<Surface, CommandPage>;
     if constexpr (standalone)
         view.panel.Width(NAN);
@@ -121,7 +130,7 @@ void RunTransfer(HWND owner, Operation &job, Surface &dialog, bool converting, Q
             args.Cancel(true);
             cancel();
         });
-        closed = dialog.Closed([&](auto &&, auto &&) { queue.EnqueueEventLoopExit(); });
+        closed = dialog.Closed([&](auto &&, auto &&) { complete(); });
     }
     bool showDialog = standalone;
     auto tick = pulse.Tick([&](auto &&, auto &&) {
@@ -228,11 +237,11 @@ void RunTransfer(HWND owner, Operation &job, Surface &dialog, bool converting, Q
         pulse.Stop();
         view.closing = true;
         if constexpr (standalone)
-            queue.EnqueueEventLoopExit();
+            complete();
         else if (showDialog)
             dialog.Hide();
         else
-            queue.EnqueueEventLoopExit();
+            complete();
     });
     auto resolve = [&](ConflictPrompt &prompt) {
         if constexpr (!standalone)
@@ -266,7 +275,7 @@ void RunTransfer(HWND owner, Operation &job, Surface &dialog, bool converting, Q
     {
         if constexpr (!standalone)
         {
-            if (!transfer::OfferStack() && !transfer::FocusCenter(activity.Id()))
+            if (!transfer::OfferStack() && !transfer::FocusCenter(activity.Id()) && !independent)
             {
                 dialog.ShowAsync();
                 showDialog = true;
@@ -278,7 +287,14 @@ void RunTransfer(HWND owner, Operation &job, Surface &dialog, bool converting, Q
             work = std::move(quick->work);
         }
         pulse.Start();
-        queue.RunEventLoop(winrt::Microsoft::UI::Dispatching::DispatcherRunOptions::QuitOnlyLocalLoop, nullptr);
+        if (independent)
+        {
+            winrt::apartment_context uiThread;
+            co_await winrt::resume_on_signal(completed.get());
+            co_await uiThread;
+        }
+        else
+            queue.RunEventLoop(winrt::Microsoft::UI::Dispatching::DispatcherRunOptions::QuitOnlyLocalLoop, nullptr);
     }
     catch (...)
     {
@@ -332,14 +348,14 @@ bool Shell::Progress(Operation &job, bool converting, QuickTask *quick, transfer
         if (root.FindName(L"TaskBody"))
         {
             CommandPage page(root);
-            RunTransfer(hwnd, job, page, converting, quick, *activity, closeRequested);
+            RunTransfer(hwnd, job, page, converting, quick, *activity, closeRequested).GetResults();
         }
         else
         {
             popup = controls::ContentDialog();
             popup.XamlRoot(root.XamlRoot());
             popup.RequestedTheme(root.ActualTheme());
-            RunTransfer(hwnd, job, popup, converting, quick, *activity, closeRequested);
+            RunTransfer(hwnd, job, popup, converting, quick, *activity, closeRequested).GetResults();
         }
         quick = nullptr;
         popup = nullptr;
@@ -352,8 +368,12 @@ bool Shell::Progress(Operation &job, bool converting, QuickTask *quick, transfer
         {
             job.needsPassword = false;
             activity->Update(transfer::State::Waiting, 0, L"", 0, false);
+            job.password.clear();
             if (!AskSecret(root, options, job.password))
+            {
+                finish(transfer::State::Cancelled);
                 return false;
+            }
             job.error.clear();
             continue;
         }
@@ -413,24 +433,90 @@ bool Shell::Progress(Operation &job, bool converting, QuickTask *quick, transfer
 
 void Shell::StartTransfer(std::shared_ptr<Operation> job)
 {
-    if (!Progress(*job))
-        return;
-    if (!job->create)
+    if (!job->create && job->source == archive)
+        job->codePage = session.codePage;
+    if (!job->job.value)
+        InitJob(*job);
+    if (job->create)
+        CloseComposer();
+    TransferAsync(std::move(job));
+}
+
+winrt::fire_and_forget Shell::TransferAsync(std::shared_ptr<Operation> job)
+{
+    ++activeTransfers;
+    // У каждой операции свой HWND. Сообщения разных кодеков не должны попадать
+    // в один обработчик WM_ZYL_PROGRESS при параллельной распаковке.
+    HWND receiver{};
+    transfer::Activity activity;
+    const auto began = Clock::now();
+    auto finish = [&](transfer::State state) {
+        activity.Finish(*job, state, std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - began).count());
+    };
+    try
     {
-        if (Disk())
-            Browse(directory);
-        else if (job->source == archive)
-            session.password = job->password;
-        return;
+        receiver = CreateWindowExW(0, L"STATIC", nullptr, 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, nullptr, nullptr);
+        winrt::check_bool(receiver != nullptr);
+        activity.Begin(*job);
+        const bool stop = false;
+        for (;;)
+        {
+            controls::ContentDialog progress;
+            progress.XamlRoot(root.XamlRoot());
+            progress.RequestedTheme(root.ActualTheme());
+            co_await RunTransfer(receiver, *job, progress, false, nullptr, activity, stop, true);
+            if (WaitForSingleObject(job->cancel.value, 0) != WAIT_TIMEOUT)
+            {
+                finish(transfer::State::Cancelled);
+                break;
+            }
+            if (job->needsPassword)
+            {
+                job->needsPassword = false;
+                activity.Update(transfer::State::Waiting, 0, L"", 0, false);
+                if (AskSecret(root, job->options, job->password))
+                {
+                    job->error.clear();
+                    continue;
+                }
+                finish(transfer::State::Cancelled);
+                break;
+            }
+            if (!job->error.empty())
+            {
+                finish(transfer::State::Failed);
+                AskUser(root, Tr(L"Ошибка операции"), PromptText(job->error));
+                break;
+            }
+            finish(job->published.empty() ? transfer::State::Cancelled : transfer::State::Done);
+            // Завершение фонового задания не меняет текущий маршрут пользователя.
+            if (!job->published.empty() && !loading && !busy && !packing && !composer && !closeAfterTransfers)
+            {
+                if (Disk() && directory == job->published.parent_path())
+                    Browse(directory);
+                else if (!job->create && job->source == archive)
+                    session.password = job->password;
+            }
+            break;
+        }
     }
-    CloseComposer();
-    if (Disk())
+    catch (...)
     {
-        if (volumes::Base(job->published).empty() && _wcsicmp(job->published.extension().c_str(), L".exe"))
-            Open(job->published, job->password);
-        else
-            Browse(job->published.parent_path());
+        job->error = winrt::to_message();
+        OutputDebugStringW(job->error.c_str());
+        try
+        {
+            finish(transfer::State::Failed);
+            if (!popup)
+                Dialog(Tr(L"Ошибка операции"), job->error);
+        }
+        catch (...)
+        {
+            OutputDebugStringW(winrt::to_message().c_str());
+        }
     }
-    else
-        item<controls::TextBlock>(L"Size").Text(job->published.filename().wstring());
+    if (receiver)
+        DestroyWindow(receiver);
+    if (!--activeTransfers && std::exchange(closeAfterTransfers, false) && IsIconic(hwnd))
+        PostMessageW(hwnd, WM_CLOSE, 0, 0);
 }

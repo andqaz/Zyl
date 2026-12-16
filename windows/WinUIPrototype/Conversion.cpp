@@ -260,8 +260,7 @@ void RepackArchive(HWND owner, Operation &job)
             throw std::runtime_error(Utf8(job.options.text(L"ArchiveDestinationConflict")));
         if (fallback && fs::file_size(candidate) > fs::space(job.output.parent_path()).available)
             throw std::runtime_error(Utf8(Tr(L"Недостаточно места")));
-        protected_output::Move(job, candidate, job.output, false, fallback);
-        job.published = job.output;
+        job.published = protected_output::Move(job, candidate, job.output, false, fallback);
     }
     catch (...)
     {

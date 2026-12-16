@@ -161,6 +161,10 @@ class Shell
     struct ComposerState;
     std::shared_ptr<ComposerState> composer;
     bool packing{};
+    unsigned activeTransfers{};
+    bool closeAfterTransfers{};
+    /// Запускает независимую задачу с собственным приёмником сообщений прогресса.
+    winrt::fire_and_forget TransferAsync(std::shared_ptr<Operation> job);
     void StartTransfer(std::shared_ptr<Operation> job);
     void ConvertSfx(const fs::path &source, bool beside);
     void RunCommand(QuickTask &task);
@@ -219,7 +223,7 @@ class Shell
     void Tick();
     void Display(std::shared_ptr<ViewData> view, bool complete);
     void Prepare(controls::ContainerContentChangingEventArgs const &args);
-    void Enter(bool doubleClick = false);
+    void Enter();
     void Connect();
     void Dialog(std::wstring_view title, std::wstring_view message, bool large = false);
     void About();

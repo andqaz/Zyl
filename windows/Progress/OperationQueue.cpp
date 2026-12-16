@@ -5,6 +5,11 @@
 #include <system_error>
 
 namespace {
+// Windows разрешает владельцу повторно захватывать тот же мьютекс.
+// На одном диспетчере WinUI несколько заданий делят один поток.
+thread_local unsigned localSlots{};
+thread_local bool localTurn{};
+
 bool parallelCapacity()
 {
     // На два автоматических упаковщика резервируем по восемь работников
@@ -39,19 +44,25 @@ bool OperationQueue::acquire()
     // Головное окно удерживает очередь до запуска, чтобы новые задания
     // не перехватывали свободное место у ожидающего обеих позиций.
     if (!waiting) {
+        if (localTurn) return false;
         DWORD result = WaitForSingleObject(turn.value, 0);
         if (result == WAIT_TIMEOUT) return false;
         if (result == WAIT_FAILED) throw std::system_error(GetLastError(), std::system_category());
         waiting = true;
+        localTurn = true;
     }
     HANDLE slots[]{first.value, second.value};
     const bool exclusive = !parallelCapacity();
-    DWORD result = WaitForMultipleObjects(2, slots, exclusive, 0);
+    if (localSlots == 3 || (exclusive && localSlots)) return false;
+    DWORD result = localSlots ? WaitForSingleObject(slots[localSlots == 1 ? 1 : 0], 0)
+                              : WaitForMultipleObjects(2, slots, exclusive, 0);
     if (result == WAIT_TIMEOUT) return false;
     if (result == WAIT_FAILED) throw std::system_error(GetLastError(), std::system_category());
     if (result >= WAIT_ABANDONED_0) result -= WAIT_ABANDONED_0;
-    held = exclusive ? 3u : 1u << result;
+    held = localSlots ? (3u ^ localSlots) : exclusive ? 3u : 1u << result;
+    localSlots |= held;
     ReleaseMutex(turn.value);
+    localTurn = false;
     waiting = false;
     return true;
 }
@@ -60,7 +71,11 @@ void OperationQueue::release()
 {
     if (held & 1) ReleaseMutex(first.value);
     if (held & 2) ReleaseMutex(second.value);
-    if (waiting) ReleaseMutex(turn.value);
+    if (waiting) {
+        ReleaseMutex(turn.value);
+        localTurn = false;
+    }
+    localSlots &= ~held;
     waiting = false;
     held = 0;
 }

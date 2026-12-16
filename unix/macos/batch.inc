@@ -4,6 +4,7 @@
     NSMenu *edits = [self submenu:@"Archive" in:menu];
     _editMenu = edits;
     [self addArchiveCommands:edits];
+    [self command:@"ExtractAll" menu:edits action:@selector(extractAll:) shortcut:@""];
     NSArray *labels = @[
         @"AddFiles", @"RemoveEntries", @"ReplaceEntry", @"RenameEntry", @"ReviewChanges", @"UndoEdit",
         @"ToolSave", @"ExtractSelected", @"QueueEdit"
@@ -30,8 +31,14 @@
         return [self archiveCommand:item.representedObject perform:NO];
     if (item.action == @selector(open:) || item.action == @selector(create:))
         return !_job.pid && !_queue.count && !_window.attachedSheet;
-    if (item.action == @selector(extract:) || item.action == @selector(testArchive:))
-        return _window.keyWindow && _archive && !_job.pid;
+    // AppKit запрашивает контекстное меню таблицы до активации её окна.
+    // Для команд главного меню по-прежнему нужен фокус документа.
+    if (item.action == @selector(extractAll:) || item.action == @selector(extract:) || item.action == @selector(testArchive:)) {
+        if (item.action == @selector(extractAll:) && !_archive) return NO;
+        return (_window.keyWindow || (item.menu && item.menu == _list.menu)) && [self canRunArchiveCommand];
+    }
+    if (item.action == @selector(saveEntry:))
+        return !_job.pid && _list.numberOfSelectedRows == 1;
     if (item.action == @selector(toggleDetails:) || item.action == @selector(toggleNavigationSidebar:)) {
         NSSplitViewItem *pane = item.action == @selector(toggleDetails:) ? _inspector : _split.splitViewItems.firstObject;
         item.state = pane.collapsed ? NSControlStateValueOff : NSControlStateValueOn;
@@ -90,8 +97,25 @@
         [self saveQueue:nil];
 }
 
+// Finder может передать другое имя того же файла или папку с самим архивом.
+- (BOOL)sourceIncludesArchive:(NSString *)path {
+    struct stat source;
+    if (stat(path.fileSystemRepresentation, &source)) return NO;
+    if (source.st_dev == _stamp.st_dev && source.st_ino == _stamp.st_ino) return YES;
+    if (!S_ISDIR(source.st_mode)) return NO;
+    NSURLRelationship relation;
+    return [NSFileManager.defaultManager getRelationship:&relation
+        ofDirectoryAtURL:[NSURL fileURLWithPath:path.stringByResolvingSymlinksInPath isDirectory:YES]
+        toItemAtURL:[NSURL fileURLWithPath:_archive.stringByResolvingSymlinksInPath isDirectory:NO]
+        error:nil] && relation == NSURLRelationshipContains;
+}
+
 - (void)queueOp:(NSString *)op name:(NSString *)name target:(NSString *)target {
     if (![self canEditArchive]) return;
+    if (([op isEqual:@"add"] || [op isEqual:@"replace"]) && [self sourceIncludesArchive:target]) {
+        [self showError:[self word:@"ArchiveDestinationConflict"]];
+        return;
+    }
     if ([op isEqual:@"add"]) {
         NSString *prefix = [name stringByAppendingString:@"/"];
         for (NSDictionary *row in _catalog) {
@@ -100,13 +124,19 @@
                 continue;
             NSAlert *a = [NSAlert new];
             a.messageText = name;
-            [a addButtonWithTitle:[self word:@"ConflictReplace"]];
-            [a addButtonWithTitle:[self word:@"ConflictSkip"]];
-            if ([a runModal] != NSAlertFirstButtonReturn)
-                return;
             BOOL dir = NO;
             [NSFileManager.defaultManager fileExistsAtPath:target isDirectory:&dir];
-            op = dir ? @"merge" : @"replace";
+            BOOL existingDir = [entry hasPrefix:prefix] || [row[@"Directory"] boolValue];
+            [a addButtonWithTitle:[self word:@"ConflictBoth"]];
+            [a addButtonWithTitle:[self word:@"ConflictSkip"]].keyEquivalent = @"\033";
+            if (dir == existingDir)
+                [a addButtonWithTitle:[self word:@"ConflictReplace"]].hasDestructiveAction = YES;
+            NSModalResponse response = [a runModal];
+            if (response == NSAlertFirstButtonReturn)
+                name = [self freeMember:name taken:[self reservedMembers]];
+            else if (response == NSAlertThirdButtonReturn && dir == existingDir)
+                op = dir ? @"merge" : @"replace";
+            else return;
             break;
         }
     }

@@ -1,4 +1,5 @@
 {
+  "ChooseWritableFolder": "Нет прав на запись. Выберите другую папку.",
   "ArchiveDestinationConflict": "Выберите путь вне добавленных папок и имя, отличное от исходного файла.",
   "ShowPassword": "Показать пароль",
   "HidePassword": "Скрыть пароль",

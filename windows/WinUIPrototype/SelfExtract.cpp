@@ -46,7 +46,7 @@ void PublishSfx(const Options &options, const Stage &stage, const fs::path &pack
     Command(options.home / L"7z.exe", {L"t", L"-t7z", L"--", result}, stage.path, secret, log, job.job.value);
     if (WaitForSingleObject(job.cancel.value, 0) == WAIT_OBJECT_0)
         return;
-    protected_output::Move(job, result, destination, replace, stage.fallback);
+    job.published = protected_output::Move(job, result, destination, replace, stage.fallback);
 }
 } // namespace
 
@@ -87,8 +87,6 @@ void ConvertArchive(HWND owner, Operation &op)
     {
         PublishSfx(op.options, stage, op.source, op.output, op.password,
                    op.destinationMode == Operation::Destination::Replace, op);
-        if (WaitForSingleObject(op.cancel.value, 0) == WAIT_TIMEOUT)
-            op.published = op.output;
         return;
     }
     auto data = stage.path / L"data";
@@ -128,6 +126,4 @@ void PackSelfExtracting(HWND owner, Operation &op)
     if (WaitForSingleObject(op.cancel.value, 0) == WAIT_OBJECT_0)
         return;
     PublishSfx(op.options, stage, payload, dest, op.password, replace, op);
-    if (WaitForSingleObject(op.cancel.value, 0) != WAIT_OBJECT_0)
-        op.published = dest;
 }

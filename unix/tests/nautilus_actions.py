@@ -9,10 +9,13 @@ from pathlib import Path
 
 import gi
 
-gi.require_version("Nautilus", "4.0")
+try:
+    gi.require_version("Nautilus", "4.1")
+except ValueError:
+    gi.require_version("Nautilus", "4.0")
 from gi.repository import Gio
 
-sys.path.insert(0, "/usr/share/nautilus-python/extensions")
+sys.path.insert(0, os.environ.get("ZYL_TEST_EXTENSIONS", "/usr/share/nautilus-python/extensions"))
 from zyl_nautilus import ZylActions
 
 
@@ -48,6 +51,11 @@ with tempfile.TemporaryDirectory() as work:
     provider = ZylActions()
     assert not provider.get_file_items([Selection(src)])
     settings.write_text("[Desktop]\nZYL_MENU=Enabled\n")
+    for ext in ("zip", "7z"):
+        parts = [Selection(root / f"Report.{ext}.{i:03d}") for i in (1, 2, 3)]
+        assert len(provider.get_file_items(parts[1:2])) == 3
+        assert len(provider.get_file_items(parts)) == 2
+        assert len(provider.get_file_items([Selection(root / f"Report.{ext}.000")])) == 1
     actions = provider.get_file_items([Selection(src)])
     assert len(actions) == 1
     actions[0].emit("activate")

@@ -91,6 +91,11 @@
 }
 
 - (void)reveal:(id)sender {
+    if (!_archive && _list.numberOfSelectedRows > 1) {
+        NSArray *selected = [_rows objectsAtIndexes:_list.selectedRowIndexes];
+        [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:[selected valueForKey:@"URL"]];
+        return;
+    }
     NSURL *url = [self representedLocation];
     if (_archive) url = [NSURL fileURLWithPath:[self outerPath:_archive]];
     if (url) [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[url]];
@@ -117,6 +122,17 @@
         _detailInfo.stringValue = [row[@"Directory"] boolValue] ? [self word:@"Folder"] :
             [NSString stringWithFormat:@"%@ · %@", row[@"EntryType"],
              [NSByteCountFormatter stringFromByteCount:[row[@"Size"] longLongValue] countStyle:NSByteCountFormatterCountStyleFile]];
+    } else if (count > 1) {
+        __block unsigned long long total = 0;
+        __block NSUInteger files = 0;
+        [_list.selectedRowIndexes enumerateIndexesUsingBlock:^(NSUInteger index, BOOL *stop) {
+            NSDictionary *entry = self->_rows[index];
+            if (![entry[@"Directory"] boolValue]) {
+                total += [entry[@"Size"] unsignedLongLongValue];
+                files++;
+            }
+        }];
+        _detailInfo.stringValue = files == count ? [NSByteCountFormatter stringFromByteCount:total countStyle:NSByteCountFormatterCountStyleFile] : @"";
     } else {
         _detailInfo.stringValue = [[self word:@"EntryCount"] stringByReplacingOccurrencesOfString:@"{0}"
             withString:@(_rows.count).stringValue];

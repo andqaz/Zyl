@@ -94,6 +94,11 @@ if [[ "${ZYL_TEST_FILES:-0}" == 1 ]]; then
         test ! -e "$work/$fmt/Alpha.txt"
         echo "PASS archive edits $fmt"
     done
+    mkdir "$work/Extracted"
+    cp "$work/Test.7z" "$SAMPLE/Travel.7z"
+    CHECK_DISK_COMMANDS=1 THEME=light "$app/Contents/MacOS/ZylViewer" -OpenInstead NO -ZYL_ROOT UseArchiveName -AppleLanguages '(ru)'
+    cmp "$SAMPLE/Budget.csv" "$work/Extracted/Expedition/Budget.csv"
+    cmp "$work/input/Alpha.txt" "$work/Extracted/Travel/Dest/Alpha.txt"
     exit 0
 fi
 if [[ "${ZYL_TEST_DROP:-0}" == 1 ]]; then
@@ -148,6 +153,13 @@ if [[ "${ZYL_TEST_LIFECYCLE:-0}" == 1 ]]; then
     CHECK_LIFECYCLE=view CHECK_DOCUMENT="$src" "$viewer" -OpenInstead YES
     CHECK_LIFECYCLE=quick CHECK_DOCUMENT="$src" "$viewer" -OpenInstead NO -ZYL_ROOT UseArchiveName
     cmp "$SAMPLE/Budget.csv" "$SAMPLE/Expedition/Budget.csv"
+    for ext in zip 7z; do
+        (cd "$SAMPLE" && "$app/Contents/MacOS/7zz" a "-t$ext" -mx=0 -v512b "$work/Series-$ext.$ext" Equipment.txt Notes.txt >/dev/null)
+        CHECK_LIFECYCLE=quick CHECK_DOCUMENT="$work/Series-$ext.$ext.002" "$viewer" -OpenInstead NO -ZYL_ROOT UseArchiveName
+        cmp "$SAMPLE/Equipment.txt" "$work/Series-$ext/Equipment.txt"
+        CHECK_LIFECYCLE=volume CHECK_DOCUMENT="$work/Series-$ext.$ext.002" "$viewer" -OpenInstead YES
+        echo "PASS Finder activation and encoding control for $ext.002"
+    done
     CHECK_LIFECYCLE=conflict CHECK_DOCUMENT="$src" "$viewer" -OpenInstead NO -ZYL_ROOT UseArchiveName -ZYL_CONFLICT ConflictAsk
     CHECK_LIFECYCLE=password CHECK_DOCUMENT="$work/Protected.zip" "$viewer" -OpenInstead NO
     CHECK_LIFECYCLE=retry CHECK_DOCUMENT="$work/Protected.zip" "$viewer" -OpenInstead NO -ZYL_ROOT UseArchiveName
@@ -157,6 +169,16 @@ if [[ "${ZYL_TEST_LIFECYCLE:-0}" == 1 ]]; then
     chmod 555 "$work/locked"
     CHECK_LIFECYCLE=denied CHECK_DOCUMENT="$work/locked/Archive.zip" "$viewer" -OpenInstead NO
     chmod 755 "$work/locked"
+    python3 -B - <<'PY'
+import os, zipfile
+from pathlib import Path
+broken = Path(os.environ["OP"]) / "Broken.zip"
+with zipfile.ZipFile(broken, "w") as z:
+    z.writestr("Original.txt", "OK")
+broken.write_bytes(broken.read_bytes()[:-22])
+PY
+    CHECK_LIFECYCLE=repair CHECK_DOCUMENT="$work/Broken.zip" "$viewer" -OpenInstead YES -AppleLanguages '(ru)'
+    test "$(unzip -p "$work/Recovered.zip" Original.txt)" = OK
     echo "PASS close, view, quick extraction and prompts"
     exit 0
 fi

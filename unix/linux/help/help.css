@@ -1,0 +1,22 @@
+/* Ограничивает ширину снимков GTK размером окна и сохраняет команды на узких экранах. */
+#Operations figure { max-width: 420px; }
+#Settings figure { max-width: 670px; }
+#Create figure { max-width: 360px; }
+kbd { white-space: nowrap; }
+pre { overflow: auto; padding: 14px; border: 1px solid var(--edge); border-radius: var(--borderRadiusLarge); }
+article li { margin-block: 8px; }
+#Linux .intro { font-size: var(--fontSizeBase400); line-height: 1.55; }
+.feature { padding-block: 22px; border-bottom: 1px solid var(--edge); }
+.feature h2 { display: block; margin: 0; font-size: var(--fontSizeBase500); line-height: 1.35; }
+.feature h2 a:hover { text-decoration: underline; }
+.feature p { margin: 8px 0 16px; }
+.feature > a { display: block; border-radius: var(--borderRadiusLarge); }
+.feature img { display: block; max-width: 100%; height: auto; margin: auto; border-radius: var(--borderRadiusLarge); box-shadow: var(--shadow8); }
+@media (min-width: 1050px) {
+  .feature.create, .feature.floating, .feature.settings {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 53%);
+    align-items: center;
+    gap: 28px;
+  }
+}

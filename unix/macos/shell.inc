@@ -18,14 +18,13 @@
     }
     if ([action isEqual:@"extract"]) {
         for (NSURL *file in files) {
-            if (![archiveExtensions() containsObject:file.pathExtension.lowercaseString]) {
+            if (!isArchiveFile(file.lastPathComponent)) {
                 [self showError:[self word:@"Invalid"]];
                 if (_quick && !_active.count) [NSApp terminate:nil];
                 return;
             }
         }
-        for (NSURL *file in files)
-            [self run:@"extract" source:file.path target:file.path.stringByDeletingPathExtension];
+        [self extractArchives:[files valueForKey:@"path"] into:nil];
         return;
     }
     NSURL *first = files.firstObject, *parent = first.URLByDeletingLastPathComponent;
@@ -108,7 +107,7 @@
     [table setDropRow:-1 dropOperation:NSTableViewDropOn];
     BOOL archives = urls.count > 0;
     for (NSURL *url in urls)
-        archives &= [archiveExtensions() containsObject:url.pathExtension.lowercaseString];
+        archives &= isArchiveFile(url.lastPathComponent);
     _list.dropActive = YES;
     _list.rightText = [self word:_archive ? @"AddFiles" : @"DropPack"];
     _list.splitDrop = archives && !_archive;
@@ -127,7 +126,7 @@
     if (!urls.count) return NO;
     BOOL archives = urls.count > 0;
     for (NSURL *f in urls)
-        archives &= [archiveExtensions() containsObject:f.pathExtension.lowercaseString];
+        archives &= isArchiveFile(f.lastPathComponent);
     NSPoint pos = [table convertPoint:info.draggingLocation fromView:nil];
     [self handleFiles:urls
                action:_archive ? @"add"

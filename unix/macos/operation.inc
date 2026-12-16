@@ -52,7 +52,9 @@
     int code = zyl_start(&task, path.fileSystemRepresentation, _mode.UTF8String,
                          _source.fileSystemRepresentation, _target.fileSystemRepresentation,
                          _member.UTF8String, (password ?: @"").UTF8String);
-    _queuedPassword = nil;
+    // При отказе в создании рабочей папки упаковку нужно повторить
+    // с тем же шифрованием. Секрет не должен попасть в историю.
+    if (![_mode hasPrefix:@"pack"]) _queuedPassword = nil;
     for (NSString *key in _packSettings) {
         if (saved[key]) setenv(key.UTF8String, [saved[key] UTF8String], 1);
         else unsetenv(key.UTF8String);
@@ -88,6 +90,7 @@
 }
 
 - (void)finish {
+    _queuedPassword = nil;
     [self stopObservingExit];
     _duration = self.elapsed;
     _linked = NULL;

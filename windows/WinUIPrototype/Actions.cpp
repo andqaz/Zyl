@@ -229,6 +229,16 @@ void Shell::BindActions()
             popup.Hide();
             return;
         }
+        if (activeTransfers && !busy && !packing)
+        {
+            args.Cancel(true);
+            if (CanLeave())
+            {
+                closeAfterTransfers = true;
+                ShowWindow(hwnd, SW_MINIMIZE);
+            }
+            return;
+        }
         const bool keep = packing || busy || !CanLeave();
         args.Cancel(keep);
         if (!keep)

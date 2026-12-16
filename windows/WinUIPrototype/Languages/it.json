@@ -1,4 +1,5 @@
 {
+  "ChooseWritableFolder": "Scrittura non consentita. Scegli un’altra cartella.",
   "ArchiveDestinationConflict": "Scegli una posizione esterna alle cartelle selezionate e un nome diverso da quelli dei file di input.",
   "ShowPassword": "Mostra password",
   "HidePassword": "Nascondi password",

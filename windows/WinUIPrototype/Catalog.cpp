@@ -2,7 +2,6 @@
 // Хранит один актуальный запрос, отменяя устаревшие фильтры и сортировки.
 #include "../Desktop/ArchiveDrop.h"
 #include "../Desktop/Process.h"
-#include "ArchiveActivation.h"
 #include "Locale.h"
 #include "Prompts.h"
 #include "Shell.h"
@@ -272,7 +271,7 @@ void Shell::Tick()
     }
 }
 
-void Shell::Enter(bool doubleClick)
+void Shell::Enter()
 {
     const auto i = list.SelectedIndex();
     if (!visible || loading || size_t(i) >= visible->rows.size())
@@ -284,19 +283,7 @@ void Shell::Enter(bool doubleClick)
         if (row.folder)
             Browse(path);
         else if (IsDroppedArchive(path.wstring()))
-        {
-            if (doubleClick && !activation::Browse(options.profile))
-            {
-                Guard([this, path] {
-                    auto job = std::make_shared<Operation>();
-                    job->options = options;
-                    job->source = path;
-                    StartTransfer(job);
-                });
-            }
-            else
-                OpenNew(path);
-        }
+            OpenNew(path);
         else
             Preview();
         return;
