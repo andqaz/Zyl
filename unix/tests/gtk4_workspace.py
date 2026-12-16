@@ -127,6 +127,10 @@ if os.environ.get("GDK_BACKEND") == "wayland":
     from wayland_input import WaylandPointer
 
     pointer = WaylandPointer(win, wait)
+else:
+    # Xvfb без оконного менеджера не всегда передаёт фокус первому окну.
+    subprocess.run(["xdotool", "windowfocus", str(win.get_surface().get_xid())], check=True)
+    wait(win.is_active)
 points = sorted(check_positions(win.table.view), key=lambda p: p[1])
 for index, expected in ((0, 1), (1, 2), (0, 1), (1, 0)):
     x, y = points[index]
@@ -152,7 +156,13 @@ for index, expected in ((0, 1), (1, 2), (0, 1), (1, 0)):
     if pointer:
         pointer.click()
     else:
-        subprocess.run(["xdotool", "click", "1"], check=True)
+        subprocess.run(["xdotool", "mousedown", "1"], check=True)
+        try:
+            end = time.monotonic() + 0.1
+            wait(lambda: time.monotonic() >= end)
+        finally:
+            subprocess.run(["xdotool", "mouseup", "1"], check=True)
+        print("X11 checkbox", index, "selected", len(win.table.selected()), "expected", expected, flush=True)
     wait(lambda expected=expected: len(win.table.selected()) == expected, 3)
 if pointer:
     with patch.object(Gio.AppInfo, "launch_default_for_uri") as launch:
