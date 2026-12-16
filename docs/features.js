@@ -44,7 +44,8 @@ const gallery = (() => {
       for (const [i, page] of [...pages.children].entries()) {
         page.setAttribute('aria-hidden', String(i !== index));
       }
-      picture.alt = 'Zyl · ' + (linux ? 'Linux' : mac ? 'macOS' : 'Windows') + ' · ' + heading;
+      const caption = linux && index === 0 ? copy.slides[0][0] : heading;
+      picture.alt = 'Zyl · ' + (linux ? 'Linux' : mac ? 'macOS' : 'Windows') + ' · ' + caption;
       picture.src = 'assets/features/' + lang + '/' + (linux ? 'linux-' + linuxViews[index] + '.png' : mac ? 'mac-' + views[index] + '.webp' : views[index] + '.png?v=180');
       picture.classList.toggle('compact', views[index] === 'stack' || ((mac || linux) && views[index] === 'create'));
       section.querySelector('.count').textContent = String(index + 1).padStart(2, '0');
