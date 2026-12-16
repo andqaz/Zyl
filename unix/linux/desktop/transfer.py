@@ -151,7 +151,8 @@ def bind_drag(table, item, cell):
         if position >= len(table.entries):
             return None
         target = cell.pick(x, y, Gtk.PickFlags.DEFAULT)
-        if target and target.get_ancestor(Gtk.CheckButton):
+        slot = target.get_ancestor(Gtk.Stack) if target else None
+        if slot and isinstance(slot.get_visible_child(), Gtk.CheckButton):
             return None
         if not item.get_selected():
             table.selection.select_item(position, True)

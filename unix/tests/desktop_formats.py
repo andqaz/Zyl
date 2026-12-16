@@ -72,7 +72,7 @@ def main():
     core = Path(sys.argv[1]).resolve(strict=True) if len(sys.argv) == 2 else next(
         p
         for p in Path("build/unix-release").rglob("zyl")
-        if p.is_file() and not p.is_symlink()
+        if p.parent.name in ("MacOS", "zyl") and p.is_file() and not p.is_symlink()
     ).resolve()
     check_icons(core)
     with tempfile.TemporaryDirectory() as work:

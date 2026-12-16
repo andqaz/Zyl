@@ -149,8 +149,9 @@ for index, expected in ((0, 1), (1, 2), (0, 1), (1, 0)):
             check=True,
         )
     wait(
-        lambda x=x, y=y: win.pick(x, y, Gtk.PickFlags.DEFAULT).get_ancestor(
-            Gtk.CheckButton
+        lambda x=x, y=y: isinstance(
+            win.pick(x, y, Gtk.PickFlags.DEFAULT).get_ancestor(Gtk.Stack).get_visible_child(),
+            Gtk.CheckButton,
         )
     )
     if pointer:

@@ -17,6 +17,7 @@ class Table:
         # Перехватываем щелчок до смены фокуса строки в GtkColumnView.
         # Иначе первый переход к следующей строке сбрасывает уже отмеченные файлы.
         checks = Gtk.GestureClick(button=1)
+        checks.set_exclusive(True)
         checks.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
         checks.connect("pressed", self.check_pressed)
         self.view.add_controller(checks)
@@ -42,8 +43,9 @@ class Table:
     def check_pressed(self, gesture, count, x, y):
         """Отмечает только указанный флажок, оставляя обычные щелчки таблице."""
         target = self.view.pick(x, y, Gtk.PickFlags.DEFAULT)
-        check = target.get_ancestor(Gtk.CheckButton) if target else None
-        if check:
+        slot = target.get_ancestor(Gtk.Stack) if target else None
+        check = slot.get_visible_child() if slot else None
+        if isinstance(check, Gtk.CheckButton):
             gesture.set_state(Gtk.EventSequenceState.CLAIMED)
             check.set_active(not check.get_active())
 
@@ -72,6 +74,10 @@ class Table:
         if not pos:
             item.icon = Gtk.Image(pixel_size=24)
             item.check = Gtk.CheckButton(valign=Gtk.Align.CENTER)
+            # В GTK 4.14 кнопка способна повторно переключиться при отпускании.
+            # Мышь обрабатывает таблица, клавиатура остаётся у флажка.
+            item.check.set_can_target(False)
+            item.check.set_focus_on_click(False)
             item.slot = Gtk.Stack()
             for child in (item.icon, item.check):
                 item.slot.add_child(child)
