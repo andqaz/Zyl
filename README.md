@@ -2,7 +2,7 @@
 
 **A fast, free archiver for Windows, macOS and Linux.** Compress a project, inspect a disk image or recover a single file from an archive. Zyl adjusts parallel work to the available CPU and memory.
 
-[Download](#download) · [What's new](#whats-new-in-181) · [Benchmarks](#zip-performance) · [Website](https://andqaz.github.io/Zyl/) · [License](LICENSE)
+[Download](#download) · [What's new](#whats-new-in-181) · [ZYL format](#the-zyl-archive-format) · [ZIP benchmarks](#zip-performance) · [Website](https://andqaz.github.io/Zyl/) · [License](LICENSE)
 
 ![Zyl on Windows showing an open ZIP archive, folder navigation and archive details](docs/screenshots/160/en-browse.webp)
 
@@ -75,6 +75,21 @@ Press **F1** for the illustrated offline guide in 11 languages. In **Settings** 
 | ![Compression, split volumes and password options in light mode](docs/screenshots/160/en-create.webp) | ![Theme, language and startup folder in dark mode](docs/screenshots/160/en-settings.webp) |
 
 The Mac app uses AppKit and the Linux app uses GTK. The desktop apps and command-line tools share the archive engine. Interface features vary by platform.
+
+## The ZYL archive format
+
+**ZYL 0.17 is experimental and is not included in the 1.8.1 downloads.** We are developing the `.zyl` format for large folders where you may need just one file later. ZYL compresses data in blocks and indexes file paths, so the reader can jump to a file without unpacking the entire archive. The dense mode groups similar records to compress repeated names and metadata.
+
+On a Windows PC with 24 logical processors, creating a ZYL archive of **100,000 mixed files** took **1.58 seconds** and about **37 MiB** of peak memory. The same files took **5.80 seconds** and about **436 MiB** with 7z Solid. The archives differed in size by less than 1%.
+
+| CPU limit | Format | Create | Extract | Peak RAM during creation | Archive size |
+|---:|:---|---:|---:|---:|---:|
+| 24 | **ZYL 0.17 dense** | **1.58 s** | **27.66 s** | **37.03 MiB** | **35.50 MB** |
+| 24 | 7z Solid · LZMA2 | 5.80 s | 28.99 s | 436.08 MiB | 35.71 MB |
+| 2 | **ZYL 0.17 dense** | **3.80 s** | **26.39 s** | **27.75 MiB** | **35.47 MB** |
+| 2 | 7z Solid · LZMA2 | 5.99 s | 27.55 s | 429.80 MiB | 35.71 MB |
+
+One complete run per format and CPU limit on the same Core Ultra 9 285K with an internal SSD. Both used level 5. All extracted files passed SHA-256 verification. Results vary with file contents, hardware and caching. [Test details and exact results](bench/zyl-017-comparison.md) · [Interactive chart](https://andqaz.github.io/Zyl/?platform=windows&section=speed&lang=en)
 
 ## ZIP performance
 
