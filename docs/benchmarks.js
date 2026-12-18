@@ -6,7 +6,22 @@ const macSamples = [
   {format:'macOS · 7z', task:'extract', files:100000, zyl:8.3945, other:28.7849}
 ].map(row => ({...row, version:'1.8.0', tool:'Archive Utility 10.15', report:'mac-180.md'}));
 
+// Один полный прогон на профиль. В каждой паре первым указан ZYL,
+// вторым — 7z Solid. Размер в байтах, рабочий набор в МиБ, время в секундах.
+const zylSamples = [
+  {cpu:24, bytes:[35501645,35714912], create:[1.5815,5.8010], extract:[27.6577,28.9866],
+    createRAM:[37.03,436.08], extractRAM:[24.36,124.77]},
+  {cpu:2, bytes:[35466205,35714912], create:[3.7984,5.9855], extract:[26.3937,27.5548],
+    createRAM:[27.75,429.80], extractRAM:[21.29,117.63]}
+].flatMap(profile => ['create','extract'].map(task => ({
+  task, format:'ZYL · '+profile.cpu+' CPU', version:'0.17', files:100000,
+  cpu:profile.cpu, bytes:profile.bytes, ram:profile[task+'RAM'],
+  zyl:profile[task][0], other:profile[task][1], tool:'7z Solid',
+  report:'zyl-017-comparison.md'
+})));
+
 const siteBenchmarks = [
+  ...zylSamples,
   ...macSamples,
   {format:'ZIP · 24 CPU', task:'create', zyl:0.142300, other:0.203300, extra:[['Windows tar',0.936850]], input:'zip160', version:'1.6.0', report:'zip-160.md'},
   {format:'ZIP · 24 CPU', task:'extract', zyl:0.635650, other:2.244700, extra:[['Windows tar',2.653850]], input:'zip160', version:'1.6.0', report:'zip-160.md'},
@@ -52,6 +67,7 @@ function updateBenchmark(lang, copy) {
   const overview = index === 0;
   document.getElementById('speed-overview').hidden = !overview;
   document.getElementById('speed-detail').hidden = overview;
+  document.querySelector('#speed-detail [data-copy="elapsed"]').textContent = copy.elapsed;
   if (overview) {
     const rows = siteBenchmarks.filter(sample => sample.report === 'zip-160.md').map(sample => {
       const row = document.createElement('tr');
@@ -83,14 +99,20 @@ function updateBenchmark(lang, copy) {
   if (macSamples.includes(sample)) {
     document.getElementById('benchmark-context').textContent = macContext(sample, lang);
   }
-  const rows = [['Zyl',sample.zyl],[competitor,sample.other],...(sample.extra || [])];
-  document.getElementById('benchmark-rows').replaceChildren(...rows.map(([tool,seconds]) => {
+  if (zylSamples.includes(sample)) {
+    document.querySelector('#speed-detail [data-copy="elapsed"]').textContent = copy[sample.task];
+    document.getElementById('benchmark-context').textContent = zylContext(sample, lang);
+    document.getElementById('benchmark-report').href = 'https://github.com/andqaz/Zyl/blob/main/bench/' + sample.report;
+  }
+  const rows = [[sample.ram ? 'ZYL 0.17' : 'Zyl',sample.zyl],[competitor,sample.other],...(sample.extra || [])];
+  document.getElementById('benchmark-rows').replaceChildren(...rows.map(([tool,seconds], i) => {
     const row = document.createElement('tr');
     const name = document.createElement('th');
     name.scope = 'row';
     name.textContent = tool === 'explorer' ? copy.explorer : tool;
+    if (sample.ram) name.append(zylStats(sample, i, lang));
     const time = document.createElement('td');
-    time.textContent = format(seconds,3)+' '+copy.seconds;
+    time.textContent = format(seconds,sample.ram ? 4 : 3)+' '+copy.seconds;
     row.append(name,time);
     return row;
   }));

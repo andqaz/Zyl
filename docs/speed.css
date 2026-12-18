@@ -71,12 +71,34 @@
 }
 
 /* Выбор платформы отделён от выбора операции. */
-#speed-systems {display:flex;gap:22px;margin-bottom:14px;border-bottom:1px solid #ffffff29}
-#speed-systems button {padding:6px 1px 9px;color:#ccc6dd;border-bottom:2px solid transparent;font-weight:600}
-#speed-systems button[aria-pressed=true] {color:var(--gold);border-color:currentColor}
+.speed-selectors {display:flex;justify-content:space-between;gap:10px;margin-bottom:14px;border-bottom:1px solid #ffffff29}
+#speed-systems,#speed-formats {display:flex;gap:clamp(10px,1.6vw,22px)}
+#speed-formats[hidden] {display:none}
+.zyl-stats {display:block;color:#ccc6dd;font-weight:400;font-size:.8em;font-variant-numeric:tabular-nums}
+#speed-bars .zyl-stats {grid-column:1/-1;margin-top:-3px}
+#speed-bars li:has(.zyl-stats) {margin-top:clamp(12px,2.6vh,28px)}
+#speed-systems button,#speed-formats button {padding:6px 1px 9px;color:#ccc6dd;border-bottom:2px solid transparent;font-weight:600}
+#speed-systems button[aria-pressed=true],#speed-formats button[aria-pressed=true] {color:var(--gold);border-color:currentColor}
 #speed-tasks button[hidden] {display:none}
 #speed-tasks button {padding:5px;line-height:1.15}
 #speed-bars li {column-gap:10px}
 #speed-bars strong {white-space:nowrap}
 #speed-conditions {text-wrap:pretty}
-@media(max-width:580px){#speed-systems{margin-bottom:8px} #speed-tasks{font-size:13px}}
+@media(max-width:580px){.speed-selectors{margin-bottom:8px;font-size:14px} #speed-tasks{font-size:13px}}
+
+/* Для коротких экранов оставляем условия измерения и кнопки в пределах сцены. */
+#measurements .zyl-stats {text-wrap:balance;padding-right:6px}
+@media (max-height:760px) and (orientation:portrait) {
+  #speed .speed-layout {row-gap:8px;padding-block:2px}
+  #speed .over {font-size:12px;margin-bottom:4px}
+  #speed h2 {font-size:clamp(25px,7.7vw,34px)}
+  #speed #speed-claim {font-size:14px;line-height:1.2;margin-top:6px}
+  .speed-chart {padding:9px 12px;font-size:14px}
+  #speed-bars li:has(.zyl-stats) {margin-top:8px;row-gap:4px}
+  #speed-bars .zyl-stats {margin-top:0}
+  .speed-chart figcaption {margin-top:7px;line-height:1.2}
+  #speed .action {min-height:36px}
+}
+@media (max-width:860px) and (orientation:portrait) {
+  .speed-result {background:radial-gradient(ellipse at center,#08091cdc,transparent 80%);text-shadow:0 1px 5px #070819}
+}
