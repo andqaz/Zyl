@@ -35,6 +35,12 @@
 
 If macOS reports malware or a damaged app, stop and check the download. Keep Gatekeeper enabled. [Apple’s guide to opening downloaded apps](https://support.apple.com/en-us/102445).
 
+### Browse an archive in Finder with Quick Look
+
+**Coming to macOS.** The preview build lets you browse an archive without extracting it. Select the archive in Finder and press **Space**. Expand folders, select a file, then click **Open in Zyl**. Zyl opens the archive at that folder with the file selected. Drag it from Zyl to Finder to extract just that file.
+
+![Quick Look preview of Expedition.zip with Documents and Reports expanded and Budget.csv selected](docs/assets/features/en/mac-quicklook.webp)
+
 ### Mac performance
 
 On a MacBook Pro with M1 Pro, extracting a ZIP with 100,000 files took **4.405 s** with the Zyl engine and **22.040 s** with Apple Archive Utility. These are medians of three runs on one machine. The Apple timing includes app launch. [See the method, the 7z results and limitations](bench/mac-180.md).

@@ -39,6 +39,8 @@
   for (const group of platformGroups) {
     [...group.children].forEach((button, i) => {
       button.onclick = () => {
+        stop();
+        const oldEnd = end;
         linux = i === 2;
         mac = i === 1;
         const url = new URL(location.href);
@@ -46,16 +48,25 @@
         history.replaceState(history.state, '', url);
         syncPlatform();
         speed.update(lang, mac);
+        syncRoute();
+        if (oldEnd !== end) {
+          // Первый слайд macOS добавляет одну остановку перед обычными функциями.
+          const target = step > firstSlide ? step + end - oldEnd : step;
+          scrollTo(0, extent() * target / end);
+        }
         render();
       };
     });
   }
   syncPlatform();
   const firstSlide = scenes.indexOf($('features'));
-  const lastSlide = firstSlide + gallery.length - 1;
-  const end = lastSlide + 1;
+  let end = 0;
+  function syncRoute() {
+    end = firstSlide + gallery.lengthFor(mac);
+    $('route').style.height = (100 + end * 80) + (CSS.supports('height','1svh') ? 'svh' : 'vh');
+  }
   let step = 0;
-  $('route').style.height = (100 + end * 80) + (CSS.supports('height','1svh') ? 'svh' : 'vh');
+  syncRoute();
   // Ethnologue 2026: суммарное число носителей и говорящих на втором языке.
   const languageNames = {
     en:'English', zh:'简体中文', es:'Español', fr:'Français', pt:'Português',
@@ -74,8 +85,8 @@
     const progress = Math.max(0, Math.min(end, scrollY / extent() * end));
     step = Math.round(progress);
     // На участке галереи камера остаётся в одной плоскости.
-    const pos = Math.min(progress, firstSlide) + Math.max(0, progress - lastSlide);
-    gallery.show(Math.max(0, Math.min(gallery.length - 1, step - firstSlide)), lang, Math.round(pos) === firstSlide, linux ? 'linux' : mac ? 'macos' : 'windows');
+    const pos = Math.min(progress, firstSlide) + Math.max(0, progress - (end - 1));
+    gallery.show(Math.max(0, Math.min(end - firstSlide - 1, step - firstSlide)), lang, Math.round(pos) === firstSlide, linux ? 'linux' : mac ? 'macos' : 'windows');
     lightfield.travel(pos);
     for(const [i,scene] of scenes.entries()){
       const distance=i-pos, depth=Math.sign(distance)*Math.max(0,Math.abs(distance)-.09);
@@ -89,7 +100,7 @@
   function stop(){cancelAnimationFrame(frame);controls();}
   function fly(i){
     const from=scrollY,start=performance.now();
-    const duration = step >= firstSlide && step <= lastSlide && i >= firstSlide && i <= lastSlide ? 340 : 1100;
+    const duration = step >= firstSlide && step < end && i >= firstSlide && i < end ? 340 : 1100;
     function move(now){
       const t=motion?Math.min(1,(now-start)/duration):1;
       scrollTo(0,from+(extent()*i/end-from)*t*t*(3-2*t));render();
@@ -101,7 +112,6 @@
   function translate(){
     const c=flightCopy[lang];document.documentElement.lang=lang;$('locale').value=lang;
     document.title = 'Zyl · ' + c.stops[0];
-    $('feature-label').textContent = c.stops[firstSlide];
     for (const group of platformGroups) {
       group.setAttribute('role', 'group');
       group.setAttribute('aria-label', c.os);
