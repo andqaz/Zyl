@@ -1,6 +1,8 @@
 /* Заголовки и описания в порядке показа окон WinUI 3, подписи навигации и сравнения. */
 const featureCopy = {
   "ru": {
+    "previewBuild": "В разработке · macOS",
+    "quickLook": "Выберите архив в Finder и нажмите пробел. Раскройте папки и выберите файл. Нажмите «Открыть в Zyl», чтобы перейти к нему без распаковки.",
     "prev": "Назад",
     "next": "Далее",
     "ratio": "Ускорение Zyl относительно %",
@@ -32,6 +34,8 @@ const featureCopy = {
     ]
   },
   "en": {
+    "previewBuild": "Coming to macOS",
+    "quickLook": "Select an archive in Finder and press Space. Browse folders without extracting them. Select a file and click Open in Zyl to jump straight to it.",
     "prev": "Previous",
     "next": "Next",
     "ratio": "Zyl speedup over %",
@@ -63,6 +67,8 @@ const featureCopy = {
     ]
   },
   "kk": {
+    "previewBuild": "Жақында macOS-та",
+    "quickLook": "Finder ішінде архивті таңдап, бос орын пернесін басыңыз. Қалталарды ашып, файлды таңдаңыз. Архивті Zyl арқылы ашқанда файл белгіленіп тұрады.",
     "prev": "Артқа",
     "next": "Келесі",
     "ratio": "% бағдарламасымен салыстырғандағы Zyl жылдамдығы",
@@ -94,6 +100,8 @@ const featureCopy = {
     ]
   },
   "de": {
+    "previewBuild": "Bald für macOS",
+    "quickLook": "Drücke im Finder die Leertaste. Klappe die Ordner im Archiv auf, wähle eine Datei und öffne das Archiv in Zyl. Die Datei bleibt markiert.",
     "prev": "Zurück",
     "next": "Weiter",
     "ratio": "Geschwindigkeitsvorteil von Zyl gegenüber %",
@@ -125,6 +133,8 @@ const featureCopy = {
     ]
   },
   "fr": {
+    "previewBuild": "Bientôt sur macOS",
+    "quickLook": "Dans le Finder, appuyez sur Espace. Dépliez les dossiers de l’archive, sélectionnez un fichier et ouvrez l’archive dans Zyl. Le fichier reste sélectionné.",
     "prev": "Précédent",
     "next": "Suivant",
     "ratio": "Gain de vitesse de Zyl par rapport à %",
@@ -156,6 +166,8 @@ const featureCopy = {
     ]
   },
   "it": {
+    "previewBuild": "In arrivo su macOS",
+    "quickLook": "Premi la barra spaziatrice nel Finder. Espandi le cartelle, scegli un file e fai clic su «Apri in Zyl». Il file rimane selezionato.",
     "prev": "Indietro",
     "next": "Avanti",
     "ratio": "Velocità di Zyl rispetto a %",
@@ -187,6 +199,8 @@ const featureCopy = {
     ]
   },
   "es": {
+    "previewBuild": "Próximamente en macOS",
+    "quickLook": "Pulsa la barra espaciadora en el Finder. Despliega las carpetas, elige un archivo y pulsa «Abrir en Zyl». El archivo seguirá seleccionado.",
     "prev": "Anterior",
     "next": "Siguiente",
     "ratio": "Velocidad de Zyl frente a %",
@@ -218,6 +232,8 @@ const featureCopy = {
     ]
   },
   "pt": {
+    "previewBuild": "Em breve no macOS",
+    "quickLook": "Pressione a barra de espaço no Finder. Expanda as pastas, escolha um arquivo e clique em “Abrir no Zyl”. O arquivo continua selecionado.",
     "prev": "Anterior",
     "next": "Próximo",
     "ratio": "Velocidade do Zyl em relação a %",
@@ -249,6 +265,8 @@ const featureCopy = {
     ]
   },
   "zh": {
+    "previewBuild": "即将在 macOS 上推出",
+    "quickLook": "在访达中选择压缩包并按空格键。展开文件夹，选择文件并点按“用 Zyl 打开”。打开后该文件仍处于选中状态。",
     "prev": "上一项",
     "next": "下一项",
     "ratio": "Zyl 相比 % 的加速倍数",
@@ -280,6 +298,8 @@ const featureCopy = {
     ]
   },
   "ja": {
+    "previewBuild": "macOS で近日公開",
+    "quickLook": "Finder でスペースキーを押し、アーカイブ内のフォルダを展開。ファイルを選んで「Zyl で開く」をクリックすると、選択した状態で開きます。",
     "prev": "前へ",
     "next": "次へ",
     "ratio": "% と比べた Zyl の速度",
@@ -311,6 +331,8 @@ const featureCopy = {
     ]
   },
   "ko": {
+    "previewBuild": "macOS 출시 예정",
+    "quickLook": "Finder에서 스페이스 바를 누르고 압축 파일의 폴더를 펼치세요. 파일을 선택하고 ‘Zyl에서 열기’를 클릭하면 선택이 유지됩니다.",
     "prev": "이전",
     "next": "다음",
     "ratio": "% 대비 Zyl 속도",
