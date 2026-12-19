@@ -5,13 +5,13 @@ function fileCount(n, lang) {
 }
 
 function macContext(sample, lang) {
-  return `MacBook Pro 16″ (2021) · M1 Pro · 16 GB · macOS 27.2.1 · ${fileCount(sample.files,lang)}. ${macSpeedCopy[lang].method}`;
+  return `MacBook Pro 16″ (2021) · M1 Pro · 16 GB · macOS 27.3 · ${fileCount(sample.files,lang)}. ${medians[lang]}`;
 }
 
 // Контекст и показатели ZYL одинаковы в диаграмме и в подробной таблице.
 function zylContext(sample, lang) {
   return 'Windows x64 · Core Ultra 9 285K · ' + sample.cpu + ' CPU · ' +
-    fileCount(sample.files, lang) + ' · ' + zylSpeedCopy[lang].run;
+    fileCount(sample.files, lang) + ' · ' + medians[lang];
 }
 
 function zylStats(sample, i, lang) {
@@ -20,6 +20,7 @@ function zylStats(sample, i, lang) {
   const copy = zylSpeedCopy[lang];
   const decimal = value => value.toLocaleString(lang, {maximumFractionDigits:2});
   const size = copy.archive + ' ' + decimal(sample.bytes[i]/1e6) + '\u202fMB';
+  if (!sample.ram) { line.textContent = size; return line; }
   const peak = copy.peak + ' ' + decimal(sample.ram[i]) + '\u202fMiB';
   line.append(size, document.createElement('wbr'), ' · ' + peak);
   return line;
@@ -40,7 +41,7 @@ const speed = (() => {
   /** Показывает один замер. Отношение рассчитано до округления времени. */
   function update(lang, useMac = mac) {
     mac = useMac;
-    if (!mac && index === 2) index = 0;
+    if (index === 2) index = 0;
     const zyl = !mac && dense;
     formats.hidden = mac;
     [...formats.children].forEach((button,i) => button.setAttribute('aria-pressed', String(i === Number(!dense))));
@@ -54,23 +55,19 @@ const speed = (() => {
     const seconds = value => value.toLocaleString(lang, {
       minimumFractionDigits: mac ? 3 : 2, maximumFractionDigits: mac ? 3 : 2
     }) + ' ' + flightCopy[lang].seconds;
-    const ratio = (sample.other / sample.zyl).toLocaleString(lang, {maximumFractionDigits: 1});
-    const text = macSpeedCopy[lang];
-    const saving = (1-sample.zyl/sample.other).toLocaleString(lang,{style:'percent'});
-    id('speed-format').textContent = zyl ? 'ZYL 0.17 · ' + local.stage : mac ? sample.format : 'Windows · ZIP';
+    id('speed-format').textContent = zyl ? 'Windows · ZYL' : mac ? sample.format : 'Windows · ZIP';
     id('speed-files').textContent = mac || zyl ? fileCount(sample.files, lang) : copy.files;
     id('speed-time').textContent = copy.time.replace('@', seconds(sample.zyl));
+    const operation = sample.task === 'create' ? copy.zip : copy.unzip;
     id('speed-claim').textContent = zyl
-      ? local[sample.task].replace('%', saving)
-      : mac
-      ? text.claim.replace('@', text.actions[index]).replace('%',saving)
-      : copy[task].replace('#', ratio);
+      ? operation.replace('ZIP','ZYL') + ' · ' + local.archive + ' ' + (sample.bytes[0]/1e6).toLocaleString(lang,{maximumFractionDigits:2}) + ' MB'
+      : operation + ' · ' + (mac ? 'MacBook Pro M1 Pro' : 'Windows 11');
     id('speed-legend').textContent = copy.legend;
     id('speed-conditions').textContent = zyl ? zylContext(sample, lang) : mac ? macContext(sample, lang) : copy.conditions;
     id('show-tests').textContent = copy.more;
     id('close-tests').setAttribute('aria-label', copy.close);
     buttons.forEach((button, i) => {
-      button.hidden = i === 2 && !mac;
+      button.hidden = i === 2;
       button.textContent = zyl ? (i === 0 ? copy.zip : copy.unzip).replace('ZIP','ZYL')
         : [copy.unzip,copy.zip,copy.unzip.replace('ZIP','7z')][i];
       button.setAttribute('aria-pressed', String(i === index));
@@ -78,7 +75,7 @@ const speed = (() => {
     const times = [sample.zyl, sample.other, ...(sample.extra || []).map(pair => pair[1])];
     const longest = Math.max(...times);
     const chart = id('speed-bars');
-    const tools = [zyl ? 'ZYL 0.17' : `Zyl ${sample.version}`, sample.tool || '7-Zip 26.06', ...(sample.extra || []).map(pair => pair[0])];
+    const tools = [zyl ? 'Zyl 1.9.0 · ZYL' : `Zyl ${sample.version}`, sample.tool || '7-Zip 26.06', ...(sample.extra || []).map(pair => pair[0])];
     chart.replaceChildren(...tools.map((name, i) => {
       const row = document.createElement('li');
       const value = document.createElement('strong');

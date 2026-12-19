@@ -1,0 +1,13 @@
+[package]
+name="zyl-seven"
+version="0.25.0"
+edition="2024"
+publish=false
+[dependencies]
+anyhow="1"
+zyl-codecs={path="../../src/codecs"}
+byteorder="1"
+aes="0.8"
+sha2="0.10"
+getrandom="0.2"
+zeroize="1"

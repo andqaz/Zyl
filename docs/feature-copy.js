@@ -31,6 +31,10 @@ const featureCopy = {
     "settings": [
       "Настройки",
       "Нажмите Ctrl+, чтобы изменить начальную папку, тему, язык и автообновление."
+    ],
+    "archiveMap": [
+      "Карта архива",
+      "Откройте архив и выберите «Карта архива». Переключайтесь между типами файлов и папками."
     ]
   },
   "en": {
@@ -64,6 +68,10 @@ const featureCopy = {
     "settings": [
       "Settings",
       "Press Ctrl+, to change the startup folder, theme, language or automatic updates."
+    ],
+    "archiveMap": [
+      "Archive map",
+      "Open an archive and choose Archive map. Switch between file types and folders."
     ]
   },
   "kk": {
@@ -97,6 +105,10 @@ const featureCopy = {
     "settings": [
       "Параметрлер",
       "Ctrl+, арқылы бастапқы қалтаны, тақырыпты, тілді және автоматты жаңартуды өзгертіңіз."
+    ],
+    "archiveMap": [
+      "Архив картасы",
+      "Архивтен «Архив картасы» пәрменін таңдаңыз. Файл түрлері мен қалталарды қарап, мүмкіндік болса бастапқы және сығылған өлшемдерді салыстырыңыз."
     ]
   },
   "de": {
@@ -130,6 +142,10 @@ const featureCopy = {
     "settings": [
       "Einstellungen",
       "Mit Strg+, ändern Sie Startordner, Design, Sprache und automatische Updates."
+    ],
+    "archiveMap": [
+      "Archivkarte",
+      "Öffnen Sie die Archivkarte und wechseln Sie zwischen Dateitypen und Ordnern. Vergleichen Sie, falls verfügbar, die Größen vor und nach dem Packen."
     ]
   },
   "fr": {
@@ -163,6 +179,10 @@ const featureCopy = {
     "settings": [
       "Réglages",
       "Appuyez sur Ctrl+, pour changer le dossier initial, le thème, la langue et les mises à jour automatiques."
+    ],
+    "archiveMap": [
+      "Carte de l’archive",
+      "Ouvrez la carte de l’archive et passez des types de fichiers aux dossiers. Comparez les tailles initiales et compressées si elles sont disponibles."
     ]
   },
   "it": {
@@ -196,6 +216,10 @@ const featureCopy = {
     "settings": [
       "Impostazioni",
       "Premi Ctrl+, per modificare cartella iniziale, tema, lingua e aggiornamenti automatici."
+    ],
+    "archiveMap": [
+      "Mappa archivio",
+      "Apri la mappa dell’archivio e passa dai tipi di file alle cartelle. Confronta le dimensioni originali e compresse, se disponibili."
     ]
   },
   "es": {
@@ -229,6 +253,10 @@ const featureCopy = {
     "settings": [
       "Ajustes",
       "Pulsa Ctrl+, para cambiar la carpeta inicial, el tema, el idioma y las actualizaciones automáticas."
+    ],
+    "archiveMap": [
+      "Mapa del archivo",
+      "Abre el mapa del archivo y cambia entre tipos de archivo y carpetas. Compara los tamaños original y comprimido cuando estén disponibles."
     ]
   },
   "pt": {
@@ -262,6 +290,10 @@ const featureCopy = {
     "settings": [
       "Ajustes",
       "Pressione Ctrl+, para alterar a pasta inicial, o tema, o idioma e as atualizações automáticas."
+    ],
+    "archiveMap": [
+      "Mapa do arquivo",
+      "Abra o mapa do arquivo e alterne entre tipos e pastas. Compare os tamanhos original e compactado quando disponíveis."
     ]
   },
   "zh": {
@@ -295,6 +327,10 @@ const featureCopy = {
     "settings": [
       "设置",
       "按 Ctrl+, 可更改起始文件夹、主题、语言和自动更新设置。打开或直接解压的选项适用于从文件管理器启动的情况。可在 Nautilus 选项卡中配置右键菜单。"
+    ],
+    "archiveMap": [
+      "压缩包地图",
+      "打开压缩包地图，按文件类型或文件夹查看内容。"
     ]
   },
   "ja": {
@@ -328,6 +364,10 @@ const featureCopy = {
     "settings": [
       "設定",
       "Ctrl+, で開始フォルダー、テーマ、言語、自動更新を変更できます。開くか展開するかの設定はファイルマネージャーから起動した場合に適用されます。右クリックメニューは Nautilus タブで設定します。"
+    ],
+    "archiveMap": [
+      "アーカイブマップ",
+      "アーカイブマップを開き、種類別とフォルダ別を切り替えます。"
     ]
   },
   "ko": {
@@ -361,6 +401,10 @@ const featureCopy = {
     "settings": [
       "설정",
       "Ctrl+,를 눌러 시작 폴더, 테마, 언어 및 자동 업데이트를 변경합니다."
+    ],
+    "archiveMap": [
+      "압축 파일 지도",
+      "압축 파일 지도에서 유형별 보기와 폴더별 보기를 전환하세요. 압축 후 크기가 제공되면 원본과 비교할 수 있습니다."
     ]
   }
 };

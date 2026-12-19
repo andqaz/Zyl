@@ -1,0 +1,14 @@
+# Distribute typed Python bindings. The platform engine ships separately.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zyl-archive-sdk"
+version = "1.9.0"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+description = "Synchronous and asynchronous ZYL archive bindings"
+
+[tool.setuptools.package-data]
+zyl_sdk = ["py.typed"]

@@ -6,10 +6,10 @@
     ['Microsoft Store', 'microsoft-store', 'Windows 10 / 11', 'https://apps.microsoft.com/detail/9N7LX0B2LGSR'],
     ['Windows x64 · EXE', 'Windows-Setup-x64.exe', 'Windows 10 / 11'],
     ['Windows ARM64 · EXE', 'Windows-Setup-arm64.exe', 'Windows 11 ARM64'],
-    ['macOS · Apple Silicon · DMG', 'macOS-arm64.dmg', 'macOS 13+'],
-    ['macOS · Intel · DMG', 'macOS-amd64.dmg', 'macOS 13+'],
-    ['Linux x86-64 · DEB', 'linux-amd64.deb', 'Ubuntu 24.04 LTS'],
-    ['Linux ARM64 · DEB', 'linux-arm64.deb', 'Ubuntu 24.04 LTS'],
+    ['macOS · Apple Silicon · DMG', 'macOS-arm64.dmg', 'macOS 14+'],
+    ['macOS · Intel · DMG', 'macOS-amd64.dmg', 'macOS 14+'],
+    ['Linux x86-64 · DEB', 'linux-amd64.deb', 'Ubuntu 26.04 LTS'],
+    ['Linux ARM64 · DEB', 'linux-arm64.deb', 'Ubuntu 26.04 LTS'],
   ];
   const languageKey='zyl.site.language';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -62,7 +62,7 @@
   const firstSlide = scenes.indexOf($('features'));
   let end = 0;
   function syncRoute() {
-    end = firstSlide + gallery.lengthFor(mac);
+    end = firstSlide + gallery.lengthFor(mac, linux);
     $('route').style.height = (100 + end * 80) + (CSS.supports('height','1svh') ? 'svh' : 'vh');
   }
   let step = 0;
@@ -163,7 +163,7 @@
     }
     download.removeAttribute('aria-disabled');
     $('compatibility').textContent = c.supported + ' · ' + selected[2];
-    const version = '1.8.1';
+    const version = '1.9.0';
     download.href = selected[3] ?? `https://github.com/andqaz/Zyl/releases/download/v${version}/Zyl-${version}-${selected[1]}`;
   }
   // Выпадающий список находится в верхнем слое браузера, а сцена использует

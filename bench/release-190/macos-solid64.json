@@ -1,0 +1,13 @@
+{
+  "engine": "10fab51e804830815732382ec461fbddc354cebc064d4df6e90826cfd6219047",
+  "previous": "d9e8040a806d7432060cdff174644a54ef924f4652d64e39aa1056ddfa713f6c",
+  "ok": true,
+  "source": "58173ecd73f6e8855d0b6a712bc61a32c7b17c5d04b00c47956d5cd3277c8bb0",
+  "copies": 2,
+  "max_distance": 54525882,
+  "frames": 69,
+  "ranges": 5,
+  "protected_split": true,
+  "corruption_rejected": true,
+  "reused": 2
+}

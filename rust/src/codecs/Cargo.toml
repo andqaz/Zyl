@@ -1,0 +1,13 @@
+[package]
+name = "zyl-codecs"
+version = "0.25.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "mod.rs"
+
+[dependencies]
+anyhow = "1"
+sha2 = "0.10"
+tempfile = "3"
