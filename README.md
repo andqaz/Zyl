@@ -11,6 +11,7 @@ Zyl is a desktop archiver for Windows, macOS and Linux. Browse archives like fol
 | System | Package |
 |---|---|
 | Windows | <a href="https://apps.microsoft.com/detail/9N7LX0B2LGSR"><img src="https://get.microsoft.com/images/en-us%20dark.svg" height="44" alt="Get Zyl from Microsoft Store"></a> |
+| Ubuntu | <a href="https://snapcraft.io/zyl-archiver"><img src="docs/assets/snap-store.svg" width="143" height="44" alt="Zyl · Ubuntu Snap Store"></a> |
 | Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-Windows-Portable-x64.zip) |
 | Windows ARM64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-Windows-Setup-arm64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-Windows-Portable-arm64.zip) |
 | macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-macOS-amd64.dmg) |
@@ -86,6 +87,14 @@ Use Quick Look to browse an archive without extracting it. Select the archive in
 
 
 ## Zyl for Linux
+
+Install Zyl from the [Snap Store](https://snapcraft.io/zyl-archiver) on Ubuntu (AMD64 or ARM64), or run this command in a terminal.
+
+```sh
+sudo snap install zyl-archiver
+```
+
+Snap updates automatically. For Nautilus context menu integration, use the DEB package below.
 
 Download the DEB for your architecture. On Ubuntu 26.04, install the local package with the system installer. Restart Files to load its extension. The native GTK 4 and Libadwaita interface includes a file preview and a floating operations panel.
 

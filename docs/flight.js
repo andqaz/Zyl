@@ -8,9 +8,28 @@
     ['Windows ARM64 · EXE', 'Windows-Setup-arm64.exe', 'Windows 11 ARM64'],
     ['macOS · Apple Silicon · DMG', 'macOS-arm64.dmg', 'macOS 14+'],
     ['macOS · Intel · DMG', 'macOS-amd64.dmg', 'macOS 14+'],
+    ['Ubuntu · Snap Store', 'snap-store', 'Linux · AMD64 / ARM64', 'https://snapcraft.io/zyl-archiver'],
     ['Linux x86-64 · DEB', 'linux-amd64.deb', 'Ubuntu 26.04 LTS'],
     ['Linux ARM64 · DEB', 'linux-arm64.deb', 'Ubuntu 26.04 LTS'],
   ];
+  let copyTimer;
+  $('copy-snap').onclick = async event => {
+    const button = event.currentTarget;
+    const command = $('snap-command');
+    try {
+      await navigator.clipboard.writeText(command.textContent);
+      button.classList.add('copied');
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => button.classList.remove('copied'), 1600);
+    } catch {
+      // При запрете буфера обмена оставляем команду выделенной для ручного копирования.
+      const range = document.createRange();
+      range.selectNodeContents(command);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  };
   const languageKey='zyl.site.language';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   function supportedLanguage(tag){
@@ -121,6 +140,9 @@
     $('speed-next').textContent = c.stops[firstSlide];
     speed.update(lang, mac, linux);
     refreshBenchmark();
+    const copyLabel = {en:'Copy command',ru:'Скопировать команду',kk:'Пәрменді көшіру',de:'Befehl kopieren',es:'Copiar comando',fr:'Copier la commande',it:'Copia comando',pt:'Copiar comando',zh:'复制命令',ja:'コマンドをコピー',ko:'명령어 복사'};
+    $('copy-snap').title = copyLabel[lang];
+    $('copy-snap').setAttribute('aria-label', copyLabel[lang]);
     $('store-badge-image').src = 'assets/store-' + (['ru','kk'].includes(lang) ? lang : 'en') + '.svg';
     $('package').setAttribute('aria-label',c.os);updatePackage();
     c.stops.forEach((name,i)=>{
@@ -151,7 +173,7 @@
     placeholder.text = c.chooseBuild;
     const selected = packages.find(([, file]) => file === packageField.value);
     const download = $('download');
-    const opensStore = packageField.value === 'microsoft-store';
+    const opensStore = Boolean(selected?.[3]);
     download.classList.toggle('opens-store', opensStore);
     download.querySelector('span').textContent = opensStore ? c.open : c.download;
     download.querySelector('i').textContent = opensStore ? '↗' : '↓';
