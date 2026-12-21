@@ -2,7 +2,7 @@
 
 Zyl is a desktop archiver for Windows, macOS and Linux. Browse archives like folders, preview files, and extract a single item or a whole project. Official builds are free for personal and business use.
 
-[Website](https://andqaz.github.io/Zyl/) · [Download](#download) · [Benchmarks](bench/release-200/README.md) · [SDK](sdk/README.md) · [License](LICENSE)
+[Website](https://andqaz.github.io/Zyl/) · [Download](#download) · [Benchmarks](#benchmarks) · [SDK](sdk/README.md) · [License](LICENSE)
 
 ![A ZYL archive in the Windows desktop app](docs/assets/features/en/browse.png)
 
@@ -19,6 +19,37 @@ Zyl is a desktop archiver for Windows, macOS and Linux. Browse archives like fol
 [Microsoft Store](https://apps.microsoft.com/detail/9N7LX0B2LGSR) updates are released separately. On Windows, choose Microsoft Store for Store-managed updates or the installer for direct updates. For a portable installation, extract the entire ZIP and run `Zyl.Desktop.exe`. Keep the accompanying files together.
 
 [Download SDK 2.0.0](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-SDK.zip) · [SHA-256 checksums](https://github.com/andqaz/Zyl/releases/download/v2.0.0/SHA256SUMS)
+
+## Benchmarks
+
+Zyl 2.0.0 had the lowest median creation and extraction times in all four tests below. Each test used **2,000 synthetic files**. Times include process startup and disk I/O. **Lower is better.** Compare results within each test because hardware and datasets vary.
+
+### ZIP creation and extraction
+
+On Windows, Zyl created a ZIP **2.48× faster** than 7-Zip and extracted the same reference ZIP **2.63× faster**. On the MacBook Pro, Zyl extracted its ZIP **4.29× faster** than the system utility `ditto` extracted its own.
+
+| System | Program | Create (s) | Extract (s) | ZIP size (MB) |
+|---|---|---:|---:|---:|
+| [Windows 11](bench/release-200/windows-zip.json) | **Zyl 2.0.0** | **0.091** | **0.535** | **33.561** |
+| Windows 11 | 7-Zip 26.06 | 0.225 | 1.404 | 33.576 |
+| Windows 11 | Windows tar | 0.977 | 0.933 | 33.654 |
+| [macOS 27.3](bench/release-200/macos-zip.json) | **Zyl 2.0.0** | **0.082** | **0.129** | **33.793** |
+| macOS 27.3 | Apple ditto | 0.831 | 0.553 | 33.822 |
+
+### ZYL vs. 7z Solid
+
+At level 5, Zyl created archives **4.84× faster on Windows** and **8.58× faster on Ubuntu**. Solid 7z saved an additional 0.23 MB on Windows and 0.09 MB on Ubuntu. Each program extracted its own archive.
+
+| System | Program and format | Create (s) | Extract (s) | Size (MB) |
+|---|---|---:|---:|---:|
+| [Windows 11](bench/release-200/windows-zyl.json) | **Zyl 2.0.0 · ZYL** | **0.259** | **0.721** | 33.386 |
+| Windows 11 | 7-Zip 26.06 · 7z Solid | 1.255 | 1.005 | **33.156** |
+| [Ubuntu 26.04.1](bench/release-200/linux-zyl.json) | **Zyl 2.0.0 · ZYL** | **0.218** | **0.118** | 33.250 |
+| Ubuntu 26.04.1 | 7-Zip 26.00 · 7z Solid | 1.872 | 0.215 | **33.159** |
+
+Windows used an Intel Core Ultra 9 285K with 24 logical processors and an SSD. macOS ran on a MacBook Pro M1 Pro. Ubuntu ran in VMware with two virtual CPUs. Windows ZIP results use six timed runs after one warm-up. The other tests use three timed runs each. We verified extracted contents with SHA-256 outside the timed runs. Sizes use decimal MB.
+
+[Full results in bytes, test conditions and reproduction scripts](bench/release-200/README.md)
 
 ## What's new in 2.0.0
 
@@ -69,14 +100,6 @@ Download the DEB for your architecture. On Ubuntu 26.04, install the local packa
 | ![CSV preview](docs/assets/features/en/preview.png) | ![Create a ZYL archive](docs/assets/features/en/create.png) |
 
 ![Active jobs in the operations center](docs/assets/features/en/center.png)
-
-## Performance
-
-On 2,000 files, Zyl created a ZIP in **0.091 s** on Windows, compared with **0.225 s** for 7-Zip and **0.977 s** for Windows tar. Extracting the same reference ZIP took **0.535 s**, **1.404 s** and **0.933 s**, respectively.
-
-On a MacBook Pro M1 Pro, Zyl extracted its ZIP in **0.129 s**, compared with **0.553 s** for ditto. On an Ubuntu VM with two logical processors, Zyl created a ZYL archive in **0.218 s** and 7-Zip created a smaller solid 7z archive in **1.872 s**. Results depend on the files and hardware.
-
-[Inputs, raw results, scripts and test conditions](bench/release-200/README.md)
 
 ## Formats
 
