@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zyl-archive-sdk"
-version = "1.9.0"
+version = "2.0.0"
 requires-python = ">=3.9"
 license = {file = "LICENSE"}
 description = "Synchronous and asynchronous ZYL archive bindings"

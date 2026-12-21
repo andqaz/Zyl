@@ -1,4 +1,4 @@
-# ZYL Archive SDK 1.9.0
+# ZYL Archive SDK 2.0.0
 
 Use the local Rust transport with Python 3.9+, JavaScript or TypeScript, and .NET 8. The bindings accept an explicit absolute path to the trusted engine. Each call starts one process. No desktop installation or network connection is needed at runtime.
 
@@ -9,9 +9,9 @@ The first-party bindings and format documentation in this directory use the [MIT
 Choose the engine for your system under engines. On Unix, set its executable bit if the ZIP tool did not preserve it. Install the client from the packages directory.
 
 ```sh
-python -m pip install ./packages/zyl_archive_sdk-1.9.0-py3-none-any.whl
-npm install ./packages/zyl-archive-sdk-1.9.0.tgz
-dotnet add MyApp.csproj package Zyl.Sdk --version 1.9.0 --source ./packages
+python -m pip install ./packages/zyl_archive_sdk-2.0.0-py3-none-any.whl
+npm install ./packages/zyl-archive-sdk-2.0.0.tgz
+dotnet add MyApp.csproj package Zyl.Sdk --version 2.0.0 --source ./packages
 ```
 
 ## Choose a dictionary

@@ -41,7 +41,20 @@ impl Series {
                     size += m.len();
                     ensure!(size <= 1 << 50)
                 }
-                Err(e) if e.kind() == io::ErrorKind::NotFound => break,
+                Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                    // Полный том может быть последним. Следующий за пропуском
+                    // файл подтверждает разрыв без обхода всего каталога.
+                    if size % width == 0 && n < 100000 {
+                        match fs::symlink_metadata(name(&base, n + 1)) {
+                            Ok(m) if m.is_file() => anyhow::bail!("missing volume .{n:03}"),
+                            Err(err) if err.kind() != io::ErrorKind::NotFound => {
+                                return Err(err.into());
+                            }
+                            _ => {}
+                        }
+                    }
+                    break;
+                }
                 Err(e) => return Err(e.into()),
             }
         }

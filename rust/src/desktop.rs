@@ -87,7 +87,19 @@ pub(super) fn prepare(args: &mut Vec<String>) -> Result<Desktop> {
         cmd.as_str(),
         "check-stream" | "catalog" | "read" | "extract" | "edit-zyl" | "sfx-zyl"
     ) {
-        options.password |= encrypted(&paths[0])
+        // Сигнатура зашифрованного ZYL неприменима к обычному 7z.
+        #[cfg(windows)]
+        if !(cmd == "extract"
+            && Path::new(&paths[0])
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("7z")))
+        {
+            options.password |= encrypted(&paths[0])
+        }
+        #[cfg(not(windows))]
+        {
+            options.password |= encrypted(&paths[0])
+        }
     }
     if progress || files {
         let total = if progress {

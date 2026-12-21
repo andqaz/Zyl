@@ -10,6 +10,16 @@ use std::io::{self, Write};
 pub(super) const WINDOW: usize = 1 << 20;
 /// Сжатие автономного блока формата ZYL с ограниченным окном истории.
 pub fn compress(src: &[u8], level: i32) -> io::Result<Vec<u8>> {
+    #[cfg(feature = "alternate-codecs")]
+    if crate::backends::alternate(src.len() >= 4096 && level <= 9) {
+        // Не расширяем словарь даже для плотных уровней. Это предел
+        // ZYL, который проверяют и старые версии распаковщика.
+        let mut encoder = zstd::stream::Encoder::new(Vec::new(), level)?;
+        encoder.window_log(20)?;
+        encoder.include_checksum(true)?;
+        encoder.write_all(src)?;
+        return encoder.finish();
+    }
     let mut out = Encoder::new(Vec::new(), level)?;
     out.write_all(src)?;
     out.finish()

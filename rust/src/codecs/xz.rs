@@ -89,8 +89,8 @@ fn trailer(records: &[(usize, usize)], flags: [u8; 2]) -> Vec<u8> {
     bytes
 }
 /// Кодер XZ с одним непрерывным потоком LZMA2.
-pub struct Encoder<W> {
-    encoder: super::branch::Writer<lzma::Writer<Counter<W>>>,
+pub struct Encoder<W: Write> {
+    encoder: super::branch::Writer<super::LzWriter<Counter<W>>>,
     hash: crate::crc32::Hasher,
     size: usize,
 }
@@ -103,7 +103,7 @@ impl<W: Write> Encoder<W> {
         out.write_all(&h)?;
         Ok(Self {
             encoder: super::branch::Writer::plain(
-                lzma::Writer::second(Counter { out, n: 0 }, level, lzma::DICT as u32),
+                super::LzWriter::second(Counter { out, n: 0 }, level, lzma::DICT as u32),
                 None,
             ),
             hash: crate::crc32::Hasher::new(),
@@ -257,7 +257,7 @@ impl<R: BufRead> Reader<R> {
         } else {
             (2u32 + u32::from(prop & 1)) << (11 + prop / 2)
         };
-        let reader = Lzma2Reader::new(self.input.take().context("missing input")?, dict)?;
+        let reader = Lzma2Reader::buffered(self.input.take().context("missing input")?, dict)?;
         self.block = Some(Block {
             reader: match branch {
                 Some((arch, address)) => {
@@ -300,12 +300,11 @@ impl<R: BufRead> Reader<R> {
                 Payload::Raw(r) => r,
                 Payload::Filtered(r) => r.inner,
             };
-            let used = reader.consumed;
+            let (mut r, used) = reader.into_parts();
             ensure!(
                 block.stored.is_none_or(|s| s == used as u64)
                     && block.raw.is_none_or(|s| s == block.size as u64)
             );
-            let mut r = reader.inner();
             expect(&mut r, &[0; 3][..used.next_multiple_of(4) - used])?;
             let check = match self.flags[1] {
                 0 => 0,

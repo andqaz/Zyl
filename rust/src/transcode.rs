@@ -159,7 +159,7 @@ fn publish(dest: &Path, emit: impl FnOnce(&mut dyn Write) -> Result<()>) -> Resu
     } else {
         ensure!(!dest.try_exists()?);
         let ws = crate::workspace::Workspace::start(crate::parent(dest)?)?;
-        let mut temp = tempfile::NamedTempFile::new_in(ws.path())?;
+        let mut temp = ws.temporary("")?;
         emit(temp.as_file_mut())?;
         temp.as_file().sync_all()?;
         unpack::read(Box::new(temp.reopen()?), None, false)?;

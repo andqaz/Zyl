@@ -8,6 +8,18 @@ publish = false
 path = "mod.rs"
 
 [dependencies]
+lzma-rust2 = { version = "0.26.1", default-features = false, features = ["std", "encoder", "optimization"], optional = true }
+bzip2 = { version = "0.6.1", optional = true }
+zstd = { version = "0.13.3", default-features = false, optional = true }
+libdeflate-sys = { version = "1.27.1", optional = true }
+rayon="1"
 anyhow = "1"
 sha2 = "0.10"
 tempfile = "3"
+
+[build-dependencies]
+cc = { version = "1", optional = true }
+
+[features]
+alternate-codecs = ["dep:cc", "dep:lzma-rust2", "dep:bzip2", "dep:zstd"]
+native-deflate = ["dep:libdeflate-sys"]

@@ -234,13 +234,23 @@ pub(crate) fn walk(
     src: &Path,
     visit: &mut impl FnMut(&Path, &str, &fs::Metadata, bool) -> Result<()>,
 ) -> Result<()> {
-    walk_inner(src, false, visit)
+    walk_inner(src, false, 0, visit)
 }
 pub(crate) fn walk_container(
     src: &Path,
     visit: &mut impl FnMut(&Path, &str, &fs::Metadata, bool) -> Result<()>,
 ) -> Result<()> {
-    walk_snapshot(src, &mut |p, n, m, end| {
+    walk_container_cached(src, 65536, visit)
+}
+
+/// Передаёт метаданные из обхода Windows для файлов, размер и время
+/// которых писатель повторно проверит по дескриптору после чтения.
+pub(crate) fn walk_container_cached(
+    src: &Path,
+    cache_limit: u64,
+    visit: &mut impl FnMut(&Path, &str, &fs::Metadata, bool) -> Result<()>,
+) -> Result<()> {
+    walk_inner(src, true, cache_limit, &mut |p, n, m, end| {
         #[cfg(windows)]
         {
             use std::os::windows::fs::MetadataExt;
@@ -265,11 +275,12 @@ pub(crate) fn walk_snapshot(
     src: &Path,
     visit: &mut impl FnMut(&Path, &str, &fs::Metadata, bool) -> Result<()>,
 ) -> Result<()> {
-    walk_inner(src, true, visit)
+    walk_inner(src, true, 65536, visit)
 }
 fn walk_inner(
     src: &Path,
     special: bool,
+    cache_limit: u64,
     visit: &mut impl FnMut(&Path, &str, &fs::Metadata, bool) -> Result<()>,
 ) -> Result<()> {
     let mut stack = vec![(src.to_owned(), String::new(), false, 0usize, None)];
@@ -321,7 +332,7 @@ fn walk_inner(
                         // перед записью повторно проверяем открытый дескриптор.
                         if cfg!(windows) && special && e.file_type()?.is_file() {
                             let m = e.metadata()?;
-                            (m.len() <= 65536).then_some(m)
+                            (m.len() <= cache_limit).then_some(m)
                         } else {
                             None
                         },

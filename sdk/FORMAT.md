@@ -1,4 +1,4 @@
-# ZYL developer reference for SDK 1.9.0
+# ZYL developer reference for SDK 2.0.0
 
 Product versions and wire versions are independent. The default stream remains snapshot 12. Solid64 writes byte 13 at offset 5 and permits codec 6. A reader must reject unknown versions before writing output.
 

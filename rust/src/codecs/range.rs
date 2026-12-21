@@ -1,6 +1,10 @@
 //! Двоичный диапазонный кодер LZMA. Один переход модели вероятностей
 //! используется при записи и чтении. Каждая секция LZMA2 получает новый диапазон.
 use anyhow::{Context, Result, ensure};
+const MASKED_RANGE: bool = cfg!(all(
+    any(windows, target_os = "linux"),
+    target_arch = "x86_64"
+));
 const TOP: u32 = 1 << 24;
 pub(super) trait Range {
     const WRITE: bool;
@@ -51,10 +55,12 @@ impl Encoder {
         let carry = (self.low >> 32) as u8;
         if lo < 0xff000000 || carry != 0 {
             self.bytes.push(self.cache.wrapping_add(carry));
-            self.bytes.resize(
-                self.bytes.len() + self.pending - 1,
-                255u8.wrapping_add(carry),
-            );
+            if !MASKED_RANGE || self.pending > 1 {
+                self.bytes.resize(
+                    self.bytes.len() + self.pending - 1,
+                    255u8.wrapping_add(carry),
+                );
+            }
             self.cache = (lo >> 24) as u8;
             self.pending = 0;
         }
@@ -63,7 +69,14 @@ impl Encoder {
     }
     #[inline]
     fn split(&mut self, bound: u32, b: u32) {
-        if b == 0 {
+        if MASKED_RANGE {
+            // У литералов двоичных файлов следующий бит плохо предсказуем.
+            // Маска выбирает тот же поддиапазон без перехода по значению бита.
+            debug_assert!(b <= 1);
+            let mask = b.wrapping_neg();
+            self.low += u64::from(bound & mask);
+            self.range = (bound & !mask) | ((self.range - bound) & mask);
+        } else if b == 0 {
             self.range = bound
         } else {
             self.low += u64::from(bound);
@@ -91,7 +104,13 @@ impl Range for Encoder {
     #[inline]
     fn bit(&mut self, p: &mut u16, b: u32) -> Result<u32> {
         self.split((self.range >> 11) * u32::from(*p), b);
-        update(p, b != 0);
+        if MASKED_RANGE {
+            let zero = *p + ((2048 - *p) >> 5);
+            let one = *p - (*p >> 5);
+            *p = if b == 0 { zero } else { one };
+        } else {
+            update(p, b != 0);
+        }
         Ok(b)
     }
     #[inline]

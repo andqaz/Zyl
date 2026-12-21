@@ -120,6 +120,12 @@ pub struct Writer<W> {
     packet: Vec<u8>,
 }
 impl<W: Write> Writer<W> {
+    #[cfg(not(feature = "alternate-codecs"))]
+    /// Создаёт LZMA2 для Solid-блока с заданным словарём и уровнем сжатия.
+    pub fn solid(dest: W, level: u32, dict: u32) -> Self {
+        Self::second(dest, level, dict)
+    }
+
     /// Поток LZMA2 с ограничением словаря, объявленным контейнером.
     pub fn second(dest: W, level: u32, dict: u32) -> Self {
         Self {

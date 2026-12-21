@@ -120,8 +120,10 @@ mod x86 {
     #[target_feature(enable = "pclmulqdq")]
     pub(super) fn update(state: u32, bytes: &[u8]) -> u32 {
         let (groups, tail) = bytes.as_chunks::<64>();
-        let wide = _mm_set_epi64x(factor(511), factor(575));
-        let small = _mm_set_epi64x(factor(127), factor(191));
+        // Коэффициенты зависят только от ширины шага. Вычисляем их
+        // при компиляции даже в сборках без разворачивания циклов.
+        let wide = _mm_set_epi64x(const { factor(511) }, const { factor(575) });
+        let small = _mm_set_epi64x(const { factor(127) }, const { factor(191) });
         let mut lanes = [_mm_setzero_si128(); 4];
         // Каждый блок содержит ровно четыре вектора. Выравнивание не требуется.
         for (j, group) in groups.iter().enumerate() {

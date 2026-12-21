@@ -3,6 +3,34 @@
 use super::*;
 use std::io::{self, BufWriter, Read, Seek, SeekFrom, Write};
 use zyl_codecs::{LzWriter, branch};
+/// Для уже упакованных ресурсов и непрозрачных двоичных данных
+/// дополнительные проходы SDK часто дороже выигрыша от общего словаря.
+/// Расширения влияют только на выбор кодера, формат потока одинаков.
+fn prefer_solid_sdk(entries: &[ArchiveEntry], level: u32) -> bool {
+    const MIN_BYTES: u64 = 256 << 10;
+    const PACKED: &[&str] = &[
+        "bin", "chm", "zip", "7z", "rar", "xz", "gz", "bz2", "zst", "zyl", "png", "jpg", "jpeg",
+        "gif", "webp", "mp3", "mp4", "mkv", "mov", "pdf", "docx", "xlsx", "pptx",
+    ];
+    if entries.len() < 2 || level < 5 {
+        return false;
+    }
+    let mut total = 0u64;
+    let mut packed = 0u64;
+    for entry in entries {
+        total = total.saturating_add(entry.size);
+        if level < 8
+            && entry
+                .name()
+                .rsplit_once('.')
+                .is_some_and(|(_, ext)| PACKED.iter().any(|kind| ext.eq_ignore_ascii_case(kind)))
+        {
+            packed = packed.saturating_add(entry.size);
+        }
+    }
+    total >= MIN_BYTES && packed < total.div_ceil(2)
+}
+
 struct Sequence<'a, R> {
     input: &'a mut [R],
     entries: &'a mut [ArchiveEntry],
@@ -132,6 +160,7 @@ impl<W: Write + Seek> ArchiveWriter<W> {
                 && entries.len() == input.len()
                 && entries.iter().all(|e| e.has_stream)
         );
+        let solid = prefer_solid_sdk(&entries, self.level);
         let mut src = Sequence {
             input: &mut input,
             entries: &mut entries,
@@ -140,19 +169,23 @@ impl<W: Write + Seek> ArchiveWriter<W> {
             size: 0,
         };
         let mut block = if let Some(size) = branches {
-            self.bc_jumps(&mut src, size)?
+            self.bc_jumps(&mut src, size, solid)?
         } else {
-            self.linear(&mut src)?
+            self.linear(&mut src, solid)?
         };
         block.members = entries.iter().map(|e| (e.size, e.crc)).collect();
         self.blocks.push(block);
         self.files.extend(entries);
         Ok(())
     }
-    fn bc_jumps(&mut self, src: impl Read, size: u64) -> Result<Block> {
+    fn bc_jumps(&mut self, src: impl Read, size: u64, solid: bool) -> Result<Block> {
         let mut block = Block::default();
         let start = self.out.stream_position()?;
-        let mut stream = LzWriter::second(&mut self.out, self.level, 1 << 20);
+        let mut stream = if solid {
+            LzWriter::solid(&mut self.out, self.level, 1 << 20)
+        } else {
+            LzWriter::second(&mut self.out, self.level, 1 << 20)
+        };
         let parts = zyl_codecs::split_branches(src, &mut stream, size)?;
         stream.finish()?;
         block.stream(self.out.stream_position()? - start);
@@ -172,7 +205,7 @@ impl<W: Write + Seek> ArchiveWriter<W> {
         block.coder(BCJ2, vec![], size);
         Ok(block)
     }
-    fn linear(&mut self, mut src: impl Read) -> Result<Block> {
+    fn linear(&mut self, mut src: impl Read, solid: bool) -> Result<Block> {
         let mut block = Block::default();
         let offset = self.out.stream_position()?;
         let (cipher, properties) = match &self.password {
@@ -190,7 +223,11 @@ impl<W: Write + Seek> ArchiveWriter<W> {
         } else if self.level == 0 {
             io::copy(&mut src, &mut out)?
         } else {
-            let mut stream = LzWriter::second(&mut out, self.level, self.dict);
+            let mut stream = if solid {
+                LzWriter::solid(&mut out, self.level, self.dict)
+            } else {
+                LzWriter::second(&mut out, self.level, self.dict)
+            };
             let n = if let Some(arch) = self.filter {
                 let mut writer = branch::Writer::new(&mut stream, arch);
                 let n = io::copy(&mut src, &mut writer)?;
@@ -230,7 +267,7 @@ impl<W: Write + Seek> ArchiveWriter<W> {
             self.level = 3;
             self.ppmd = false;
             let offset = self.out.stream_position()? - 32;
-            let mut b = self.linear(catalog.as_slice())?;
+            let mut b = self.linear(catalog.as_slice(), false)?;
             b.members.push((
                 catalog.len() as u64,
                 Some(zyl_codecs::crc32::hash(&catalog)),

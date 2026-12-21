@@ -94,7 +94,7 @@ pub fn recover(source: &Path, target: &Path) -> Result<(u64, u64)> {
     let before = input.metadata()?;
     ensure!(before.is_file());
     let workspace = crate::workspace::Workspace::start(crate::parent(target)?)?;
-    let mut temp = tempfile::NamedTempFile::new_in(workspace.path())?;
+    let mut temp = workspace.temporary("")?;
     let out = temp.as_file_mut();
     let mut catalog = tempfile::tempfile_in(workspace.path())?;
     let mut names = HashSet::new();

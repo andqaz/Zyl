@@ -16,7 +16,7 @@ use windows_sys::{
     Wdk::{
         Foundation::OBJECT_ATTRIBUTES,
         Storage::FileSystem::{
-            FILE_CREATE, FILE_NON_DIRECTORY_FILE, FILE_OPEN_REPARSE_POINT,
+            FILE_CREATE, FILE_NON_DIRECTORY_FILE, FILE_OPEN_REPARSE_POINT, FILE_SEQUENTIAL_ONLY,
             FILE_SYNCHRONOUS_IO_NONALERT, NtCreateFile,
         },
     },
@@ -24,14 +24,15 @@ use windows_sys::{
         Foundation::{OBJ_CASE_INSENSITIVE, RtlNtStatusToDosError, UNICODE_STRING},
         Storage::FileSystem::{
             FILE_ATTRIBUTE_NORMAL, FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT,
-            FILE_GENERIC_WRITE, FILE_SHARE_READ, FILE_SHARE_WRITE, FILE_TRAVERSE,
+            FILE_GENERIC_WRITE, FILE_READ_ATTRIBUTES, FILE_SHARE_READ, FILE_SHARE_WRITE,
+            FILE_TRAVERSE, FILE_WRITE_ATTRIBUTES, FILE_WRITE_DATA, SYNCHRONIZE,
         },
         System::IO::IO_STATUS_BLOCK,
     },
 };
 
 #[derive(Default)]
-pub(super) struct Directory {
+pub(crate) struct Directory {
     active: Option<(PathBuf, File)>,
     wide: Vec<u16>,
 }
@@ -39,7 +40,23 @@ pub(super) struct Directory {
 impl Directory {
     /// Создаёт новый файл без перезаписи, не переходя через конечную ссылку.
     /// Обычный путь остаётся доступен на томах без открытия родителя.
-    pub(super) fn create(&mut self, path: &Path) -> io::Result<File> {
+    pub(crate) fn create(&mut self, path: &Path) -> io::Result<File> {
+        self.create_sized(path, 0)
+    }
+
+    /// При создании короткого файла передаёт NTFS подсказку для выделения места.
+    /// Размер файла меняется только при записи. Для больших и пустых записей
+    /// оставляем обычное поведение, не резервируя место по данным из заголовка.
+    pub(crate) fn create_sized(&mut self, path: &Path, size: u64) -> io::Result<File> {
+        self.create_mode(path, size, false)
+    }
+
+    /// Создаёт новый файл для IOCP относительно того же открытого каталога.
+    pub(crate) fn create_overlapped(&mut self, path: &Path, size: u64) -> io::Result<File> {
+        self.create_mode(path, size, true)
+    }
+
+    fn create_mode(&mut self, path: &Path, size: u64, overlapped: bool) -> io::Result<File> {
         let parent = path.parent().ok_or(io::ErrorKind::InvalidInput)?;
         let leaf = path.file_name().ok_or(io::ErrorKind::InvalidInput)?;
         let folder = match &self.active {
@@ -50,8 +67,18 @@ impl Directory {
                     .share_mode(FILE_SHARE_READ | FILE_SHARE_WRITE)
                     .custom_flags(FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT)
                     .open(parent);
-                let Ok(file) = handle else {
-                    return File::options().write(true).create_new(true).open(path);
+                let file = match handle {
+                    Ok(file) => file,
+                    Err(error) if error.kind() == io::ErrorKind::NotFound => return Err(error),
+                    Err(_) => {
+                        let mut options = File::options();
+                        if overlapped {
+                            options.custom_flags(
+                                windows_sys::Win32::Storage::FileSystem::FILE_FLAG_OVERLAPPED,
+                            );
+                        }
+                        return options.write(true).create_new(true).open(path);
+                    }
                 };
                 &self.active.insert((parent.to_owned(), file)).1
             }
@@ -75,25 +102,60 @@ impl Directory {
             Attributes: OBJ_CASE_INSENSITIVE,
             ..Default::default()
         };
+        let allocation = size as i64;
+        let hint = if (4096..=131072).contains(&size) {
+            &allocation as *const i64
+        } else {
+            ptr::null()
+        };
         let mut handle = ptr::null_mut();
         let mut status = IO_STATUS_BLOCK::default();
-        // Имя и папка живут до возврата синхронного вызова. FILE_CREATE
+        // При последовательной записи достаточно данных, временных меток и
+        // чтения атрибутов для восстановления режима «только чтение».
+        let (sync, access) = if overlapped {
+            (0, FILE_GENERIC_WRITE)
+        } else {
+            // Короткая запись поступает целиком без позиционных операций.
+            // Разреженные и перекрывающиеся записи не меняют режим кеша.
+            let sequential = if (1..=131072).contains(&size) {
+                FILE_SEQUENTIAL_ONLY
+            } else {
+                0
+            };
+            (
+                FILE_SYNCHRONOUS_IO_NONALERT | sequential,
+                FILE_WRITE_DATA | FILE_WRITE_ATTRIBUTES | FILE_READ_ATTRIBUTES | SYNCHRONIZE,
+            )
+        };
+        // Имя и папка живут до возврата вызова создания. FILE_CREATE
         // исключает открытие существующего объекта даже при гонке имён.
-        let result = unsafe {
+        let mut create = |hint| unsafe {
             NtCreateFile(
                 &mut handle,
-                FILE_GENERIC_WRITE,
+                access,
                 &attrs,
                 &mut status,
-                ptr::null(),
+                hint,
                 FILE_ATTRIBUTE_NORMAL,
                 FILE_SHARE_READ | FILE_SHARE_WRITE,
                 FILE_CREATE,
-                FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE | FILE_OPEN_REPARSE_POINT,
+                sync | FILE_NON_DIRECTORY_FILE | FILE_OPEN_REPARSE_POINT,
                 ptr::null(),
                 0,
             )
         };
+        let mut result = create(hint);
+        // Некоторые драйверы не поддерживают резервирование при создании.
+        // Повтор с тем же FILE_CREATE никогда не откроет существующий файл.
+        if !hint.is_null()
+            && matches!(
+                result,
+                windows_sys::Win32::Foundation::STATUS_INVALID_PARAMETER
+                    | windows_sys::Win32::Foundation::STATUS_NOT_SUPPORTED
+            )
+        {
+            result = create(ptr::null());
+        }
         if result < 0 {
             // Преобразование NTSTATUS не обращается к пользовательским указателям.
             return Err(io::Error::from_raw_os_error(

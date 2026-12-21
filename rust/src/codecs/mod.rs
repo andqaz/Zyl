@@ -1,6 +1,7 @@
 //! Потоковые кодеки Zyl для файлов, ZIP, 7z, CAB и TAR.
 //! Проверка целостности выполняется при чтении до конца. Файловый API
 //! публикует результат только после успешного завершения потока.
+pub mod backends;
 mod bcj2;
 mod bcj2_write;
 pub use bcj2::Bcj2Reader;
@@ -15,17 +16,28 @@ pub mod gzip;
 mod huffman;
 mod inflate;
 pub mod lz4;
-pub mod ppm;
 mod lz_reader;
 mod lzma;
 mod matches;
 mod model;
+#[cfg(feature = "native-deflate")]
+mod native_deflate;
+pub mod ppm;
 mod range;
 mod riscv;
 pub mod xz;
 pub mod zst;
 pub use inflate::mszip;
 pub use lz_reader::{Lzma2Reader, LzmaReader};
+#[cfg(feature = "alternate-codecs")]
+mod lz_backend;
+#[cfg(feature = "alternate-codecs")]
+mod sdk;
+#[cfg(feature = "alternate-codecs")]
+mod sdk_writer;
+#[cfg(feature = "alternate-codecs")]
+pub use lz_backend::Writer as LzWriter;
+#[cfg(not(feature = "alternate-codecs"))]
 pub use lzma::Writer as LzWriter;
 pub mod write {
     pub use super::deflate::DeflateEncoder;
@@ -124,8 +136,8 @@ pub fn decompress(kind: &str, source: impl Read, mut dest: impl Write, limit: u6
         "gz" => pump(&mut gzip::Gzip::new(&mut input))?,
         "xz" => pump(&mut xz::Reader::new(&mut input))?,
         "deflate" => pump(&mut bufread::DeflateDecoder::new(&mut input))?,
-        "lzma" => pump(&mut LzmaReader::alone(&mut input)?)?,
-        "lzma2" => pump(&mut Lzma2Reader::new(&mut input, lzma::DICT as u32)?)?,
+        "lzma" => pump(&mut *backends::alone(&mut input)?)?,
+        "lzma2" => pump(&mut Lzma2Reader::buffered(&mut input, lzma::DICT as u32)?)?,
         _ => bail!("unknown codec"),
     }
     ensure!(input.read(&mut [0])? == 0, "trailing data");

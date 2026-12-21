@@ -177,7 +177,11 @@ impl MemberMeta {
             // Архив не должен выдавать setuid или доступ в обход umask.
             let allowed = file.metadata()?.permissions().mode();
             let bits = 0o400 | (mode & (allowed | ((allowed & 0o444) >> 2)) & 0o755);
-            file.set_permissions(std::fs::Permissions::from_mode(bits))?;
+            // Новый файл часто уже имеет требуемый режим. Проверяем также
+            // специальные биты, чтобы не пропустить их обязательное снятие.
+            if allowed & 0o7777 != bits {
+                file.set_permissions(std::fs::Permissions::from_mode(bits))?;
+            }
         }
         Ok(())
     }

@@ -1,16 +1,77 @@
-//! Ограниченная очередь записи небольших файлов на Unix.
+//! Ограниченная очередь записи небольших файлов.
 //! Распаковщик уже проверил имена. Поток записи завершается до создания
 //! ссылок, публикации каталога и удаления временных файлов при ошибке.
 use crate::member_meta::MemberMeta;
 use anyhow::{Context, Result};
 use std::{
-    fs::{self, File},
     io::{self, Write},
     path::{Path, PathBuf},
     sync::mpsc::{Receiver, SyncSender, sync_channel},
     thread,
 };
-const DEPTH: usize = 12;
+const DEPTH: usize = if cfg!(windows) { 4 } else { 12 };
+pub(crate) const GROUP: usize = if cfg!(windows) { 8 } else { 1 };
+const BACKLOG: usize = 2;
+
+/// Учитывает ограничения маски процессоров текущего процесса Windows.
+#[cfg(windows)]
+pub(crate) fn available_cpus() -> usize {
+    use windows_sys::Win32::System::Threading::{GetCurrentProcess, GetProcessAffinityMask};
+    let mut process = 0;
+    let mut system = 0;
+    let mut cpus = thread::available_parallelism().map_or(1, usize::from);
+    // Псевдодескриптор относится к текущему процессу, обе маски живут до возврата.
+    if unsafe { GetProcessAffinityMask(GetCurrentProcess(), &mut process, &mut system) } != 0
+        && process != 0
+    {
+        cpus = cpus.min(process.count_ones() as usize);
+    }
+    cpus
+}
+
+/// Два писателя позволяют продолжить запись, пока один ожидает NTFS.
+#[cfg(windows)]
+pub(crate) fn zip_workers() -> usize {
+    writer_count(crate::zip_schedule::workers())
+}
+
+#[cfg(windows)]
+fn writer_count(count: usize) -> usize {
+    match count {
+        1 => 1,
+        n => n.saturating_sub(1).clamp(2, 4),
+    }
+}
+
+/// Для Solid вычисляем предел без инициализации глобального пула.
+#[cfg(windows)]
+pub(crate) fn seven_workers() -> usize {
+    writer_count(available_cpus().min(seven_limit()))
+}
+
+/// На двух CPU оставляем один поток декодеру и один писателю компактного
+/// архива. Для больших деревьев сохраняем группировку и два писателя.
+#[cfg(windows)]
+pub(crate) fn seven_writers(compact: bool, entries: usize) -> usize {
+    let cpus = available_cpus().min(seven_limit());
+    if compact {
+        cpus.saturating_sub(1).clamp(1, 4).min(entries)
+    } else {
+        writer_count(cpus).min(2)
+    }
+}
+
+#[cfg(windows)]
+fn seven_limit() -> usize {
+    // У писателей собственные потоки. Запрос размера глобального пула Rayon
+    // запускает его даже при последовательном чтении Solid.
+    std::env::var("RAYON_NUM_THREADS")
+        .ok()
+        .and_then(|s| s.parse::<usize>().ok())
+        .filter(|&n| n > 0)
+        .unwrap_or(usize::MAX)
+}
+
 struct Job {
     path: PathBuf,
     data: Vec<u8>,
@@ -24,14 +85,23 @@ pub(crate) struct Queue {
     recycled: Option<Receiver<Vec<u8>>>,
 }
 fn write_jobs(rx: Receiver<Vec<Job>>, back: SyncSender<Vec<u8>>) -> io::Result<()> {
+    #[cfg(unix)]
     let mut last = PathBuf::new();
+    #[cfg(windows)]
+    let mut directory = crate::output::platform::Directory::default();
     for job in rx.into_iter().flatten() {
-        let parent = job.path.parent().ok_or(io::ErrorKind::InvalidInput)?;
-        if last != parent {
-            fs::create_dir_all(parent)?;
-            last = parent.to_owned();
+        #[cfg(unix)]
+        {
+            let parent = job.path.parent().ok_or(io::ErrorKind::InvalidInput)?;
+            if last != parent {
+                std::fs::create_dir_all(parent)?;
+                last = parent.to_owned();
+            }
         }
-        let mut f = File::create_new(job.path)?;
+        #[cfg(windows)]
+        let mut f = directory.create_sized(&job.path, job.data.len() as u64)?;
+        #[cfg(unix)]
+        let mut f = std::fs::File::create_new(job.path)?;
         f.write_all(&job.data)?;
         job.meta.stamp(&f)?;
         // Невостребованный буфер освобождается, завершение никогда не блокируется.
@@ -47,9 +117,13 @@ impl Queue {
         name: &str,
         data: &mut Vec<u8>,
         meta: MemberMeta,
+        immediate: bool,
     ) -> Result<()> {
         if self.worker.is_none() {
-            let (tx, rx) = sync_channel(2);
+            // Для коротких 7z общий объём уже ограничен 4 МиБ. Разрешаем
+            // декодеру продолжить работу при задержке создания отдельных файлов.
+            let slots = if immediate { DEPTH * BACKLOG } else { BACKLOG };
+            let (tx, rx) = sync_channel(slots);
             let (back, buffers) = sync_channel(DEPTH * 3);
             self.worker = Some(
                 thread::Builder::new()
@@ -70,7 +144,7 @@ impl Queue {
             meta,
         };
         self.pending.push(job);
-        if self.pending.len() < DEPTH {
+        if !immediate && self.pending.len() < DEPTH {
             return Ok(());
         }
         if self

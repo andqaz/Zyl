@@ -3,11 +3,45 @@
 use super::{DateTime, Entry, crypto::Protected};
 use anyhow::{Context, Result, bail, ensure};
 use byteorder::{ByteOrder, LittleEndian as Le, ReadBytesExt};
-use std::io::{self, BufReader, Read, Seek, SeekFrom};
+use std::io::{self, BufRead, BufReader, Read, Seek, SeekFrom};
+
+// Буфер читает данные с опережением. Храним позицию его источника,
+// чтобы не запрашивать её у ОС перед каждым локальным заголовком ZIP.
+// После ошибки позиционирования следующая операция уточнит смещение.
+struct Positioned<R> {
+    inner: R,
+    offset: Option<u64>,
+}
+
+impl<R: Read> Read for Positioned<R> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let offset = self.offset.take();
+        let n = self.inner.read(buf)?;
+        self.offset = offset.and_then(|v| v.checked_add(n as u64));
+        Ok(n)
+    }
+}
+
+impl<R: Seek> Seek for Positioned<R> {
+    fn seek(&mut self, from: SeekFrom) -> io::Result<u64> {
+        self.offset = None;
+        let pos = self.inner.seek(from)?;
+        self.offset = Some(pos);
+        Ok(pos)
+    }
+    fn stream_position(&mut self) -> io::Result<u64> {
+        if let Some(pos) = self.offset {
+            return Ok(pos);
+        }
+        let pos = self.inner.stream_position()?;
+        self.offset = Some(pos);
+        Ok(pos)
+    }
+}
 
 /// Индекс исходного потока без копирования содержимого файлов.
 pub struct ZipArchive<R> {
-    source: R,
+    source: BufReader<Positioned<R>>,
     entries: Vec<Entry>,
     end: u64,
 }
@@ -162,10 +196,21 @@ impl<R: Read + Seek> ZipArchive<R> {
             entries.push(entry);
         }
         Ok(Self {
-            source,
+            source: BufReader::with_capacity(
+                128 << 10,
+                Positioned {
+                    inner: source,
+                    offset: None,
+                },
+            ),
             entries,
             end,
         })
+    }
+    /// Возвращает имена из уже проверенного центрального каталога.
+    /// Локальный заголовок по-прежнему сверяется при открытии каждой записи.
+    pub fn raw_names(&self) -> impl Iterator<Item = &[u8]> {
+        self.entries.iter().map(|entry| entry.name.as_slice())
     }
     /// Количество записей, включая каталоги.
     pub fn len(&self) -> usize {
@@ -186,6 +231,18 @@ impl<R: Read + Seek> ZipArchive<R> {
         ensure!(found.next().is_none(), "ambiguous ZIP entry");
         self.by_index(i)
     }
+    /// Возвращает параметры обычного файла Deflate только для независимой
+    /// распаковки. Локальный заголовок проверяется затем в by_index_raw.
+    pub fn deflate_info(&self, i: usize) -> Option<(u64, u64, u32)> {
+        let e = self.entries.get(i)?;
+        (e.method == 8
+            && e.aes.is_none()
+            && e.flags & 1 == 0
+            && !e.name.ends_with(b"/")
+            && !e.name.ends_with(b"\\")
+            && !matches!(e.mode & 0o170000, 0o120000 | 0o040000))
+        .then_some((e.size, e.packed, e.crc))
+    }
     /// Открывает запись без пароля.
     pub fn by_index(&mut self, i: usize) -> Result<ZipFile<'_>> {
         self.open(i, None, false)
@@ -201,22 +258,42 @@ impl<R: Read + Seek> ZipArchive<R> {
     fn open(&mut self, i: usize, password: Option<&[u8]>, raw: bool) -> Result<ZipFile<'_>> {
         let e = self.entries.get(i).context("ZIP entry index")?;
         let r = &mut self.source;
-        r.seek(SeekFrom::Start(e.offset))?;
+        // В обычном ZIP следующая запись уже в буфере. Абсолютный seek
+        // сбросил бы прочитанные вперёд данные при каждом открытии.
+        let pos = r.stream_position()?;
+        if let Some(delta) = e
+            .offset
+            .checked_sub(pos)
+            .filter(|&n| n <= r.buffer().len() as u64)
+        {
+            r.consume(delta as usize);
+        } else {
+            r.seek(SeekFrom::Start(e.offset))?;
+        }
         let mut h = [0; 30];
         r.read_exact(&mut h)?;
         ensure!(h.starts_with(b"PK\x03\x04") && (Le::read_u16(&h[6..]) ^ e.flags) & 1 == 0);
         ensure!(Le::read_u16(&h[8..]) == if e.aes.is_some() { 99 } else { e.method });
         let len = Le::read_u16(&h[26..]) as usize;
         ensure!(len == e.name.len());
-        let mut name = vec![0; len];
-        r.read_exact(&mut name)?;
-        ensure!(name == e.name, "ZIP local name mismatch");
+        // Сверяем даже имена, пересекающие границу окна, без выделения копии.
+        let mut name = e.name.as_slice();
+        while !name.is_empty() {
+            let bytes = r.fill_buf()?;
+            let count = name.len().min(bytes.len());
+            ensure!(
+                count > 0 && bytes[..count] == name[..count],
+                "ZIP local name mismatch"
+            );
+            r.consume(count);
+            name = &name[count..];
+        }
         let start = e
             .offset
             .checked_add(30 + len as u64 + Le::read_u16(&h[28..]) as u64)
             .context("ZIP offset")?;
         ensure!(start <= self.end && e.packed <= self.end - start);
-        r.seek(SeekFrom::Start(start))?;
+        r.seek_relative(i64::from(Le::read_u16(&h[28..])))?;
         let mut stream: Box<dyn Read + '_> = Box::new(r.take(e.packed));
         if !raw {
             if e.flags & 1 != 0 {

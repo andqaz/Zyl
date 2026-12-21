@@ -12,13 +12,15 @@ pub struct ArchiveReader<R> {
 struct Member<'a, R> {
     inner: R,
     crc: zyl_codecs::crc32::Hasher,
-    all: &'a mut zyl_codecs::crc32::Hasher,
+    all: Option<&'a mut zyl_codecs::crc32::Hasher>,
 }
 impl<R: Read> Read for Member<'_, R> {
     fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
         let n = self.inner.read(out)?;
         self.crc.update(&out[..n]);
-        self.all.update(&out[..n]);
+        if let Some(all) = &mut self.all {
+            all.update(&out[..n]);
+        }
         Ok(n)
     }
 }
@@ -117,7 +119,7 @@ impl<R: Read + Seek> ArchiveReader<R> {
                 let mut m = Member {
                     inner: body.by_ref().take(entry.size),
                     crc: zyl_codecs::crc32::Hasher::new(),
-                    all: &mut all,
+                    all: b.crc.map(|_| &mut all),
                 };
                 if !callback(entry, &mut m)? {
                     return Ok(());

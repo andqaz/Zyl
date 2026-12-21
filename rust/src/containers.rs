@@ -110,85 +110,117 @@ pub(crate) fn pack(
     seven: crate::SevenProfile,
 ) -> Result<()> {
     match kind {
-        Format::Seven => {
-            let mut a = seven_writer(out, level, password)?;
-            let solid = seven.solid;
-            if seven.ppmd {
-                a.use_ppmd();
-            }
-            let mut dictionary = None;
-            let mut bcj2 = false;
-            let flush = |a: &mut ArchiveWriter<&mut File>,
-                         batch: &mut Vec<ArchiveEntry>,
-                         readers: &mut Vec<File>,
-                         size,
-                         bcj2|
-             -> Result<()> {
-                let entries = std::mem::take(batch);
-                let sources = std::mem::take(readers);
-                if bcj2 {
-                    a.push_branches(entries, sources, size)?;
-                } else {
-                    a.push_archive_entries(entries, sources)?;
-                }
-                Ok(())
-            };
-            let mut batch = Vec::new();
-            let mut readers = Vec::new();
-            let mut size = 0u64;
-            crate::pack::walk_container(src, &mut |path, name, m, up| {
-                if up {
-                    return Ok(());
-                }
-                if m.is_symlink() {
-                    let dest = crate::classic_links::target(path, name)?;
-                    let mut entry = ArchiveEntry::new_file(name);
-                    entry.has_windows_attributes = true;
-                    entry.windows_attributes = crate::classic_links::ATTRIBUTES;
-                    a.push_archive_entry(entry, Some(dest.as_bytes()))?;
-                    return Ok(());
-                }
-                let entry = ArchiveEntry::from_path(path, name.to_owned())?;
-                if m.is_dir() || m.len() == 0 {
-                    a.push_archive_entry::<File>(entry, None)?;
-                } else {
-                    let mut input = File::open(path)?;
-                    if batch.is_empty() && level != 0 && !seven.ppmd {
-                        let filter = branch_method(&mut input, m.len())?;
-                        let limit = if solid {
-                            1 << 20
-                        } else {
-                            m.len().clamp(4096, 1 << 20).next_power_of_two() as u32
-                        };
-                        // У BCJ2 четыре независимых потока. Не допускаем
-                        // обхода AES и лишних заголовков на маленьких блоках.
-                        bcj2 = password.is_none()
-                            && level >= 5
-                            && m.len() >= 262144
-                            && filter == Some(Arch::X86);
-                        let key = (limit, filter);
-                        if dictionary != Some(key) {
-                            a.configure(limit, filter);
-                            dictionary = Some(key);
-                        }
-                    }
-                    batch.push(entry);
-                    readers.push(input);
-                    size += m.len();
-                    if !solid || batch.len() >= 128 || size >= 64 << 20 {
-                        flush(&mut a, &mut batch, &mut readers, size, bcj2)?;
-                        size = 0;
-                    }
-                }
-                Ok(())
-            })?;
-            if !batch.is_empty() {
-                flush(&mut a, &mut batch, &mut readers, size, bcj2)?;
-            }
-            a.finish()?;
-        }
-        _ => return encode(kind, src, out, level, true),
+        Format::Seven => pack_seven(src, out, level, password, seven),
+        _ => encode(kind, src, out, level, true),
     }
+}
+/// Передаёт метаданные и блоки контейнеру с обычным либо отложенным выходом.
+pub(crate) fn pack_seven<W: Write + io::Seek>(
+    src: &Path,
+    out: &mut W,
+    level: u32,
+    password: Option<&[u8]>,
+    seven: crate::SevenProfile,
+) -> Result<()> {
+    let mut a = seven_writer(out, level, password)?;
+    let solid = seven.solid;
+    if seven.ppmd {
+        a.use_ppmd();
+    }
+    let mut dictionary = None;
+    let mut bcj2 = false;
+    use crate::seven_input::Source;
+    let mut open = 0;
+    #[cfg(windows)]
+    let mut pool = None;
+    let flush = |a: &mut ArchiveWriter<&mut W>,
+                 batch: &mut Vec<ArchiveEntry>,
+                 readers: &mut Vec<Source>,
+                 size,
+                 bcj2|
+     -> Result<()> {
+        let entries = std::mem::take(batch);
+        #[cfg(windows)]
+        crate::seven_input::prepare(readers, &mut pool)?;
+        #[cfg(not(windows))]
+        readers.iter_mut().try_for_each(Source::prepare)?;
+        let sources = std::mem::take(readers);
+        if bcj2 {
+            a.push_branches(entries, sources, size)?;
+        } else {
+            a.push_archive_entries(entries, sources)?;
+        }
+        Ok(())
+    };
+    #[cfg(windows)]
+    let mut flush = flush;
+    let mut batch = Vec::new();
+    let mut readers = Vec::new();
+    let mut size = 0u64;
+    crate::pack::walk_container(src, &mut |path, name, m, up| {
+        if up {
+            return Ok(());
+        }
+        if m.is_symlink() {
+            let dest = crate::classic_links::target(path, name)?;
+            let mut entry = ArchiveEntry::new_file(name);
+            entry.has_windows_attributes = true;
+            entry.windows_attributes = crate::classic_links::ATTRIBUTES;
+            a.push_archive_entry(entry, Some(dest.as_bytes()))?;
+            return Ok(());
+        }
+        let entry = ArchiveEntry::from_metadata(m, name.to_owned());
+        if m.is_dir() || m.len() == 0 {
+            a.push_archive_entry::<File>(entry, None)?;
+        } else {
+            // На Unix первые файлы читаются напрямую. Остальные мелкие
+            // записи не требуют удержания дескриптора до конца блока.
+            let mut input =
+                if batch.is_empty() || (cfg!(unix) && open < crate::seven_input::OPEN_LIMIT / 2) {
+                    Source::File(File::open(path)?)
+                } else {
+                    Source::pending(path, m)?
+                };
+            if matches!(input, Source::File(_)) {
+                open += 1;
+            }
+            if batch.is_empty() && level != 0 && !seven.ppmd {
+                let filter = match &mut input {
+                    Source::File(file) => branch_method(file, m.len())?,
+                    _ => anyhow::bail!("7z first input must be open"),
+                };
+                let limit = if solid {
+                    1 << 20
+                } else {
+                    m.len().clamp(4096, 1 << 20).next_power_of_two() as u32
+                };
+                // У BCJ2 четыре независимых потока. Не допускаем
+                // обхода AES и лишних заголовков на маленьких блоках.
+                bcj2 = password.is_none()
+                    && level >= 5
+                    && m.len() >= 262144
+                    && filter == Some(Arch::X86);
+                let key = (limit, filter);
+                if dictionary != Some(key) {
+                    a.configure(limit, filter);
+                    dictionary = Some(key);
+                }
+            }
+            batch.push(entry);
+            readers.push(input);
+            size += m.len();
+            if !solid || crate::seven_input::full(batch.len(), open, size) {
+                flush(&mut a, &mut batch, &mut readers, size, bcj2)?;
+                open = 0;
+                size = 0;
+            }
+        }
+        Ok(())
+    })?;
+    if !batch.is_empty() {
+        flush(&mut a, &mut batch, &mut readers, size, bcj2)?;
+    }
+    a.finish()?;
     Ok(())
 }
 fn encode(kind: Format, src: &Path, out: &mut File, level: u32, tar: bool) -> Result<()> {
@@ -216,13 +248,13 @@ pub(crate) fn encode_stream(
             feed(emit, crate::codecs::gzip::Encoder::new(out, level)?)?.finish()?;
         }
         Format::Bzip => {
-            feed(emit, zyl_codecs::bz::Encoder::new(out, level))?.finish()?;
+            zyl_codecs::backends::write_bzip(out, level, emit)?;
         }
         Format::Xz => {
             feed(emit, crate::codecs::xz::Encoder::new(out, level)?)?.finish()?;
         }
         Format::Zstd => {
-            feed(emit, zyl_codecs::zst::Encoder::new(out, level as i32)?)?.finish()?;
+            zyl_codecs::backends::write_zstandard(out, level as i32, emit)?;
         }
         Format::Lz4 => {
             feed(emit, zyl_codecs::lz4::FrameEncoder::new(out))?.finish()?;
@@ -231,7 +263,8 @@ pub(crate) fn encode_stream(
     }
     Ok(())
 }
-fn copy_large(
+/// Пишет поток порциями, проверяя отмену и точную длину записи.
+pub(crate) fn copy_large(
     input: &mut dyn Read,
     writer: &mut dyn Write,
     size: u64,
@@ -252,7 +285,13 @@ fn copy_large(
     Ok(())
 }
 fn read_small(input: &mut dyn Read, size: u64, buffer: &mut Vec<u8>) -> Result<()> {
-    buffer.resize(size as usize, 0);
+    // Округляем до размерного класса, чтобы случайный рост записи с 120
+    // до 121 КиБ не оставлял в очереди буфер ёмкостью 240 КиБ.
+    let size = size as usize;
+    if buffer.capacity() < size {
+        buffer.reserve_exact(size.next_power_of_two() - buffer.len());
+    }
+    buffer.resize(size, 0);
     input.read_exact(buffer)?;
     ensure!(input.read(&mut [0])? == 0, "invalid file length");
     Ok(())
@@ -266,9 +305,11 @@ pub(crate) struct Sink<'a> {
     root: Option<&'a Path>,
     list: bool,
     left: u64,
-    #[cfg(unix)]
     queues: Vec<crate::classic_output::Queue>,
-    #[cfg(unix)]
+    #[cfg(any(windows, target_os = "macos"))]
+    compact_seven: bool,
+    #[cfg(any(windows, target_os = "linux"))]
+    directory: crate::output::platform::Directory,
     turn: usize,
     parent: std::path::PathBuf,
     buffer: Vec<u8>,
@@ -284,13 +325,15 @@ impl<'a> Sink<'a> {
             root,
             list,
             left: 1 << 44,
-            #[cfg(unix)]
             queues: if root.is_some() && cfg!(target_os = "macos") {
                 vec![Default::default(), Default::default()]
             } else {
                 Vec::new()
             },
-            #[cfg(unix)]
+            #[cfg(any(windows, target_os = "linux"))]
+            directory: Default::default(),
+            #[cfg(any(windows, target_os = "macos"))]
+            compact_seven: false,
             turn: 0,
             parent: Default::default(),
             buffer: Vec::new(),
@@ -347,8 +390,47 @@ impl<'a> Sink<'a> {
     pub(crate) fn synchronous(&mut self) {
         self.queues.clear();
     }
+    /// На Windows отдаём проверенные данные ZIP фоновым писателям.
+    #[cfg(windows)]
+    pub(crate) fn zip_pipeline(&mut self) {
+        if self.root.is_some() {
+            let count = crate::classic_output::zip_workers();
+            self.queues.resize_with(count, Default::default);
+        }
+    }
+    /// В малом Solid-блоке на Mac не ждём заполнения пакета из 12 файлов.
+    #[cfg(target_os = "macos")]
+    pub(crate) fn seven_pipeline(&mut self, entries: usize, compact: bool) {
+        self.compact_seven = compact && entries >= 2;
+    }
+
+    /// В малом дереве распределяем записи сразу, включая файлы до 1 МиБ.
+    /// Длинные списки сохраняют группировку и прежний размер очереди.
+    #[cfg(windows)]
+    pub(crate) fn seven_pipeline(&mut self, entries: usize, compact: bool) {
+        if self.root.is_none() || entries < 2 || (!compact && entries < 8) {
+            return;
+        }
+        self.compact_seven = compact;
+        let count = crate::classic_output::seven_writers(compact, entries);
+        self.queues.resize_with(count, Default::default);
+    }
+    /// Резервирует общий лимит до передачи обычного файла отдельному получателю.
+    pub(crate) fn reserve_zip(&mut self, size: u64) -> Result<&'a Path> {
+        self.left = self.left.checked_sub(size).context("ZIP size limit")?;
+        self.root.context("missing ZIP root")
+    }
+
+    pub(crate) fn independent_zip(&self) -> bool {
+        self.root.is_some()
+            && (cfg!(unix) || !self.queues.is_empty())
+            && !self.list
+            && self.receiver.is_none()
+    }
+
     pub(crate) fn finish(self) -> Result<()> {
-        #[cfg(unix)]
+        #[cfg(any(windows, target_os = "linux"))]
+        drop(self.directory);
         for mut q in self.queues {
             q.finish()?;
         }
@@ -387,6 +469,96 @@ impl<'a> Sink<'a> {
         }
         Ok(())
     }
+    fn ensure_parent(&mut self, p: &Path) -> Result<()> {
+        let parent = p.parent().context("no parent")?;
+        // Получатель работает в закрытом дереве. Ссылки появляются только в finish.
+        if self.parent != parent {
+            fs::create_dir_all(parent)?;
+            self.parent = parent.to_owned();
+        }
+        Ok(())
+    }
+    fn create_file(&mut self, p: &Path, size: u64) -> Result<File> {
+        #[cfg(not(windows))]
+        let _ = size;
+        self.ensure_parent(p)?;
+        #[cfg(windows)]
+        let file = self.directory.create_sized(p, size)?;
+        #[cfg(target_os = "linux")]
+        let file = self.directory.create(p)?;
+        #[cfg(not(any(windows, target_os = "linux")))]
+        let file = File::create_new(p)?;
+        Ok(file)
+    }
+    /// Создаёт файл в закрытом дереве после проверки имени и локального лимита.
+    fn create_member_output(&mut self, name: &str, size: u64, overlapped: bool) -> Result<File> {
+        crate::control::checkpoint()?;
+        let name = Self::checked_name(name)?;
+        self.left = self.left.checked_sub(size).context("archive size limit")?;
+        let path = self.root.context("missing archive root")?.join(name);
+        crate::progress::report(name, size);
+        #[cfg(not(windows))]
+        {
+            let _ = overlapped;
+            self.create_file(&path, size)
+        }
+        #[cfg(windows)]
+        {
+            // Соседние группы могут уже открыть каталог. Создаём его только
+            // после подтверждённого отсутствия, остальные ошибки передаём сразу.
+            let open = |dir: &mut crate::output::platform::Directory| {
+                if overlapped {
+                    dir.create_overlapped(&path, size)
+                } else {
+                    dir.create_sized(&path, size)
+                }
+            };
+            match open(&mut self.directory) {
+                Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                    self.ensure_parent(&path)?;
+                    Ok(open(&mut self.directory)?)
+                }
+                result => Ok(result?),
+            }
+        }
+    }
+    /// Записывает проверенные байты синхронно, не удерживая исходный буфер.
+    pub(crate) fn write_file_slice(
+        &mut self,
+        name: &str,
+        meta: MemberMeta,
+        data: &[u8],
+    ) -> Result<()> {
+        let mut file = self.create_member_output(name, data.len() as u64, false)?;
+        file.write_all(data)?;
+        meta.stamp(&file)?;
+        Ok(())
+    }
+    /// Для IOCP передаёт буфер порту до завершения записи.
+    #[cfg(windows)]
+    pub(crate) fn write_verified_zip(
+        &mut self,
+        name: &str,
+        meta: MemberMeta,
+        data: &mut Vec<u8>,
+        writes: Option<&mut crate::zip_iocp::Writes>,
+    ) -> Result<()> {
+        if !data.is_empty()
+            && let Some(queue) = writes
+        {
+            let file = self.create_member_output(name, data.len() as u64, true)?;
+            queue.submit(file, data, meta)?;
+            return Ok(());
+        }
+        self.write_file_slice(name, meta, data)
+    }
+    fn checked_name(name: &str) -> Result<&str> {
+        let name = name.strip_prefix("./").unwrap_or(name);
+        for part in name.split('/') {
+            validate(part)?
+        }
+        Ok(name)
+    }
     pub(crate) fn entry(
         &mut self,
         name: &str,
@@ -400,10 +572,7 @@ impl<'a> Sink<'a> {
         if name == "." && dir {
             return Ok(());
         }
-        let name = name.strip_prefix("./").unwrap_or(name);
-        for part in name.split('/') {
-            validate(part)?
-        }
+        let name = Self::checked_name(name)?;
         ensure!(size <= self.left && (!dir || size == 0));
         crate::progress::report(name, size);
         self.left -= size;
@@ -419,15 +588,40 @@ impl<'a> Sink<'a> {
         if self.list {
             println!("{size}\t{name}")
         }
-        #[cfg(unix)]
+        #[cfg(any(windows, target_os = "macos"))]
+        let compact = self.compact_seven;
+        #[cfg(not(any(windows, target_os = "macos")))]
+        let compact = false;
         if !dir
-            && size <= 128 << 10
+            && size <= if compact { 1 << 20 } else { 128 << 10 }
             && let Some(root) = self.root
             && !self.queues.is_empty()
         {
             read_small(input, size, &mut self.buffer)?;
-            self.turn = (self.turn + 1) % self.queues.len();
-            return self.queues[self.turn].push(root, name, &mut self.buffer, meta);
+            // На NTFS соседние файлы одной папки обслуживает один писатель.
+            // Группа ограничена, чтобы большая одиночная папка тоже распаковывалась параллельно.
+            let group = if compact {
+                1
+            } else {
+                crate::classic_output::GROUP
+            };
+            #[cfg(windows)]
+            {
+                let parent = root.join(
+                    std::path::Path::new(name)
+                        .parent()
+                        .context("missing parent")?,
+                );
+                if self.parent != parent {
+                    fs::create_dir_all(&parent)?;
+                    self.parent = parent;
+                    // Следующая папка не должна ждать занятого писателя предыдущей.
+                    self.turn = self.turn.next_multiple_of(group) % (self.queues.len() * group);
+                }
+            }
+            let worker = self.turn / group;
+            self.turn = (self.turn + 1) % (self.queues.len() * group);
+            return self.queues[worker].push(root, name, &mut self.buffer, meta, compact);
         }
         let mut out = if let Some(root) = self.root {
             let p = root.join(name);
@@ -444,13 +638,7 @@ impl<'a> Sink<'a> {
                 self.parent = p;
                 return Ok(());
             }
-            let parent = p.parent().context("no parent")?;
-            // Получатель работает в закрытом дереве. Ссылки появляются только в finish.
-            if self.parent != parent {
-                fs::create_dir_all(parent)?;
-                self.parent = parent.to_owned();
-            }
-            Some(File::create_new(p)?)
+            Some(self.create_file(&p, size)?)
         } else {
             None
         };
@@ -483,6 +671,26 @@ pub(crate) fn extract(
     visit(kind, file, password, &mut sink)?;
     sink.finish()
 }
+/// Проверяет тип записи до передачи файловому получателю.
+pub(crate) fn seven_entry(sink: &mut Sink, e: &ArchiveEntry, r: &mut dyn Read) -> io::Result<bool> {
+    if e.is_anti_item() {
+        return Err(io::Error::other("anti item"));
+    }
+    if e.has_windows_attributes && e.windows_attributes >> 28 == 0xa {
+        sink.link(e.name(), e.size(), MemberMeta::seven(e), r)
+            .map_err(io::Error::other)?;
+        return Ok(true);
+    }
+    sink.entry(
+        e.name(),
+        e.is_directory(),
+        e.size(),
+        MemberMeta::seven(e),
+        r,
+    )
+    .map_err(io::Error::other)?;
+    Ok(true)
+}
 pub(crate) fn visit(
     kind: Format,
     file: impl Read + io::Seek + Send + 'static,
@@ -497,25 +705,10 @@ pub(crate) fn visit(
                 Password::empty()
             };
             let mut a = ArchiveReader::new(file, pw)?;
-            a.for_each_entries(|e, r| {
-                if e.is_anti_item() {
-                    return Err(io::Error::other("anti item"));
-                }
-                if e.has_windows_attributes && e.windows_attributes >> 28 == 0xa {
-                    sink.link(e.name(), e.size(), MemberMeta::seven(e), r)
-                        .map_err(io::Error::other)?;
-                    return Ok(true);
-                }
-                sink.entry(
-                    e.name(),
-                    e.is_directory(),
-                    e.size(),
-                    MemberMeta::seven(e),
-                    r,
-                )
-                .map_err(io::Error::other)?;
-                Ok(true)
-            })?;
+            // Перекрываем декодирование Solid с созданием мелких файлов на NTFS.
+            #[cfg(windows)]
+            sink.seven_pipeline(a.archive().files.len(), false);
+            a.for_each_entries(|e, r| seven_entry(sink, e, r))?;
             return Ok(());
         }
         _ => decoder(kind, file)?,
@@ -546,9 +739,9 @@ pub(crate) fn decoder(kind: Format, file: impl Read + 'static) -> Result<Box<dyn
     Ok(match kind {
         Format::Tar => Box::new(file),
         Format::Gzip => Box::new(crate::codecs::gzip::Gzip::new(io::BufReader::new(file))),
-        Format::Bzip => Box::new(zyl_codecs::bz::Decoder::new(file, true)),
+        Format::Bzip => zyl_codecs::backends::bzip(file, true),
         Format::Xz => Box::new(crate::codecs::xz::Reader::new(io::BufReader::new(file))),
-        Format::Zstd => Box::new(zyl_codecs::zst::Decoder::new(file)),
+        Format::Zstd => zyl_codecs::backends::zstandard(file)?,
         Format::Lz4 => Box::new(zyl_codecs::lz4::FrameDecoder::new(file)),
         _ => anyhow::bail!("invalid container"),
     })
@@ -616,11 +809,11 @@ pub fn single(src: &Path, dest: &Path, level: u32, compress: bool) -> Result<()>
 }
 
 /// Настраивает единый профиль записи контейнера и шифрования заголовка.
-pub(crate) fn seven_writer<'a>(
-    out: &'a mut File,
+pub(crate) fn seven_writer<'a, W: Write + io::Seek>(
+    out: &'a mut W,
     level: u32,
     password: Option<&[u8]>,
-) -> Result<ArchiveWriter<&'a mut File>> {
+) -> Result<ArchiveWriter<&'a mut W>> {
     ArchiveWriter::new(
         out,
         level,

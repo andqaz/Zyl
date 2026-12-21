@@ -1,17 +1,21 @@
-/* Измерения версии 1.9.0. Время в секундах. */
+/* Измерения версии 2.0.0. Время в секундах. */
 const medians = {"en": "Median of 3 runs", "ru": "Медиана 3 запусков", "kk": "3 өлшемнің медианасы", "de": "Median aus 3 Durchläufen", "es": "Mediana de 3 pruebas", "fr": "Médiane de 3 essais", "it": "Mediana di 3 prove", "pt": "Mediana de 3 testes", "zh": "3 次测试的中位数", "ja": "3 回の中央値", "ko": "3회 측정 중앙값"};
 const macSamples = [
-  {format:'macOS · ZIP',task:'extract',zyl:0.196287,other:0.554350},
-  {format:'macOS · ZIP',task:'create',zyl:0.464978,other:0.826278}
-].map(row=>({...row,tool:'macOS ditto',files:2000,version:'1.9.0',report:'release-190/README.md'}));
+  {format:'macOS · ZIP',task:'extract',zyl:0.128893,other:0.553308},
+  {format:'macOS · ZIP',task:'create',zyl:0.082394,other:0.830856}
+].map(row=>({...row,tool:'macOS ditto',files:2000,version:'2.0.0',report:'release-200/README.md'}));
 const zylSamples = [
-  {task:'create',zyl:0.259727,other:1.143984},
-  {task:'extract',zyl:0.606998,other:0.970854}
-].map(row=>({...row,format:'ZYL · 24 CPU',cpu:24,version:'1.9.0',files:2000,tool:'7-Zip 26.06 · 7z',bytes:[33231799,33156201],report:'release-190/README.md'}));
+  {task:'create',zyl:0.259206,other:1.255423},
+  {task:'extract',zyl:0.721056,other:1.004594}
+].map(row=>({...row,format:'ZYL · 24 CPU',cpu:24,version:'2.0.0',files:2000,tool:'7-Zip 26.06 · 7z',bytes:[33386193,33156363],report:'release-200/README.md'}));
+const linuxSamples = [
+  {task:'create',zyl:0.218018,other:1.871656},
+  {task:'extract',zyl:0.118017,other:0.215458}
+].map(row=>({...row,format:'Linux · ZYL',cpu:2,version:'2.0.0',files:2000,tool:'7-Zip 26.00 · 7z',bytes:[33249726,33159262],report:'release-200/README.md'}));
 const siteBenchmarks = [
-  ...zylSamples,...macSamples,
-  {format:'ZIP · 24 CPU',task:'create',zyl:0.65115,other:0.21570,extra:[['Windows tar',0.9197]],input:'zip160',version:'1.9.0',report:'release-190/README.md'},
-  {format:'ZIP · 24 CPU',task:'extract',zyl:0.95880,other:1.30535,extra:[['Windows tar',0.75895]],input:'zip160',version:'1.9.0',report:'release-190/README.md'}
+  ...zylSamples,...macSamples,...linuxSamples,
+  {format:'ZIP · 24 CPU',task:'create',zyl:0.09095,other:0.22540,extra:[['Windows tar',0.9769]],input:'zip160',version:'2.0.0',report:'release-200/README.md'},
+  {format:'ZIP · 24 CPU',task:'extract',zyl:0.53480,other:1.40420,extra:[['Windows tar',0.93340]],input:'zip160',version:'2.0.0',report:'release-200/README.md'}
 ];
 
 /** Обновляет таблицу и коэффициент из одного замера, сохраняя выбор при смене языка. */
@@ -46,7 +50,7 @@ function updateBenchmark(lang, copy) {
       return row;
     });
     document.getElementById('overview-rows').replaceChildren(...rows);
-    document.getElementById('benchmark-report').href = 'https://github.com/andqaz/Zyl/blob/v1.9.0/bench/release-190/README.md';
+    document.getElementById('benchmark-report').href = 'https://github.com/andqaz/Zyl/blob/v2.0.0/bench/release-200/README.md';
     return;
   }
   const sample = siteBenchmarks[index-1];
@@ -60,12 +64,12 @@ function updateBenchmark(lang, copy) {
   if (macSamples.includes(sample)) {
     document.getElementById('benchmark-context').textContent = macContext(sample, lang);
   }
-  if (zylSamples.includes(sample)) {
+  if (sample.bytes) {
     document.querySelector('#speed-detail [data-copy="elapsed"]').textContent = copy[sample.task];
     document.getElementById('benchmark-context').textContent = zylContext(sample, lang);
-    document.getElementById('benchmark-report').href = 'https://github.com/andqaz/Zyl/blob/v1.9.0/bench/' + sample.report;
+    document.getElementById('benchmark-report').href = 'https://github.com/andqaz/Zyl/blob/v2.0.0/bench/' + sample.report;
   }
-  const rows = [[sample.bytes ? 'Zyl 1.9.0 · ZYL' : 'Zyl 1.9.0',sample.zyl],[competitor,sample.other],...(sample.extra || [])];
+  const rows = [[sample.bytes ? 'Zyl 2.0.0 · ZYL' : 'Zyl 2.0.0',sample.zyl],[competitor,sample.other],...(sample.extra || [])];
   document.getElementById('benchmark-rows').replaceChildren(...rows.map(([tool,seconds], i) => {
     const row = document.createElement('tr');
     const name = document.createElement('th');

@@ -28,7 +28,7 @@ pub fn add_members(src: &Path, dir: &Path, dest: &Path, password: Option<&[u8]>)
     );
     let before = crate::checksums::hash(src, "sha256")?;
     let workspace = crate::workspace::Workspace::start(parent)?;
-    let mut temp = tempfile::NamedTempFile::new_in(workspace.path())?;
+    let mut temp = workspace.temporary("")?;
     let mut writer = containers::seven_writer(temp.as_file_mut(), 5, password)?;
     let mut names = HashMap::new();
     repack::visit(src, password, |name, folder, size, meta, reader| {

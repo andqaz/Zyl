@@ -182,6 +182,17 @@ impl<R: Read> Read for Decoder<R> {
 }
 /// Распаковывает кадр ZYL без возможности превысить заявленный размер.
 pub fn decompress(data: &[u8], size: usize) -> io::Result<Vec<u8>> {
+    #[cfg(feature = "alternate-codecs")]
+    if crate::backends::alternate(size >= 4096) && !data.is_empty() {
+        let mut reader = zstd::stream::Decoder::with_buffer(data)?;
+        reader.window_log_max(20)?;
+        let mut output = Vec::with_capacity(size);
+        reader.take(size as u64 + 1).read_to_end(&mut output)?;
+        if output.len() != size {
+            return Err(invalid());
+        }
+        return Ok(output);
+    }
     let mut d = Decoder::new(data);
     d.max = 1 << 20;
     let mut out = Vec::with_capacity(size);

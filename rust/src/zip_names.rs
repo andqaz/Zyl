@@ -112,9 +112,7 @@ impl Names {
         }
         let mut data = Vec::new();
         let mut utf = false;
-        for i in 0..a.len() {
-            let entry = a.by_index_raw(i)?;
-            let raw = entry.name_raw();
+        for raw in a.raw_names() {
             if raw.is_ascii() {
                 continue;
             }

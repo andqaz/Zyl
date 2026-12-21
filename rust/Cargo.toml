@@ -5,6 +5,11 @@ edition = "2024"
 publish = false
 default-run = "zyl-rs"
 
+[features]
+default = ["native-deflate", "alternate-codecs"]
+alternate-codecs = ["zyl-codecs/alternate-codecs"]
+native-deflate = ["zyl-codecs/native-deflate"]
+
 [dependencies]
 anyhow = "1"
 futures-channel = "0.3"

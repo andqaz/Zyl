@@ -9,14 +9,14 @@ use std::{
 };
 
 #[derive(Default)]
-pub(super) struct Directory {
+pub(crate) struct Directory {
     active: Option<(PathBuf, File)>,
 }
 
 impl Directory {
     /// Открывает только новое имя. Ошибки пути или файловой системы
     /// передаются потребителю, который прекращает публикацию дерева.
-    pub(super) fn create(&mut self, path: &Path) -> io::Result<File> {
+    pub(crate) fn create(&mut self, path: &Path) -> io::Result<File> {
         let parent = path.parent().ok_or(io::ErrorKind::InvalidInput)?;
         let name = path.file_name().ok_or(io::ErrorKind::InvalidInput)?;
         let dir = match &self.active {

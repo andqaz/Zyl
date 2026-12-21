@@ -1,12 +1,18 @@
 //! Общие операции ядра Zyl для командной строки и интеграционных тестов.
 pub mod cab;
 mod classic_links;
-#[cfg(unix)]
 mod classic_output;
 pub use zyl_codecs as codecs;
 mod commit;
 mod containers;
 pub mod control;
+mod seven_input;
+#[cfg(windows)]
+mod seven_ntfs;
+#[cfg(any(windows, target_os = "macos"))]
+mod seven_output;
+#[cfg(windows)]
+mod seven_small;
 
 pub mod jobs;
 mod member_meta;
@@ -60,10 +66,14 @@ mod sparse;
 pub mod transcode;
 mod unpack;
 pub mod volumes;
+mod zip_batch;
 mod zip_io;
+#[cfg(windows)]
+mod zip_iocp;
 pub mod zip_names;
 pub mod zip_plan;
 pub mod zip_repair;
+mod zip_schedule;
 pub mod zip_update;
 use anyhow::{Context, Result, ensure};
 use std::{fs, path::Path};
@@ -170,11 +180,15 @@ fn pack_profile(
         !base.starts_with(source.canonicalize()?),
         "output inside input"
     );
-    let workspace = workspace::Workspace::start(&base)?;
-    let mut temp = tempfile::NamedTempFile::new_in(workspace.path())?;
     let kind = format(dest)?;
     ensure!(!dense || kind == Format::Zyl);
     check_password(kind, password)?;
+    #[cfg(any(windows, target_os = "macos"))]
+    if kind == Format::Seven {
+        return seven_output::pack(&base, source, dest, level as u32, password, seven);
+    }
+    let workspace = workspace::Workspace::start(&base)?;
+    let mut temp = workspace.temporary("")?;
     if let Some(pw) = password.filter(|_| kind == Format::Zyl) {
         seal::write(temp.as_file_mut(), pw, |w| {
             pack::write(source, w, level, dense)
@@ -264,6 +278,11 @@ pub fn extract_options(
     let workspace;
     let temp = if let Some(dir) = dest {
         ensure!(smart || !dir.try_exists()?, "destination exists");
+        #[cfg(any(windows, target_os = "macos"))]
+        if matches!(format(source), Ok(Format::Seven)) {
+            check_password(Format::Seven, password)?;
+            return seven_output::extract(source, dir, password, list, smart, wrap);
+        }
         workspace = workspace::Workspace::start(parent(dir)?)?;
         Some(tempfile::tempdir_in(workspace.path())?)
     } else {

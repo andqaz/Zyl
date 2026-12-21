@@ -127,7 +127,90 @@ impl<R: Read> Read for LzmaReader<R> {
     }
 }
 /// Декодер LZMA2. После нулевого маркера оставляет хвост XZ доступным.
-pub struct Lzma2Reader<R> {
+pub struct Lzma2Reader<R>(Payload<R>);
+
+enum Payload<R> {
+    Own(Box<LocalReader<R>>),
+    #[cfg(feature = "alternate-codecs")]
+    Sdk(Box<super::sdk::Decoder<R>>),
+    #[cfg(feature = "alternate-codecs")]
+    Alt(Box<lzma_rust2::Lzma2Reader<Counted<R>>>),
+}
+
+// Индекс XZ учитывает ровно прочитанные байты, включая управляющий маркер.
+#[cfg(feature = "alternate-codecs")]
+struct Counted<R>(R, usize);
+
+#[cfg(feature = "alternate-codecs")]
+impl<R: Read> Read for Counted<R> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let n = self.0.read(buf)?;
+        self.1 = self.1.checked_add(n).ok_or(io::ErrorKind::InvalidData)?;
+        Ok(n)
+    }
+}
+
+impl<R: BufRead> Lzma2Reader<R> {
+    /// Открывает буферизованный поток с точным учётом границ XZ и 7z.
+    pub fn buffered(input: R, dict: u32) -> io::Result<Self> {
+        #[cfg(feature = "alternate-codecs")]
+        if super::backends::sdk(cfg!(any(
+            target_os = "macos",
+            all(windows, target_env = "msvc", target_arch = "x86_64")
+        ))) && (4096..=16 << 20).contains(&dict)
+            && let Some(prop) = (0u8..=24).find(|&v| (2 + u32::from(v & 1)) << (11 + v / 2) == dict)
+        {
+            return Ok(Self(Payload::Sdk(Box::new(super::sdk::Decoder::new(
+                input, [prop; 5], true, None,
+            )?))));
+        }
+        Self::new(input, dict)
+    }
+}
+impl<R: Read> Lzma2Reader<R> {
+    /// Выбирает декодер до чтения заголовка. Для больших словарей сохраняет
+    /// растущее окно Zyl, не резервируя весь заявленный объём заранее.
+    pub fn new(input: R, dict: u32) -> io::Result<Self> {
+        #[cfg(feature = "alternate-codecs")]
+        if super::backends::alternate(!cfg!(target_os = "macos"))
+            && (4096..=16 << 20).contains(&dict)
+        {
+            return Ok(Self(Payload::Alt(Box::new(lzma_rust2::Lzma2Reader::new(
+                Counted(input, 0),
+                dict,
+                None,
+            )))));
+        }
+        Ok(Self(Payload::Own(Box::new(LocalReader::new(input, dict)?))))
+    }
+    pub(crate) fn into_parts(self) -> (R, usize) {
+        match self.0 {
+            Payload::Own(reader) => (reader.input, reader.consumed),
+            #[cfg(feature = "alternate-codecs")]
+            Payload::Sdk(reader) => reader.into_parts(),
+            #[cfg(feature = "alternate-codecs")]
+            Payload::Alt(reader) => {
+                let Counted(r, n) = reader.into_inner();
+                (r, n)
+            }
+        }
+    }
+}
+impl<R: Read> Read for Lzma2Reader<R> {
+    fn read(&mut self, b: &mut [u8]) -> io::Result<usize> {
+        match &mut self.0 {
+            Payload::Own(reader) => reader.read(b),
+            #[cfg(feature = "alternate-codecs")]
+            Payload::Sdk(reader) => reader.read(b),
+            #[cfg(feature = "alternate-codecs")]
+            Payload::Alt(reader) => {
+                crate::checkpoint()?;
+                reader.read(b)
+            }
+        }
+    }
+}
+struct LocalReader<R> {
     input: R,
     window: Window,
     model: Option<Model>,
@@ -137,7 +220,7 @@ pub struct Lzma2Reader<R> {
     payload: Vec<u8>,
     pub(crate) consumed: usize,
 }
-impl<R: Read> Lzma2Reader<R> {
+impl<R: Read> LocalReader<R> {
     /// Проверяет предел словаря до первого декодирования.
     pub fn new(input: R, dict: u32) -> io::Result<Self> {
         Ok(Self {
@@ -150,9 +233,6 @@ impl<R: Read> Lzma2Reader<R> {
             payload: Vec::new(),
             consumed: 0,
         })
-    }
-    pub(crate) fn inner(self) -> R {
-        self.input
     }
     fn bytes<const N: usize>(&mut self) -> Result<[u8; N]> {
         let mut a = [0; N];
@@ -208,7 +288,7 @@ impl<R: Read> Lzma2Reader<R> {
         Ok(())
     }
 }
-impl<R: Read> Read for Lzma2Reader<R> {
+impl<R: Read> Read for LocalReader<R> {
     fn read(&mut self, b: &mut [u8]) -> io::Result<usize> {
         if !b.is_empty() && !self.end && self.window.cursor == self.window.bytes.len() {
             self.fill().map_err(io::Error::other)?

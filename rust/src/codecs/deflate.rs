@@ -1,8 +1,6 @@
 //! Поток RFC 1951. Выбирает минимальное из трёх представлений блока
 //! по реальным битовым затратам, включая описание динамических деревьев.
 use super::matches::Finder;
-use std::cmp::Reverse;
-use std::collections::BinaryHeap;
 
 pub(super) const LENGTH: [usize; 29] = [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131,
@@ -30,46 +28,86 @@ pub(super) fn fixed() -> [u8; 288] {
 }
 #[derive(Default)]
 struct Writer {
+    // Первая граница Stored снимает зависимость остальных блоков от входного сдвига.
+    first_alignment: Option<usize>,
+    alignment_sensitive: bool,
     bytes: Vec<u8>,
     pending: usize,
     count: usize,
 }
 impl Writer {
+    #[inline(always)]
     fn put(&mut self, value: usize, n: usize) {
         self.pending |= value << self.count;
         self.count += n;
+        // За один вызов добавляется не более 48 бит. В свободное место
+        // пишем целое слово, оставляя видимыми только завершённые байты.
+        #[cfg(target_pointer_width = "64")]
+        if self.bytes.capacity() - self.bytes.len() >= 8 {
+            let size = self.bytes.len();
+            let bytes = self.count / 8;
+            self.bytes.extend_from_slice(&self.pending.to_le_bytes());
+            self.bytes.truncate(size + bytes);
+            self.pending >>= bytes * 8;
+            self.count &= 7;
+            return;
+        }
         while self.count >= 8 {
             self.bytes.push(self.pending as u8);
             self.pending >>= 8;
             self.count -= 8;
         }
     }
+    fn align_stored(&mut self) {
+        self.first_alignment
+            .get_or_insert(self.bytes.len() * 8 + self.count);
+        self.align();
+    }
     fn align(&mut self) {
         self.put(0, (8 - self.count) & 7)
     }
 }
 fn lengths(freq: &[usize], max: u8) -> Vec<u8> {
+    // Алфавит Deflate содержит до 286 листьев. Для номеров листьев
+    // и всех внутренних узлов достаточно десяти младших битов.
+    const SYMBOL_BITS: usize = 10;
+    const SYMBOL_MASK: usize = (1 << SYMBOL_BITS) - 1;
     let mut counts = freq.to_vec();
     loop {
-        let mut q = BinaryHeap::new();
-        for (i, &n) in counts.iter().enumerate() {
-            if n != 0 {
-                q.push(Reverse((n, i)))
+        // Листья упорядочены по весу и номеру. Суммы двух минимальных
+        // весов не убывают, поэтому для внутренних узлов достаточно FIFO.
+        let mut queue = Vec::with_capacity(2 * counts.len());
+        for (i, &weight) in counts.iter().enumerate() {
+            if weight != 0 {
+                queue.push((weight << SYMBOL_BITS) | i);
             }
         }
-        if q.is_empty() {
-            q.push(Reverse((1, 0)))
+        if queue.is_empty() {
+            queue.push(1 << SYMBOL_BITS);
         }
-        if q.len() == 1 {
-            let i = usize::from(q.peek().unwrap().0.1 == 0);
-            q.push(Reverse((1, i)))
+        if queue.len() == 1 {
+            queue.push((1 << SYMBOL_BITS) | usize::from(queue[0] & SYMBOL_MASK == 0));
         }
-        let mut nodes = Vec::new();
-        while q.len() > 1 {
-            let Reverse((a, i)) = q.pop().unwrap();
-            let Reverse((b, j)) = q.pop().unwrap();
-            q.push(Reverse((a + b, freq.len() + nodes.len())));
-            nodes.push((i, j));
+        queue.sort_unstable();
+        let leaves = queue.len();
+        let mut leaf = 0;
+        let mut branch = leaves;
+        let mut nodes = Vec::with_capacity(leaves - 1);
+        for _ in 1..leaves {
+            let mut take = || {
+                if leaf < leaves && (branch == queue.len() || queue[leaf] < queue[branch]) {
+                    leaf += 1;
+                    queue[leaf - 1]
+                } else {
+                    branch += 1;
+                    queue[branch - 1]
+                }
+            };
+            let a = take();
+            let b = take();
+            let weight = (a >> SYMBOL_BITS) + (b >> SYMBOL_BITS);
+            queue.push((weight << SYMBOL_BITS) | (freq.len() + nodes.len()));
+            nodes.push((a & SYMBOL_MASK, b & SYMBOL_MASK));
         }
         let mut lens = vec![0u8; freq.len() + nodes.len()];
         for (idx, &(i, j)) in nodes.iter().enumerate().rev() {
@@ -165,39 +203,78 @@ fn header(out: &mut Writer, lit: &[u8], dist: &[u8]) {
 fn cost(lens: &[u8], freq: &[usize]) -> usize {
     lens.iter().zip(freq).map(|(&l, &n)| l as usize * n).sum()
 }
-fn block(out: &mut Writer, data: &[u8], start: usize, end: usize, find: &mut Finder, last: bool) {
+fn block<const WIDE: bool, const DIRECT: bool>(
+    out: &mut Writer,
+    data: &[u8],
+    start: usize,
+    mut end: usize,
+    find: &mut Finder<WIDE>,
+    seq: &mut Vec<u32>,
+    last: bool,
+) -> usize {
     let mut freq = [0; 286];
     let mut offsets = [0; 30];
-    let mut seq = Vec::new();
+    seq.clear();
     let mut extras = 0;
     let mut pos = start;
+    let mut period = None;
+    let mut probed = false;
     while pos < end {
-        let (len, d) = find.find(data, pos, 258.min(end - pos));
-        if len < 3 || len == 3 && d > 4096 {
+        let cap = 258.min(end - pos);
+        let (len, d) = match period {
+            Some(distance) => (cap, distance),
+            None if DIRECT => find.direct_match(data, pos, cap),
+            None => find.find(data, pos, cap),
+        };
+        if len < 3 || len == 3 && !WIDE && d > 4096 {
             let symbol = data[pos];
             freq[symbol as usize] += 1;
-            seq.push((symbol as u16, 0u8, 0u8, 0u16));
+            seq.push(u32::from(symbol));
             pos += 1;
         } else {
-            let i = LENGTH.partition_point(|&v| v <= len) - 1;
-            let j = DISTANCE.partition_point(|&v| v <= d) - 1;
+            let i = LEN_SLOT[len] as usize;
+            let j = DIST_SLOT[d] as usize;
             freq[257 + i] += 1;
             offsets[j] += 1;
             extras += LBITS[i] + DBITS[j];
-            seq.push((
-                (257 + i) as u16,
-                j as u8,
-                (len - LENGTH[i]) as u8,
-                (d - DISTANCE[j]) as u16,
-            ));
-            for p in pos + 1..pos + len {
-                find.put(data, p);
+            // 9 бит на символ, 5 на код дистанции и ещё 5+13 на добавочные поля.
+            // Без выравнивания между полями одна пара занимает ровно четыре байта.
+            seq.push(
+                ((257 + i) | (j << 9) | ((len - LENGTH[i]) << 14) | ((d - DISTANCE[j]) << 19))
+                    as u32,
+            );
+            // Для повторяющегося хвоста сравниваем все оставшиеся байты один раз.
+            // Словарь после него больше не нужен. Одна попытка на блок ограничивает
+            // работу на данных с длинными, но не полными совпадениями.
+            if !probed && len == 258 && data.len() - pos >= 2048 {
+                probed = true;
+                if data[pos..] == data[pos - d..data.len() - d] {
+                    period = Some(d);
+                    end = data.len();
+                    // Все полные ссылки хвоста имеют тот же код. Статистику
+                    // Хаффмана считаем за раз, остаток обработает обычный цикл.
+                    let extra = (end - pos) / len - 1;
+                    let token = seq[seq.len() - 1];
+                    seq.reserve_exact(extra + 4);
+                    seq.resize(seq.len() + extra, token);
+                    freq[257 + i] += extra;
+                    offsets[j] += extra;
+                    extras += extra * (LBITS[i] + DBITS[j]);
+                    pos += extra * len;
+                }
+            }
+            if period.is_none() {
+                if DIRECT {
+                    find.direct_range(data, pos + len - 2, pos + len);
+                } else {
+                    find.insert_range(data, pos + 1, pos + len);
+                }
             }
             pos += len;
         }
     }
     freq[256] = 1;
-    seq.push((256, 0, 0, 0));
+    seq.push(256);
     let mut lit = lengths(&freq, 15);
     let mut dist = lengths(&offsets, 15);
     while lit.last() == Some(&0) {
@@ -211,15 +288,20 @@ fn block(out: &mut Writer, data: &[u8], start: usize, end: usize, find: &mut Fin
     let dynamic =
         description.bytes.len() * 8 + description.count + cost(&lit, &freq) + cost(&dist, &offsets);
     let fixed_cost = cost(&fixed(), &freq) + 5 * offsets.iter().sum::<usize>();
-    out.put(last as usize, 1);
-    if dynamic.min(fixed_cost) + extras >= 32 + (end - start) * 8 + ((14 - out.count) & 7) {
+    out.put(usize::from(last && end == data.len()), 1);
+    let coded = dynamic.min(fixed_cost) + extras;
+    let stored = 32 + (end - start) * 8;
+    if out.first_alignment.is_none() && (stored..stored + 7).contains(&coded) {
+        out.alignment_sensitive = true;
+    }
+    if end - start <= u16::MAX as usize && coded >= stored + ((14 - out.count) & 7) {
         out.put(0, 2);
-        out.align();
+        out.align_stored();
         let n = (end - start) as u16;
         out.bytes.extend(n.to_le_bytes());
         out.bytes.extend((!n).to_le_bytes());
         out.bytes.extend_from_slice(&data[start..end]);
-        return;
+        return end;
     }
     if dynamic < fixed_cost {
         out.put(2, 2);
@@ -234,34 +316,114 @@ fn block(out: &mut Writer, data: &[u8], start: usize, end: usize, find: &mut Fin
     }
     let a = codes(&lit);
     let b = codes(&dist);
-    for (symbol, j, x, y) in seq {
-        let s = symbol as usize;
-        out.put(a[s], lit[s] as usize);
-        if s > 256 {
-            let k = j as usize;
-            out.put(x as usize, LBITS[s - 257]);
-            out.put(b[k], dist[k] as usize);
-            out.put(y as usize, DBITS[k]);
+    for &token in seq.iter() {
+        let s = (token & 511) as usize;
+        if s <= 256 {
+            out.put(a[s], lit[s] as usize);
+        } else {
+            let k = ((token >> 9) & 31) as usize;
+            let x = (token >> 14) & 31;
+            let y = token >> 19;
+            let width = lit[s] as usize;
+            let distance = width + LBITS[s - 257];
+            let extra = distance + dist[k] as usize;
+            // До 48 бит на пару и до семи бит в накопителе.
+            #[cfg(target_pointer_width = "64")]
+            out.put(
+                a[s] | ((x as usize) << width) | (b[k] << distance) | ((y as usize) << extra),
+                extra + DBITS[k],
+            );
+            #[cfg(target_pointer_width = "32")]
+            {
+                out.put(a[s] | ((x as usize) << width), distance);
+                out.put(b[k], extra - distance);
+                out.put(y as usize, DBITS[k]);
+            }
         }
     }
+    end
 }
 fn append(out: &mut Writer, data: &[u8], level: u32, last: bool) {
-    let mut find = Finder::new(data.len(), 32768, level);
+    // При малом периоде вся полезная история помещается в короткое
+    // окно. Сверяем полный хвост, одного совпадения префикса недостаточно.
+    if level == 5 && data.len() >= 4096 && short_period(data) {
+        let mut find = Finder::<false>::new(1024, 1024, level);
+        block::<false, false>(out, data, 0, data.len(), &mut find, &mut Vec::new(), last);
+        return;
+    }
+    // На коротких данных дополнительный индекс дороже поиска.
+    if data.len() >= 4096 && (level == 1 || level == 5 && binary_prefix(data)) {
+        encode_chunk::<true, true>(out, data, level, last)
+    } else if level == 5 && data.len() > 32768 {
+        encode_chunk::<true, false>(out, data, level, last)
+    } else {
+        encode_chunk::<false, false>(out, data, level, last)
+    }
+}
+
+// Проверяем несколько областей, поскольку начало двоичной секции
+// часто заполнено нулями. Проба не влияет на границы потока.
+fn binary_prefix(data: &[u8]) -> bool {
+    for start in [0, data.len() / 2, data.len() - 256] {
+        if data[start..start + 256]
+            .iter()
+            .any(|&b| b < 9 || (14..32).contains(&b))
+        {
+            return true;
+        }
+    }
+    false
+}
+fn short_period(data: &[u8]) -> bool {
+    // При периоде до 96 байт любой участок в 256 байт проходит
+    // проверку энтропии span как сжимаемый.
+    (1..=96)
+        .find(|&i| data[i..i + 8] == data[..8])
+        .is_some_and(|i| data[i..] == data[..data.len() - i])
+}
+
+fn encode_chunk<const WIDE: bool, const DIRECT: bool>(
+    out: &mut Writer,
+    data: &[u8],
+    level: u32,
+    last: bool,
+) {
+    let mut find = if DIRECT {
+        Finder::<WIDE>::direct(data.len())
+    } else {
+        Finder::<WIDE>::new(data.len(), 32768, level)
+    };
+
+    // Соседние блоки одной порции переиспользуют память списка символов.
+    let mut seq = Vec::new();
     let mut pos = 0;
     loop {
-        let (end, store) = super::matches::span(data, pos, 65535, &find);
+        // В исполняемых файлах код, таблицы и ресурсы имеют разную
+        // статистику. Обновляем дерево чаще, сохраняя историю словаря.
+        let limit = if WIDE && !DIRECT { 32768 } else { 65535 };
+        let (mut end, store) = super::matches::span(data, pos, limit, &find);
+        // Для смешанных двоичных файлов короткие участки с разной
+        // энтропией выгоднее обслуживать одним деревом Хаффмана.
+        if !store && level == 5 && data.len() > 32768 && end - pos < 8192 && end < data.len() {
+            end = (pos + 32768).min(data.len());
+        }
         if store {
             out.put(usize::from(last && end == data.len()), 3);
-            out.align();
+            out.align_stored();
             let len = (end - pos) as u16;
             out.bytes.extend(len.to_le_bytes());
             out.bytes.extend((!len).to_le_bytes());
             out.bytes.extend_from_slice(&data[pos..end]);
-            for i in pos..end {
-                find.put(data, i);
+            // Словарь нужен только следующему блоку этой порции.
+            if end < data.len() {
+                if DIRECT {
+                    find.direct_range(data, pos, end);
+                } else {
+                    find.insert_range(data, pos, end);
+                }
             }
         } else {
-            block(out, data, pos, end, &mut find, last && end == data.len());
+            end = block::<WIDE, DIRECT>(out, data, pos, end, &mut find, &mut seq, last);
         }
         if end == data.len() {
             break;
@@ -279,6 +441,80 @@ pub struct DeflateEncoder<W> {
     input: Vec<u8>,
     level: u32,
     bits: Writer,
+}
+#[path = "deflate_parallel.rs"]
+mod parallel;
+const STREAM_CHUNK: usize = 1 << 20;
+impl DeflateEncoder<Vec<u8>> {
+    /// На малых пулах обрабатывает большую запись ZIP порциями по числу
+    /// работников. Принимает до 24 МиБ. Возвращает Deflate и CRC исходных байтов. При обрыве
+    /// потока или отмене промежуточные блоки не передаются писателю.
+    pub fn encode_bounded(
+        mut input: impl io::Read,
+        size: usize,
+        level: Compression,
+    ) -> io::Result<(Vec<u8>, u32)> {
+        if level.level() == 0 || size == 0 || size > 24 << 20 {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
+        let workers = rayon::current_num_threads().min(4);
+        let mut buffer = vec![0; size.min(workers * STREAM_CHUNK)];
+        let mut left = size;
+        let mut crc = super::crc32::Hasher::new();
+        let mut out = Writer::default();
+        while left != 0 {
+            crate::checkpoint()?;
+            let n = left.min(buffer.len());
+            let data = &mut buffer[..n];
+            input.read_exact(data)?;
+            crc.update(data);
+            left -= n;
+            if workers == 1 {
+                append(&mut out, data, level.level(), left == 0);
+            } else {
+                parallel::append_batch(&mut out, data, level.level(), left == 0)?;
+            }
+        }
+        out.align();
+        Ok((out.bytes, crc.finalize()))
+    }
+
+    /// Готовит буфер ZIP с выбранным ускорителем. Возвращает ошибку при
+    /// отмене или нулевом уровне. Формат потока остаётся raw DEFLATE.
+    pub fn encode_zip_slice(data: &[u8], level: Compression) -> io::Result<Vec<u8>> {
+        #[cfg(feature = "native-deflate")]
+        if level.level() != 0
+            && let Some(output) = crate::native_deflate::encode(data, level.level())
+        {
+            crate::checkpoint()?;
+            return Ok(output);
+        }
+        Self::encode_slice(data, level)
+    }
+
+    /// Сжимает отдельную короткую запись ZIP без копии входа и выходного
+    /// буфера. Для длинных потоков и уровня Store используется обычный Write.
+    pub fn encode_slice(data: &[u8], level: Compression) -> io::Result<Vec<u8>> {
+        if level.level() == 0 {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
+        if data.len() > STREAM_CHUNK && data.len() <= 24 << 20 && rayon::current_num_threads() > 1 {
+            return parallel::encode(data, level.level());
+        }
+        let mut bits = Writer::default();
+        // Те же границы словаря и биты завершения, что у потокового кодера.
+        let mut rest = data;
+        while rest.len() > STREAM_CHUNK {
+            crate::checkpoint()?;
+            let (part, next) = rest.split_at(STREAM_CHUNK);
+            append(&mut bits, part, level.level(), false);
+            rest = next;
+        }
+        crate::checkpoint()?;
+        append(&mut bits, rest, level.level(), true);
+        bits.align();
+        Ok(bits.bytes)
+    }
 }
 impl<W: Write> DeflateEncoder<W> {
     /// Принимает непрерывный поток с заданной глубиной поиска.
@@ -322,7 +558,7 @@ impl<W: Write> DeflateEncoder<W> {
 }
 impl<W: Write> Write for DeflateEncoder<W> {
     fn write(&mut self, b: &[u8]) -> io::Result<usize> {
-        let cap = if self.level == 0 { 65535 } else { 1 << 20 };
+        let cap = if self.level == 0 { 65535 } else { STREAM_CHUNK };
         if self.input.len() == cap {
             self.emit(false)?
         }
@@ -337,3 +573,19 @@ impl<W: Write> Write for DeflateEncoder<W> {
         self.output.flush()
     }
 }
+
+const fn slots<const N: usize>(table: &[usize]) -> [u8; N] {
+    let mut out = [0; N];
+    let mut i = 0;
+    let mut slot = 0;
+    while i < N {
+        if slot + 1 < table.len() && i >= table[slot + 1] {
+            slot += 1;
+        }
+        out[i] = slot as u8;
+        i += 1;
+    }
+    out
+}
+const LEN_SLOT: [u8; 259] = slots(&LENGTH);
+static DIST_SLOT: [u8; 32769] = slots(&DISTANCE);

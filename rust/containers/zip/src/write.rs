@@ -114,6 +114,123 @@ fn header(w: &mut impl Write, e: &Entry, central: bool) -> io::Result<()> {
     w.write_all(&e.name)?;
     w.write_all(&extra)
 }
+fn entry(name: &str, opts: SimpleFileOptions<'_>, kind: u32) -> io::Result<Entry> {
+    if name.is_empty() || name.contains('\0') {
+        return Err(invalid());
+    }
+    let packed = opts.method == CompressionMethod::Deflated;
+    Ok(Entry {
+        name: name.as_bytes().to_vec(),
+        method: if packed { 8 } else { 0 },
+        flags: 2048 | u16::from(opts.password.is_some()),
+        date: opts.date,
+        modified_utc: opts.modified_utc,
+        mode: kind
+            | opts
+                .mode
+                .unwrap_or(if kind == 0o040000 { 0o755 } else { 0o644 }),
+        wide: opts.wide,
+        offset: 0,
+        aes: opts.password.map(|_| (2, 3)),
+        ..Default::default()
+    })
+}
+
+/// Готовый незашифрованный элемент ZIP. Поля закрыты, чтобы размер и CRC
+/// всегда соответствовали сжатым данным, переданным основному писателю.
+pub struct Prepared {
+    entry: Entry,
+    data: Vec<u8>,
+}
+impl Prepared {
+    /// Более крупные записи передаются обычному потоковому писателю ZIP.
+    pub const MAX_BYTES: usize = 24 << 20;
+
+    /// Сжимает короткий файл в памяти. Если Deflate не даёт выигрыша,
+    /// сохраняет исходные данные. Защищённые файлы требуют потоковой записи.
+    pub fn file(name: &str, opts: SimpleFileOptions<'_>, mut data: Vec<u8>) -> io::Result<Self> {
+        Self::file_reusing(name, opts, &mut data)
+    }
+
+    /// Готовит незашифрованную запись и оставляет буфер работнику, если
+    /// данные сжались. Для Store передаёт исходный буфер писателю без копии.
+    /// Ошибка кодирования не публикует частичную запись.
+    pub fn file_reusing(
+        name: &str,
+        opts: SimpleFileOptions<'_>,
+        data: &mut Vec<u8>,
+    ) -> io::Result<Self> {
+        if opts.password.is_some() || data.len() > Self::MAX_BYTES {
+            return Err(invalid());
+        }
+        let mut e = entry(name, opts, 0o100000)?;
+        let mut crc = zyl_codecs::crc32::Hasher::new();
+        crc.update(data);
+        e.crc = crc.finalize();
+        e.size = data.len() as u64;
+        let data = if e.method == 8 && opts.level != Some(0) {
+            let level = opts.level.unwrap_or(5).clamp(0, 9) as u32;
+            let packed = DeflateEncoder::encode_zip_slice(data, Compression::new(level))?;
+            if packed.len() < data.len() {
+                packed
+            } else {
+                e.method = 0;
+                std::mem::take(data)
+            }
+        } else {
+            e.method = 0;
+            std::mem::take(data)
+        };
+        e.packed = data.len() as u64;
+        Ok(Self { entry: e, data })
+    }
+
+    /// Читает ровно size байтов с начала файла. При отсутствии выигрыша
+    /// возвращается к началу для Store и сверяет CRC обеих копий.
+    pub fn bounded_file(
+        name: &str,
+        opts: SimpleFileOptions<'_>,
+        file: &mut std::fs::File,
+        size: usize,
+    ) -> io::Result<Self> {
+        if opts.password.is_some() || size > Self::MAX_BYTES {
+            return Err(invalid());
+        }
+        let mut e = entry(name, opts, 0o100000)?;
+        e.size = size as u64;
+        let mut data = Vec::new();
+        let compress = e.method == 8 && opts.level != Some(0);
+        if compress {
+            let level = Compression::new(opts.level.unwrap_or(5).clamp(0, 9) as u32);
+            (data, e.crc) = DeflateEncoder::encode_bounded(&mut *file, size, level)?;
+        }
+        if !compress || data.len() >= size {
+            if compress {
+                file.rewind()?;
+            }
+            e.method = 0;
+            data.resize(size, 0);
+            std::io::Read::read_exact(file, &mut data)?;
+            let crc = zyl_codecs::crc32::hash(&data);
+            if compress && e.crc != crc {
+                return Err(io::Error::other("input changed"));
+            }
+            e.crc = crc;
+        }
+        e.packed = data.len() as u64;
+        Ok(Self { entry: e, data })
+    }
+    /// Создаёт запись каталога без данных и пароля.
+    pub fn directory(name: &str, mut opts: SimpleFileOptions<'_>) -> io::Result<Self> {
+        opts.method = CompressionMethod::Stored;
+        opts.password = None;
+        Ok(Self {
+            entry: entry(&format!("{name}/"), opts, 0o040000)?,
+            data: Vec::new(),
+        })
+    }
+}
+
 struct Payload<W> {
     out: W,
     keys: Option<Keys>,
@@ -156,6 +273,29 @@ impl<W: Write + Seek> ZipWriter<W> {
             start: 0,
         }
     }
+    /// Добавляет группу в исходном порядке, запрашивая позицию файла один
+    /// раз на группу. После ошибки записи весь временный ZIP нужно отбросить.
+    pub fn append_prepared(&mut self, files: Vec<Prepared>) -> io::Result<()> {
+        let mut out = self.close()?;
+        let mut offset = out.stream_position()?;
+        let mut writer = io::BufWriter::with_capacity(256 << 10, &mut out);
+        let mut local = Vec::with_capacity(256);
+        for Prepared { mut entry, data } in files {
+            entry.offset = offset;
+            local.clear();
+            header(&mut local, &entry, false)?;
+            writer.write_all(&local)?;
+            writer.write_all(&data)?;
+            offset = offset
+                .checked_add(local.len() as u64 + entry.packed)
+                .ok_or_else(invalid)?;
+            self.entries.push(entry);
+        }
+        writer.flush()?;
+        drop(writer);
+        self.sink = Some(Sink::Idle(out));
+        Ok(())
+    }
     fn close(&mut self) -> io::Result<W> {
         let mut p = match self.sink.take().ok_or_else(invalid)? {
             Sink::Idle(w) => return Ok(w),
@@ -180,26 +320,10 @@ impl<W: Write + Seek> ZipWriter<W> {
         Ok(p.out)
     }
     fn begin(&mut self, name: &str, opts: SimpleFileOptions<'_>, kind: u32) -> io::Result<()> {
-        if name.is_empty() || name.contains('\0') {
-            return Err(invalid());
-        }
+        let mut e = entry(name, opts, kind)?;
         let mut out = self.close()?;
-        let packed = opts.method == CompressionMethod::Deflated;
-        let e = Entry {
-            name: name.as_bytes().to_vec(),
-            method: if packed { 8 } else { 0 },
-            flags: 2048 | u16::from(opts.password.is_some()),
-            date: opts.date,
-            modified_utc: opts.modified_utc,
-            mode: kind
-                | opts
-                    .mode
-                    .unwrap_or(if kind == 0o040000 { 0o755 } else { 0o644 }),
-            wide: opts.wide,
-            offset: out.stream_position()?,
-            aes: opts.password.map(|_| (2, 3)),
-            ..Default::default()
-        };
+        e.offset = out.stream_position()?;
+        let packed = e.method == 8;
         header(&mut out, &e, false)?;
         self.start = out.stream_position()?;
         let keys = opts

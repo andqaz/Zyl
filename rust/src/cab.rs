@@ -181,9 +181,7 @@ pub fn create(src: &Path, dest: &Path, level: u32, skip_empty: bool, verify: boo
     let base = crate::parent(dest)?.canonicalize()?;
     ensure!(level <= 9 && !base.starts_with(src.canonicalize()?) && !dest.try_exists()?);
     let workspace = crate::workspace::Workspace::start(&base)?;
-    let mut temp = tempfile::Builder::new()
-        .suffix(".cab")
-        .tempfile_in(workspace.path())?;
+    let mut temp = workspace.temporary(".cab")?;
     encode(src, temp.as_file_mut(), level, skip_empty)?;
     let temp = temp.into_temp_path();
     if verify {

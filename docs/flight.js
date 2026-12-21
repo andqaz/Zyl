@@ -47,7 +47,7 @@
         url.searchParams.set('platform', linux ? 'linux' : mac ? 'macos' : 'windows');
         history.replaceState(history.state, '', url);
         syncPlatform();
-        speed.update(lang, mac);
+        speed.update(lang, mac, linux);
         syncRoute();
         if (oldEnd !== end) {
           // Первый слайд macOS добавляет одну остановку перед обычными функциями.
@@ -119,7 +119,7 @@
     render();
     document.querySelectorAll('[data-copy]').forEach(el=>el.textContent=c[el.dataset.copy]);
     $('speed-next').textContent = c.stops[firstSlide];
-    speed.update(lang, mac);
+    speed.update(lang, mac, linux);
     refreshBenchmark();
     $('store-badge-image').src = 'assets/store-' + (['ru','kk'].includes(lang) ? lang : 'en') + '.svg';
     $('package').setAttribute('aria-label',c.os);updatePackage();
@@ -163,7 +163,7 @@
     }
     download.removeAttribute('aria-disabled');
     $('compatibility').textContent = c.supported + ' · ' + selected[2];
-    const version = '1.9.0';
+    const version = '2.0.0';
     download.href = selected[3] ?? `https://github.com/andqaz/Zyl/releases/download/v${version}/Zyl-${version}-${selected[1]}`;
   }
   // Выпадающий список находится в верхнем слое браузера, а сцена использует

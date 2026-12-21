@@ -85,7 +85,7 @@ pub fn replace(src: &Path, key: &str, input: &Path, dest: &Path) -> Result<()> {
 fn rewrite(src: &Path, dest: &Path, hash: &str, mut files: Files) -> Result<()> {
     ensure!(!dest.try_exists()?);
     let workspace = crate::workspace::Workspace::start(crate::parent(dest)?)?;
-    let mut tmp = tempfile::NamedTempFile::new_in(workspace.path())?;
+    let mut tmp = workspace.temporary("")?;
     let mut old = ZipArchive::new(File::open(src)?)?;
     let encoding = crate::zip_names::Names::detect(&mut old)?;
     let mut new = ZipWriter::new(tmp.as_file_mut());

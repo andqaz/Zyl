@@ -6,7 +6,7 @@ use std::{
     io::{self, BufReader, Read, Seek, SeekFrom},
     rc::Rc,
 };
-use zyl_codecs::{Bcj2Reader, Lzma2Reader, LzmaReader, branch::Stream};
+use zyl_codecs::{Bcj2Reader, backends, branch::Stream};
 type Input<'a> = Box<dyn Read + 'a>;
 struct Part<R> {
     file: Rc<RefCell<R>>,
@@ -64,7 +64,7 @@ fn coder<'a>(c: &Coder, mut inputs: Vec<Input<'a>>, pw: &Password) -> Result<Inp
         [3, 1, 1] => {
             ensure!(p.len() == 5);
             let dict = u32::from_le_bytes(p[1..].try_into()?);
-            Box::new(LzmaReader::new(input, c.size, p[0], dict)?)
+            backends::lzma(input, c.size, p[0], dict)?
         }
         LZMA2 => {
             ensure!(p.len() == 1 && p[0] <= 40);
@@ -74,13 +74,16 @@ fn coder<'a>(c: &Coder, mut inputs: Vec<Input<'a>>, pw: &Password) -> Result<Inp
             } else {
                 (2 + (v & 1)) << (11 + v / 2)
             };
-            Box::new(Lzma2Reader::new(input, dict)?)
+            Box::new(zyl_codecs::Lzma2Reader::buffered(
+                BufReader::with_capacity(65536, input),
+                dict,
+            )?)
         }
         [4, 1, 8] => Box::new(zyl_codecs::bufread::DeflateDecoder::new(BufReader::new(
             input,
         ))),
-        [4, 2, 2] => Box::new(zyl_codecs::bz::Decoder::new(input, false)),
-        [4, 247, 17, 1] => Box::new(zyl_codecs::zst::Decoder::new(input)),
+        [4, 2, 2] => backends::bzip(input, false),
+        [4, 247, 17, 1] => backends::zstandard(input)?,
         [3] => {
             ensure!(p.len() == 1);
             Box::new(Delta {

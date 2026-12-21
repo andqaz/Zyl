@@ -83,10 +83,10 @@ impl Output {
 }
 #[cfg(target_os = "linux")]
 #[path = "output_linux.rs"]
-mod platform;
+pub(crate) mod platform;
 #[cfg(windows)]
 #[path = "output_windows.rs"]
-mod platform;
+pub(crate) mod platform;
 
 fn consume(rx: std::sync::mpsc::Receiver<Action>) -> io::Result<()> {
     #[cfg(any(target_os = "linux", windows))]

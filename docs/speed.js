@@ -1,4 +1,4 @@
-/* Замеры берутся из benchmarks.js. У разных операций на Mac разные наборы. */
+/* Замеры берутся из benchmarks.js. Все серии содержат по 2000 файлов. */
 function fileCount(n, lang) {
   return speedCopy[lang].files.replace(/[0-9][0-9 ,.  ]*[0-9]/, () =>
     n.toLocaleString(lang, {useGrouping:true}));
@@ -10,7 +10,8 @@ function macContext(sample, lang) {
 
 // Контекст и показатели ZYL одинаковы в диаграмме и в подробной таблице.
 function zylContext(sample, lang) {
-  return 'Windows x64 · Core Ultra 9 285K · ' + sample.cpu + ' CPU · ' +
+  const host = linuxSamples.includes(sample) ? 'Ubuntu 26.04 · VMware' : 'Windows x64 · Core Ultra 9 285K';
+  return host + ' · ' + sample.cpu + ' CPU · ' +
     fileCount(sample.files, lang) + ' · ' + medians[lang];
 }
 
@@ -33,29 +34,30 @@ const speed = (() => {
   const buttons = [...id('speed-tasks').children];
   const formats = id('speed-formats');
   let dense = new URLSearchParams(location.search).get('format') !== 'zip';
-  let mac;
+  let mac, linux;
   let selected;
   let index = 0;
   let language;
 
   /** Показывает один замер. Отношение рассчитано до округления времени. */
-  function update(lang, useMac = mac) {
+  function update(lang, useMac = mac, useLinux = linux) {
     mac = useMac;
+    linux = useLinux;
     if (index === 2) index = 0;
-    const zyl = !mac && dense;
-    formats.hidden = mac;
+    const zyl = linux || (!mac && dense);
+    formats.hidden = mac || linux;
     [...formats.children].forEach((button,i) => button.setAttribute('aria-pressed', String(i === Number(!dense))));
     language = lang;
     const copy = speedCopy[lang];
     const task = tasks[index];
-    const sample = zyl ? zylSamples[index] : mac ? macSamples[index] :
+    const sample = linux ? linuxSamples[index] : zyl ? zylSamples[index] : mac ? macSamples[index] :
       siteBenchmarks.find(row => row.format === 'ZIP · 24 CPU' && row.task === task);
     selected = sample;
     const local = zylSpeedCopy[lang];
     const seconds = value => value.toLocaleString(lang, {
       minimumFractionDigits: mac ? 3 : 2, maximumFractionDigits: mac ? 3 : 2
     }) + ' ' + flightCopy[lang].seconds;
-    id('speed-format').textContent = zyl ? 'Windows · ZYL' : mac ? sample.format : 'Windows · ZIP';
+    id('speed-format').textContent = linux ? sample.format : zyl ? 'Windows · ZYL' : mac ? sample.format : 'Windows · ZIP';
     id('speed-files').textContent = mac || zyl ? fileCount(sample.files, lang) : copy.files;
     id('speed-time').textContent = copy.time.replace('@', seconds(sample.zyl));
     const operation = sample.task === 'create' ? copy.zip : copy.unzip;
@@ -75,7 +77,7 @@ const speed = (() => {
     const times = [sample.zyl, sample.other, ...(sample.extra || []).map(pair => pair[1])];
     const longest = Math.max(...times);
     const chart = id('speed-bars');
-    const tools = [zyl ? 'Zyl 1.9.0 · ZYL' : `Zyl ${sample.version}`, sample.tool || '7-Zip 26.06', ...(sample.extra || []).map(pair => pair[0])];
+    const tools = [zyl ? 'Zyl 2.0.0 · ZYL' : `Zyl ${sample.version}`, sample.tool || '7-Zip 26.06', ...(sample.extra || []).map(pair => pair[0])];
     chart.replaceChildren(...tools.map((name, i) => {
       const row = document.createElement('li');
       const value = document.createElement('strong');
@@ -103,7 +105,7 @@ const speed = (() => {
   });
   id('show-tests').onclick = () => {
     const field = id('benchmark-case');
-    field.selectedIndex = mac || dense ? siteBenchmarks.indexOf(selected) + 1 : 0;
+    field.selectedIndex = linux || mac || dense ? siteBenchmarks.indexOf(selected) + 1 : 0;
     field.dispatchEvent(new Event('change'));
     dialog.showModal();
   };

@@ -33,7 +33,7 @@ pub fn replace(
     let snapshot = input.metadata()?;
     let before = crate::checksums::hash(src, "sha256")?;
     let stage = crate::workspace::Workspace::start(crate::parent(dest)?)?;
-    let mut output = tempfile::NamedTempFile::new_in(stage.path())?;
+    let mut output = stage.temporary("")?;
     let mut replaced = false;
     let mut write = |emit: &mut containers::Receiver<'_>| {
         repack::visit(src, password, |name, dir, size, meta, r| {

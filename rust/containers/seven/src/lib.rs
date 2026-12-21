@@ -91,7 +91,10 @@ impl ArchiveEntry {
     }
     /// Считывает метаданные без перехода по символическим ссылкам.
     pub fn from_path(path: &Path, name: String) -> Result<Self> {
-        let m = path.symlink_metadata()?;
+        Ok(Self::from_metadata(&path.symlink_metadata()?, name))
+    }
+    /// Использует метаданные обхода без повторного открытия каждого пути.
+    pub fn from_metadata(m: &std::fs::Metadata, name: String) -> Self {
         let t = m.modified().ok().and_then(|t| NtTime::try_from(t).ok());
         #[cfg(unix)]
         let attr = {
@@ -103,7 +106,7 @@ impl ArchiveEntry {
             use std::os::windows::fs::MetadataExt;
             m.file_attributes()
         };
-        Ok(Self {
+        Self {
             name,
             is_directory: m.is_dir(),
             has_stream: m.is_file() && m.len() > 0,
@@ -113,7 +116,7 @@ impl ArchiveEntry {
             last_modified_date: t.unwrap_or_default(),
             has_last_modified_date: t.is_some(),
             ..Default::default()
-        })
+        }
     }
     /// Имя с разделителями архива.
     pub fn name(&self) -> &str {
