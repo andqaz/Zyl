@@ -1,6 +1,8 @@
 /* Заголовки и описания в порядке показа окон WinUI 3, подписи навигации и сравнения. */
 const featureCopy = {
   "ru": {
+    "sfxProgress": ["Распаковка", "Ставьте распаковку на паузу. При совпадении имён замените файл, сохраните оба или пропустите. В конце можно просмотреть весь список пропущенных файлов."],
+    "sfx": ["SFX", "Создайте EXE для Windows из ZIP, 7z или ZYL. Получатель сможет извлечь файлы без установки Zyl."],
     "previewBuild": "В разработке · macOS",
     "quickLook": "Выберите архив в Finder и нажмите пробел. Раскройте папки и выберите файл. Нажмите «Открыть в Zyl», чтобы перейти к нему без распаковки.",
     "prev": "Назад",
@@ -38,6 +40,8 @@ const featureCopy = {
     ]
   },
   "en": {
+    "sfxProgress": ["Extraction", "Pause and resume extraction. If a name is already in use, replace the file, keep both or skip it. Review all skipped files at the end."],
+    "sfx": ["SFX", "Create a Windows EXE from ZIP, 7z or ZYL. The recipient can extract files without installing Zyl."],
     "previewBuild": "Coming to macOS",
     "quickLook": "Select an archive in Finder and press Space. Browse folders without extracting them. Select a file and click Open in Zyl to jump straight to it.",
     "prev": "Previous",
@@ -75,6 +79,8 @@ const featureCopy = {
     ]
   },
   "kk": {
+    "sfxProgress": ["Файлдарды шығару", "Шығаруды кідіртіп, жалғастырыңыз. Атаулар сәйкес келсе, файлды ауыстырыңыз, екеуін де сақтаңыз немесе өткізіп жіберіңіз. Соңында тізімді қарап шығыңыз."],
+    "sfx": ["SFX", "ZIP, 7z немесе ZYL мұрағатынан Windows үшін EXE жасаңыз. Алушы Zyl орнатпай-ақ файлдарды шығара алады."],
     "previewBuild": "Жақында macOS-та",
     "quickLook": "Finder ішінде архивті таңдап, бос орын пернесін басыңыз. Қалталарды ашып, файлды таңдаңыз. Архивті Zyl арқылы ашқанда файл белгіленіп тұрады.",
     "prev": "Артқа",
@@ -112,6 +118,8 @@ const featureCopy = {
     ]
   },
   "de": {
+    "sfxProgress": ["Entpacken", "Pausieren Sie das Entpacken. Bei Konflikten können Sie Dateien ersetzen, beide behalten oder überspringen. Am Ende sehen Sie alle übersprungenen Dateien."],
+    "sfx": ["SFX", "Erstellen Sie aus ZIP, 7z oder ZYL eine Windows-EXE. Empfänger können die Dateien ohne Zyl entpacken."],
     "previewBuild": "Bald für macOS",
     "quickLook": "Drücke im Finder die Leertaste. Klappe die Ordner im Archiv auf, wähle eine Datei und öffne das Archiv in Zyl. Die Datei bleibt markiert.",
     "prev": "Zurück",
@@ -149,6 +157,8 @@ const featureCopy = {
     ]
   },
   "fr": {
+    "sfxProgress": ["Extraction", "Suspendez et reprenez l’extraction. Remplacez un fichier, conservez les deux ou ignorez-le. Consultez la liste des fichiers ignorés à la fin."],
+    "sfx": ["SFX", "Créez un EXE Windows à partir d’un ZIP, 7z ou ZYL. Le destinataire peut extraire les fichiers sans installer Zyl."],
     "previewBuild": "Bientôt sur macOS",
     "quickLook": "Dans le Finder, appuyez sur Espace. Dépliez les dossiers de l’archive, sélectionnez un fichier et ouvrez l’archive dans Zyl. Le fichier reste sélectionné.",
     "prev": "Précédent",
@@ -186,6 +196,8 @@ const featureCopy = {
     ]
   },
   "it": {
+    "sfxProgress": ["Estrazione", "Sospendi e riprendi l’estrazione. Puoi sostituire il file, conservare entrambi o saltarlo. Alla fine puoi vedere tutti i file saltati."],
+    "sfx": ["SFX", "Crea un EXE per Windows da ZIP, 7z o ZYL. Chi lo riceve può estrarre i file senza installare Zyl."],
     "previewBuild": "In arrivo su macOS",
     "quickLook": "Premi la barra spaziatrice nel Finder. Espandi le cartelle, scegli un file e fai clic su «Apri in Zyl». Il file rimane selezionato.",
     "prev": "Indietro",
@@ -223,6 +235,8 @@ const featureCopy = {
     ]
   },
   "es": {
+    "sfxProgress": ["Extracción", "Pause y reanude la extracción. Puede sustituir el archivo, conservar ambos u omitirlo. Revise al final los archivos omitidos."],
+    "sfx": ["SFX", "Cree un EXE para Windows a partir de ZIP, 7z o ZYL. El destinatario puede extraer los archivos sin instalar Zyl."],
     "previewBuild": "Próximamente en macOS",
     "quickLook": "Pulsa la barra espaciadora en el Finder. Despliega las carpetas, elige un archivo y pulsa «Abrir en Zyl». El archivo seguirá seleccionado.",
     "prev": "Anterior",
@@ -260,6 +274,8 @@ const featureCopy = {
     ]
   },
   "pt": {
+    "sfxProgress": ["Extração", "Pause e retome a extração. Substitua o arquivo, mantenha os dois ou ignore o arquivo. Confira ao final a lista de arquivos ignorados."],
+    "sfx": ["SFX", "Crie um EXE para Windows a partir de ZIP, 7z ou ZYL. Quem receber o arquivo poderá extrair o conteúdo sem instalar o Zyl."],
     "previewBuild": "Em breve no macOS",
     "quickLook": "Pressione a barra de espaço no Finder. Expanda as pastas, escolha um arquivo e clique em “Abrir no Zyl”. O arquivo continua selecionado.",
     "prev": "Anterior",
@@ -297,6 +313,8 @@ const featureCopy = {
     ]
   },
   "zh": {
+    "sfxProgress": ["解压", "随时暂停和继续解压。遇到重名文件时可以替换、保留两者或跳过。完成后可查看所有跳过的文件。"],
+    "sfx": ["SFX", "将 ZIP、7z 或 ZYL 转换为 Windows EXE 文件。接收方无需安装 Zyl 即可解压。"],
     "previewBuild": "即将在 macOS 上推出",
     "quickLook": "在访达中选择压缩包并按空格键。展开文件夹，选择文件并点按“用 Zyl 打开”。打开后该文件仍处于选中状态。",
     "prev": "上一项",
@@ -334,6 +352,8 @@ const featureCopy = {
     ]
   },
   "ja": {
+    "sfxProgress": ["展開", "展開を一時停止して再開できます。同名のファイルは置換、両方を保持、スキップから選べます。最後にスキップしたファイルを確認できます。"],
+    "sfx": ["SFX", "ZIP、7z、ZYL から Windows 用の EXE を作成できます。受け取った人は Zyl をインストールせずに展開できます。"],
     "previewBuild": "macOS で近日公開",
     "quickLook": "Finder でスペースキーを押し、アーカイブ内のフォルダを展開。ファイルを選んで「Zyl で開く」をクリックすると、選択した状態で開きます。",
     "prev": "前へ",
@@ -371,6 +391,8 @@ const featureCopy = {
     ]
   },
   "ko": {
+    "sfxProgress": ["압축 풀기", "압축 풀기를 일시 중지하거나 다시 시작하세요. 이름이 같으면 덮어쓰기, 둘 다 유지 또는 건너뛰기를 선택하세요. 완료 후 건너뛴 파일을 확인할 수 있습니다."],
+    "sfx": ["SFX", "ZIP, 7z 또는 ZYL에서 Windows용 EXE 파일을 만드세요. 받는 사람은 Zyl을 설치하지 않고 압축을 풀 수 있습니다."],
     "previewBuild": "macOS 출시 예정",
     "quickLook": "Finder에서 스페이스 바를 누르고 압축 파일의 폴더를 펼치세요. 파일을 선택하고 ‘Zyl에서 열기’를 클릭하면 선택이 유지됩니다.",
     "prev": "이전",

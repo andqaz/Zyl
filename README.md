@@ -1,4 +1,4 @@
-# Zyl 2.0.0
+# Zyl 2.0.1
 
 Zyl is a desktop archiver for Windows, macOS and Linux. Browse archives like folders, preview files, and extract a single item or a whole project. Official builds are free for personal and business use.
 
@@ -6,20 +6,40 @@ Zyl is a desktop archiver for Windows, macOS and Linux. Browse archives like fol
 
 ![A ZYL archive in the Windows desktop app](docs/assets/features/en/browse.png)
 
+## Windows self-extracting archives
+
+Open a ZIP, 7z or ZYL archive, choose **… → Create self-extracting EXE**, then save the file. The recipient can extract it on Windows without installing Zyl. Pause and resume extraction, resolve name conflicts and review skipped files. Only run EXE files from trusted sources.
+
+![Password prompt in Zyl SFX](docs/assets/features/en/sfx.png) ![Extraction progress](docs/assets/features/en/sfx-progress.png)
+
+### How the Windows extractor works
+
+An SFX file combines a Windows executable with the archive data. The recipient runs the EXE, chooses a folder and enters a password if required. Keep the original archive for other operating systems and for recipients who cannot run executables.
+
+* **7z** — Zyl appends the existing archive to a native extractor built from the 7-Zip SFXWin sources. The compressed data is copied without recompression.
+* **ZIP** — the Windows app extracts the contents into a temporary workspace and creates a 7z payload for the same extractor. Allow space for the unpacked files and the new archive. The EXE can differ in size from the ZIP.
+* **ZYL** — the Rust extractor reads the embedded archive directly. An eight-byte little-endian length and an eight-byte format marker at the end locate the payload. Creation verifies it before saving. Extraction uses a temporary directory and publishes the completed folder after verification.
+
+Only run an EXE from a trusted source. Archive integrity checks cannot establish who created the executable.
+
+[Windows creation code](windows/WinUIPrototype/SelfExtract.cpp) · [ZYL payload reader](rust/src/sfx.rs) · [Native dialogs](windows/SfxNative)
+
+[SFX guides and screenshots in 11 languages](docs/SFX.md)
+
 ## Download
 
 | System | Package |
 |---|---|
 | Windows | <a href="https://apps.microsoft.com/detail/9N7LX0B2LGSR"><img src="https://get.microsoft.com/images/en-us%20dark.svg" height="44" alt="Get Zyl from Microsoft Store"></a> |
 | Ubuntu | <a href="https://snapcraft.io/zyl-archiver"><img src="docs/assets/snap-store.svg" width="143" height="44" alt="Zyl · Ubuntu Snap Store"></a> |
-| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-Windows-Portable-x64.zip) |
-| Windows ARM64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-Windows-Setup-arm64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-Windows-Portable-arm64.zip) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-macOS-amd64.dmg) |
-| Linux, Ubuntu 26.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-linux-arm64.deb) |
+| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v2.0.1/Zyl-2.0.1-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v2.0.1/Zyl-2.0.1-Windows-Portable-x64.zip) |
+| Windows ARM64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v2.0.1/Zyl-2.0.1-Windows-Setup-arm64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v2.0.1/Zyl-2.0.1-Windows-Portable-arm64.zip) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v2.0.1/Zyl-2.0.1-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v2.0.1/Zyl-2.0.1-macOS-amd64.dmg) |
+| Linux, Ubuntu 26.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v2.0.1/Zyl-2.0.1-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v2.0.1/Zyl-2.0.1-linux-arm64.deb) |
 
 [Microsoft Store](https://apps.microsoft.com/detail/9N7LX0B2LGSR) updates are released separately. On Windows, choose Microsoft Store for Store-managed updates or the installer for direct updates. For a portable installation, extract the entire ZIP and run `Zyl.Desktop.exe`. Keep the accompanying files together.
 
-[Download SDK 2.0.0](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-SDK.zip) · [SHA-256 checksums](https://github.com/andqaz/Zyl/releases/download/v2.0.0/SHA256SUMS)
+[Download SDK 2.0.0](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-SDK.zip) · [SHA-256 checksums](https://github.com/andqaz/Zyl/releases/download/v2.0.1/SHA256SUMS)
 
 ## Benchmarks
 
@@ -52,7 +72,13 @@ Windows used an Intel Core Ultra 9 285K with 24 logical processors and an SSD. m
 
 [Full results in bytes, test conditions and reproduction scripts](bench/release-200/README.md)
 
-## What's new in 2.0.0
+## What's new in 2.0.1
+
+- **Windows.** Updated self-extracting archive dialogs in 11 languages with automatic light and dark themes.
+- **Linux.** Fixed saving archives from the app when the desktop portal only grants access to one file.
+- **macOS.** Maintenance release aligned with Windows and Linux.
+
+## Changes in 2.0.0
 
 - Windows now installs from one EXE with a built-in ZYL archive. Choose a language and file types in Options. The installer always adds Zyl to Start. Remove it from Settings → Apps → Installed apps. [Deployment options](windows/installer/README.md)
 - The Rust engine selects compression implementations according to the format and input. This release adds alternative codecs for DEFLATE, LZMA/LZMA2, Zstandard and BZip2. Existing archives do not need conversion.
@@ -73,7 +99,7 @@ Zyl now creates and opens .zyl archives on Windows, macOS and Linux. Browse an i
 ![Zyl on macOS showing a ZIP archive and its inspector](docs/assets/features/en/mac-browse.png)
 
 1. In **Apple menu → About This Mac**, check the chip. Download the **Apple Silicon** DMG for an M-series Mac or the **Intel** DMG for an Intel Mac. Zyl requires macOS 14 or later.
-2. Download only from the [official Zyl release](https://github.com/andqaz/Zyl/releases/tag/v2.0.0). To verify the download, run `shasum -a 256` followed by a space and the DMG path in Terminal. Compare the result with the SHA-256 digest on GitHub.
+2. Download only from the [official Zyl release](https://github.com/andqaz/Zyl/releases/tag/v2.0.1). To verify the download, run `shasum -a 256` followed by a space and the DMG path in Terminal. Compare the result with the SHA-256 digest on GitHub.
 3. Open the disk image, drag **Zyl.app** into **Applications**, eject the image and open Zyl from Applications.
 4. This build has an ad hoc signature for local integrity checks. It has **no Apple Developer ID signature or notarization**. If macOS cannot verify the developer, dismiss the alert. Only if you trust the verified download, go to **System Settings → Privacy & Security**, scroll to **Security**, choose **Open Anyway** next to Zyl and confirm. On a managed Mac, this option may be unavailable.
 

@@ -15,7 +15,7 @@ const gallery = (() => {
   const linuxViews = ['archive','create','preview','settings','floating'];
   let visible = false;
   let navigate;
-  const windowsViews = [...standard, 'map'];
+  const windowsViews = [...standard, 'map', 'sfx', 'sfx-progress'];
   const lengthFor = (mac, linux) => mac ? macViews.length : linux ? linuxViews.length : windowsViews.length;
 
   /** Переключает слайд и повторяет анимацию при входе в раздел. */
@@ -28,7 +28,7 @@ const gallery = (() => {
     if (current !== index || language !== lang || switched) {
       const copy = featureCopy[lang];
       const slides = copy.slides.slice();
-      if (!mac && !linux) slides.push(copy.archiveMap);
+      if (!mac && !linux) slides.push(copy.archiveMap, copy.sfx, copy.sfxProgress);
       if (mac) slides.unshift(['Quick Look', copy.quickLook]);
       if (track.childElementCount !== slides.length) {
         section.querySelector('.total').textContent = String(slides.length).padStart(2, '0');
@@ -63,8 +63,8 @@ const gallery = (() => {
       const caption = linux && index === 0 ? copy.slides[0][0] : heading;
       picture.alt = 'Zyl · ' + (linux ? 'Linux' : mac ? 'macOS' : 'Windows') + ' · ' + caption;
       const macImage = views[index] === 'quicklook' && lang === 'ru' ? 'mac-quicklook.png' : views[index] === 'browse' ? 'mac-browse.png' : 'mac-' + views[index] + '.webp';
-      picture.src = 'assets/features/' + lang + '/' + (linux ? 'linux-' + linuxViews[index] + '.png' : mac ? macImage : views[index] + '.png?v=190');
-      picture.classList.toggle('compact', views[index] === 'stack' || ((mac || linux) && views[index] === 'create'));
+      picture.src = 'assets/features/' + lang + '/' + (linux ? 'linux-' + linuxViews[index] + '.png' : mac ? macImage : views[index] + '.png?v=201');
+      picture.classList.toggle('compact', views[index].startsWith('sfx') || views[index] === 'stack' || ((mac || linux) && views[index] === 'create'));
       section.querySelector('.count').textContent = String(index + 1).padStart(2, '0');
       previous.setAttribute('aria-label', index ? copy.prev : flightCopy[lang].stops[1]);
       next.setAttribute('aria-label', index === views.length - 1 ? flightCopy[lang].stops[3] : copy.next);

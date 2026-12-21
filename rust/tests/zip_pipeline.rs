@@ -1,0 +1,144 @@
+//! Проверяет границы параллельной записи ZIP и переход к потоковой обработке.
+//! При любой ошибке временное дерево не должно оказаться в месте назначения.
+use anyhow::Result;
+use std::{fs, io::Read};
+
+#[test]
+fn mixed_entries_keep_order_and_bytes() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let dir = tmp.path().join("source");
+    fs::create_dir_all(dir.join("空/Бос"))?;
+    for i in 0..520 {
+        fs::write(dir.join(format!("{i:04}.dat")), format!("Қазақша {i}"))?;
+    }
+    fs::write(dir.join("0520.bin"), vec![7; 512 << 10])?;
+    fs::write(
+        dir.join("0521.bin"),
+        vec![9; zip::write::Prepared::MAX_BYTES + 1],
+    )?;
+    fs::write(dir.join("0522.txt"), [])?;
+    fs::write(dir.join("0523.txt"), vec![2; (2 << 20) + 73])?;
+    for level in [0, 5] {
+        let file = tmp.path().join(format!("level-{level}.zip"));
+        let out = tmp.path().join(format!("out-{level}"));
+        zyl_rs::pack(&dir, &file, level, None)?;
+        let archive = zip::ZipArchive::new(fs::File::open(&file)?)?;
+        let names: Vec<_> = archive.raw_names().collect();
+        assert!(names.is_sorted());
+        assert_eq!(names.len(), 526);
+        zyl_rs::unpack(&file, Some(&out), false, None)?;
+        assert!(out.join("空/Бос").is_dir());
+        for item in fs::read_dir(&dir)? {
+            let item = item?;
+            if item.file_type()?.is_file() {
+                assert_eq!(
+                    fs::read(out.join(item.file_name()))?,
+                    fs::read(item.path())?
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn buffered_reader_rechecks_local_headers_after_seeks() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let src = tmp.path().join("src");
+    fs::create_dir(&src)?;
+    for i in 0..8 {
+        fs::write(src.join(i.to_string()), vec![i; 48 << 10])?;
+    }
+    let file = tmp.path().join("random.zip");
+    zyl_rs::pack(&src, &file, 0, None)?;
+    let mut archive = zip::ZipArchive::new(fs::File::open(&file)?)?;
+    for i in [7, 2, 3, 1, 5, 0, 0] {
+        let mut data = Vec::new();
+        archive.by_index(i)?.read_to_end(&mut data)?;
+        assert_eq!(data, vec![i as u8; 48 << 10]);
+    }
+    let mut bytes = fs::read(file)?;
+    // Локальное имя изменено, центральный каталог сохранился.
+    bytes[30] ^= 1;
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes))?;
+    assert!(archive.by_index(0).is_err());
+    Ok(())
+}
+
+#[test]
+fn bounded_input_preserves_store_and_deflate() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let src = tmp.path().join("bytes");
+    let mut seed = 7u32;
+    let mut data: Vec<u8> = (0..300001)
+        .map(|_| {
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            seed as u8
+        })
+        .collect();
+    for method in [0, 8] {
+        if method == 8 {
+            data.fill(3);
+        }
+        fs::write(&src, &data)?;
+        let mut input = fs::File::open(&src)?;
+        let opts = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Deflated)
+            .compression_level(Some(5));
+        let prepared = zip::write::Prepared::bounded_file("file", opts, &mut input, data.len())?;
+        let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        writer.append_prepared(vec![prepared])?;
+        let encoded = writer.finish()?.into_inner();
+        assert_eq!(encoded[8], method);
+        let mut reader = zip::ZipArchive::new(std::io::Cursor::new(encoded))?;
+        let mut decoded = Vec::new();
+        reader.by_index(0)?.read_to_end(&mut decoded)?;
+        assert!(decoded == data);
+    }
+    Ok(())
+}
+
+#[test]
+fn independent_decoder_rejects_a_wrong_crc() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let dir = tmp.path().join("input");
+    fs::create_dir(&dir)?;
+    for i in 0..6 {
+        fs::write(dir.join(format!("file{i}")), vec![i; 300_000])?;
+    }
+    let file = tmp.path().join("large.zip");
+    zyl_rs::pack(&dir, &file, 5, None)?;
+    let mut raw = fs::read(&file)?;
+    let archive = zip::ZipArchive::new(std::io::Cursor::new(&raw))?;
+    assert!(archive.deflate_info(5).is_some());
+    let central = raw.windows(4).rposition(|b| b == b"PK\x01\x02").unwrap();
+    raw[central + 16] ^= 1;
+    fs::write(&file, raw)?;
+    let dest = tmp.path().join("output");
+    assert!(zyl_rs::unpack(&file, Some(&dest), false, None).is_err());
+    assert!(!dest.exists());
+    Ok(())
+}
+
+#[test]
+fn late_crc_failure_discards_pending_writes() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let src = tmp.path().join("src");
+    fs::create_dir(&src)?;
+    for i in 0..96 {
+        fs::write(src.join(format!("{i:02}")), [i; 32])?;
+    }
+    let file = tmp.path().join("damaged.zip");
+    zyl_rs::pack(&src, &file, 0, None)?;
+    let mut bytes = fs::read(&file)?;
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(&bytes))?;
+    let offset = archive.by_index(95)?.data_start() as usize;
+    bytes[offset] ^= 1;
+    fs::write(&file, bytes)?;
+    let out = tmp.path().join("out");
+    assert!(zyl_rs::unpack(&file, Some(&out), false, None).is_err());
+    assert!(!out.exists());
+    Ok(())
+}

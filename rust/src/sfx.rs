@@ -106,13 +106,41 @@ pub fn encrypted(path: &Path) -> Result<bool> {
 }
 /// Публикует новый каталог только после проверки архива и завершения записи.
 pub fn extract(path: &Path, target: &Path, password: Option<&[u8]>) -> Result<()> {
+    extract_with_progress(path, target, password, |_| true)
+}
+
+/// Извлекает архив во временное дерево. Возврат false из обработчика прогресса
+/// отменяет распаковку до публикации. Процент отражает прочитанные данные.
+pub fn extract_with_progress(
+    path: &Path,
+    target: &Path,
+    password: Option<&[u8]>,
+    progress: impl Fn(u32) -> bool + 'static,
+) -> Result<()> {
     ensure!(!target.try_exists()?, "destination exists");
+    let file = File::open(path)?;
+    let length = open(file.try_clone()?)?.0.size;
+    let source = reader(file, password)?;
+    let progress = std::rc::Rc::new(progress);
+    let notify = progress.clone();
+    let mut count = 0u64;
+    struct Meter<F>(Box<dyn Read>, F);
+    impl<F: FnMut(usize) -> bool> Read for Meter<F> {
+        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+            let n = self.0.read(buf)?;
+            if !(self.1)(n) {
+                return Err(io::Error::other("Cancelled"));
+            }
+            Ok(n)
+        }
+    }
+    let stream = Meter(source, move |n: usize| {
+        count += n as u64;
+        notify((count.saturating_mul(100) / length).min(99) as u32)
+    });
     let dir = tempfile::tempdir_in(crate::parent(target)?)?;
-    crate::unpack::read(
-        reader(File::open(path)?, password)?,
-        Some(dir.path()),
-        false,
-    )?;
+    crate::unpack::read(Box::new(stream), Some(dir.path()), false)?;
+    ensure!(progress(99), "Cancelled");
     ensure!(!target.try_exists()?);
     crate::publish::directory(dir.path(), target, false, false)?;
     Ok(())

@@ -1,5 +1,22 @@
 //! Проверяет разбивку ZIP и 7z на части, чтение через границы и отказ при утрате тома.
 use std::fs;
+
+/// Проверяет диагностику до открытия кодека и запроса пароля.
+#[test]
+fn missing_middle_volume() -> anyhow::Result<()> {
+    let dir = tempfile::tempdir()?;
+    for ext in ["zip", "7z", "zyl"] {
+        let first = dir.path().join(format!("test.{ext}.001"));
+        fs::write(&first, [0; 512])?;
+        fs::write(first.with_extension("003"), [0; 256])?;
+        let out = dir.path().join("output");
+        let error = zyl_rs::unpack(&first, Some(&out), false, Some(b"test")).unwrap_err();
+        assert!(error.to_string().contains("missing volume .002"), "{error}");
+        assert!(!out.exists());
+    }
+    Ok(())
+}
+
 #[test]
 fn series() -> anyhow::Result<()> {
     for ext in ["zip", "7z"] {
