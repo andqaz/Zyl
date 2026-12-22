@@ -7,13 +7,10 @@ const referenceSizes = {ZIP: 33728521, '7z': 33156378};
 const measurements = [
   {"os": "Windows", "codec": "ZIP", "tools": ["Zyl 2.0.3", "7-Zip 26.06", "Windows tar"], "pack": [98.956, 196.273, 907.831], "extract": [579.772, 1020.198, 717.732], "bytes": [33793653, 33807206, 33886977]},
   {"os": "Windows", "codec": "7z", "tools": ["Zyl 2.0.3", "7-Zip 26.06"], "pack": [764.989, 1173.586], "extract": [625.027, 1001.751], "bytes": [33277484, 33156379]},
-  {"os": "Windows", "codec": "ZYL", "tools": ["Zyl 2.0.3"], "pack": [274.586], "extract": [641.529], "bytes": [33386509]},
   {"os": "macOS", "codec": "ZIP", "tools": ["Zyl 2.0.3", "7-Zip 26.06", "ditto"], "pack": [53.581, 297.416, 782.076], "extract": [104.661, 249.145, 467.867], "bytes": [33793653, 33807206, 33821561]},
   {"os": "macOS", "codec": "7z", "tools": ["Zyl 2.0.3", "7-Zip 26.06"], "pack": [478.571, 2039.526], "extract": [123.653, 259.001], "bytes": [33279488, 33159851]},
-  {"os": "macOS", "codec": "ZYL", "tools": ["Zyl 2.0.3"], "pack": [113.53], "extract": [98.952], "bytes": [33255846]},
   {"os": "Ubuntu", "codec": "ZIP", "tools": ["Zyl 2.0.3", "7-Zip 26.06", "File Roller (GUI)"], "pack": [55.937, 539.549, 1509.763], "extract": [35.655, 117.077, 1063.305], "bytes": [33793653, 33807206, 33832956]},
-  {"os": "Ubuntu", "codec": "7z", "tools": ["Zyl 2.0.3", "7-Zip 26.06"], "pack": [745.826, 1671.783], "extract": [111.63, 205.002], "bytes": [33279476, 33159681]},
-  {"os": "Ubuntu", "codec": "ZYL", "tools": ["Zyl 2.0.3"], "pack": [92.671], "extract": [55.073], "bytes": [33251657]}
+  {"os": "Ubuntu", "codec": "7z", "tools": ["Zyl 2.0.3", "7-Zip 26.06"], "pack": [745.826, 1671.783], "extract": [111.63, 205.002], "bytes": [33279476, 33159681]}
 ];
 const siteBenchmarks = measurements.flatMap(row => ['create','extract'].map(task => {
   const times = (task === 'create' ? row.pack : row.extract).map(ms => ms / 1000);
