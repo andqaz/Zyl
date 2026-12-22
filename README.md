@@ -42,17 +42,35 @@ On Windows, use the installer for direct updates. For a portable installation, e
 
 ## Benchmarks
 
-All tools extracted **the same ZIP** on Windows, macOS and Ubuntu. We used 2,000 synthetic files in 40 directories (130,841,926 bytes). Times are medians of three runs after one warm-up, including process startup and file I/O.
+We tested **2,000 synthetic files** in 40 folders (130,841,926 bytes). Each tool compressed the same files. For extraction, all three systems used identical copies of one ZIP and one 7z archive.
 
-| ZIP extraction | Zyl 2.0.3 | 7-Zip 26.06 | System tool | System time / Zyl time |
-|---|---:|---:|---|---:|
-| Windows | 579.772 ms | 1020.198 ms | Windows tar · 717.732 ms | 1.24× |
-| macOS | 104.661 ms | 249.145 ms | ditto · 467.867 ms | 4.47× |
-| Ubuntu | 35.655 ms | 117.077 ms | File Roller (GUI) · 1063.305 ms | 29.82× |
+Times are in **milliseconds**. Lower is better. Each value is the median of three runs after one warm-up, including process startup and file I/O.
 
-Ubuntu File Roller includes GUI, Xvfb and D-Bus startup. The command-line comparison on Ubuntu was 35.655 ms for Zyl versus 117.077 ms for 7-Zip. Results depend on data, storage and cache state.
+### ZIP
 
-[ZIP, 7z and ZYL results and methodology](bench/shared-203/README.md) · [Run data](bench/shared-203/runs.json)
+| System | Operation | Zyl 2.0.3 | 7-Zip 26.06 | System tool | System time / Zyl time |
+|---|---|---:|---:|---|---:|
+| Windows | Extract | **579.772** | 1,020.198 | Windows tar · 717.732 | 1.24× |
+| Windows | Create | **98.956** | 196.273 | Windows tar · 907.831 | 9.17× |
+| macOS | Extract | **104.661** | 249.145 | ditto · 467.867 | 4.47× |
+| macOS | Create | **53.581** | 297.416 | ditto · 782.076 | 14.60× |
+| Ubuntu | Extract | **35.655** | 117.077 | File Roller (GUI) · 1,063.305 | 29.82× |
+| Ubuntu | Create | **55.937** | 539.549 | File Roller (GUI) · 1,509.763 | 26.99× |
+
+File Roller timings include GUI, Xvfb and D-Bus startup. For a command-line comparison on Ubuntu, use the 7-Zip column.
+
+### 7z
+
+| System | Operation | Zyl 2.0.3 | 7-Zip 26.06 | 7-Zip time / Zyl time |
+|---|---|---:|---:|---:|
+| Windows | Extract | **625.027** | 1,001.751 | 1.60× |
+| Windows | Create | **764.989** | 1,173.586 | 1.53× |
+| macOS | Extract | **123.653** | 259.001 | 2.09× |
+| macOS | Create | **478.571** | 2,039.526 | 4.26× |
+| Ubuntu | Extract | **111.630** | 205.002 | 1.84× |
+| Ubuntu | Create | **745.826** | 1,671.783 | 2.24× |
+
+[ZIP and 7z results, archive sizes and methodology](bench/shared-203/README.md) · [Run data](bench/shared-203/runs.json)
 
 ## What's new in 2.0.3
 
