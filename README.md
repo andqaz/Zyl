@@ -30,14 +30,13 @@ Only run an EXE from a trusted source. Archive integrity checks cannot establish
 
 | System | Package |
 |---|---|
-| Windows | <a href="https://apps.microsoft.com/detail/9N7LX0B2LGSR"><img src="https://get.microsoft.com/images/en-us%20dark.svg" height="44" alt="Get Zyl from Microsoft Store"></a> |
 | Ubuntu | <a href="https://snapcraft.io/zyl-archiver"><img src="docs/assets/snap-store.svg" width="143" height="44" alt="Zyl · Ubuntu Snap Store"></a> |
 | Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v2.0.3/Zyl-2.0.3-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v2.0.3/Zyl-2.0.3-Windows-Portable-x64.zip) |
 | Windows ARM64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v2.0.3/Zyl-2.0.3-Windows-Setup-arm64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v2.0.3/Zyl-2.0.3-Windows-Portable-arm64.zip) |
 | macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v2.0.3/Zyl-2.0.3-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v2.0.3/Zyl-2.0.3-macOS-amd64.dmg) |
 | Linux, Ubuntu 26.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v2.0.3/Zyl-2.0.3-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v2.0.3/Zyl-2.0.3-linux-arm64.deb) |
 
-[Microsoft Store](https://apps.microsoft.com/detail/9N7LX0B2LGSR) updates are released separately. On Windows, choose Microsoft Store for Store-managed updates or the installer for direct updates. For a portable installation, extract the entire ZIP and run `Zyl.Desktop.exe`. Keep the accompanying files together.
+On Windows, use the installer for direct updates. For a portable installation, extract the entire ZIP and run `Zyl.Desktop.exe`. Keep the accompanying files together.
 
 [Download SDK 2.0.0](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-SDK.zip) · [SHA-256 checksums](https://github.com/andqaz/Zyl/releases/download/v2.0.3/SHA256SUMS)
 

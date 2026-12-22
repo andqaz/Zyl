@@ -3,7 +3,6 @@
 (() => {
   const $=id=>document.getElementById(id), scenes=[...document.querySelectorAll('.scene')];
   const packages=[
-    ['Microsoft Store', 'microsoft-store', 'Windows 10 / 11', 'https://apps.microsoft.com/detail/9N7LX0B2LGSR'],
     ['Windows x64 · EXE', 'Windows-Setup-x64.exe', 'Windows 10 / 11'],
     ['Windows ARM64 · EXE', 'Windows-Setup-arm64.exe', 'Windows 11 ARM64'],
     ['macOS · Apple Silicon · DMG', 'macOS-arm64.dmg', 'macOS 14+'],
@@ -143,7 +142,6 @@
     const copyLabel = {en:'Copy command',ru:'Скопировать команду',kk:'Пәрменді көшіру',de:'Befehl kopieren',es:'Copiar comando',fr:'Copier la commande',it:'Copia comando',pt:'Copiar comando',zh:'复制命令',ja:'コマンドをコピー',ko:'명령어 복사'};
     $('copy-snap').title = copyLabel[lang];
     $('copy-snap').setAttribute('aria-label', copyLabel[lang]);
-    $('store-badge-image').src = 'assets/store-' + (['ru','kk'].includes(lang) ? lang : 'en') + '.svg';
     $('package').setAttribute('aria-label',c.os);updatePackage();
     c.stops.forEach((name,i)=>{
       let button=$('stations').children[i];
