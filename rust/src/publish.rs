@@ -86,6 +86,21 @@ pub(crate) fn directory(stage: &Path, target: &Path, smart: bool, wrap: bool) ->
     for n in 2..=100001 {
         match exclusive(&src, &candidate) {
             Ok(()) => return Ok(candidate),
+            #[cfg(target_os = "macos")]
+            Err(e)
+                if e.raw_os_error() == Some(libc::ENOTSUP)
+                    && crate::portable_links::enabled(&src)?
+                    && !candidate.try_exists()? =>
+            {
+                // Драйверы FAT не реализуют RENAME_EXCL. Резервируем имя через
+                // mkdir. rename может заменить только пустую папку на этом томе.
+                fs::create_dir(&candidate)?;
+                if let Err(error) = fs::rename(&src, &candidate) {
+                    fs::remove_dir(&candidate).context("cannot release reserved directory")?;
+                    return Err(error.into());
+                }
+                return Ok(candidate);
+            }
             Err(e) if smart && candidate.try_exists()? => {
                 let mut name = dst.file_name().context("missing name")?.to_owned();
                 name.push(format!(" ({n})"));

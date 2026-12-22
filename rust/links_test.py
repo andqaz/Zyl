@@ -1,6 +1,6 @@
 """Проверка ссылок в настольных клиентах на изолированных входных данных.
 Сверяет текст относительной ссылки и целевой файл. Внешняя цель остаётся
-в каталоге теста и должна приводить к отказу от публикации архива.
+в каталоге теста и никогда не должна попасть в ZIP или 7z.
 """
 import os
 import json
@@ -43,10 +43,27 @@ def check(base, engine):
                         data["cases"].append(dict(format=suffix, protected=protected, ok=True))
                         continue
                     link.symlink_to("../../outside")
-                    bad = root / ("rejected-" + name)
-                    result = subprocess.run([engine,"pack",*flags,src,bad],input=secret,capture_output=True,timeout=30)
-                    if result.returncode != 1 or bad.exists() or (root/"outside").read_bytes()!=b"other":
-                        raise ValueError("external link not refused")
+                    bad = root / ("filtered-" + name)
+                    if suffix in ("zip", "7z"):
+                        alias = src / "bin" / "alias2"
+                        absolute = src / "absolute"
+                        alias.symlink_to("alias")
+                        absolute.symlink_to(root / "outside")
+                        result = subprocess.run([engine,"pack",*flags,src,bad],input=secret,capture_output=True,timeout=30,check=True)
+                        if b"skipped external or unresolved symbolic links: 3" not in result.stderr:
+                            raise ValueError(result.stderr)
+                        restored = root / ("filtered-out-" + name)
+                        subprocess.run([engine,"extract",*flags,bad,restored],input=secret,timeout=30,check=True)
+                        if {f.relative_to(restored).as_posix() for f in restored.rglob("*")} != {"bin", "tool"} or (restored/"tool").read_bytes()!=b"test":
+                            raise ValueError("unexpected filtered content")
+                        alias.unlink()
+                        absolute.unlink()
+                    else:
+                        result = subprocess.run([engine,"pack",*flags,src,bad],input=secret,capture_output=True,timeout=30)
+                        if result.returncode != 1 or bad.exists():
+                            raise ValueError("external TAR link not refused")
+                    if (root/"outside").read_bytes()!=b"other":
+                        raise ValueError("external file changed")
                     link.unlink()
                     data["cases"].append(dict(format=suffix, protected=protected, ok=True))
         data["ok"] = True

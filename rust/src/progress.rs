@@ -4,6 +4,26 @@ use std::{
     sync::{Mutex, OnceLock},
     time::{Duration, Instant},
 };
+/// Передаёт счётчик только клиентам, читающим протокол прогресса.
+pub(crate) fn skipped_links(count: usize) {
+    if REPORT.get().is_some() || crate::control::listening() {
+        let _ = writeln!(io::stdout(), "ZYL_SKIPPED_LINKS {count}");
+    }
+}
+
+/// Сообщает о замене или пропуске ссылки при извлечении на FAT.
+pub(crate) fn link_notice(action: &str, name: &str) {
+    if REPORT.get().is_some() || crate::control::listening() {
+        let _ = writeln!(
+            io::stdout(),
+            "ZYL_FAT {} {name}",
+            if action == "COPY" { "+" } else { "-" }
+        );
+    } else {
+        eprintln!("warning: FAT {action} {name}");
+    }
+}
+
 static REPORT: OnceLock<Mutex<Report>> = OnceLock::new();
 struct Report {
     names: bool,

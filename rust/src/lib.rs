@@ -39,6 +39,9 @@ mod frames;
 mod image;
 mod index;
 mod links;
+mod portable_links;
+#[cfg(windows)]
+pub use links::set_link_retry;
 mod metadata;
 #[cfg(windows)]
 mod ntfs;

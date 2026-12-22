@@ -2,7 +2,11 @@
 //! Декодер завершает запись обычных файлов прежде, чем появляются ссылки.
 //! Цепочки разрешаются от существующей цели к ссылке в закрытом дереве распаковки.
 use anyhow::{Context, Result, ensure};
-use std::{fs, io::Read, path::Path};
+use std::{
+    fs,
+    io::{self, Read},
+    path::Path,
+};
 
 pub(crate) const ATTRIBUTES: u32 = (0o120777 << 16) | 0x8000;
 const MAX_TARGET: usize = 4096;
@@ -27,17 +31,92 @@ pub(crate) fn interactive(f: impl FnOnce() -> Result<()>) -> Result<()> {
 }
 
 pub(crate) fn target(path: &Path, name: &str) -> Result<String> {
+    let value = read_target(path)?;
+    ensure!(crate::links::safe(name, &value), "unsafe link");
+    Ok(value)
+}
+
+fn read_target(path: &Path) -> Result<String> {
     let value = fs::read_link(path)?
         .into_os_string()
         .into_string()
         .map_err(|_| anyhow::anyhow!("non UTF-8 link"))?;
     #[cfg(windows)]
     let value = value.replace('\\', "/");
-    ensure!(
-        value.len() <= MAX_TARGET && crate::links::safe(name, &value),
-        "unsafe link"
-    );
+    ensure!(value.len() <= MAX_TARGET, "unsafe link");
     Ok(value)
+}
+
+/// Считает пропуски в пределах одной упаковки. Ошибки чтения не маскируются.
+#[derive(Default)]
+pub(crate) struct PackLinks(usize);
+
+impl PackLinks {
+    /// Проверяет каждый компонент до перехода к следующему. Не открывает внешнюю цель
+    /// даже для цепочек вида python -> python3 -> /usr/bin/python3.
+    pub(crate) fn resolve(&mut self, path: &Path, name: &str) -> Result<Option<String>> {
+        let dest = read_target(path)?;
+        let mut current = path.to_owned();
+        let mut depth = name.matches('/').count();
+        let mut rest = std::collections::VecDeque::new();
+        let mut next = dest.clone();
+        let mut hops = 0;
+        'chain: loop {
+            hops += 1;
+            if hops > 40 || !crate::links::safe_at_depth(depth, &next) {
+                break;
+            }
+            current.pop();
+            for part in next.split('/').rev() {
+                if !matches!(part, "" | ".") {
+                    rest.push_front(part.to_owned());
+                }
+            }
+            while let Some(part) = rest.pop_front() {
+                if part == ".." {
+                    if depth == 0 {
+                        break 'chain;
+                    }
+                    current.pop();
+                    depth -= 1;
+                    continue;
+                }
+                current.push(part);
+                let meta = match fs::symlink_metadata(&current) {
+                    Ok(meta) => meta,
+                    Err(e) if e.kind() == io::ErrorKind::NotFound => break 'chain,
+                    Err(e) => return Err(e.into()),
+                };
+                if meta.is_symlink() {
+                    next = read_target(&current)?;
+                    continue 'chain;
+                }
+                #[cfg(windows)]
+                {
+                    use std::os::windows::fs::MetadataExt;
+                    use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT;
+                    if meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+                        break 'chain;
+                    }
+                }
+                depth += 1;
+            }
+            return Ok(Some(dest));
+        }
+        self.0 += 1;
+        Ok(None)
+    }
+
+    /// Одна строка протокола на задание, без имён и путей из архива.
+    pub(crate) fn report(self) {
+        if self.0 != 0 {
+            eprintln!(
+                "warning: skipped external or unresolved symbolic links: {}",
+                self.0
+            );
+            crate::progress::skipped_links(self.0);
+        }
+    }
 }
 
 #[derive(Default)]
@@ -54,6 +133,7 @@ impl Deferred {
         size: u64,
         reader: &mut dyn Read,
         save: bool,
+        root: Option<&Path>,
     ) -> Result<()> {
         ensure!((1..=MAX_TARGET as u64).contains(&size));
         for part in name.split('/') {
@@ -63,6 +143,12 @@ impl Deferred {
         reader.take(size + 1).read_to_string(&mut dest)?;
         ensure!(dest.len() as u64 == size, "invalid link size");
         if !crate::links::safe(name, &dest) {
+            if let Some(dir) = root
+                && crate::portable_links::enabled(dir)?
+            {
+                crate::portable_links::notice(false, name);
+                return Ok(());
+            }
             // Системные пути и служебные ссылки вроде профиля браузера
             // можно пропустить только с явным согласием владельца задания.
             ensure!(
@@ -82,8 +168,8 @@ impl Deferred {
         Ok(())
     }
 
-    #[cfg(unix)]
     pub(crate) fn restore(self, root: &Path) -> Result<()> {
+        #[cfg(unix)]
         if self.skipped != 0 {
             crate::control::confirm_links(self.skipped)?;
         }
@@ -101,11 +187,16 @@ impl Deferred {
                 "link name conflict"
             );
         }
-        self.restore_unix(root)
+        if crate::portable_links::enabled(root)? {
+            return crate::portable_links::restore(
+                root,
+                self.items.iter().map(|(n, t)| (n.as_str(), t.as_str())),
+            );
+        }
+        self.restore_ordered(root)
     }
 
-    #[cfg(unix)]
-    fn restore_unix(self, root: &Path) -> Result<()> {
+    fn restore_ordered(self, root: &Path) -> Result<()> {
         // В .framework ссылка Resources может идти раньше Versions/Current.
         // После создания каталогов не пишем через ссылки. Каждый проход
         // публикует лишь ссылки на уже существующие цели внутри дерева.
@@ -125,7 +216,12 @@ impl Deferred {
                     continue;
                 }
                 ensure!(target.canonicalize()?.starts_with(&base), "unsafe link");
+                #[cfg(unix)]
                 std::os::unix::fs::symlink(dest, path)?;
+                #[cfg(windows)]
+                crate::links::windows_link(&path, &dest).context(
+                    "Cannot create a symbolic link. Check permissions or Windows Developer Mode",
+                )?;
             }
             if deferred.is_empty() {
                 return Ok(());
@@ -134,29 +230,6 @@ impl Deferred {
             pending = deferred;
         }
         anyhow::bail!("link chain too long")
-    }
-
-    #[cfg(windows)]
-    pub(crate) fn restore(self, root: &Path) -> Result<()> {
-        // Проверяем все пути до создания первой ссылки. Даже два конфликтующих
-        // имени не должны направить последующий mkdir или open вне дерева.
-        for (name, dest) in &self.items {
-            crate::control::checkpoint()?;
-            let path = root.join(name);
-            let dir = path.parent().context("no parent")?;
-            fs::create_dir_all(dir)?;
-            ensure!(
-                !path.try_exists()? && dir.join(dest).try_exists()?,
-                "missing link target or name conflict"
-            );
-        }
-        for (name, dest) in self.items {
-            let path = root.join(name);
-            crate::links::windows_link(&path, &dest).context(
-                "Cannot create a symbolic link. Check permissions or Windows Developer Mode",
-            )?;
-        }
-        Ok(())
     }
 }
 
@@ -174,7 +247,13 @@ mod tests {
             ("Resources", "Versions/Current/Resources"),
             ("Versions/Current", "A"),
         ] {
-            links.record(name, target.len() as u64, &mut target.as_bytes(), true)?;
+            links.record(
+                name,
+                target.len() as u64,
+                &mut target.as_bytes(),
+                true,
+                None,
+            )?;
         }
         links.restore(root)?;
         assert_eq!(
@@ -189,7 +268,7 @@ mod tests {
         let temp = tempfile::tempdir()?;
         let mut links = Deferred::default();
         for (name, target) in [("a", "b"), ("b", "a")] {
-            links.record(name, 1, &mut target.as_bytes(), true)?;
+            links.record(name, 1, &mut target.as_bytes(), true, None)?;
         }
         assert!(links.restore(temp.path()).is_err());
         assert_eq!(fs::read_dir(temp.path())?.count(), 0);

@@ -11,6 +11,7 @@ use zip::{CompressionMethod, ZipArchive, ZipWriter, write::SimpleFileOptions};
 mod parallel;
 
 pub(crate) fn pack(src: &Path, out: &mut File, level: i32, password: Option<&[u8]>) -> Result<()> {
+    let mut links = crate::classic_links::PackLinks::default();
     let mut z = ZipWriter::new(out);
     let opts = if level == 0 {
         SimpleFileOptions::default().compression_method(CompressionMethod::Stored)
@@ -42,11 +43,9 @@ pub(crate) fn pack(src: &Path, out: &mut File, level: i32, password: Option<&[u8
                 batch.flush(&mut z, opts)?;
                 let meta = MemberMeta::local(m);
                 if m.is_symlink() {
-                    z.add_symlink(
-                        name,
-                        crate::classic_links::target(path, name)?,
-                        meta.zip_options(secure),
-                    )?;
+                    if let Some(dest) = links.resolve(path, name)? {
+                        z.add_symlink(name, dest, meta.zip_options(secure))?;
+                    }
                     return Ok(());
                 }
                 if m.is_dir() {
@@ -69,6 +68,7 @@ pub(crate) fn pack(src: &Path, out: &mut File, level: i32, password: Option<&[u8
         batch.flush(&mut z, opts)
     })?;
     z.finish()?;
+    links.report();
     Ok(())
 }
 pub(crate) fn extract(

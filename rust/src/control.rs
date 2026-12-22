@@ -47,6 +47,12 @@ pub(crate) fn confirm_links(count: usize) -> anyhow::Result<()> {
     Ok(())
 }
 
+static LISTENING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub(crate) fn listening() -> bool {
+    LISTENING.load(Ordering::Relaxed)
+}
+
 static STATE: AtomicU8 = AtomicU8::new(RUN);
 static LOCK: Mutex<()> = Mutex::new(());
 static WAKE: Condvar = Condvar::new();
@@ -57,6 +63,7 @@ fn set(value: u8) {
 }
 /// После чтения пароля слушает команды до закрытия канала владельцем.
 pub fn listen() {
+    LISTENING.store(true, Ordering::Relaxed);
     zyl_codecs::set_checkpoint(checkpoint);
     #[cfg(unix)]
     let (tx, rx) = std::sync::mpsc::sync_channel(1);

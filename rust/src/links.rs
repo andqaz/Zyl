@@ -143,12 +143,13 @@ impl Pending {
         Ok(())
     }
     pub(crate) fn restore(self, root: &Path) -> Result<()> {
-        for (name, kind, target) in self
-            .entries
-            .iter()
-            .filter(|e| e.1 != 4)
-            .chain(self.entries.iter().filter(|e| e.1 == 4))
-        {
+        let fat = self.entries.iter().any(|e| matches!(e.1, 4 | 5))
+            && crate::portable_links::enabled(root)?;
+        for (name, kind, target) in self.entries.iter().filter(|e| e.1 != 4).chain(
+            self.entries
+                .iter()
+                .filter(|e| cfg!(unix) && !fat && e.1 == 4),
+        ) {
             crate::control::checkpoint()?;
             let path = root.join(name);
             if *kind == 5 {
@@ -157,7 +158,12 @@ impl Pending {
                     src.symlink_metadata()?.is_file(),
                     "missing original hardlink"
                 );
-                fs::hard_link(src, path)?;
+                if fat {
+                    crate::portable_links::copy(&src, &path)?;
+                    crate::portable_links::notice(true, name);
+                } else {
+                    fs::hard_link(src, path)?;
+                }
                 continue;
             }
             if *kind == 4 && safe(name, target) {
@@ -190,12 +196,80 @@ impl Pending {
                 .context("cannot save description")?;
             eprintln!("warning: {name:?} saved as inactive {label} description");
         }
+        if fat {
+            crate::portable_links::restore(
+                root,
+                self.entries
+                    .iter()
+                    .filter(|e| e.1 == 4)
+                    .map(|e| (e.0.as_str(), e.2.as_str())),
+            )?;
+        }
+        #[cfg(windows)]
+        if !fat {
+            restore_windows_links(root, &self.entries)?;
+        }
         for (path, time) in self.directories {
             fs::set_times(root.join(path), fs::FileTimes::new().set_modified(time))?;
         }
         Ok(())
     }
 }
+/// NTFS требует указать тип ссылки при создании. Отложенные цели могут
+/// оказаться каталогами, даже если их имя появляется в архиве позже.
+#[cfg(windows)]
+fn restore_windows_links(root: &Path, entries: &[(String, u8, String)]) -> Result<()> {
+    let mut pending: Vec<_> = entries.iter().filter(|e| e.1 == 4).collect();
+    for _ in 0..40 {
+        let count = pending.len();
+        let mut deferred = Vec::new();
+        for entry in pending {
+            crate::control::checkpoint()?;
+            let (name, _, target) = entry;
+            let path = root.join(name);
+            if safe(name, target) {
+                if !path.parent().context("no parent")?.join(target).exists() {
+                    deferred.push(entry);
+                    continue;
+                }
+                match windows_link(&path, target) {
+                    Ok(()) => continue,
+                    Err(e) if RETRY.get().is_some() => return Err(e.into()),
+                    Err(_) => {}
+                }
+            }
+            inactive_link(&path, target)?;
+        }
+        pending = deferred;
+        if pending.len() == count || pending.is_empty() {
+            break;
+        }
+    }
+    for (name, _, target) in pending {
+        inactive_link(&root.join(name), target)?;
+    }
+    Ok(())
+}
+
+#[cfg(windows)]
+fn inactive_link(path: &Path, target: &str) -> Result<()> {
+    writeln!(File::create_new(path)?, "ZYL symlink {target:?}")?;
+    eprintln!("warning: {path:?} saved as inactive symlink description");
+    Ok(())
+}
+
+#[cfg(windows)]
+type LinkRetry = fn(&Path, &str, bool) -> std::io::Result<()>;
+#[cfg(windows)]
+static RETRY: std::sync::OnceLock<LinkRetry> = std::sync::OnceLock::new();
+
+/// Устанавливает обработчик нехватки привилегии создания ссылок для
+/// оконного клиента. Повторная регистрация не заменяет первый обработчик.
+#[cfg(windows)]
+pub fn set_link_retry(handler: LinkRetry) {
+    let _ = RETRY.set(handler);
+}
+
 /// NTFS сохраняет строку относительной цели буквально. Обратные косые
 /// черты нужны именно при создании ссылки, в архиве остаются обычные.
 #[cfg(windows)]
@@ -203,17 +277,29 @@ pub(crate) fn windows_link(path: &Path, target: &str) -> std::io::Result<()> {
     use std::os::windows::fs::{symlink_dir, symlink_file};
     let parent = path.parent().ok_or(std::io::ErrorKind::InvalidInput)?;
     let local = target.replace('/', "\\");
-    if parent.join(&local).is_dir() {
-        symlink_dir(local, path)
+    let dir = parent.join(&local).is_dir();
+    let result = if dir {
+        symlink_dir(&local, path)
     } else {
-        symlink_file(local, path)
+        symlink_file(&local, path)
+    };
+    match result {
+        Err(e) if matches!(e.raw_os_error(), Some(1314 | 5)) => match RETRY.get() {
+            Some(retry) => retry(path, &local, dir),
+            None => Err(e),
+        },
+        other => other,
     }
 }
 pub(crate) fn safe(name: &str, dest: &str) -> bool {
+    safe_at_depth(name.matches('/').count(), dest)
+}
+
+/// Проверяет относительный путь от каталога заданной глубины внутри архива.
+pub(crate) fn safe_at_depth(mut depth: usize, dest: &str) -> bool {
     if dest.starts_with('/') || dest.contains(['\\', ':']) {
         return false;
     }
-    let mut depth = name.matches('/').count();
     let mut named = false;
     for part in dest.split('/') {
         match part {

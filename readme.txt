@@ -1,4 +1,4 @@
-Zyl 2.0.3 — Руководство пользователя
+Zyl 2.0.5 — Руководство пользователя
 Архиватор для Windows, macOS и Linux.
 
 Как сравнить архив с папкой
@@ -124,7 +124,7 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 
 ------------------------------
 
-Zyl 2.0.3 — Пайдаланушы нұсқаулығы
+Zyl 2.0.5 — Пайдаланушы нұсқаулығы
 Windows, macOS және Linux жүйелеріне арналған архиватор.
 
 Архивті қалтамен салыстыру
@@ -253,7 +253,7 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 
 ------------------------------
 
-Zyl 2.0.3 — User guide
+Zyl 2.0.5 — User guide
 An archiver for Windows, macOS and Linux.
 
 Compare an archive with a folder

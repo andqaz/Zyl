@@ -17,7 +17,11 @@ fn plan(path: &Path) -> Result<Vec<Change>> {
     Ok(rows)
 }
 
-fn materialize(tree: Tree, root: &Path) -> Result<()> {
+fn materialize(tree: Tree, root: &Path, filter_links: bool) -> Result<()> {
+    #[cfg(unix)]
+    let mut links = crate::classic_links::PackLinks::default();
+    #[cfg(not(unix))]
+    let _ = filter_links;
     for (key, item) in tree {
         control::checkpoint()?;
         let Source::Local(from, meta) = item.src else {
@@ -26,7 +30,16 @@ fn materialize(tree: Tree, root: &Path) -> Result<()> {
         let to = root.join(&key);
         #[cfg(unix)]
         if meta.is_symlink() {
-            let target = crate::classic_links::target(&from, &key)?;
+            let target = if filter_links {
+                // Корень каждого выбранного каталога ограничивает область ссылки.
+                let relative = key.split_once('/').map_or(key.as_str(), |(_, tail)| tail);
+                let Some(dest) = links.resolve(&from, relative)? else {
+                    continue;
+                };
+                dest
+            } else {
+                crate::classic_links::target(&from, &key)?
+            };
             std::os::unix::fs::symlink(target, to)?;
             continue;
         }
@@ -51,6 +64,8 @@ fn materialize(tree: Tree, root: &Path) -> Result<()> {
             )
         }
     }
+    #[cfg(unix)]
+    links.report();
     Ok(())
 }
 
@@ -97,7 +112,11 @@ pub fn selection(manifest: &Path, dest: &Path) -> Result<TempDir> {
         modify(&mut tree, c, &parent)?;
     }
     let temp = tempfile::tempdir_in(parent)?;
-    materialize(tree, temp.path())?;
+    let filter = dest
+        .extension()
+        .and_then(|s| s.to_str())
+        .is_some_and(|s| s.eq_ignore_ascii_case("zip") || s.eq_ignore_ascii_case("7z"));
+    materialize(tree, temp.path(), filter)?;
     Ok(temp)
 }
 
@@ -159,7 +178,7 @@ fn rebuild(
     parents(&mut tree, &root.join("folder"))?;
     let files = root.join("files");
     fs::create_dir(&files)?;
-    materialize(tree, &files)?;
+    materialize(tree, &files, false)?;
     crate::pack(&files, out, level, password)?;
     crate::unpack(out, None, false, password)
 }

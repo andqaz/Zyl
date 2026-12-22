@@ -41,7 +41,7 @@ zyl-codecs = { path="src/codecs" }
 zip = {package="zyl-zip",path="containers/zip"}
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = {version="0.61",features=["Wdk_Foundation","Wdk_Storage_FileSystem","Win32_Storage_FileSystem","Win32_Foundation","Win32_System_Threading","Win32_System_LibraryLoader","Win32_System_IO","Win32_System_Ioctl","Win32_Graphics_Gdi","Win32_UI_WindowsAndMessaging","Win32_Security_Credentials","Win32_Security_Authorization"]}
+windows-sys = {version="0.61",features=["Wdk_Foundation","Wdk_Storage_FileSystem","Win32_Storage_FileSystem","Win32_Foundation","Win32_System_Threading","Win32_System_LibraryLoader","Win32_System_IO","Win32_System_Ioctl","Win32_Graphics_Gdi","Win32_UI_WindowsAndMessaging","Win32_UI_Shell","Win32_System_Registry","Win32_System_Pipes","Win32_Security_Credentials","Win32_Security_Authorization"]}
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

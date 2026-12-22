@@ -9,6 +9,19 @@ pub(crate) fn main() -> Result<()> {
         return Ok(());
     }
     let mut args = std::env::args().skip(1).collect::<Vec<_>>();
+    if args.first().is_some_and(|cmd| cmd == "archive-map") {
+        let [mode, archive, rest @ ..] = &args[1..] else {
+            bail!("archive-map <inspect|compare|duplicates|folders> ARCHIVE [PREFIX]");
+        };
+        ensure!(rest.is_empty() || (mode == "folders" && rest.len() == 1));
+        let report = zyl_rs::archive_map::analyze(
+            Path::new(archive),
+            mode,
+            rest.first().map_or("", String::as_str),
+        )?;
+        serde_json::to_writer(std::io::stdout().lock(), &report)?;
+        return Ok(());
+    }
     if args
         .first()
         .is_some_and(|c| matches!(c.as_str(), "pack" | "compress"))

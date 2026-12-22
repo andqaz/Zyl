@@ -1,4 +1,4 @@
-# Zyl 2.0.3
+# Zyl 2.0.5
 
 Zyl is a desktop archiver for Windows, macOS and Linux. Browse archives like folders, preview files, and extract a single item or a whole project. Official builds are free for personal and business use.
 
@@ -31,14 +31,14 @@ Only run an EXE from a trusted source. Archive integrity checks cannot establish
 | System | Package |
 |---|---|
 | Ubuntu | <a href="https://snapcraft.io/zyl-archiver"><img src="docs/assets/snap-store.svg" width="143" height="44" alt="Zyl · Ubuntu Snap Store"></a> |
-| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v2.0.3/Zyl-2.0.3-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v2.0.3/Zyl-2.0.3-Windows-Portable-x64.zip) |
-| Windows ARM64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v2.0.3/Zyl-2.0.3-Windows-Setup-arm64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v2.0.3/Zyl-2.0.3-Windows-Portable-arm64.zip) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v2.0.3/Zyl-2.0.3-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v2.0.3/Zyl-2.0.3-macOS-amd64.dmg) |
-| Linux, Ubuntu 26.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v2.0.3/Zyl-2.0.3-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v2.0.3/Zyl-2.0.3-linux-arm64.deb) |
+| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v2.0.5/Zyl-2.0.5-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v2.0.5/Zyl-2.0.5-Windows-Portable-x64.zip) |
+| Windows ARM64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v2.0.5/Zyl-2.0.5-Windows-Setup-arm64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v2.0.5/Zyl-2.0.5-Windows-Portable-arm64.zip) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v2.0.5/Zyl-2.0.5-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v2.0.5/Zyl-2.0.5-macOS-amd64.dmg) |
+| Linux, Ubuntu 26.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v2.0.5/Zyl-2.0.5-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v2.0.5/Zyl-2.0.5-linux-arm64.deb) |
 
 On Windows, use the installer for direct updates. For a portable installation, extract the entire ZIP and run `Zyl.Desktop.exe`. Keep the accompanying files together.
 
-[Download SDK 2.0.0](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-SDK.zip) · [SHA-256 checksums](https://github.com/andqaz/Zyl/releases/download/v2.0.3/SHA256SUMS)
+[Download SDK 2.0.0](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-SDK.zip) · [SHA-256 checksums](https://github.com/andqaz/Zyl/releases/download/v2.0.5/SHA256SUMS)
 
 ## Benchmarks
 
@@ -72,7 +72,14 @@ File Roller timings include GUI, Xvfb and D-Bus startup. For a command-line comp
 
 [ZIP and 7z results, archive sizes and methodology](bench/shared-203/README.md) · [Run data](bench/shared-203/runs.json)
 
-## What's new in 2.0.3
+## What's new in 2.0.5
+
+- **External drives.** On exFAT and FAT32, Zyl copies the contents of files referenced by safe internal links. It reports copied and skipped links. Directory links, unresolved targets and cycles are skipped.
+- **ZIP and 7z.** Creating an archive of a folder with external symbolic links now skips those links and reports them.
+- **Archive map.** Explore file types and folders on Linux and macOS. Windows follows the selected application theme. Small groups are easier to read in Quick Look.
+- **Windows.** Setup asks idle Zyl windows to close before updating. Active archive operations are protected.
+
+## Changes in 2.0.3
 
 - 7z Solid can reuse matching sequences across adjacent blocks. This helps most with closely related files.
 - ZYL can find repeated data shifted by metadata changes.
@@ -105,7 +112,7 @@ Zyl now creates and opens .zyl archives on Windows, macOS and Linux. Browse an i
 ![Zyl on macOS showing a ZIP archive and its inspector](docs/assets/features/en/mac-browse.png)
 
 1. In **Apple menu → About This Mac**, check the chip. Download the **Apple Silicon** DMG for an M-series Mac or the **Intel** DMG for an Intel Mac. Zyl requires macOS 14 or later.
-2. Download only from the [official Zyl release](https://github.com/andqaz/Zyl/releases/tag/v2.0.3). To verify the download, run `shasum -a 256` followed by a space and the DMG path in Terminal. Compare the result with the SHA-256 digest on GitHub.
+2. Download only from the [official Zyl release](https://github.com/andqaz/Zyl/releases/tag/v2.0.5). To verify the download, run `shasum -a 256` followed by a space and the DMG path in Terminal. Compare the result with the SHA-256 digest on GitHub.
 3. Open the disk image, drag **Zyl.app** into **Applications**, eject the image and open Zyl from Applications.
 4. This build has an ad hoc signature for local integrity checks. It has **no Apple Developer ID signature or notarization**. If macOS cannot verify the developer, dismiss the alert. Only if you trust the verified download, go to **System Settings → Privacy & Security**, scroll to **Security**, choose **Open Anyway** next to Zyl and confirm. On a managed Mac, this option may be unavailable.
 

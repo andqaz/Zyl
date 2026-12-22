@@ -122,6 +122,7 @@ pub(crate) fn pack_seven<W: Write + io::Seek>(
     password: Option<&[u8]>,
     seven: crate::SevenProfile,
 ) -> Result<()> {
+    let mut links = crate::classic_links::PackLinks::default();
     let mut a = seven_writer(out, level, password)?;
     let solid = seven.solid;
     if seven.ppmd {
@@ -162,7 +163,9 @@ pub(crate) fn pack_seven<W: Write + io::Seek>(
             return Ok(());
         }
         if m.is_symlink() {
-            let dest = crate::classic_links::target(path, name)?;
+            let Some(dest) = links.resolve(path, name)? else {
+                return Ok(());
+            };
             let mut entry = ArchiveEntry::new_file(name);
             entry.has_windows_attributes = true;
             entry.windows_attributes = crate::classic_links::ATTRIBUTES;
@@ -221,6 +224,7 @@ pub(crate) fn pack_seven<W: Write + io::Seek>(
         flush(&mut a, &mut batch, &mut readers, size, bcj2)?;
     }
     a.finish()?;
+    links.report();
     Ok(())
 }
 fn encode(kind: Format, src: &Path, out: &mut File, level: u32, tar: bool) -> Result<()> {
@@ -360,7 +364,9 @@ impl<'a> Sink<'a> {
     ) -> Result<()> {
         ensure!((1..=4096).contains(&size), "invalid link size");
         if !self.forwarding() {
-            return self.links.record(name, size, input, self.root.is_some());
+            return self
+                .links
+                .record(name, size, input, self.root.is_some(), self.root);
         }
         ensure!(self.root.is_none(), "link extraction unsupported");
         let mut dest = String::new();
@@ -436,15 +442,21 @@ impl<'a> Sink<'a> {
         }
         if let Some(root) = self.root {
             // Все исходные файлы уже закрыты. Символьных ссылок ещё нет.
+            let fat = !self.hardlinks.is_empty() && crate::portable_links::enabled(root)?;
             for (name, target) in self.hardlinks {
                 let original = root.join(target);
                 ensure!(
                     original.symlink_metadata()?.is_file(),
                     "invalid TAR hard link"
                 );
-                let path = root.join(name);
-                fs::create_dir_all(path.parent().context("missing parent")?)?;
-                fs::hard_link(original, path)?;
+                let path = root.join(&name);
+                if fat {
+                    crate::portable_links::copy(&original, &path)?;
+                    crate::portable_links::notice(true, &name);
+                } else {
+                    fs::create_dir_all(path.parent().context("missing parent")?)?;
+                    fs::hard_link(original, path)?;
+                }
             }
             self.links.restore(root)?;
         }
