@@ -1,0 +1,686 @@
+{
+  "Windows": {
+    "fixture": {
+      "files": 2000,
+      "total": 130841926,
+      "manifest": "459fec2b9cb3e542d12b7508b0201b35d4f7a8d424f7ef6584acbc6cd4fbdf26",
+      "zip": "69e65d78e00ac98c13ad1f983ec194d6678e87ffc618cfc5d2ff2ef942398531",
+      "seven": "2e5f2de6658ac200692263b2ad1a14d6d8120e243f9c59a04cc5df9b4c23dbbb",
+      "engine": "1d101ec758b80246999a5a4be51f2733de7aaa3a353d8c6c901a79a05d05e16e"
+    },
+    "runs": [
+      {
+        "ext": "zip",
+        "tool": "Zyl",
+        "i": 0,
+        "pack": 99.132,
+        "extract": 588.271,
+        "size": 33793653,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "7-Zip",
+        "i": 0,
+        "pack": 194.35,
+        "extract": 1030.384,
+        "size": 33807206,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "system",
+        "i": 0,
+        "pack": 925.686,
+        "extract": 704.137,
+        "size": 33886977,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "7-Zip",
+        "i": 1,
+        "pack": 183.01,
+        "extract": 1020.198,
+        "size": 33807206,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "system",
+        "i": 1,
+        "pack": 907.831,
+        "extract": 717.732,
+        "size": 33886977,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "Zyl",
+        "i": 1,
+        "pack": 101.273,
+        "extract": 587.189,
+        "size": 33793653,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "system",
+        "i": 2,
+        "pack": 942.269,
+        "extract": 715.42,
+        "size": 33886977,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "Zyl",
+        "i": 2,
+        "pack": 97.816,
+        "extract": 579.772,
+        "size": 33793653,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "7-Zip",
+        "i": 2,
+        "pack": 196.273,
+        "extract": 1015.665,
+        "size": 33807206,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "Zyl",
+        "i": 3,
+        "pack": 98.956,
+        "extract": 560.309,
+        "size": 33793653,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "7-Zip",
+        "i": 3,
+        "pack": 199.177,
+        "extract": 1023.002,
+        "size": 33807206,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "system",
+        "i": 3,
+        "pack": 902.347,
+        "extract": 724.936,
+        "size": 33886977,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "Zyl",
+        "i": 0,
+        "pack": 755.927,
+        "extract": 629.028,
+        "size": 33277484,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "7-Zip",
+        "i": 0,
+        "pack": 1195.991,
+        "extract": 1027.902,
+        "size": 33156379,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "7-Zip",
+        "i": 1,
+        "pack": 1173.586,
+        "extract": 1022.939,
+        "size": 33156379,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "Zyl",
+        "i": 1,
+        "pack": 741.971,
+        "extract": 645.966,
+        "size": 33277484,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "Zyl",
+        "i": 2,
+        "pack": 778.717,
+        "extract": 612.644,
+        "size": 33277484,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "7-Zip",
+        "i": 2,
+        "pack": 1159.871,
+        "extract": 1000.37,
+        "size": 33156379,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "7-Zip",
+        "i": 3,
+        "pack": 1193.552,
+        "extract": 1001.751,
+        "size": 33156379,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "Zyl",
+        "i": 3,
+        "pack": 764.989,
+        "extract": 625.027,
+        "size": 33277484,
+        "ok": true
+      },
+      {
+        "ext": "zyl",
+        "tool": "Zyl",
+        "i": 0,
+        "pack": 278.951,
+        "extract": 609.896,
+        "size": 33387781,
+        "ok": true
+      },
+      {
+        "ext": "zyl",
+        "tool": "Zyl",
+        "i": 1,
+        "pack": 274.586,
+        "extract": 657.626,
+        "size": 33386542,
+        "ok": true
+      },
+      {
+        "ext": "zyl",
+        "tool": "Zyl",
+        "i": 2,
+        "pack": 277.178,
+        "extract": 630.686,
+        "size": 33386509,
+        "ok": true
+      },
+      {
+        "ext": "zyl",
+        "tool": "Zyl",
+        "i": 3,
+        "pack": 266.771,
+        "extract": 641.529,
+        "size": 33386503,
+        "ok": true
+      }
+    ]
+  },
+  "macOS": {
+    "fixture": {
+      "files": 2000,
+      "total": 130841926,
+      "manifest": "459fec2b9cb3e542d12b7508b0201b35d4f7a8d424f7ef6584acbc6cd4fbdf26",
+      "zip": "69e65d78e00ac98c13ad1f983ec194d6678e87ffc618cfc5d2ff2ef942398531",
+      "seven": "2e5f2de6658ac200692263b2ad1a14d6d8120e243f9c59a04cc5df9b4c23dbbb",
+      "engine": "1cadfe8a3e966fb63f5c25743682d509741e27cc9f129bb7bbe143ea3630925e"
+    },
+    "runs": [
+      {
+        "ext": "zip",
+        "tool": "Zyl",
+        "i": 0,
+        "pack": 62.516,
+        "extract": 142.322,
+        "size": 33793653,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "7-Zip",
+        "i": 0,
+        "pack": 296.434,
+        "extract": 268.147,
+        "size": 33807206,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "system",
+        "i": 0,
+        "pack": 783.862,
+        "extract": 482.519,
+        "size": 33821561,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "7-Zip",
+        "i": 1,
+        "pack": 295.876,
+        "extract": 252.204,
+        "size": 33807206,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "system",
+        "i": 1,
+        "pack": 782.076,
+        "extract": 472.749,
+        "size": 33821561,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "Zyl",
+        "i": 1,
+        "pack": 53.883,
+        "extract": 102.85,
+        "size": 33793653,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "system",
+        "i": 2,
+        "pack": 781.675,
+        "extract": 459.612,
+        "size": 33821561,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "Zyl",
+        "i": 2,
+        "pack": 51.004,
+        "extract": 109.272,
+        "size": 33793653,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "7-Zip",
+        "i": 2,
+        "pack": 297.416,
+        "extract": 249.145,
+        "size": 33807206,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "Zyl",
+        "i": 3,
+        "pack": 53.581,
+        "extract": 104.661,
+        "size": 33793653,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "7-Zip",
+        "i": 3,
+        "pack": 303.176,
+        "extract": 247.49,
+        "size": 33807206,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "system",
+        "i": 3,
+        "pack": 790.708,
+        "extract": 467.867,
+        "size": 33821561,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "Zyl",
+        "i": 0,
+        "pack": 471.347,
+        "extract": 119.505,
+        "size": 33279488,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "7-Zip",
+        "i": 0,
+        "pack": 2052.741,
+        "extract": 260.281,
+        "size": 33159851,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "7-Zip",
+        "i": 1,
+        "pack": 2039.526,
+        "extract": 254.285,
+        "size": 33159851,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "Zyl",
+        "i": 1,
+        "pack": 478.571,
+        "extract": 121.718,
+        "size": 33279488,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "Zyl",
+        "i": 2,
+        "pack": 472.039,
+        "extract": 123.653,
+        "size": 33279488,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "7-Zip",
+        "i": 2,
+        "pack": 2039.371,
+        "extract": 259.001,
+        "size": 33159851,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "7-Zip",
+        "i": 3,
+        "pack": 2098.102,
+        "extract": 264.826,
+        "size": 33159851,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "Zyl",
+        "i": 3,
+        "pack": 497.806,
+        "extract": 129.048,
+        "size": 33279488,
+        "ok": true
+      },
+      {
+        "ext": "zyl",
+        "tool": "Zyl",
+        "i": 0,
+        "pack": 114.09,
+        "extract": 100.115,
+        "size": 33255846,
+        "ok": true
+      },
+      {
+        "ext": "zyl",
+        "tool": "Zyl",
+        "i": 1,
+        "pack": 110.515,
+        "extract": 98.952,
+        "size": 33255846,
+        "ok": true
+      },
+      {
+        "ext": "zyl",
+        "tool": "Zyl",
+        "i": 2,
+        "pack": 113.53,
+        "extract": 99.572,
+        "size": 33255846,
+        "ok": true
+      },
+      {
+        "ext": "zyl",
+        "tool": "Zyl",
+        "i": 3,
+        "pack": 113.857,
+        "extract": 98.155,
+        "size": 33255846,
+        "ok": true
+      }
+    ]
+  },
+  "Ubuntu": {
+    "fixture": {
+      "files": 2000,
+      "total": 130841926,
+      "manifest": "459fec2b9cb3e542d12b7508b0201b35d4f7a8d424f7ef6584acbc6cd4fbdf26",
+      "zip": "69e65d78e00ac98c13ad1f983ec194d6678e87ffc618cfc5d2ff2ef942398531",
+      "seven": "2e5f2de6658ac200692263b2ad1a14d6d8120e243f9c59a04cc5df9b4c23dbbb",
+      "engine": "3edebe36006070fa54184aedf5d00f0e6ffbf29fda25101d135f12870c16fb4f"
+    },
+    "runs": [
+      {
+        "ext": "zip",
+        "tool": "Zyl",
+        "i": 0,
+        "pack": 58.736,
+        "extract": 27.198,
+        "size": 33793653,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "7-Zip",
+        "i": 0,
+        "pack": 589.028,
+        "extract": 112.388,
+        "size": 33807206,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "system",
+        "i": 0,
+        "pack": 1539.593,
+        "extract": 1038.181,
+        "size": 33832956,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "7-Zip",
+        "i": 1,
+        "pack": 566.324,
+        "extract": 117.425,
+        "size": 33807206,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "system",
+        "i": 1,
+        "pack": 1429.67,
+        "extract": 1063.305,
+        "size": 33832956,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "Zyl",
+        "i": 1,
+        "pack": 57.684,
+        "extract": 37.393,
+        "size": 33793653,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "system",
+        "i": 2,
+        "pack": 1510.856,
+        "extract": 1089.02,
+        "size": 33832956,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "Zyl",
+        "i": 2,
+        "pack": 55.937,
+        "extract": 35.655,
+        "size": 33793653,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "7-Zip",
+        "i": 2,
+        "pack": 539.549,
+        "extract": 117.077,
+        "size": 33807206,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "Zyl",
+        "i": 3,
+        "pack": 53.429,
+        "extract": 27.805,
+        "size": 33793653,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "7-Zip",
+        "i": 3,
+        "pack": 527.665,
+        "extract": 114.212,
+        "size": 33807206,
+        "ok": true
+      },
+      {
+        "ext": "zip",
+        "tool": "system",
+        "i": 3,
+        "pack": 1509.763,
+        "extract": 1044.147,
+        "size": 33832956,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "Zyl",
+        "i": 0,
+        "pack": 736.934,
+        "extract": 115.559,
+        "size": 33279476,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "7-Zip",
+        "i": 0,
+        "pack": 1731.632,
+        "extract": 203.136,
+        "size": 33159681,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "7-Zip",
+        "i": 1,
+        "pack": 1695.583,
+        "extract": 205.002,
+        "size": 33159681,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "Zyl",
+        "i": 1,
+        "pack": 719.577,
+        "extract": 111.63,
+        "size": 33279476,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "Zyl",
+        "i": 2,
+        "pack": 767.991,
+        "extract": 108.114,
+        "size": 33279476,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "7-Zip",
+        "i": 2,
+        "pack": 1671.783,
+        "extract": 212.46,
+        "size": 33159681,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "7-Zip",
+        "i": 3,
+        "pack": 1668.583,
+        "extract": 194.983,
+        "size": 33159681,
+        "ok": true
+      },
+      {
+        "ext": "7z",
+        "tool": "Zyl",
+        "i": 3,
+        "pack": 745.826,
+        "extract": 116.165,
+        "size": 33279476,
+        "ok": true
+      },
+      {
+        "ext": "zyl",
+        "tool": "Zyl",
+        "i": 0,
+        "pack": 89.653,
+        "extract": 57.842,
+        "size": 33251657,
+        "ok": true
+      },
+      {
+        "ext": "zyl",
+        "tool": "Zyl",
+        "i": 1,
+        "pack": 86.368,
+        "extract": 54.954,
+        "size": 33251657,
+        "ok": true
+      },
+      {
+        "ext": "zyl",
+        "tool": "Zyl",
+        "i": 2,
+        "pack": 94.432,
+        "extract": 56.914,
+        "size": 33251657,
+        "ok": true
+      },
+      {
+        "ext": "zyl",
+        "tool": "Zyl",
+        "i": 3,
+        "pack": 92.671,
+        "extract": 55.073,
+        "size": 33251657,
+        "ok": true
+      }
+    ]
+  }
+}

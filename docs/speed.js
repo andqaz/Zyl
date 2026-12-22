@@ -10,14 +10,36 @@ function benchmarkContext(os, lang) {
     macOS: 'macOS 27.3 · M1 Pro',
     Ubuntu: 'Ubuntu 26.04 · VMware · 8 vCPU'
   };
-  return hosts[os]+' · '+fileCount(190,lang)+' · '+medians[lang];
+  return hosts[os]+' · '+fileCount(2000,lang)+' · '+medians[lang];
+}
+
+// При распаковке все программы читают один и тот же файл.
+const sharedInput = {
+  ru:'Один и тот же архив', en:'Same archive', kk:'Бірдей архив', de:'Dasselbe Archiv',
+  es:'Mismo archivo', fr:'Même archive', it:'Stesso archivio', pt:'Mesmo arquivo',
+  zh:'同一压缩包', ja:'同一のアーカイブ', ko:'동일한 압축 파일'
+};
+
+const guiStartup = {
+  ru:'С запуском интерфейса File Roller', en:'Includes File Roller GUI startup',
+  kk:'File Roller интерфейсін іске қосу уақытымен', de:'Inkl. Start der File Roller-Oberfläche',
+  es:'Incluye el inicio de la interfaz de File Roller', fr:'Démarrage de l’interface File Roller inclus',
+  it:'Avvio dell’interfaccia di File Roller incluso', pt:'Inclui o início da interface do File Roller',
+  zh:'含 File Roller 图形界面启动时间', ja:'File Roller の GUI 起動時間を含む', ko:'File Roller GUI 시작 시간 포함'
+};
+
+function measurementContext(sample, lang) {
+  const context = benchmarkContext(sample.os, lang);
+  return sample.tools.includes('File Roller (GUI)') ? context+' · '+guiStartup[lang] : context;
 }
 
 function archiveSize(sample, i, lang) {
   const line = document.createElement('small');
   line.className = 'zyl-stats';
-  const size = (sample.bytes[i]/1e6).toLocaleString(lang,{maximumFractionDigits:2});
-  line.textContent = zylSpeedCopy[lang].archive+' '+size+' MB';
+  const bytes = sample.referenceBytes ?? sample.bytes[i];
+  const size = (bytes/1e6).toLocaleString(lang,{maximumFractionDigits:2});
+  const label = sample.referenceBytes ? sharedInput[lang] : zylSpeedCopy[lang].archive;
+  line.textContent = label+' '+size+' MB';
   return line;
 }
 
@@ -27,9 +49,9 @@ const speed = (() => {
   const tasks = ['extract', 'create'];
   const buttons = [...id('speed-tasks').children];
   const formats = id('speed-formats');
-  const codecs = ['ZYL','ZIP','7z'];
+  const codecs = [...formats.children].map(button => button.textContent);
   const requested = new URLSearchParams(location.search).get('format')?.toLowerCase();
-  let codec = codecs.find(name => name.toLowerCase() === requested) || 'ZYL';
+  let codec = codecs.find(name => name.toLowerCase() === requested) || 'ZIP';
   let mac, linux;
   let selected;
   let index = 0;
@@ -49,11 +71,11 @@ const speed = (() => {
     })+' '+flightCopy[lang].seconds;
     const actions = [copy.unzip,copy.zip].map(label => label.replace('ZIP',codec));
     id('speed-format').textContent = selected.format;
-    id('speed-files').textContent = fileCount(190,lang);
+    id('speed-files').textContent = fileCount(2000,lang);
     id('speed-time').textContent = copy.time.replace('@',seconds(selected.times[0]));
     id('speed-claim').textContent = actions[index]+' · '+archiveSize(selected,0,lang).textContent;
-    id('speed-legend').textContent = copy.legend;
-    id('speed-conditions').textContent = benchmarkContext(os,lang);
+    id('speed-legend').textContent = selected.tools.length > 1 ? copy.legend : '';
+    id('speed-conditions').textContent = measurementContext(selected,lang);
     id('show-tests').textContent = copy.more;
     id('close-tests').setAttribute('aria-label',copy.close);
     [...formats.children].forEach((button,i) => button.setAttribute('aria-pressed',String(codecs[i] === codec)));
@@ -72,7 +94,7 @@ const speed = (() => {
       const bar = document.createElement('div');
       bar.style.setProperty('--duration', times[i] / longest * 100 + '%');
       row.append(name, value, bar);
-      if (tools.length === 2) row.append(archiveSize(selected,i,lang));
+      if (!selected.referenceBytes && tools.length <= 2) row.append(archiveSize(selected,i,lang));
       return row;
     }));
   }

@@ -1,0 +1,47 @@
+# Shared archive benchmarks
+
+All tools extracted **the same ZIP** on Windows, macOS and Ubuntu. We used 2,000 synthetic files in 40 directories (130,841,926 bytes). Times are medians of three runs after one warm-up, including process startup and file I/O.
+
+| ZIP extraction | Zyl 2.0.3 | 7-Zip 26.06 | System tool | System time / Zyl time |
+|---|---:|---:|---|---:|
+| Windows | 579.772 ms | 1020.198 ms | Windows tar · 717.732 ms | 1.24× |
+| macOS | 104.661 ms | 249.145 ms | ditto · 467.867 ms | 4.47× |
+| Ubuntu | 35.655 ms | 117.077 ms | File Roller (GUI) · 1063.305 ms | 29.82× |
+
+Ubuntu File Roller includes GUI, Xvfb and D-Bus startup. The command-line comparison on Ubuntu was 35.655 ms for Zyl versus 117.077 ms for 7-Zip. Results depend on data, storage and cache state.
+
+## All results
+
+| System | Format | Tool | Create (ms) | Extract (ms) | Created bytes |
+|---|---|---|---:|---:|---:|
+| Windows | ZIP | Zyl 2.0.3 | 98.956 | 579.772 | 33,793,653 |
+| Windows | ZIP | 7-Zip 26.06 | 196.273 | 1020.198 | 33,807,206 |
+| Windows | ZIP | Windows tar | 907.831 | 717.732 | 33,886,977 |
+| Windows | 7z | Zyl 2.0.3 | 764.989 | 625.027 | 33,277,484 |
+| Windows | 7z | 7-Zip 26.06 | 1173.586 | 1001.751 | 33,156,379 |
+| Windows | ZYL | Zyl 2.0.3 | 274.586 | 641.529 | 33,386,509 |
+| macOS | ZIP | Zyl 2.0.3 | 53.581 | 104.661 | 33,793,653 |
+| macOS | ZIP | 7-Zip 26.06 | 297.416 | 249.145 | 33,807,206 |
+| macOS | ZIP | ditto | 782.076 | 467.867 | 33,821,561 |
+| macOS | 7z | Zyl 2.0.3 | 478.571 | 123.653 | 33,279,488 |
+| macOS | 7z | 7-Zip 26.06 | 2039.526 | 259.001 | 33,159,851 |
+| macOS | ZYL | Zyl 2.0.3 | 113.53 | 98.952 | 33,255,846 |
+| Ubuntu | ZIP | Zyl 2.0.3 | 55.937 | 35.655 | 33,793,653 |
+| Ubuntu | ZIP | 7-Zip 26.06 | 539.549 | 117.077 | 33,807,206 |
+| Ubuntu | ZIP | File Roller (GUI) | 1509.763 | 1063.305 | 33,832,956 |
+| Ubuntu | 7z | Zyl 2.0.3 | 745.826 | 111.63 | 33,279,476 |
+| Ubuntu | 7z | 7-Zip 26.06 | 1671.783 | 205.002 | 33,159,681 |
+| Ubuntu | ZYL | Zyl 2.0.3 | 92.671 | 55.073 | 33,251,657 |
+
+## Method
+
+The [generator](../release_190.py) uses seed 190. Every fourth file contains pseudo-random bytes. The rest repeat a file-specific 64-byte pattern. These are deliberately compressible files.
+
+- ZIP input, 33,728,521 bytes, Python Deflate 6, SHA-256 `69e65d78e00ac98c13ad1f983ec194d6678e87ffc618cfc5d2ff2ef942398531`.
+- 7z input, 33,156,378 bytes, 7-Zip 26.06 solid level 5, SHA-256 `2e5f2de6658ac200692263b2ad1a14d6d8120e243f9c59a04cc5df9b4c23dbbb`.
+- Both archives were copied byte for byte to all three machines. Each extraction used an empty destination. All relative file paths and SHA-256 hashes were checked after every extraction. Each warm-up ZIP and 7z output was also extracted with 7-Zip and verified. Verification and cleanup were outside the timer.
+- Creation used the same input tree. Created sizes are separate from the fixed extraction inputs. ZYL is a standalone round trip with Zyl only. Tool order rotated between runs.
+- Zyl 2.0.3 used the packaged CLI with `pack -level 5` and `extract`. 7-Zip used `a -mx=5` and `x`. System tools used ZIP defaults.
+- Windows 11, Core Ultra 9 285K, internal SSD, bsdtar 3.8.9. macOS 27.3, Apple M1 Pro, ditto. Ubuntu 26.04, VMware, 8 virtual CPUs, File Roller 44.6.
+
+[Run data in milliseconds and SHA-256 hashes](runs.json) · [Earlier 190-file comparison](../release-203/README.md)
