@@ -10,7 +10,7 @@ are separately licensed under MIT (see sdk/LICENSE):
 
 - the ZYL format specification and SDK in sdk/;
 - the CLI source files rust/src/main.rs, rust/src/desktop.rs,
-  rust/src/job_cli.rs, rust/src/bin/zyl-sfx-rs.rs,
+  rust/src/job_cli.rs, rust/src/unix_job.rs, rust/src/bin/zyl-sfx-rs.rs,
   rust/src/bin/sfx/command.rs and the SDK transport rust/src/bin/zyl-sdk-rs.rs.
 
 The restrictions below do not apply to these MIT materials. Linking or
