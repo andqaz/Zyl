@@ -1,13 +1,13 @@
 <!doctype html>
 <!-- Четыре плана закреплены в общей перспективе. Дистанцию задаёт обычная прокрутка страницы. -->
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070611"><title>Zyl · Archiver</title><script src="entry.js"></script><link rel="icon" type="image/x-icon" href="assets/zyl-1.1.1.ico"><link rel="stylesheet" href="flight.css?v=164"><script defer src="flight-copy.js?v=170"></script><script defer src="lightfield.js"></script><script defer src="benchmarks.js?v=161"></script><script defer src="detect-download.js?v=127-store"></script><link rel="stylesheet" href="features.css">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070611"><title>Zyl · Archiver</title><script src="entry.js"></script><link rel="icon" type="image/x-icon" href="assets/zyl-1.1.1.ico"><link rel="stylesheet" href="flight.css?v=201"><script defer src="flight-copy.js?v=170"></script><script defer src="lightfield.js"></script><script defer src="benchmarks.js?v=201"></script><script defer src="detect-download.js?v=127-store"></script><link rel="stylesheet" href="features.css?v=181">
 <script defer src="flight-locales.js?v=170"></script>
-<script defer src="feature-copy.js"></script>
-<script defer src="features.js"></script>
-<link rel="stylesheet" href="speed.css">
-<script defer src="speed-copy.js"></script>
-<script defer src="speed.js?v=170"></script>
-<script defer src="flight.js?v=170"></script></head>
+<script defer src="feature-copy.js?v=201"></script>
+<script defer src="features.js?v=201"></script>
+<link rel="stylesheet" href="speed.css?v=201">
+<script defer src="speed-copy.js?v=201"></script>
+<script defer src="speed.js?v=201"></script>
+<script defer src="flight.js?v=201"></script></head>
 <body><main id="route"><div id="cockpit">
 <canvas id="space" aria-hidden="true"></canvas><div class="shade"></div>
 <header><button id="home" aria-label="Zyl"><img class="app-icon" src="assets/zyl-1.1.1.png" width="40" height="40" alt="">Zyl</button><nav id="stations"></nav><div class="utilities"><label class="select-wrap"><svg class="language-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg><select id="locale" aria-label="Язык / Тіл / Language"></select></label></div></header>
@@ -15,12 +15,16 @@
 <section class="scene" id="speed" inert>
   <div class="speed-layout">
     <div class="speed-result" aria-live="polite" aria-atomic="true">
-      <p class="over">ZIP</p>
+      <p class="over" id="speed-format">ZIP</p>
       <h2><span id="speed-files"></span> <span id="speed-time"></span></h2>
       <p id="speed-claim"></p>
     </div>
     <figure class="speed-chart">
-      <div id="speed-tasks"><button></button><button></button></div>
+      <div class="speed-selectors">
+        <div id="speed-systems"><button>Windows</button><button>macOS</button></div>
+        <div id="speed-formats"><button>ZYL</button><button>ZIP</button></div>
+      </div>
+      <div id="speed-tasks"><button></button><button></button><button hidden></button></div>
       <ul id="speed-bars"></ul>
       <figcaption><span id="speed-legend"></span><small id="speed-conditions"></small></figcaption>
     </figure>
@@ -41,17 +45,22 @@
       <span class="feature-index"><span class="count"></span> / <span class="total"></span></span>
     </div>
   </div>
-  <img alt="" decoding="async">
+  <div class="feature-view">
+    <div id="feature-systems"><button>Windows</button><button>macOS</button><button>Linux</button></div>
+    <img alt="" decoding="async">
+  </div>
 </section>
-<section class="scene" inert><div><p class="over">ZYL / 1.7.0</p><h2 data-copy="arrival"></h2><div class="build"><label class="select-wrap"><select id="package" aria-describedby="compatibility"></select></label><a id="download" class="action"><span></span><b aria-hidden="true"><i>↓</i></b></a></div><p class="detail" id="compatibility" aria-live="polite"></p><section class="formats" aria-labelledby="formats-title">
+<section class="scene" inert><div><p class="over">ZYL / 2.0.1</p><h2 data-copy="arrival"></h2><div class="build"><label class="select-wrap"><select id="package" aria-describedby="compatibility"></select></label><a id="download" class="action"><span></span><b aria-hidden="true"><i>↓</i></b></a></div><p class="detail" id="compatibility" aria-live="polite"></p><div class="stores"><a class="store-badge" href="https://apps.microsoft.com/detail/9N7LX0B2LGSR"><img id="store-badge-image" src="assets/store-en.svg" alt="Zyl · Microsoft Store" width="161" height="44"></a><a href="https://snapcraft.io/zyl-archiver"><img src="assets/snap-store.svg" width="143" height="44" alt="Zyl · Ubuntu Snap Store"></a></div>
+<div class="snap-install"><code id="snap-command">sudo snap install zyl-archiver</code>
+<button type="button" id="copy-snap" aria-describedby="snap-command"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/></svg></button></div><section class="formats" aria-labelledby="formats-title">
 <h3 id="formats-title" data-copy="formatsTitle"></h3>
 <dl>
-<div><dt data-copy="archives"></dt><dd>ZIP, 7z, TAR, TAR.GZ, TAR.XZ, TAR.ZST, TAR.BZ2, TAR.LZ4, CAB</dd></div>
+<div><dt data-copy="archives"></dt><dd>ZYL, ZIP, 7z, TAR, TAR.GZ, TAR.XZ, TAR.ZST, TAR.BZ2, TAR.LZ4, CAB</dd></div>
 <div><dt data-copy="singleFiles"></dt><dd>GZ, XZ, ZST, BZ2, LZ4</dd></div>
 <div><dt data-copy="diskImages"></dt><dd>ISO, DMG</dd></div>
 <div><dt data-copy="readOnly"></dt><dd>RAR, IMG, WIM</dd></div>
-</dl></section><a class="source" href="https://github.com/andqaz/Zyl/blob/v1.7.0/LICENSE" data-copy="license"></a>
-<a class="store-badge" href="https://apps.microsoft.com/detail/9N7LX0B2LGSR"><img id="store-badge-image" src="assets/store-en.svg" alt="Zyl · Microsoft Store" width="161" height="44"></a></div></section></div>
+</dl></section><a class="source" href="https://github.com/andqaz/Zyl/blob/v2.0.1/LICENSE" data-copy="license"></a>
+</div></section></div>
 <footer><small>© 2026 Andrey Komarov</small>
   <small class="origin" lang="en" translate="no">Made in KZ with LOVE</small>
 </footer></div></main><dialog id="measurements" aria-labelledby="show-tests">

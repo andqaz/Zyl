@@ -24,8 +24,31 @@
 }
 #features .over { display:flex; align-items:center; gap: .75em; font-size: clamp(15px,1.2vw,22px); }
 #features .over::before { content:''; width:2em; height:2px; background:var(--gold); box-shadow:0 0 10px #ffbc88; }
+#features .feature-view {
+  display:grid;
+  justify-items:center;
+  align-items:center;
+  grid-template-rows:auto min(35vw,60svh);
+  gap:clamp(10px,2svh,24px);
+  min-width:0;
+  max-width:100%;
+}
+#feature-systems {
+  display:flex;
+  padding:4px;
+  border:1px solid #ffffff36;
+  border-radius:40px;
+  background:#100f23de;
+  font-size:clamp(14px,1.1vw,19px);
+}
+#feature-systems button {padding:0 clamp(8px,1.5vw,21px);min-height:38px;border-radius:32px;color:#eee9f5;font-weight:600}
+#feature-systems button[aria-pressed=true] {background:linear-gradient(110deg,#f7c3a1,#ffe5c6);color:#241725}
+#feature-systems button[aria-pressed=false]:hover {background:#ffffff14}
 #features img {
+  min-width:0;
+  min-height:0;
   width:100%;
+  height:100%;
   max-height:67svh;
   object-fit:contain;
   justify-self:center;
@@ -55,13 +78,15 @@
 }
 @media (max-width:700px) and (orientation:portrait) {
   #features {grid-template-columns:100%;gap:2vh;align-items:center;padding:0 var(--edge)}
-  #features img {grid-row:1;height:min(33svh,54vw)}
+  #features .feature-view {grid-row:1;grid-template-rows:auto min(28svh,52vw);gap:10px}
+  #feature-systems button {min-height:32px}
   #features h2 {font-size:clamp(28px,8vw,46px)}
   #features .over {margin-bottom:8px;font-size:14px}
   #features .feature-description {font-size:clamp(15px,2.1svh,20px);margin-top:10px}
   .feature-controls {margin-top:14px}
 }
 @media (max-height:560px) {
+  #feature-systems button {min-height:28px}
   #features h2 {font-size:clamp(22px,4vw,40px)}
   #features .feature-description {font-size:14px;margin-top:6px}
   #features .over {margin-bottom:6px;font-size:13px}
@@ -73,7 +98,7 @@
   header nav button span {overflow-wrap:anywhere}
 }
 @media (max-width:370px) and (max-height:650px) {
-  #features img {height:24svh}
+  #features .feature-view {grid-template-rows:auto 20svh}
   #features .feature-description {font-size:14px}
 }
 

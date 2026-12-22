@@ -1,0 +1,66 @@
+{
+  "system": "macOS-27.3-arm64-arm-64bit",
+  "threads": 10,
+  "seed": 190,
+  "files": 2000,
+  "rows": [
+    {
+      "tool": "zyl",
+      "create": 0.08239429200000004,
+      "size": 33793287,
+      "extract": 0.13298608300000003,
+      "sha256": "a05b7225a137f233374b310300e99b947468f2599f66f2d1fdb3fec94b2eeb32",
+      "ok": true
+    },
+    {
+      "tool": "ditto",
+      "create": 0.823805125,
+      "size": 33821561,
+      "extract": 0.553307875,
+      "sha256": "57f5584c3d33808396ff5bf2f9c5cf6079eae4da1b28b39df569d735f944cf96",
+      "ok": true
+    },
+    {
+      "tool": "ditto",
+      "create": 0.8444585419999999,
+      "size": 33821561,
+      "extract": 0.5604411250000005,
+      "sha256": "57f5584c3d33808396ff5bf2f9c5cf6079eae4da1b28b39df569d735f944cf96",
+      "ok": true
+    },
+    {
+      "tool": "zyl",
+      "create": 0.08656654099999983,
+      "size": 33793287,
+      "extract": 0.12889329199999988,
+      "sha256": "a05b7225a137f233374b310300e99b947468f2599f66f2d1fdb3fec94b2eeb32",
+      "ok": true
+    },
+    {
+      "tool": "zyl",
+      "create": 0.052507707999999376,
+      "size": 33793287,
+      "extract": 0.12792229099999997,
+      "sha256": "a05b7225a137f233374b310300e99b947468f2599f66f2d1fdb3fec94b2eeb32",
+      "ok": true
+    },
+    {
+      "tool": "ditto",
+      "create": 0.8308557920000004,
+      "size": 33821561,
+      "extract": 0.5479433339999993,
+      "sha256": "e55801b14ca9f870980ae186e7460d0d3f6b4e58207799e72e03d37466dd7027",
+      "ok": true
+    }
+  ],
+  "zyl": {
+    "create": 0.08239429200000004,
+    "extract": 0.12889329199999988,
+    "size": 33793287
+  },
+  "ditto": {
+    "create": 0.8308557920000004,
+    "extract": 0.553307875,
+    "size": 33821561
+  }
+}

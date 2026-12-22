@@ -133,3 +133,197 @@ const speedCopy = {
     "close": "닫기"
   }
 };
+
+const macSpeedCopy = {
+  "ru": {
+    "claim": "В нашем тесте на @ у Zyl ушло на % меньше времени, чем у Archive Utility.",
+    "actions": [
+      "распаковку ZIP",
+      "создание ZIP",
+      "распаковку 7z"
+    ],
+    "method": "Медиана 3 запусков. Для Zyl измеряли запуск ядра, для Archive Utility — приложения целиком."
+  },
+  "en": {
+    "claim": "Zyl took % less time to @ than Archive Utility in this test.",
+    "actions": [
+      "extract a ZIP",
+      "create a ZIP",
+      "extract a 7z archive"
+    ],
+    "method": "Median of 3 runs. Timing includes engine startup for Zyl and full app launch for Archive Utility."
+  },
+  "kk": {
+    "claim": "Сынақта Zyl @ Archive Utility-ге қарағанда % аз уақыт жұмсады.",
+    "actions": [
+      "ZIP архивін ашуға",
+      "ZIP архивін жасауға",
+      "7z архивін ашуға"
+    ],
+    "method": "3 іске қосудың медианасы. Zyl ядросының және Archive Utility қолданбасының толық іске қосылу уақыты есепке алынды."
+  },
+  "de": {
+    "claim": "Zyl benötigte in diesem Test % weniger Zeit als Archive Utility, um @.",
+    "actions": [
+      "eine ZIP-Datei zu entpacken",
+      "eine ZIP-Datei zu erstellen",
+      "ein 7z-Archiv zu entpacken"
+    ],
+    "method": "Median aus 3 Läufen. Inklusive Start der Zyl-Engine bzw. der gesamten App Archive Utility."
+  },
+  "es": {
+    "claim": "En esta prueba, Zyl tardó un % menos que Archive Utility en @.",
+    "actions": [
+      "extraer un ZIP",
+      "crear un ZIP",
+      "extraer un archivo 7z"
+    ],
+    "method": "Mediana de 3 ejecuciones. Se incluye el inicio del motor de Zyl y de la aplicación completa Archive Utility."
+  },
+  "fr": {
+    "claim": "Dans ce test, Zyl a mis % de temps en moins qu’Archive Utility pour @.",
+    "actions": [
+      "extraire un ZIP",
+      "créer un ZIP",
+      "extraire une archive 7z"
+    ],
+    "method": "Médiane de 3 essais. Démarrage du moteur Zyl et lancement complet d’Archive Utility compris."
+  },
+  "it": {
+    "claim": "In questo test Zyl ha impiegato il % di tempo in meno rispetto ad Archive Utility per @.",
+    "actions": [
+      "estrarre uno ZIP",
+      "creare uno ZIP",
+      "estrarre un archivio 7z"
+    ],
+    "method": "Mediana di 3 prove. Include l’avvio del motore Zyl e dell’intera app Archive Utility."
+  },
+  "pt": {
+    "claim": "Neste teste, o Zyl levou % menos tempo que o Archive Utility para @.",
+    "actions": [
+      "extrair um ZIP",
+      "criar um ZIP",
+      "extrair um arquivo 7z"
+    ],
+    "method": "Mediana de 3 execuções. Inclui a inicialização do mecanismo do Zyl e do aplicativo Archive Utility completo."
+  },
+  "zh": {
+    "claim": "在本次测试中，Zyl @所用时间比 Archive Utility 少 %。",
+    "actions": [
+      "解压 ZIP",
+      "创建 ZIP",
+      "解压 7z"
+    ],
+    "method": "3 次测试的中位数。计时包括 Zyl 引擎启动和 Archive Utility 整个应用的启动。"
+  },
+  "ja": {
+    "claim": "今回のテストで、Zyl の@にかかった時間は Archive Utility より % 短くなりました。",
+    "actions": [
+      "ZIP の展開",
+      "ZIP の作成",
+      "7z の展開"
+    ],
+    "method": "3 回の中央値。Zyl はエンジンの起動、Archive Utility はアプリ全体の起動を含みます。"
+  },
+  "ko": {
+    "claim": "이번 테스트에서 Zyl의 @ 시간은 Archive Utility보다 % 짧았습니다.",
+    "actions": [
+      "ZIP 압축 해제",
+      "ZIP 생성",
+      "7z 압축 해제"
+    ],
+    "method": "3회 실행의 중앙값입니다. Zyl 엔진과 Archive Utility 전체 앱의 시작 시간을 포함합니다."
+  }
+};
+
+// Подписи экспериментального формата. Процент экономии времени вычисляется по замеру.
+const zylSpeedCopy = {
+  "ru": {
+    "stage": "В разработке",
+    "create": "В нашем тесте упаковка в ZYL заняла на % меньше времени, чем в 7z Solid. Архив получился чуть меньше.",
+    "extract": "Распаковка заняла на % меньше времени, чем у 7z Solid. Индекс ZYL позволяет извлекать файлы по отдельности.",
+    "archive": "Архив",
+    "peak": "Пик памяти",
+    "run": "1 запуск"
+  },
+  "en": {
+    "stage": "Experimental format",
+    "create": "In our test, creating a .zyl archive took % less time than 7z Solid and produced a slightly smaller file.",
+    "extract": "Extraction took % less time than 7z Solid. The ZYL index also lets you retrieve individual files directly.",
+    "archive": "Archive",
+    "peak": "Peak RAM",
+    "run": "1 run"
+  },
+  "kk": {
+    "stage": "Сынақтағы формат",
+    "create": ".zyl архивін жасауға 7z Solid-пен салыстырғанда % аз уақыт кетті. Архив те сәл кішірек болды.",
+    "extract": "Архивті ашуға 7z Solid-пен салыстырғанда % аз уақыт кетті. ZYL индексі жеке файлды бірден алуға мүмкіндік береді.",
+    "archive": "Архив",
+    "peak": "Ең көп жад",
+    "run": "1 сынақ"
+  },
+  "de": {
+    "stage": "Experimentelles Format",
+    "create": "In unserem Test dauerte das Erstellen eines .zyl-Archivs % kürzer als mit 7z Solid. Die Datei war etwas kleiner.",
+    "extract": "Das Entpacken dauerte % kürzer als mit 7z Solid. Mit dem ZYL-Index lassen sich einzelne Dateien direkt abrufen.",
+    "archive": "Archiv",
+    "peak": "RAM-Spitze",
+    "run": "1 Durchlauf"
+  },
+  "es": {
+    "stage": "Formato experimental",
+    "create": "En nuestra prueba, crear un archivo .zyl llevó un % menos de tiempo que con 7z Solid y ocupó algo menos de espacio.",
+    "extract": "La extracción tardó un % menos que con 7z Solid. El índice ZYL permite acceder a archivos individuales.",
+    "archive": "Archivo",
+    "peak": "RAM máxima",
+    "run": "1 prueba"
+  },
+  "fr": {
+    "stage": "Format expérimental",
+    "create": "Dans notre test, créer une archive .zyl a pris % de temps en moins qu’avec 7z Solid. Le fichier était un peu plus petit.",
+    "extract": "L’extraction a pris % de temps en moins qu’avec 7z Solid. L’index ZYL donne un accès direct à chaque fichier.",
+    "archive": "Archive",
+    "peak": "Pic RAM",
+    "run": "1 essai"
+  },
+  "it": {
+    "stage": "Formato sperimentale",
+    "create": "Nel test, creare un archivio .zyl ha richiesto il % di tempo in meno rispetto a 7z Solid. Il file era leggermente più piccolo.",
+    "extract": "L’estrazione ha richiesto il % di tempo in meno rispetto a 7z Solid. L’indice ZYL dà accesso diretto ai singoli file.",
+    "archive": "Archivio",
+    "peak": "Picco RAM",
+    "run": "1 prova"
+  },
+  "pt": {
+    "stage": "Formato experimental",
+    "create": "No teste, criar um arquivo .zyl levou % menos tempo que com 7z Solid. O arquivo ficou um pouco menor.",
+    "extract": "A extração levou % menos tempo que com 7z Solid. O índice ZYL oferece acesso direto a arquivos individuais.",
+    "archive": "Arquivo",
+    "peak": "Pico de RAM",
+    "run": "1 teste"
+  },
+  "zh": {
+    "stage": "实验性格式",
+    "create": "在我们的测试中，创建 .zyl 压缩包比使用 7z 固实压缩少用 % 的时间，文件也略小。",
+    "extract": "解压用时比 7z 固实压缩少 %。通过 ZYL 索引可直接提取单个文件。",
+    "archive": "压缩包",
+    "peak": "峰值内存",
+    "run": "单次测试"
+  },
+  "ja": {
+    "stage": "実験的な形式",
+    "create": "今回のテストでは .zyl の作成時間が 7z ソリッド圧縮より % 短く、ファイルも少し小さくなりました。",
+    "extract": "展開時間は 7z ソリッド圧縮より % 短くなりました。ZYL の索引で個別のファイルを直接取り出せます。",
+    "archive": "サイズ",
+    "peak": "最大メモリ",
+    "run": "測定 1 回"
+  },
+  "ko": {
+    "stage": "실험적 형식",
+    "create": "테스트에서 .zyl 압축은 7z 솔리드 압축보다 시간이 % 적게 걸렸고 파일 크기도 조금 작았습니다.",
+    "extract": "압축 해제 시간이 7z 솔리드보다 % 짧았습니다. ZYL 색인으로 개별 파일을 바로 추출할 수 있습니다.",
+    "archive": "크기",
+    "peak": "최대 메모리",
+    "run": "1회 측정"
+  }
+};

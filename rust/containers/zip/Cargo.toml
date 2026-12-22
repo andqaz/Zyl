@@ -1,0 +1,17 @@
+[package]
+name="zyl-zip"
+version="0.25.0"
+edition="2024"
+publish=false
+[dependencies]
+anyhow="1"
+zyl-codecs={path="../../src/codecs"}
+byteorder="1"
+aes="0.8"
+ctr="0.9"
+getrandom="0.2"
+pbkdf2="0.12"
+hmac="0.12"
+sha1="0.10"
+subtle="2"
+zeroize="1"

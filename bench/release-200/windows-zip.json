@@ -1,0 +1,149 @@
+[
+  {
+    "turn": 0,
+    "app": "Zyl",
+    "pack": 92.6,
+    "extract": 602.3,
+    "size": 33560736
+  },
+  {
+    "turn": 0,
+    "app": "7-Zip",
+    "pack": 244.7,
+    "extract": 1471.7,
+    "size": 33575517
+  },
+  {
+    "turn": 0,
+    "app": "Windows tar",
+    "pack": 989.0,
+    "extract": 840.8,
+    "size": 33654385
+  },
+  {
+    "turn": 1,
+    "app": "7-Zip",
+    "pack": 218.8,
+    "extract": 1534.8,
+    "size": 33575517
+  },
+  {
+    "turn": 1,
+    "app": "Windows tar",
+    "pack": 1064.3,
+    "extract": 952.7,
+    "size": 33654385
+  },
+  {
+    "turn": 1,
+    "app": "Zyl",
+    "pack": 96.7,
+    "extract": 577.7,
+    "size": 33560736
+  },
+  {
+    "turn": 2,
+    "app": "Windows tar",
+    "pack": 1004.4,
+    "extract": 936.3,
+    "size": 33654385
+  },
+  {
+    "turn": 2,
+    "app": "Zyl",
+    "pack": 98.0,
+    "extract": 517.7,
+    "size": 33560736
+  },
+  {
+    "turn": 2,
+    "app": "7-Zip",
+    "pack": 245.3,
+    "extract": 1383.3,
+    "size": 33575517
+  },
+  {
+    "turn": 3,
+    "app": "Zyl",
+    "pack": 91.4,
+    "extract": 551.9,
+    "size": 33560736
+  },
+  {
+    "turn": 3,
+    "app": "7-Zip",
+    "pack": 225.4,
+    "extract": 1417.5,
+    "size": 33575517
+  },
+  {
+    "turn": 3,
+    "app": "Windows tar",
+    "pack": 949.4,
+    "extract": 930.5,
+    "size": 33654385
+  },
+  {
+    "turn": 4,
+    "app": "7-Zip",
+    "pack": 202.9,
+    "extract": 1417.3,
+    "size": 33575517
+  },
+  {
+    "turn": 4,
+    "app": "Windows tar",
+    "pack": 1151.3,
+    "extract": 952.4,
+    "size": 33654385
+  },
+  {
+    "turn": 4,
+    "app": "Zyl",
+    "pack": 86.5,
+    "extract": 560.2,
+    "size": 33560736
+  },
+  {
+    "turn": 5,
+    "app": "Windows tar",
+    "pack": 947.4,
+    "extract": 851.6,
+    "size": 33654385
+  },
+  {
+    "turn": 5,
+    "app": "Zyl",
+    "pack": 87.7,
+    "extract": 513.0,
+    "size": 33560736
+  },
+  {
+    "turn": 5,
+    "app": "7-Zip",
+    "pack": 225.4,
+    "extract": 1391.1,
+    "size": 33575517
+  },
+  {
+    "turn": 6,
+    "app": "Zyl",
+    "pack": 90.5,
+    "extract": 516.3,
+    "size": 33560736
+  },
+  {
+    "turn": 6,
+    "app": "7-Zip",
+    "pack": 227.5,
+    "extract": 1382.8,
+    "size": 33575517
+  },
+  {
+    "turn": 6,
+    "app": "Windows tar",
+    "pack": 891.7,
+    "extract": 787.8,
+    "size": 33654385
+  }
+]

@@ -1,4 +1,4 @@
-Zyl 1.7.0 — Руководство пользователя
+Zyl 2.0.1 — Руководство пользователя
 Архиватор для Windows, macOS и Linux.
 
 Как сравнить архив с папкой
@@ -54,7 +54,9 @@ Shift и выберите «Извлечь выбранное…» в конте
 отказаться от них или вернуться к работе.
 
 Проводник и настройки
-При установке выберите типы файлов и команды меню Проводника. Чтобы
+Установка в Windows не требует прав администратора. В параметрах выберите
+язык, типы файлов и ярлык на рабочем столе. Ярлык в «Пуск» создаётся всегда.
+Для тихой установки используйте /quiet, для показа прогресса — /passive. Чтобы
 распаковывать архивы двойным щелчком, назначьте Zyl приложением по умолчанию в
 параметрах Windows. Основное меню Windows 11 требует режима разработчика. В
 остальных случаях используйте расширенное меню. В настройках Zyl можно
@@ -122,7 +124,7 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 
 ------------------------------
 
-Zyl 1.7.0 — Пайдаланушы нұсқаулығы
+Zyl 2.0.1 — Пайдаланушы нұсқаулығы
 Windows, macOS және Linux жүйелеріне арналған архиватор.
 
 Архивті қалтамен салыстыру
@@ -180,7 +182,9 @@ Zyl қолданбасын «Бастау» мәзірінен іске қосы
 жұмысқа оралуға болады.
 
 Жетектеуші және баптаулар
-Орнату кезінде файл түрлері мен Жетектеуші мәзірінің пәрмендерін таңдаңыз.
+Орнату параметрлерінен тілді, файл түрлерін және жұмыс үстеліндегі таңбашаны
+таңдаңыз. «Бастау» мәзірінде таңбаша әрқашан жасалады. Үнсіз орнату үшін
+/quiet, ал орындалу барысын көрсету үшін /passive параметрін пайдаланыңыз.
 Екі рет шертіп шығару үшін Windows параметрлерінде Zyl қолданбасын әдепкі
 бағдарлама ретінде белгілеңіз. Windows 11 негізгі мәзірі үшін әзірлеуші режимі
 қажет. Басқа жағдайда кеңейтілген мәзірді пайдаланыңыз. Zyl баптауларында
@@ -249,7 +253,7 @@ set "ZYL=%LOCALAPPDATA%\Programs\Zyl\zyl.exe"
 
 ------------------------------
 
-Zyl 1.7.0 — User guide
+Zyl 2.0.1 — User guide
 An archiver for Windows, macOS and Linux.
 
 Compare an archive with a folder
@@ -302,7 +306,9 @@ on the Save button shows how many changes are queued. When closing the window,
 you can save the archive, discard changes or return to editing.
 
 Explorer and preferences
-Choose file associations and Explorer commands during setup. Select Zyl in
+In Options, choose the language, file types and desktop shortcut. A Start
+menu shortcut is always created. Use /quiet for unattended setup or /passive
+for progress only. No administrator access is needed. Select Zyl in
 Windows Default apps to extract by double-clicking. The Windows 11 primary
 menu requires Developer Mode. Otherwise use the extended menu. Change
 language, theme and file conflict handling in Zyl settings. Press F1 in the

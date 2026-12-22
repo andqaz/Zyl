@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zyl · User guide</title><link rel="stylesheet" href="help.css"></head>
 <body><main><nav><a href="ru.html">Русский</a> · <a href="kk.html">Қазақша</a> · <a href="en.html">English</a></nav>
-<header><small>Zyl 1.7.0</small><h1>User guide</h1></header>
+<header><small>Zyl 2.0.1</small><h1>User guide</h1>
+<p><strong>Zyl 2.0</strong> · Windows selects the installer language. Change it in Options, choose file types and decide whether to add a desktop shortcut. A Start menu shortcut is always created. To remove Zyl, open Settings → Apps → Installed apps.</p></header>
 <h2>Create an archive</h2><p>Choose Create archive and add files and folders to the draft, or drag them into the list. Choose Save, select the format and compression level, and enter a password for ZIP or 7z if needed. The system save dialog lets you choose the name and destination.</p>
 <h2>Self-extracting archive for Windows</h2><p>Choose SFX… in an open archive, or after adding files to a new archive. For ZIP files, Convert ZIP to SFX… in the Windows context menu saves the EXE beside the ZIP. Its contents are saved in a separate EXE. To set a password, enter it twice. Choose a folder beside the EXE, a destination selected by the recipient, or a new temporary folder. Files can be replaced, updated only when older, or confirmed individually. A password encrypts file contents with AES-256. If a file is selected to open, the recipient sees its full path and confirms the launch. A temporary folder can be removed after the selected program exits.</p>
 <h2>Automatic updates</h2><p>In Settings → Updates you can turn background updates on or off and see the last check’s status. Zyl checks at most once every 24 hours. It downloads the new version and activates it after you finish using Zyl. </p>
 <h2>Supported formats</h2>
 <ul>
-<li>Create and extract archives and disk images: ZIP, 7z, TAR, TAR.GZ, TAR.XZ, TAR.ZST, TAR.BZ2, TAR.LZ4, CAB, ISO, DMG.</li>
+<li>Create and extract archives and disk images: ZYL, ZIP, 7z, TAR, TAR.GZ, TAR.XZ, TAR.ZST, TAR.BZ2, TAR.LZ4, CAB, ISO, DMG.</li>
 <li>Compress and decompress a single file: GZ, XZ, ZST, BZ2, LZ4.</li>
 <li>Short TAR extensions: .tgz, .txz, .tbz and .tbz2.</li>
 <li>Browse and extract RAR archives. ZIP and 7z also support editing entries and saving several changes at once.</li>
@@ -36,4 +37,4 @@
 <p>Select the archive or open it, then choose … → Compare archive with folder… and select the folder that corresponds to the archive root. Zyl compares file contents using SHA-256 without extracting them to disk.</p><pre><code>zyl compare -- Documents.zip Documents
 zyl compare -password -- Backup.7z Backup</code></pre>
 <p>The report counts matching files and folders. Changed files have different contents. Missing items exist only in the archive. Extra items exist only in the folder. Names are case-sensitive. Save the full report as JSON.</p>
-</main></body></html>
+<section id="sfx"><h2>Self-extracting archives</h2><p>Create a Windows EXE from ZIP, 7z or ZYL. The recipient can extract files without installing Zyl.</p><p>Open the archive and choose Create self-extracting EXE from the … menu. Save the EXE and keep the original. Only run files you trust.</p><img style="max-width:100%" src="../assets/features/en/sfx.png" alt="Self-extracting archives"><p>Choose a destination, enter the password if prompted and start extraction. You can pause and resume. For a name conflict, replace the file, keep both or skip it. Scroll the final list to review skipped files.</p></section></main></body></html>

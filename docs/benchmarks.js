@@ -1,34 +1,21 @@
-/* Замеры для страницы скачивания. Каждая строка ссылается на отдельную
- * опубликованную серию. Время участников указано в секундах. */
+/* Измерения версии 2.0.0. Время в секундах. */
+const medians = {"en": "Median of 3 runs", "ru": "Медиана 3 запусков", "kk": "3 өлшемнің медианасы", "de": "Median aus 3 Durchläufen", "es": "Mediana de 3 pruebas", "fr": "Médiane de 3 essais", "it": "Mediana di 3 prove", "pt": "Mediana de 3 testes", "zh": "3 次测试的中位数", "ja": "3 回の中央値", "ko": "3회 측정 중앙값"};
+const macSamples = [
+  {format:'macOS · ZIP',task:'extract',zyl:0.128893,other:0.553308},
+  {format:'macOS · ZIP',task:'create',zyl:0.082394,other:0.830856}
+].map(row=>({...row,tool:'macOS ditto',files:2000,version:'2.0.0',report:'release-200/README.md'}));
+const zylSamples = [
+  {task:'create',zyl:0.259206,other:1.255423},
+  {task:'extract',zyl:0.721056,other:1.004594}
+].map(row=>({...row,format:'ZYL · 24 CPU',cpu:24,version:'2.0.0',files:2000,tool:'7-Zip 26.06 · 7z',bytes:[33386193,33156363],report:'release-200/README.md'}));
+const linuxSamples = [
+  {task:'create',zyl:0.218018,other:1.871656},
+  {task:'extract',zyl:0.118017,other:0.215458}
+].map(row=>({...row,format:'Linux · ZYL',cpu:2,version:'2.0.0',files:2000,tool:'7-Zip 26.00 · 7z',bytes:[33249726,33159262],report:'release-200/README.md'}));
 const siteBenchmarks = [
-  {format:'ZIP · 24 CPU', task:'create', zyl:0.142300, other:0.203300, extra:[['Windows tar',0.936850]], input:'zip160', version:'1.6.0', report:'zip-160.md'},
-  {format:'ZIP · 24 CPU', task:'extract', zyl:0.635650, other:2.244700, extra:[['Windows tar',2.653850]], input:'zip160', version:'1.6.0', report:'zip-160.md'},
-  {format:'ZIP · 2 CPU', task:'create', zyl:0.314700, other:0.711750, extra:[['Windows tar',0.872900]], input:'zip160', version:'1.6.0', report:'zip-160.md'},
-  {format:'ZIP · 2 CPU', task:'extract', zyl:0.982200, other:1.702150, extra:[['Windows tar',2.144750]], input:'zip160', version:'1.6.0', report:'zip-160.md'},
-  {format:'ZIP · 100 000', task:'create', zyl:3.4091, other:4.93905, input:'largeZip', version:'1.4.0', report:'zip-140.md'},
-  ...[
-    ['ZIP','create',35.73,65.09,123.77],
-    ['7z','create',58.45,64.18,942.33],
-    ['TAR.XZ','create',76.17,132.71,959.25],
-    ['TAR.BZ2','create',126.44,180.12,1404.88],
-    ['ZIP','extract',118.26,275.83,195.97],
-    ['RAR','extract',123.27,261.27,241.46],
-    ['WIM','extract',121.64,270.80,null],
-    ['IMG','extract',234.57,258.58,249.35]
-  ].map(([format,task,zyl,other,tar]) => ({
-    format, task, zyl:zyl/1000, other:other/1000, version:'1.4.0', input:'speedContext',
-    extra:tar == null ? [] : [['Windows tar',tar/1000]], report:'matrix-140.md'
-  })),
-  {format:'TAR.ZST', task:'extract', zyl:0.570, other:0.949, explorerSeries:{seconds:0.800, report:'tar-zst-extract-7zip-explorer.md'}, report:'tar-zst-extract-memory.md'},
-  {format:'TAR.GZ', task:'extract', zyl:0.587, other:0.943, extra:[['bsdtar',0.614],['explorer',0.867]], report:'tar-gz-mixed.md'},
-  {format:'TAR.LZ4', task:'create', zyl:0.734, other:4.491, tool:'7-Zip + lz4', extra:[['tar.exe + lz4',1.033]], report:'tar-lz4-size-speed.md'},
-  {format:'RAR', task:'extract', explorerSeries:{seconds:4.854, report:'rar-read-extract.md'}, zyl:0.895, other:1.153, report:'rar-extract-memory.md'},
-  {format:'RAR solid', task:'extract', zyl:0.907, other:1.153, report:'rar-extract-memory.md'},
-  {format:'CAB MSZIP', task:'extract', zyl:0.562, other:0.815, report:'cab-extract-memory.md'},
-  {format:'CAB LZX', task:'extract', zyl:0.585, other:0.847, report:'cab-extract-memory.md'},
-  {format:'ISO / UDF', task:'extract', zyl:24.623, other:35.874, input:'isoInput', report:'disk_image/windows10-udf.md'},
-  {format:'DMG · UDRO', task:'create', zyl:2.078, other:32.952, tool:'hdiutil create', os:'macOS ARM64', report:'disk_image/macos-dmg.md'},
-  {format:'ZIP · Zyl 1.0.3', task:'create', zyl:2.06, other:4.27, extra:[['explorer',7.31]], input:'zipInput', report:'zip-windows-103.json'}
+  ...zylSamples,...macSamples,...linuxSamples,
+  {format:'ZIP · 24 CPU',task:'create',zyl:0.09095,other:0.22540,extra:[['Windows tar',0.9769]],input:'zip160',version:'2.0.0',report:'release-200/README.md'},
+  {format:'ZIP · 24 CPU',task:'extract',zyl:0.53480,other:1.40420,extra:[['Windows tar',0.93340]],input:'zip160',version:'2.0.0',report:'release-200/README.md'}
 ];
 
 /** Обновляет таблицу и коэффициент из одного замера, сохраняя выбор при смене языка. */
@@ -45,8 +32,9 @@ function updateBenchmark(lang, copy) {
   const overview = index === 0;
   document.getElementById('speed-overview').hidden = !overview;
   document.getElementById('speed-detail').hidden = overview;
+  document.querySelector('#speed-detail [data-copy="elapsed"]').textContent = copy.elapsed;
   if (overview) {
-    const rows = siteBenchmarks.filter(sample => sample.report === 'zip-160.md').map(sample => {
+    const rows = siteBenchmarks.filter(sample => sample.input === 'zip160').map(sample => {
       const row = document.createElement('tr');
       const operation = document.createElement('th');
       operation.scope = 'row';
@@ -62,7 +50,7 @@ function updateBenchmark(lang, copy) {
       return row;
     });
     document.getElementById('overview-rows').replaceChildren(...rows);
-    document.getElementById('benchmark-report').href = 'https://github.com/andqaz/Zyl/blob/v1.6.0/bench/zip-160.md';
+    document.getElementById('benchmark-report').href = 'https://github.com/andqaz/Zyl/blob/v2.0.0/bench/release-200/README.md';
     return;
   }
   const sample = siteBenchmarks[index-1];
@@ -73,14 +61,23 @@ function updateBenchmark(lang, copy) {
   document.getElementById('benchmark-context').textContent = 'Zyl '+(sample.version || (sample.format.includes('1.0.3') ? '1.0.3' : '1.2.0'))+' · '+(sample.input === 'speedContext' ? copy.speedContext : (sample.os || 'Windows x64')+' · '+copy[sample.input || 'mixed']);
   document.getElementById('benchmark-report').href = 'https://github.com/andqaz/Zyl/blob/v'+(sample.version || '1.2.0')+'/bench/'+sample.report;
 
-  const rows = [['Zyl',sample.zyl],[competitor,sample.other],...(sample.extra || [])];
-  document.getElementById('benchmark-rows').replaceChildren(...rows.map(([tool,seconds]) => {
+  if (macSamples.includes(sample)) {
+    document.getElementById('benchmark-context').textContent = macContext(sample, lang);
+  }
+  if (sample.bytes) {
+    document.querySelector('#speed-detail [data-copy="elapsed"]').textContent = copy[sample.task];
+    document.getElementById('benchmark-context').textContent = zylContext(sample, lang);
+    document.getElementById('benchmark-report').href = 'https://github.com/andqaz/Zyl/blob/v2.0.0/bench/' + sample.report;
+  }
+  const rows = [[sample.bytes ? 'Zyl 2.0.0 · ZYL' : 'Zyl 2.0.0',sample.zyl],[competitor,sample.other],...(sample.extra || [])];
+  document.getElementById('benchmark-rows').replaceChildren(...rows.map(([tool,seconds], i) => {
     const row = document.createElement('tr');
     const name = document.createElement('th');
     name.scope = 'row';
     name.textContent = tool === 'explorer' ? copy.explorer : tool;
+    if (sample.bytes) name.append(zylStats(sample, i, lang));
     const time = document.createElement('td');
-    time.textContent = format(seconds,3)+' '+copy.seconds;
+    time.textContent = format(seconds,sample.ram ? 4 : 3)+' '+copy.seconds;
     row.append(name,time);
     return row;
   }));

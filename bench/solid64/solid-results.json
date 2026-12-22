@@ -1,0 +1,345 @@
+{
+  "host": "Windows-10-10.0.26300-SP0",
+  "cpu": 24,
+  "source": "cf5b2ebda52ae3fac1c6fb6cb819087e8531e2b40bb22eb3c7d8e1ac8384e3f3",
+  "bytes": 294029221,
+  "files": 1739,
+  "programs": {
+    "zyl-rs.exe": "398b8f652ad4c04506f22378e258b07b1d7c3369b16d0f7ea8253482d1c3d091",
+    "zyl.exe": "3b7d46e99b174a2f77322c3ba3bd465ad42ca7d64bdcd0b3a9ba66edd276cb67",
+    "7z.exe": "dc0493429fe28136fcb177a0e77c9875cbb3b0bff5f2f8eeba4df302e98cef76"
+  },
+  "cases": [
+    {
+      "name": "old",
+      "threads": 24,
+      "flags": [
+        "pack",
+        "-level",
+        "9",
+        "-solid",
+        "-binary"
+      ],
+      "runs": [
+        {
+          "ok": true,
+          "seconds": 4.234382199996617,
+          "peak_bytes": 74006528,
+          "size": 110217468,
+          "digest": "86beafc6e587cd9227d8c7b384d7424ebd693120e1d1fdc4cd033262a27e5aba",
+          "extract": {
+            "seconds": 1.8135917999898084,
+            "peak_bytes": 19525632
+          }
+        },
+        {
+          "ok": true,
+          "seconds": 4.113967500044964,
+          "peak_bytes": 74596352,
+          "size": 110217082,
+          "digest": "a4b4de90b03fe03d06ff504c223c02ba253037a3f3278a2dccc71219e31dd859"
+        },
+        {
+          "ok": true,
+          "seconds": 4.0996814999962226,
+          "peak_bytes": 71217152,
+          "size": 110217028,
+          "digest": "3309c3542610bec499cf4cd65b67c64edf6e50b1ec97516b503ba36b2da35b2f"
+        }
+      ],
+      "seconds": 4.113967500044964,
+      "size": 110217082,
+      "peak_bytes": 74006528
+    },
+    {
+      "name": "compatible",
+      "threads": 24,
+      "flags": [
+        "pack",
+        "-level",
+        "9",
+        "-solid",
+        "-binary"
+      ],
+      "runs": [
+        {
+          "ok": true,
+          "seconds": 1.924536900012754,
+          "peak_bytes": 177684480,
+          "size": 110216624,
+          "digest": "71b3b94b9ccb4e1a858dfaaf7e2e546f3bf9052892aa8c845160c2816748fd45",
+          "extract": {
+            "seconds": 1.645223400031682,
+            "peak_bytes": 19095552
+          }
+        },
+        {
+          "ok": true,
+          "seconds": 1.9469594999682158,
+          "peak_bytes": 179892224,
+          "size": 110217176,
+          "digest": "c6c71cd608f70885c6f6459c9d1c73d35f4c4a345530824330acee7fe65bfdcd"
+        },
+        {
+          "ok": true,
+          "seconds": 1.8739097999641672,
+          "peak_bytes": 170618880,
+          "size": 110216917,
+          "digest": "47588f53ba01fb03a55f3edd434ba1b74467e589279b5dffbe88838c486b0657"
+        }
+      ],
+      "seconds": 1.924536900012754,
+      "size": 110216917,
+      "peak_bytes": 177684480
+    },
+    {
+      "name": "wide",
+      "threads": 24,
+      "flags": [
+        "pack",
+        "-level",
+        "9",
+        "--solid64",
+        "-binary"
+      ],
+      "runs": [
+        {
+          "ok": true,
+          "seconds": 2.3961766000138596,
+          "peak_bytes": 236843008,
+          "size": 105802057,
+          "digest": "2c1fcb159e454f23df56b00fcb597a24252ec69c5bed32ba9a1de631bfb410b8",
+          "extract": {
+            "seconds": 1.5716827000142075,
+            "peak_bytes": 84185088
+          }
+        },
+        {
+          "ok": true,
+          "seconds": 2.414707600022666,
+          "peak_bytes": 242569216,
+          "size": 105802184,
+          "digest": "19c37cfc75f1d42194ba5b4d339f7b252e15f85a77155d475cbabd1b9957aa3b"
+        },
+        {
+          "ok": true,
+          "seconds": 2.4264140999875963,
+          "peak_bytes": 243769344,
+          "size": 105801944,
+          "digest": "0ca75b5a1ba7db64d4323f75eb64fac730c11fcf6b8e24eb88dd6a6ff4a7d144"
+        }
+      ],
+      "seconds": 2.414707600022666,
+      "size": 105802057,
+      "peak_bytes": 242569216
+    },
+    {
+      "name": "7zip",
+      "threads": 24,
+      "flags": [
+        "a",
+        "-bso0",
+        "-t7z",
+        "-mx=5",
+        "-ms=on",
+        "-mmt=24"
+      ],
+      "runs": [
+        {
+          "ok": true,
+          "seconds": 26.38991289999103,
+          "peak_bytes": 932569088,
+          "size": 81747142,
+          "digest": "cf8576b79177549e940d0a42f238ffe7783f8a1b9291173024749ceb4687f589",
+          "extract": {
+            "seconds": 4.32936840003822,
+            "peak_bytes": 75362304
+          }
+        },
+        {
+          "ok": true,
+          "seconds": 26.70674140000483,
+          "peak_bytes": 932544512,
+          "size": 81747142,
+          "digest": "cf8576b79177549e940d0a42f238ffe7783f8a1b9291173024749ceb4687f589"
+        },
+        {
+          "ok": true,
+          "seconds": 26.425067399977706,
+          "peak_bytes": 932507648,
+          "size": 81747142,
+          "digest": "cf8576b79177549e940d0a42f238ffe7783f8a1b9291173024749ceb4687f589"
+        }
+      ],
+      "seconds": 26.425067399977706,
+      "size": 81747142,
+      "peak_bytes": 932544512
+    },
+    {
+      "name": "old",
+      "threads": 2,
+      "flags": [
+        "pack",
+        "-level",
+        "9",
+        "-solid",
+        "-binary"
+      ],
+      "runs": [
+        {
+          "ok": true,
+          "seconds": 8.827476000005845,
+          "peak_bytes": 41717760,
+          "size": 110216926,
+          "digest": "f3c9afbde5e3570ab399c09f79c35369549c0e0d8484452fe928e2f08705d30f",
+          "extract": {
+            "seconds": 1.6093432999914512,
+            "peak_bytes": 18022400
+          }
+        },
+        {
+          "ok": true,
+          "seconds": 8.959665300033521,
+          "peak_bytes": 42897408,
+          "size": 110217851,
+          "digest": "5dfe800d7f8813226d63862c97c8d9f9a1e92c053efca7a4f077d4a927fa69b2"
+        },
+        {
+          "ok": true,
+          "seconds": 9.156002200033981,
+          "peak_bytes": 42995712,
+          "size": 110217612,
+          "digest": "6c72365b30107159ebe379c90ad5d673770d1a14792eb8eaa076f9305d859e7f"
+        }
+      ],
+      "seconds": 8.959665300033521,
+      "size": 110217612,
+      "peak_bytes": 42897408
+    },
+    {
+      "name": "compatible",
+      "threads": 2,
+      "flags": [
+        "pack",
+        "-level",
+        "9",
+        "-solid",
+        "-binary"
+      ],
+      "runs": [
+        {
+          "ok": true,
+          "seconds": 8.768644299998414,
+          "peak_bytes": 40927232,
+          "size": 110216889,
+          "digest": "ae0126b92deec131fd5a6980b91017ab29016b2e18b7475020660c2d32dbc49d",
+          "extract": {
+            "seconds": 1.6828971999930218,
+            "peak_bytes": 19075072
+          }
+        },
+        {
+          "ok": true,
+          "seconds": 8.734116000006907,
+          "peak_bytes": 39763968,
+          "size": 110217733,
+          "digest": "24212289e4c21364e5eba6d04c6c26914d7c66d3f9d2fa0d7abcdcb63774b352"
+        },
+        {
+          "ok": true,
+          "seconds": 9.119296099990606,
+          "peak_bytes": 41680896,
+          "size": 110217038,
+          "digest": "38fa9a5ab96eb8ab7e0323b93562c6b8aec9e69cfd8a534784037662f50c036d"
+        }
+      ],
+      "seconds": 8.768644299998414,
+      "size": 110217038,
+      "peak_bytes": 40927232
+    },
+    {
+      "name": "wide",
+      "threads": 2,
+      "flags": [
+        "pack",
+        "-level",
+        "9",
+        "--solid64",
+        "-binary"
+      ],
+      "runs": [
+        {
+          "ok": true,
+          "seconds": 8.512734599993564,
+          "peak_bytes": 125054976,
+          "size": 105806548,
+          "digest": "6a96ac631d553c81fd9cb3faef6b1dce1cede89540c853363321953285ae2c89",
+          "extract": {
+            "seconds": 1.5590923000127077,
+            "peak_bytes": 84467712
+          }
+        },
+        {
+          "ok": true,
+          "seconds": 8.511232500022743,
+          "peak_bytes": 125706240,
+          "size": 105806514,
+          "digest": "8f1c672487dfb03efcdcd6ccef000d19c957315ffb9d14b29b9acd33a7853028"
+        },
+        {
+          "ok": true,
+          "seconds": 9.003133399994113,
+          "peak_bytes": 127438848,
+          "size": 105806450,
+          "digest": "df2b80dc4595cbba3c16a8737b744451edac2ce563bedd0d7844983eaf5cddce"
+        }
+      ],
+      "seconds": 8.512734599993564,
+      "size": 105806514,
+      "peak_bytes": 125706240
+    },
+    {
+      "name": "7zip",
+      "threads": 2,
+      "flags": [
+        "a",
+        "-bso0",
+        "-t7z",
+        "-mx=5",
+        "-ms=on",
+        "-mmt=2"
+      ],
+      "runs": [
+        {
+          "ok": true,
+          "seconds": 30.670924699981697,
+          "peak_bytes": 406347776,
+          "size": 81331691,
+          "digest": "d02440f4ba712b8655ae07008fd8a2a61768edccfc34253c9813c07b6e28ed05",
+          "extract": {
+            "seconds": 4.2833078999537975,
+            "peak_bytes": 75366400
+          }
+        },
+        {
+          "ok": true,
+          "seconds": 31.119543200009502,
+          "peak_bytes": 406360064,
+          "size": 81331691,
+          "digest": "d02440f4ba712b8655ae07008fd8a2a61768edccfc34253c9813c07b6e28ed05"
+        },
+        {
+          "ok": true,
+          "seconds": 30.547376499976963,
+          "peak_bytes": 406360064,
+          "size": 81331691,
+          "digest": "d02440f4ba712b8655ae07008fd8a2a61768edccfc34253c9813c07b6e28ed05"
+        }
+      ],
+      "seconds": 30.670924699981697,
+      "size": 81331691,
+      "peak_bytes": 406360064
+    }
+  ],
+  "ok": true
+}

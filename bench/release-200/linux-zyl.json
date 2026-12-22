@@ -1,0 +1,66 @@
+{
+  "system": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+  "threads": 2,
+  "seed": 190,
+  "files": 2000,
+  "rows": [
+    {
+      "tool": "zyl",
+      "create": 0.22391409799456596,
+      "size": 33249726,
+      "extract": 0.11801729403669015,
+      "sha256": "d3d6821fa1d5c57178129f3e6dafdf424deafae6404d8d90ad54870f5af2e1af",
+      "ok": true
+    },
+    {
+      "tool": "7z",
+      "create": 1.877299401035998,
+      "size": 33159262,
+      "extract": 0.21545755898114294,
+      "sha256": "a5ac390c206959b76c77814f2a5614256974dceb475af9ceca98d4af5acb500f",
+      "ok": true
+    },
+    {
+      "tool": "7z",
+      "create": 1.8716558630112559,
+      "size": 33159262,
+      "extract": 0.21726943895919248,
+      "sha256": "a5ac390c206959b76c77814f2a5614256974dceb475af9ceca98d4af5acb500f",
+      "ok": true
+    },
+    {
+      "tool": "zyl",
+      "create": 0.2174260799656622,
+      "size": 33249726,
+      "extract": 0.12006410403409973,
+      "sha256": "d3d6821fa1d5c57178129f3e6dafdf424deafae6404d8d90ad54870f5af2e1af",
+      "ok": true
+    },
+    {
+      "tool": "zyl",
+      "create": 0.21801790897734463,
+      "size": 33249726,
+      "extract": 0.11519294703612104,
+      "sha256": "d3d6821fa1d5c57178129f3e6dafdf424deafae6404d8d90ad54870f5af2e1af",
+      "ok": true
+    },
+    {
+      "tool": "7z",
+      "create": 1.7305789460078813,
+      "size": 33159262,
+      "extract": 0.2150967629859224,
+      "sha256": "a5ac390c206959b76c77814f2a5614256974dceb475af9ceca98d4af5acb500f",
+      "ok": true
+    }
+  ],
+  "7z": {
+    "create": 1.8716558630112559,
+    "extract": 0.21545755898114294,
+    "size": 33159262
+  },
+  "zyl": {
+    "create": 0.21801790897734463,
+    "extract": 0.11801729403669015,
+    "size": 33249726
+  }
+}

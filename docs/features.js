@@ -1,25 +1,52 @@
 /* Галерея возможностей Zyl. Получает позицию от общего маршрута и
    меняет локализованные снимки без перехвата вертикальной прокрутки. */
 const gallery = (() => {
-  const views = ['browse', 'create', 'preview', 'center', 'stack'];
+  const standard = ['browse', 'create', 'preview', 'center', 'stack'];
+  const macViews = ['quicklook', ...standard];
   const section = document.querySelector('#features');
   const pages = section.querySelector('.feature-pages');
-  section.querySelector('.total').textContent = String(views.length).padStart(2, '0');
   const picture = section.querySelector('img');
   const previous = section.querySelector('.previous');
   const next = section.querySelector('.next');
   const track = section.querySelector('.feature-track');
   let current = -1;
   let language;
+  let platform;
+  const linuxViews = ['archive','create','preview','settings','floating'];
   let visible = false;
+  let navigate;
+  const windowsViews = [...standard, 'map', 'sfx', 'sfx-progress'];
+  const lengthFor = (mac, linux) => mac ? macViews.length : linux ? linuxViews.length : windowsViews.length;
 
   /** Переключает слайд и повторяет анимацию при входе в раздел. */
-  function show(index, lang, active) {
-    if (current !== index || language !== lang) {
+  function show(index, lang, active, system) {
+    const switched = platform !== system;
+    platform = system;
+    const mac = platform === 'macos';
+    const linux = platform === 'linux';
+    const views = mac ? macViews : linux ? standard : windowsViews;
+    if (current !== index || language !== lang || switched) {
       const copy = featureCopy[lang];
-      const [heading] = copy.slides[index];
-      if (lang !== language) {
-        pages.replaceChildren(...copy.slides.map(([name, description]) => {
+      const slides = copy.slides.slice();
+      if (!mac && !linux) slides.push(copy.archiveMap, copy.sfx, copy.sfxProgress);
+      if (mac) slides.unshift(['Quick Look', copy.quickLook]);
+      if (track.childElementCount !== slides.length) {
+        section.querySelector('.total').textContent = String(slides.length).padStart(2, '0');
+        track.replaceChildren(...slides.map((_, i) => {
+          const button = document.createElement('button');
+          button.onclick = () => navigate(i);
+          return button;
+        }));
+      }
+      section.querySelector('#feature-label').textContent =
+        views[index] === 'quicklook' ? 'macOS · Finder' : flightCopy[lang].stops[2];
+      if (linux) {
+        slides[0] = ['Zyl · Linux', 'GNOME · GTK 4 · Libadwaita. ' + slides[0][1]];
+        slides[3] = copy.settings;
+      }
+      const [heading] = slides[index];
+      if (lang !== language || switched) {
+        pages.replaceChildren(...slides.map(([name, description]) => {
           const page = document.createElement('div');
           const title = document.createElement('h2');
           title.textContent = name;
@@ -33,19 +60,21 @@ const gallery = (() => {
       for (const [i, page] of [...pages.children].entries()) {
         page.setAttribute('aria-hidden', String(i !== index));
       }
-      picture.alt = 'Zyl · Windows · ' + heading;
-      picture.src = 'assets/features/' + lang + '/' + views[index] + '.png';
-      picture.classList.toggle('compact', views[index] === 'stack');
+      const caption = linux && index === 0 ? copy.slides[0][0] : heading;
+      picture.alt = 'Zyl · ' + (linux ? 'Linux' : mac ? 'macOS' : 'Windows') + ' · ' + caption;
+      const macImage = views[index] === 'quicklook' && lang === 'ru' ? 'mac-quicklook.png' : views[index] === 'browse' ? 'mac-browse.png' : 'mac-' + views[index] + '.webp';
+      picture.src = 'assets/features/' + lang + '/' + (linux ? 'linux-' + linuxViews[index] + '.png' : mac ? macImage : views[index] + '.png?v=201');
+      picture.classList.toggle('compact', views[index].startsWith('sfx') || views[index] === 'stack' || ((mac || linux) && views[index] === 'create'));
       section.querySelector('.count').textContent = String(index + 1).padStart(2, '0');
       previous.setAttribute('aria-label', index ? copy.prev : flightCopy[lang].stops[1]);
       next.setAttribute('aria-label', index === views.length - 1 ? flightCopy[lang].stops[3] : copy.next);
       for (const [i, button] of [...track.children].entries()) {
-        button.setAttribute('aria-label', copy.slides[i][0]);
+        button.setAttribute('aria-label', slides[i][0]);
         button.setAttribute('aria-pressed', String(i === index));
       }
       language = lang;
     }
-    if (active && (!visible || current !== index) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (active && (!visible || switched || current !== index) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const direction = current > index ? -1 : 1;
       for (const [element, offset] of [[picture, 42], [pages.children[index], 10]]) {
         element.getAnimations().forEach(animation => animation.cancel());
@@ -63,11 +92,7 @@ const gallery = (() => {
   function connect(go) {
     previous.onclick = () => go(current - 1);
     next.onclick = () => go(current + 1);
-    views.forEach((_, i) => {
-      const button = document.createElement('button');
-      button.onclick = () => go(i);
-      track.append(button);
-    });
+    navigate = go;
     let start;
     section.addEventListener('touchstart', e => {
       start = e.touches.length === 1 ? e.touches[0] : null;
@@ -80,5 +105,5 @@ const gallery = (() => {
       start = null;
     });
   }
-  return {connect, show, length: views.length};
+  return {connect, show, lengthFor};
 })();

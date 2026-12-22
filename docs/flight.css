@@ -87,8 +87,15 @@ footer{flex-wrap:wrap;gap:3px 12px}
 .formats dd{margin:0}
 .scene:has(.formats)>div{max-height:100%;overflow-y:auto;padding:4px}
 
-.store-badge { display: block; width: fit-content; margin-top: 16px; }
-.store-badge img { display: block; }
+.stores { display:flex; gap:12px; margin-top:14px; max-width:100%; width:316px; align-items:center }
+.stores a { min-width:0 }
+.stores img { display:block; max-width:100%; height:auto }
+.snap-install { display:flex; align-items:center; justify-content:space-between; box-sizing:border-box; width:min(316px,100%); margin-top:8px; border:1px solid #ffffff38; border-radius:8px; background:#10101dcc; padding-left:10px }
+.snap-install code { user-select:all; font:clamp(11px,3vw,14px) monospace; color:#fff }
+#copy-snap { display:grid; place-items:center; width:36px; height:34px; color:#ffcb98; border-radius:7px }
+#copy-snap:hover, #copy-snap:focus-visible { background:#ffffff18 }
+#copy-snap.copied svg { display:none }
+#copy-snap.copied::after { content:"✓" }
 
 .flight-next i { font-style: normal; }
 @media (prefers-reduced-motion: no-preference) {

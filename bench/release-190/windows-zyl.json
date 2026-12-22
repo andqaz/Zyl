@@ -1,0 +1,66 @@
+{
+  "system": "Windows-10-10.0.26300-SP0",
+  "threads": 24,
+  "seed": 190,
+  "files": 2000,
+  "rows": [
+    {
+      "tool": "zyl.exe",
+      "create": 0.24937770003452897,
+      "size": 33234285,
+      "extract": 0.6069980000029318,
+      "sha256": "bb780808504b4a7c338dc401b02db1a1d670c583d9a575ee1378a1fa340383c3",
+      "ok": true
+    },
+    {
+      "tool": "7z.exe",
+      "create": 1.1438547999714501,
+      "size": 33156201,
+      "extract": 0.970854299957864,
+      "sha256": "8de85e21bf5920ec5307b9feaf6bf26f50c1e484828696ba1dfbc8120a85b747",
+      "ok": true
+    },
+    {
+      "tool": "7z.exe",
+      "create": 1.14398400002392,
+      "size": 33156201,
+      "extract": 0.9763928999891505,
+      "sha256": "8de85e21bf5920ec5307b9feaf6bf26f50c1e484828696ba1dfbc8120a85b747",
+      "ok": true
+    },
+    {
+      "tool": "zyl.exe",
+      "create": 0.2597274999716319,
+      "size": 33231799,
+      "extract": 0.5840684999711812,
+      "sha256": "1057d5861b5c9445600df36a6a9b9008b7562d662df9f52be51c9584a4805a51",
+      "ok": true
+    },
+    {
+      "tool": "zyl.exe",
+      "create": 0.27094999997643754,
+      "size": 33230289,
+      "extract": 0.6206140000140294,
+      "sha256": "b3b7726f0117ddee46b5174dde8dc24d19a7c5334e9170584915c71c865264fa",
+      "ok": true
+    },
+    {
+      "tool": "7z.exe",
+      "create": 1.1600464000366628,
+      "size": 33156201,
+      "extract": 0.9628407999989577,
+      "sha256": "8de85e21bf5920ec5307b9feaf6bf26f50c1e484828696ba1dfbc8120a85b747",
+      "ok": true
+    }
+  ],
+  "zyl.exe": {
+    "create": 0.2597274999716319,
+    "extract": 0.6069980000029318,
+    "size": 33231799
+  },
+  "7z.exe": {
+    "create": 1.14398400002392,
+    "extract": 0.970854299957864,
+    "size": 33156201
+  }
+}

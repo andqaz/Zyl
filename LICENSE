@@ -3,6 +3,21 @@ Copyright (c) 2026 Andrey Komarov
 
 1. Scope
 
+The Rust engine, including its compression, extraction, cryptography,
+container and archive-processing implementations, remains under the
+Zyl Source Available License 1.0. The following first-party materials
+are separately licensed under MIT (see sdk/LICENSE):
+
+- the ZYL format specification and SDK in sdk/;
+- the CLI source files rust/src/main.rs, rust/src/desktop.rs,
+  rust/src/job_cli.rs, rust/src/unix_job.rs, rust/src/bin/zyl-sfx-rs.rs,
+  rust/src/bin/sfx/command.rs and the SDK transport rust/src/bin/zyl-sdk-rs.rs.
+
+The restrictions below do not apply to these MIT materials. Linking or
+bundling the engine does not extend the MIT grant to the engine, desktop
+applications, artwork or branding. Third-party components retain their
+own licenses. Earlier grants remain in effect.
+
 These terms apply to Andrey Komarov's software, source code and documentation
 distributed under this license starting with Zyl 1.6.1 ("Zyl"). The licensor
 is Andrey Komarov. This is a source-available license, not an OSI open source
@@ -72,3 +87,27 @@ for damages arising from Zyl or its use. Mandatory consumer rights remain.
 Official project and permission requests: https://github.com/andqaz/Zyl
 For permission, contact Andrey Komarov through the official project.
 Opening an issue or receiving no response does not grant permission.
+
+Separate terms for the MIT files listed in section 1 only
+
+MIT License
+
+Copyright (c) 2026 Andrey Komarov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

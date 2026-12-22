@@ -6,11 +6,30 @@
     ['Microsoft Store', 'microsoft-store', 'Windows 10 / 11', 'https://apps.microsoft.com/detail/9N7LX0B2LGSR'],
     ['Windows x64 · EXE', 'Windows-Setup-x64.exe', 'Windows 10 / 11'],
     ['Windows ARM64 · EXE', 'Windows-Setup-arm64.exe', 'Windows 11 ARM64'],
-    ['macOS · Apple Silicon · DMG', 'macOS-arm64.dmg', 'macOS 13+'],
-    ['macOS · Intel · DMG', 'macOS-amd64.dmg', 'macOS 13+'],
-    ['Linux x86-64 · DEB', 'linux-amd64.deb', 'Ubuntu 24.04 LTS'],
-    ['Linux ARM64 · DEB', 'linux-arm64.deb', 'Ubuntu 24.04 LTS'],
+    ['macOS · Apple Silicon · DMG', 'macOS-arm64.dmg', 'macOS 14+'],
+    ['macOS · Intel · DMG', 'macOS-amd64.dmg', 'macOS 14+'],
+    ['Ubuntu · Snap Store', 'snap-store', 'Linux · AMD64 / ARM64', 'https://snapcraft.io/zyl-archiver'],
+    ['Linux x86-64 · DEB', 'linux-amd64.deb', 'Ubuntu 26.04 LTS'],
+    ['Linux ARM64 · DEB', 'linux-arm64.deb', 'Ubuntu 26.04 LTS'],
   ];
+  let copyTimer;
+  $('copy-snap').onclick = async event => {
+    const button = event.currentTarget;
+    const command = $('snap-command');
+    try {
+      await navigator.clipboard.writeText(command.textContent);
+      button.classList.add('copied');
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => button.classList.remove('copied'), 1600);
+    } catch {
+      // При запрете буфера обмена оставляем команду выделенной для ручного копирования.
+      const range = document.createRange();
+      range.selectNodeContents(command);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  };
   const languageKey='zyl.site.language';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   function supportedLanguage(tag){
@@ -26,11 +45,47 @@
     return supportedLanguage(saved) || supportedLanguage(navigator.language) || 'en';
   }
   let lang=initialLanguage(), motion=!reduced.matches, station=0,frame;
+  const platform = new URLSearchParams(location.search).get('platform');
+  let linux = platform === 'linux' || (!platform && /Linux/.test(navigator.platform) && !/Android/.test(navigator.userAgent));
+  let mac = platform === 'macos' || (!platform &&
+    /Mac/.test(navigator.platform) && navigator.maxTouchPoints < 2);
+  const platformGroups = [$('speed-systems'), $('feature-systems')];
+  function syncPlatform() {
+    for (const group of platformGroups) {
+      [...group.children].forEach((button, i) => button.setAttribute('aria-pressed', String(i === (linux && group === $('feature-systems') ? 2 : Number(mac)))));
+    }
+  }
+  for (const group of platformGroups) {
+    [...group.children].forEach((button, i) => {
+      button.onclick = () => {
+        stop();
+        const oldEnd = end;
+        linux = i === 2;
+        mac = i === 1;
+        const url = new URL(location.href);
+        url.searchParams.set('platform', linux ? 'linux' : mac ? 'macos' : 'windows');
+        history.replaceState(history.state, '', url);
+        syncPlatform();
+        speed.update(lang, mac, linux);
+        syncRoute();
+        if (oldEnd !== end) {
+          // Первый слайд macOS добавляет одну остановку перед обычными функциями.
+          const target = step > firstSlide ? step + end - oldEnd : step;
+          scrollTo(0, extent() * target / end);
+        }
+        render();
+      };
+    });
+  }
+  syncPlatform();
   const firstSlide = scenes.indexOf($('features'));
-  const lastSlide = firstSlide + gallery.length - 1;
-  const end = lastSlide + 1;
+  let end = 0;
+  function syncRoute() {
+    end = firstSlide + gallery.lengthFor(mac, linux);
+    $('route').style.height = (100 + end * 80) + (CSS.supports('height','1svh') ? 'svh' : 'vh');
+  }
   let step = 0;
-  $('route').style.height = (100 + end * 80) + (CSS.supports('height','1svh') ? 'svh' : 'vh');
+  syncRoute();
   // Ethnologue 2026: суммарное число носителей и говорящих на втором языке.
   const languageNames = {
     en:'English', zh:'简体中文', es:'Español', fr:'Français', pt:'Português',
@@ -49,8 +104,8 @@
     const progress = Math.max(0, Math.min(end, scrollY / extent() * end));
     step = Math.round(progress);
     // На участке галереи камера остаётся в одной плоскости.
-    const pos = Math.min(progress, firstSlide) + Math.max(0, progress - lastSlide);
-    gallery.show(Math.max(0, Math.min(gallery.length - 1, step - firstSlide)), lang, Math.round(pos) === firstSlide);
+    const pos = Math.min(progress, firstSlide) + Math.max(0, progress - (end - 1));
+    gallery.show(Math.max(0, Math.min(end - firstSlide - 1, step - firstSlide)), lang, Math.round(pos) === firstSlide, linux ? 'linux' : mac ? 'macos' : 'windows');
     lightfield.travel(pos);
     for(const [i,scene] of scenes.entries()){
       const distance=i-pos, depth=Math.sign(distance)*Math.max(0,Math.abs(distance)-.09);
@@ -64,7 +119,7 @@
   function stop(){cancelAnimationFrame(frame);controls();}
   function fly(i){
     const from=scrollY,start=performance.now();
-    const duration = step >= firstSlide && step <= lastSlide && i >= firstSlide && i <= lastSlide ? 340 : 1100;
+    const duration = step >= firstSlide && step < end && i >= firstSlide && i < end ? 340 : 1100;
     function move(now){
       const t=motion?Math.min(1,(now-start)/duration):1;
       scrollTo(0,from+(extent()*i/end-from)*t*t*(3-2*t));render();
@@ -76,12 +131,18 @@
   function translate(){
     const c=flightCopy[lang];document.documentElement.lang=lang;$('locale').value=lang;
     document.title = 'Zyl · ' + c.stops[0];
-    $('feature-label').textContent = c.stops[firstSlide];
+    for (const group of platformGroups) {
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', c.os);
+    }
     render();
     document.querySelectorAll('[data-copy]').forEach(el=>el.textContent=c[el.dataset.copy]);
     $('speed-next').textContent = c.stops[firstSlide];
-    speed.update(lang);
+    speed.update(lang, mac, linux);
     refreshBenchmark();
+    const copyLabel = {en:'Copy command',ru:'Скопировать команду',kk:'Пәрменді көшіру',de:'Befehl kopieren',es:'Copiar comando',fr:'Copier la commande',it:'Copia comando',pt:'Copiar comando',zh:'复制命令',ja:'コマンドをコピー',ko:'명령어 복사'};
+    $('copy-snap').title = copyLabel[lang];
+    $('copy-snap').setAttribute('aria-label', copyLabel[lang]);
     $('store-badge-image').src = 'assets/store-' + (['ru','kk'].includes(lang) ? lang : 'en') + '.svg';
     $('package').setAttribute('aria-label',c.os);updatePackage();
     c.stops.forEach((name,i)=>{
@@ -112,7 +173,7 @@
     placeholder.text = c.chooseBuild;
     const selected = packages.find(([, file]) => file === packageField.value);
     const download = $('download');
-    const opensStore = packageField.value === 'microsoft-store';
+    const opensStore = Boolean(selected?.[3]);
     download.classList.toggle('opens-store', opensStore);
     download.querySelector('span').textContent = opensStore ? c.open : c.download;
     download.querySelector('i').textContent = opensStore ? '↗' : '↓';
@@ -124,7 +185,7 @@
     }
     download.removeAttribute('aria-disabled');
     $('compatibility').textContent = c.supported + ' · ' + selected[2];
-    const version = '1.7.0';
+    const version = '2.0.1';
     download.href = selected[3] ?? `https://github.com/andqaz/Zyl/releases/download/v${version}/Zyl-${version}-${selected[1]}`;
   }
   // Выпадающий список находится в верхнем слое браузера, а сцена использует
