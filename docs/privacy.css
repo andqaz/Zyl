@@ -1,0 +1,11 @@
+/* Оформление двуязычной политики без скриптов и внешних шрифтов. */
+:root { color-scheme: light dark; font: 1.1rem/1.6 system-ui, sans-serif; }
+body { max-width: 44rem; margin: auto; padding: 2rem 5vw; }
+section { padding: 1rem 0 3rem; border-bottom: 1px solid #8887; }
+h1, h2 { line-height: 1.2; overflow-wrap: anywhere; }
+h2 { font-size: 1.3rem; margin-top: 1.6em; }
+a { color: #234db0; text-underline-offset: .2em; }
+@media (prefers-color-scheme: dark) {
+  body { background: #100f20; color: #f6f4f2; }
+  a { color: #ffd19b; }
+}
