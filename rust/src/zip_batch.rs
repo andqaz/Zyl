@@ -64,8 +64,15 @@ impl Input {
         if size > data.capacity() {
             data.reserve_exact(size - data.len());
         }
-        data.resize(size, 0);
-        file.read_exact(data)?;
+        if size > SMALL_FILE as usize {
+            // Читаем сразу в свободную ёмкость без обнуления мегабайтного
+            // буфера. Ограничитель не даёт растущему файлу превысить бюджет.
+            let read = (&mut file).take(size as u64).read_to_end(data)?;
+            ensure!(read == size, "input changed");
+        } else {
+            data.resize(size, 0);
+            file.read_exact(data)?;
+        }
         self.check_file(&file)?;
         drop(file);
         Ok(Prepared::file_reusing(&self.name, opts, data)?)

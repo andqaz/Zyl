@@ -24,7 +24,7 @@ impl<R: Read> Bcj2Reader<R> {
             .try_into()
             .map_err(|_| io::Error::new(ErrorKind::InvalidData, "BCJ2 requires four inputs"))?;
         Ok(Self {
-            main: BufReader::new(main),
+            main: BufReader::with_capacity(left.clamp(8192, 65536) as usize, main),
             calls: BufReader::new(calls),
             jumps: BufReader::new(jumps),
             control: Decoder::new(BufReader::new(control)).map_err(io::Error::other)?,

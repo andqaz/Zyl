@@ -36,6 +36,16 @@ impl Window {
             self.history.reserve(GROUP * BLOCK);
         }
         let start = self.history.len();
+        // Проверяем все опорные кадры группы, включая вытесненные из таблицы.
+        // Копии не должны засорять индекс более ранних уникальных участков.
+        for i in (0..start / BLOCK).rev() {
+            if let Some((literals, spans)) = crate::dedup::aligned(&self.history, block, i * BLOCK)
+                && literals.len() <= 128
+            {
+                self.history.extend_from_slice(block);
+                return Some(Plan { literals, spans });
+            }
+        }
         let mut literals = Vec::new();
         let mut spans = Vec::new();
         let mut used = 0;
@@ -113,6 +123,27 @@ impl Plan {
 mod tests {
     use super::*;
     use crate::blocks::decode;
+
+    #[test]
+    fn aligned_copy_spans_two_previous_frames() -> Result<()> {
+        let mut x = 391u32;
+        let mut dict = Window::default();
+        let history: Vec<_> = (0..2 * BLOCK)
+            .map(|_| {
+                x = x.wrapping_mul(1664525).wrapping_add(1013904223);
+                (x >> 24) as u8
+            })
+            .collect();
+        for frame in history.chunks_exact(BLOCK) {
+            dict.scan(frame);
+        }
+        let mut input = history[BLOCK - 300..2 * BLOCK - 300].to_vec();
+        input[5700] ^= 1;
+        let packet = dict.scan(&input).unwrap().encode(5)?;
+        assert!(packet.len() < 128);
+        assert!(decode(6, &packet, BLOCK, &history)? == input);
+        Ok(())
+    }
 
     #[test]
     fn shifted_repeats_and_reset() -> Result<()> {

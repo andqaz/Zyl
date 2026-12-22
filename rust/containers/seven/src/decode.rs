@@ -49,7 +49,12 @@ impl<R: Read> Read for Delta<R> {
         Ok(n)
     }
 }
-fn coder<'a>(c: &Coder, mut inputs: Vec<Input<'a>>, pw: &Password) -> Result<Input<'a>> {
+fn coder<'a>(
+    c: &Coder,
+    mut inputs: Vec<Input<'a>>,
+    pw: &Password,
+    packed_size: Option<u64>,
+) -> Result<Input<'a>> {
     let p = &c.props;
     if c.id == BCJ2 {
         ensure!(inputs.len() == 4);
@@ -74,9 +79,30 @@ fn coder<'a>(c: &Coder, mut inputs: Vec<Input<'a>>, pw: &Password) -> Result<Inp
             } else {
                 (2 + (v & 1)) << (11 + v / 2)
             };
-            Box::new(zyl_codecs::Lzma2Reader::buffered(
-                BufReader::with_capacity(65536, input),
+            let input = if let Some(len) = packed_size.filter(|n| {
+                (1..=16 << 20).contains(n)
+                    && (4 << 20..=32 << 20).contains(&c.size)
+                    && dict <= 1 << 20
+            }) {
+                // Только прямой вход без AES и других промежуточных кодеров.
+                // Читаем через Part, чтобы сохранить проверку CRC контейнера.
+                let mut bytes = vec![0; len as usize];
+                let mut source = input;
+                source.read_exact(&mut bytes)?;
+                if let Some(data) =
+                    zyl_codecs::Lzma2Reader::independent_sections(&bytes, dict, c.size as usize)?
+                {
+                    return Ok(Box::new(io::Cursor::new(data)));
+                }
+                Box::new(io::Cursor::new(bytes)) as Input<'a>
+            } else {
+                input
+            };
+            let capacity = c.size.clamp(4096, 65536) as usize;
+            Box::new(zyl_codecs::Lzma2Reader::buffered_sized(
+                BufReader::with_capacity(capacity, input),
                 dict,
+                c.size,
             )?)
         }
         [4, 1, 8] => Box::new(zyl_codecs::bufread::DeflateDecoder::new(BufReader::new(
@@ -133,14 +159,25 @@ pub(super) fn stream<'a, R: Read + Seek>(
     let file = Rc::new(RefCell::new(r));
     let mut slots: Vec<Option<Input<'a>>> = (0..b.links.len()).map(|_| None).collect();
     for (i, s) in &b.packed {
-        slots[*i] = Some(Box::new(BufReader::with_capacity(
-            65536,
-            Part {
-                file: file.clone(),
-                s: s.clone(),
-                crc: zyl_codecs::crc32::Hasher::new(),
-            },
-        )))
+        let part = Part {
+            file: file.clone(),
+            s: s.clone(),
+            crc: zyl_codecs::crc32::Hasher::new(),
+        };
+        // У LZMA2 уже есть собственный BufReader. Остальным кодерам оставляем
+        // буфер для коротких чтений из разделяемого файла.
+        let buffered = b
+            .coders
+            .get(*i)
+            .is_some_and(|c| c.start == *i && c.id == LZMA2);
+        slots[*i] = Some(if buffered {
+            Box::new(part)
+        } else {
+            Box::new(BufReader::with_capacity(
+                s.size.clamp(1, 65536) as usize,
+                part,
+            ))
+        })
     }
     for step in 0..b.coders.len() {
         let (index, c) = b
@@ -157,7 +194,12 @@ pub(super) fn stream<'a, R: Read + Seek>(
             .iter_mut()
             .filter_map(Option::take)
             .collect();
-        let decoded = coder(c, inputs, pw)?;
+        let packed = b
+            .packed
+            .iter()
+            .find(|(i, _)| *i == c.start)
+            .map(|(_, s)| s.size);
+        let decoded = coder(c, inputs, pw, packed)?;
         if index == b.last {
             ensure!(step + 1 == b.coders.len());
             if b.coders.iter().any(|c| c.id == AES) {

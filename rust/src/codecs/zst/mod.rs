@@ -1,6 +1,8 @@
 //! Кодек Zstandard. Управляет кадрами, ограниченным окном и проверкой
 //! целостности. Для блоков формата ZYL действует собственный предел окна.
 mod bits;
+#[cfg(feature = "alternate-codecs")]
+mod bulk;
 mod checksum;
 mod distribution;
 mod encode;
@@ -14,6 +16,34 @@ mod sequences;
 use std::io::{self, Read};
 
 const BLOCK: usize = 128 << 10;
+
+/// Пробует сжать короткий текстовый хвост ZYL в отдельный кадр.
+/// Возвращает None для обычного пути, ошибки кодирования передаёт вызывающему коду.
+#[cfg(feature = "alternate-codecs")]
+pub fn compress_text_tail(src: &[u8]) -> Option<io::Result<Vec<u8>>> {
+    if src.len() > 2 * BLOCK || crate::backends::forced().is_some() {
+        return None;
+    }
+    bulk::text_tail(src)
+}
+
+/// Кодирует самостоятельный кадр после фильтра x86. На стандартном уровне
+/// ZYL подбирает параметры для адресов, иначе сохраняет обычный профиль.
+/// Ошибки выделения памяти и настройки кодека передаются вызывающему коду.
+pub fn compress_x86(src: &[u8], level: i32) -> io::Result<Vec<u8>> {
+    #[cfg(feature = "alternate-codecs")]
+    if level == 9
+        && (BULK_MIN..=encode::WINDOW).contains(&src.len())
+        && crate::backends::forced().is_none()
+    {
+        return bulk::compress_x86(src);
+    }
+    compress(src, level)
+}
+// Порог включает короткие страницы индекса. Повторное использование
+// контекста избавляет от создания отдельного потокового словаря для них.
+#[cfg(feature = "alternate-codecs")]
+const BULK_MIN: usize = 512;
 const MAGIC: u32 = 0xfd2fb528;
 fn invalid() -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, "invalid Zstandard data")
@@ -183,7 +213,10 @@ impl<R: Read> Read for Decoder<R> {
 /// Распаковывает кадр ZYL без возможности превысить заявленный размер.
 pub fn decompress(data: &[u8], size: usize) -> io::Result<Vec<u8>> {
     #[cfg(feature = "alternate-codecs")]
-    if crate::backends::alternate(size >= 4096) && !data.is_empty() {
+    if crate::backends::alternate(size >= BULK_MIN) && !data.is_empty() {
+        if size <= encode::WINDOW && bulk::single_frame(data, size) {
+            return bulk::decompress(data, size);
+        }
         let mut reader = zstd::stream::Decoder::with_buffer(data)?;
         reader.window_log_max(20)?;
         let mut output = Vec::with_capacity(size);

@@ -13,7 +13,9 @@ pub(super) struct Finder<const WIDE: bool = false> {
 impl<const WIDE: bool> Finder<WIDE> {
     /// Индекс последней позиции без цепочек для быстрого DEFLATE.
     pub(super) fn direct(size: usize) -> Self {
-        let bits = size.next_power_of_two().ilog2().clamp(10, 15);
+        // В прямом поиске цепочки нет. Больше корзин уменьшает вытеснение
+        // дальних совпадений в коде, не меняя предел дистанции DEFLATE.
+        let bits = size.next_power_of_two().ilog2().clamp(10, 17);
         Self {
             heads: vec![u32::MAX; 1 << bits],
             short: Vec::new(),
@@ -27,6 +29,26 @@ impl<const WIDE: bool> Finder<WIDE> {
     /// Проверяет одну ссылку в окне RFC 1951. Коллизия хеша даёт литерал.
     #[inline(always)]
     pub(super) fn direct_match(&mut self, src: &[u8], pos: usize, max: usize) -> (usize, usize) {
+        if WIDE && max >= 8 {
+            // Ключ и первые восемь байт сравнения берём одной загрузкой.
+            // Для коротких ссылок длина известна без второго чтения хвоста.
+            let prefix = u64::from_le_bytes(src[pos..pos + 8].try_into().unwrap());
+            let key = (prefix as u32).wrapping_mul(0x9e3779b1) >> self.shift;
+            let at = std::mem::replace(&mut self.heads[key as usize], pos as u32) as usize;
+            if at >= pos || pos - at > 32768 {
+                return (0, 0);
+            }
+            let delta = prefix ^ u64::from_le_bytes(src[at..at + 8].try_into().unwrap());
+            if delta as u32 != 0 {
+                return (0, 0);
+            }
+            let len = if delta == 0 {
+                8 + common(src, pos + 8, at + 8, max - 8)
+            } else {
+                delta.trailing_zeros() as usize / 8
+            };
+            return (len, pos - at);
+        }
         if max < 4 {
             return (0, 0);
         }
@@ -41,6 +63,16 @@ impl<const WIDE: bool> Finder<WIDE> {
     /// Индексирует конец ссылки для поиска повторов через её границу.
     #[inline(always)]
     pub(super) fn direct_range(&mut self, src: &[u8], start: usize, end: usize) {
+        // Пять перекрывающихся ключей в конце ссылки помещаются в одно
+        // слово. Обновляем по порядку, чтобы при коллизии победил последний.
+        if WIDE && end - start == 5 && start + 8 <= src.len() {
+            let word = u64::from_le_bytes(src[start..start + 8].try_into().unwrap());
+            for j in 0..5 {
+                let key = ((word >> (j * 8)) as u32).wrapping_mul(0x9e3779b1) >> self.shift;
+                self.heads[key as usize] = (start + j) as u32;
+            }
+            return;
+        }
         let stop = end.min(src.len().saturating_sub(3));
         for i in start..stop {
             let key = self.key(src, i);
@@ -342,14 +374,23 @@ pub(super) fn span<const WIDE: bool>(
     let mut store = false;
     let mut samples = [usize::MAX; 512];
     while end + 256 <= limit {
-        let mut counts = [0u16; 256];
+        const RANDOM_PAIR_LIMIT: u32 = 166;
+        let mut counts = [0u8; 256];
         let mut pairs = 0u32;
-        for &b in &data[end..end + 256] {
-            let n = &mut counts[b as usize];
-            pairs += u32::from(*n);
-            *n += 1;
+        // Число пар только растёт. Проверяем порог группами, чтобы не
+        // ветвиться на каждом байте. До порога один символ встречается
+        // максимум 18 раз, так что ещё 16 байтов помещаются в счётчик u8.
+        for group in data[end..end + 256].as_chunks::<16>().0 {
+            for &b in group {
+                let n = &mut counts[b as usize];
+                pairs += u32::from(*n);
+                *n += 1;
+            }
+            if pairs >= RANDOM_PAIR_LIMIT {
+                break;
+            }
         }
-        let random = pairs < 166
+        let random = pairs < RANDOM_PAIR_LIMIT
             && !(end..end + 250).step_by(32).any(|i| {
                 let key = (u16::from_le_bytes([data[i], data[i + 1]]) as usize) & 511;
                 let last = std::mem::replace(&mut samples[key], i);
@@ -374,6 +415,52 @@ pub(super) fn span<const WIDE: bool>(
 #[cfg(test)]
 mod range_tests {
     use super::Finder;
+
+    #[test]
+    fn five_keys_match_scalar_inserts_at_end_of_chunk() {
+        let data = b"abcabcabcabcabcabc";
+        for start in 0..=data.len() - 5 {
+            let mut batch = Finder::<true>::direct(data.len());
+            let mut scalar = Finder::<true>::direct(data.len());
+            batch.direct_range(data, start, start + 5);
+            for i in start..start + 5 {
+                scalar.direct_range(data, i, i + 1);
+            }
+            assert_eq!(batch.heads, scalar.heads);
+        }
+    }
+
+    #[test]
+    fn direct_match_respects_prefix_and_limit() {
+        for len in 3..=12 {
+            let mut data = *b"abcdefghijklabcdefghijkl";
+            if len < 12 {
+                data[12 + len] ^= 1;
+            }
+            for limit in 3..=12 {
+                let mut finder = Finder::<true>::direct(data.len());
+                finder.direct_match(&data, 0, 12);
+                let found = finder.direct_match(&data, 12, limit);
+                let expected = len.min(limit);
+                assert_eq!(found, if expected < 4 { (0, 0) } else { (expected, 12) });
+            }
+        }
+    }
+
+    #[test]
+    fn pair_threshold_preserves_store_decision() {
+        let finder = Finder::<true>::direct(256);
+        let mut data = std::array::from_fn::<_, 256, _>(|i| i as u8);
+        // 153 + 10 + 1 + 1 пар. Последняя замена даёт ровно 166.
+        data[..18].fill(0);
+        data[18..23].fill(18);
+        data[24] = 23;
+        data[26] = 25;
+        assert_eq!(super::span(&data, 0, 256, &finder), (256, true));
+        data[28] = 27;
+        assert_eq!(super::span(&data, 0, 256, &finder), (256, false));
+        assert_eq!(super::span(&[0; 256], 0, 256, &finder), (256, false));
+    }
 
     // Независимый эталон перебирает ту же цепочку без фильтрации
     // по началу и концу совпадения, включая границу кольцевого окна.

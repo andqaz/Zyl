@@ -2,3 +2,4 @@
 __pycache__/
 /windows/**/bin/
 /windows/**/obj/
+/rust/target/

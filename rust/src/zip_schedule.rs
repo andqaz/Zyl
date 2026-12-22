@@ -44,7 +44,9 @@ impl Window {
     /// На коротких очередях размер остаётся постоянным.
     pub(super) fn new(workers: usize, small_tree: bool) -> Self {
         let ceiling = if small_tree {
-            workers.saturating_mul(2).clamp(2, 16)
+            workers
+                .saturating_mul(2)
+                .clamp(2, if cfg!(windows) { 8 } else { 16 })
         } else if workers >= 3 {
             // Опережающее чтение перекрывает распаковку длинных файлов.
             // Объём буферов дополнительно ограничен в zip_decode.
@@ -53,7 +55,9 @@ impl Window {
             4
         };
         let limit = if small_tree {
-            workers.clamp(2, 8)
+            // На NTFS больше одновременных созданий в одной папке усиливает
+            // конкуренцию. Расширяем очередь только по результату пробы.
+            workers.clamp(2, if cfg!(windows) { 4 } else { 8 })
         } else {
             ceiling
         };

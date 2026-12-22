@@ -181,15 +181,17 @@ impl<W: Write + Seek> ArchiveWriter<W> {
     fn bc_jumps(&mut self, src: impl Read, size: u64, solid: bool) -> Result<Block> {
         let mut block = Block::default();
         let start = self.out.stream_position()?;
-        let mut stream = if solid {
-            LzWriter::solid(&mut self.out, self.level, 1 << 20)
+        // Основной поток BCJ2 уже отделён от адресов. Для крупных программ
+        // используем быстрый поиск SDK, сохраняя прежнюю схему потоков 7z.
+        let mut stream = if solid || (self.level == 5 && size >= 1 << 20) {
+            LzWriter::solid(&mut self.out, self.level, 4 << 20)
         } else {
             LzWriter::second(&mut self.out, self.level, 1 << 20)
         };
         let parts = zyl_codecs::split_branches(src, &mut stream, size)?;
-        stream.finish()?;
+        let (_, window) = stream.finish_with_window(1 << 20)?;
         block.stream(self.out.stream_position()? - start);
-        block.coder(LZMA2, vec![16], parts.main);
+        block.coder(LZMA2, vec![((window.ilog2() - 12) * 2) as u8], parts.main);
         for (i, mut side) in parts.side.into_iter().enumerate() {
             let pos = self.out.stream_position()?;
             if i == 2 {
@@ -218,13 +220,14 @@ impl<W: Write + Seek> ArchiveWriter<W> {
         let mut out = aes::Encrypt::new(BufWriter::new(&mut self.out), cipher);
         const ORDER: u8 = 6;
         const MEMORY: u32 = 8 << 20;
+        let mut window = self.dict;
         let size = if self.ppmd {
             zyl_codecs::ppm::encode(&mut src, &mut out, ORDER.into(), MEMORY as usize)?
         } else if self.level == 0 {
             io::copy(&mut src, &mut out)?
         } else {
             let mut stream = if solid {
-                LzWriter::solid(&mut out, self.level, self.dict)
+                LzWriter::solid(&mut out, self.level, 4 << 20)
             } else {
                 LzWriter::second(&mut out, self.level, self.dict)
             };
@@ -236,7 +239,7 @@ impl<W: Write + Seek> ArchiveWriter<W> {
             } else {
                 io::copy(&mut src, &mut stream)?
             };
-            stream.finish()?;
+            window = stream.finish_with_window(self.dict)?.1;
             n
         };
         let compressed = out.finish()?;
@@ -250,7 +253,7 @@ impl<W: Write + Seek> ArchiveWriter<W> {
         } else if self.level == 0 {
             block.coder(&[0], vec![], size)
         } else {
-            block.coder(LZMA2, vec![((self.dict.ilog2() - 12) * 2) as u8], size);
+            block.coder(LZMA2, vec![((window.ilog2() - 12) * 2) as u8], size);
             if let Some(arch) = self.filter {
                 block.coder(filter_id(arch), vec![], size)
             }

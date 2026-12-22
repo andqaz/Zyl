@@ -60,7 +60,12 @@ pub(super) fn append_batch(
         .enumerate()
         .map(|(i, chunk)| {
             crate::checkpoint()?;
-            let mut part = Writer::default();
+            // Порция ограничена одним словарём. Для двоичных данных
+            // заранее оставляем место под первые блоки без серии расширений.
+            let mut part = Writer {
+                bytes: Vec::with_capacity(chunk.len() / 2),
+                ..Writer::default()
+            };
             append(&mut part, chunk, level, last && i + 1 == count);
             Ok(part)
         })

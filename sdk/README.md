@@ -2,7 +2,7 @@
 
 Use the local Rust transport with Python 3.9+, JavaScript or TypeScript, and .NET 8. The bindings accept an explicit absolute path to the trusted engine. Each call starts one process. No desktop installation or network connection is needed at runtime.
 
-The first-party bindings and format documentation in this directory use the [MIT license](LICENSE). The desktop crate and the engine built from it have separate [license terms](../LICENSE). Third-party notices remain applicable. Keep the engine separate from your own packages and review redistribution terms before shipping it.
+The first-party bindings and format documentation in this directory use the [MIT license](LICENSE). The Rust engine linked into the MIT-licensed transport has separate [license terms](../LICENSE). Third-party notices remain applicable. Keep the engine separate from your own packages and review redistribution terms before shipping it.
 
 ## Install
 

@@ -124,7 +124,15 @@ fn lengths(freq: &[usize], max: u8) -> Vec<u8> {
         }
     }
 }
-fn codes(lens: &[u8]) -> Vec<usize> {
+// Символ и длина читаются вместе. Алфавиты RFC 1951 ограничены,
+// поэтому три таблицы помещаются на стеке без выделений на каждый блок.
+#[derive(Clone, Copy, Default)]
+struct Code {
+    bits: u16,
+    len: u16,
+}
+
+fn codes<const N: usize>(lens: &[u8]) -> [Code; N] {
     let mut next = [0; 16];
     for &len in lens {
         if len != 0 {
@@ -137,16 +145,16 @@ fn codes(lens: &[u8]) -> Vec<usize> {
         *n = start;
         start = (start + count) << 1
     }
-    lens.iter()
-        .map(|&l| {
-            if l == 0 {
-                return 0;
-            }
-            let n = &mut next[l as usize];
+    let mut table = [Code::default(); N];
+    for (code, &len) in table[..lens.len()].iter_mut().zip(lens) {
+        if len != 0 {
+            let n = &mut next[len as usize];
+            code.bits = (*n as u16).reverse_bits() >> (16 - len);
+            code.len = u16::from(len);
             *n += 1;
-            (*n - 1).reverse_bits() >> (usize::BITS - u32::from(l))
-        })
-        .collect()
+        }
+    }
+    table
 }
 fn header(out: &mut Writer, lit: &[u8], dist: &[u8]) {
     let mut runs = Vec::new();
@@ -187,7 +195,7 @@ fn header(out: &mut Writer, lit: &[u8], dist: &[u8]) {
         freq[id] += 1
     }
     let lens = lengths(&freq, 7);
-    let bits = codes(&lens);
+    let bits = codes::<19>(&lens);
     let m = ORDER.iter().rposition(|&i| lens[i] != 0).unwrap().max(3) + 1;
     out.put(lit.len() - 257, 5);
     out.put(dist.len() - 1, 5);
@@ -196,7 +204,7 @@ fn header(out: &mut Writer, lit: &[u8], dist: &[u8]) {
         out.put(lens[i] as usize, 3)
     }
     for (id, x, n) in runs {
-        out.put(bits[id], lens[id] as usize);
+        out.put(bits[id].bits as usize, bits[id].len as usize);
         out.put(x, n)
     }
 }
@@ -265,7 +273,11 @@ fn block<const WIDE: bool, const DIRECT: bool>(
             }
             if period.is_none() {
                 if DIRECT {
-                    find.direct_range(data, pos + len - 2, pos + len);
+                    // Восемь байт дают пять ключей, включая два перед
+                    // границей ссылки. При короткой ссылке повторная запись
+                    // уже пройденной позиции сохраняет порядок ключей.
+                    let next = pos + len;
+                    find.direct_range(data, next.saturating_sub(5), next);
                 } else {
                     find.insert_range(data, pos + 1, pos + len);
                 }
@@ -303,6 +315,9 @@ fn block<const WIDE: bool, const DIRECT: bool>(
         out.bytes.extend_from_slice(&data[start..end]);
         return end;
     }
+    // Стоимость блока уже известна. Оставляем запас для записи целого
+    // машинного слова даже при неполном последнем байте.
+    out.bytes.reserve(coded.div_ceil(8) + 9);
     if dynamic < fixed_cost {
         out.put(2, 2);
         for b in description.bytes {
@@ -314,29 +329,44 @@ fn block<const WIDE: bool, const DIRECT: bool>(
         lit = fixed().to_vec();
         dist = vec![5; 32]
     }
-    let a = codes(&lit);
-    let b = codes(&dist);
-    for &token in seq.iter() {
+    let a = codes::<288>(&lit);
+    let b = codes::<32>(&dist);
+    let mut tokens = seq.iter().copied().peekable();
+    while let Some(token) = tokens.next() {
         let s = (token & 511) as usize;
+        let bits = a[s].bits as usize;
+        let width = a[s].len as usize;
         if s <= 256 {
-            out.put(a[s], lit[s] as usize);
+            // Два соседних литерала занимают не более 30 бит. В двоичных
+            // блоках такие пары часты и требуют всего одной записи.
+            #[cfg(target_pointer_width = "64")]
+            if let Some(next) = tokens.next_if(|&next| next <= 256) {
+                let t = next as usize;
+                out.put(
+                    bits | ((a[t].bits as usize) << width),
+                    width + a[t].len as usize,
+                );
+                continue;
+            }
+            out.put(bits, width);
         } else {
             let k = ((token >> 9) & 31) as usize;
             let x = (token >> 14) & 31;
             let y = token >> 19;
-            let width = lit[s] as usize;
             let distance = width + LBITS[s - 257];
-            let extra = distance + dist[k] as usize;
+            let extra = distance + b[k].len as usize;
             // До 48 бит на пару и до семи бит в накопителе.
             #[cfg(target_pointer_width = "64")]
             out.put(
-                a[s] | ((x as usize) << width) | (b[k] << distance) | ((y as usize) << extra),
+                bits | ((x as usize) << width)
+                    | ((b[k].bits as usize) << distance)
+                    | ((y as usize) << extra),
                 extra + DBITS[k],
             );
             #[cfg(target_pointer_width = "32")]
             {
-                out.put(a[s] | ((x as usize) << width), distance);
-                out.put(b[k], extra - distance);
+                out.put(bits | ((x as usize) << width), distance);
+                out.put(b[k].bits as usize, extra - distance);
                 out.put(y as usize, DBITS[k]);
             }
         }
@@ -395,7 +425,7 @@ fn encode_chunk<const WIDE: bool, const DIRECT: bool>(
     };
 
     // Соседние блоки одной порции переиспользуют память списка символов.
-    let mut seq = Vec::new();
+    let mut seq = Vec::with_capacity(data.len().min(32768));
     let mut pos = 0;
     loop {
         // В исполняемых файлах код, таблицы и ресурсы имеют разную
@@ -477,6 +507,26 @@ impl DeflateEncoder<Vec<u8>> {
         }
         out.align();
         Ok((out.bytes, crc.finalize()))
+    }
+
+    /// Сжимает запись ZIP и возвращает CRC-32 исходных байтов.
+    /// На больших записях вычисление суммы не задерживает запуск сжатия.
+    /// Ошибки кодирования и отмены передаются писателю ZIP.
+    pub fn encode_zip_checked(data: &[u8], level: Compression) -> io::Result<(Vec<u8>, u32)> {
+        let encode = || Self::encode_zip_slice(data, level);
+        let checksum = || crate::crc32::hash(data);
+        // На AArch64 аппаратный CRC32 уже чередует независимые цепочки.
+        // На M1 Pro дополнительное задание конкурирует с частями DEFLATE.
+        if !cfg!(target_arch = "aarch64")
+            && data.len() > STREAM_CHUNK
+            && rayon::current_num_threads() > 2
+        {
+            let (packed, crc) = rayon::join(encode, checksum);
+            Ok((packed?, crc))
+        } else {
+            let crc = checksum();
+            Ok((encode()?, crc))
+        }
     }
 
     /// Готовит буфер ZIP с выбранным ускорителем. Возвращает ошибку при

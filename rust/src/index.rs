@@ -106,7 +106,9 @@ impl Index {
     /// Завершает индекс и подписывает его физическое представление SHA-256.
     pub(crate) fn finish(self, compress: bool) -> Result<Vec<u8>> {
         let mut b = if compress
-            && self.paths.len() >= 4096
+            // Даже один каталог с несколькими десятками записей содержит
+            // повторяющиеся суффиксы. packed_paths учитывает цену заголовков.
+            && self.paths.len() >= 512
             && let Some(packed) = self.packed_paths()?
         {
             let mut out = vec![0; 4];
@@ -170,6 +172,22 @@ mod tests {
             let encoded = index.finish(compress).unwrap();
             assert_eq!(&encoded[..encoded.len() - 40], expected.as_slice());
         }
+    }
+
+    #[test]
+    fn compact_directory_respects_page_overhead() {
+        let make = || {
+            let mut index = Index::default();
+            index.frame(&[1; 9], &[2; 32]).unwrap();
+            for i in 0..120 {
+                index.file(&format!("docs/{i:04}.txt"), i * 100).unwrap();
+            }
+            assert!((512..4096).contains(&index.paths.len()));
+            index
+        };
+        let packed = make().finish(true).unwrap();
+        assert!(packed.len() < make().finish(false).unwrap().len());
+        make().check_index(&packed[..packed.len() - 40]).unwrap();
     }
 
     #[test]

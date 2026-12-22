@@ -30,7 +30,7 @@ pub(crate) fn machine(
     mut best: (u8, Vec<u8>),
 ) -> Result<(u8, Vec<u8>)> {
     x86(&mut data, false);
-    let compressed = zyl_codecs::zst::compress(&data, level + 4)?;
+    let compressed = zyl_codecs::zst::compress_x86(&data, level + 4)?;
     if compressed.len() + 1 < best.1.len() {
         let mut tagged = vec![3];
         tagged.extend(compressed);
@@ -60,18 +60,48 @@ pub(crate) fn restore(mut data: &[u8], n: usize) -> Result<Vec<u8>> {
         _ => bail!("unknown dense filter"),
     }
 }
+// Для двух соседних байтов пересечение масок задаёт длину префикса.
+// Таблицы описывают ровно те же три формы, что и фильтр старых архивов.
+const CALL: u8 = 1;
+const CONDITIONAL: u8 = 2;
+const RELATIVE: u8 = 4;
+const OPCODE: [u8; 256] = {
+    let mut table = [0; 256];
+    table[0xe8] = CALL;
+    table[0xe9] = CALL;
+    table[0x0f] = CONDITIONAL;
+    table[0xff] = RELATIVE;
+    table[0x8b] = RELATIVE;
+    table[0x8d] = RELATIVE;
+    table[0x89] = RELATIVE;
+    table
+};
+const OPERAND: [u8; 256] = {
+    let mut table = [CALL; 256];
+    let mut i = 0;
+    while i < 256 {
+        if i & 0xf0 == 0x80 {
+            table[i] |= CONDITIONAL;
+        }
+        if i & 0xc7 == 5 {
+            table[i] |= RELATIVE;
+        }
+        i += 1;
+    }
+    table
+};
+
+/// Переводит смещения в нормализованные адреса или восстанавливает их
+/// на месте. Даже неподходящий операнд пропускаем целиком для совместимости.
 pub(crate) fn x86(b: &mut [u8], reverse: bool) {
     let mut i = 0;
     while i + 5 <= b.len() {
-        i += match b[i] {
-            0xe8 | 0xe9 => 1,
-            0x0f if b[i + 1] & 0xf0 == 0x80 => 2,
-            0xff | 0x8b | 0x8d | 0x89 if b[i + 1] & 0xc7 == 5 => 2,
-            _ => {
-                i += 1;
-                continue;
-            }
-        };
+        let kind = OPCODE[b[i] as usize] & OPERAND[b[i + 1] as usize];
+        if kind == 0 {
+            i += 1;
+            continue;
+        }
+        i += if kind == CALL { 1 } else { 2 };
         if i + 4 > b.len() {
             break;
         }
@@ -171,4 +201,49 @@ fn columns(mut src: &[u8], n: usize) -> Result<Vec<u8>> {
     out.extend(data);
     ensure!(out.len() == n);
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn x86_prefixes_match_legacy_filter() {
+        for opcode in 0..=255u8 {
+            for next in 0..=255u8 {
+                let legacy = match opcode {
+                    0xe8 | 0xe9 => 1,
+                    0x0f if next & 0xf0 == 0x80 => 2,
+                    0xff | 0x8b | 0x8d | 0x89 if next & 0xc7 == 5 => 2,
+                    _ => 0,
+                };
+                let kind = OPCODE[opcode as usize] & OPERAND[next as usize];
+                assert_eq!(
+                    legacy,
+                    match kind {
+                        0 => 0,
+                        CALL => 1,
+                        _ => 2,
+                    }
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn x86_signed_offsets_and_partial_tails_round_trip() {
+        let input = [
+            0xe8, 0xfc, 0xff, 0xff, 0xff, 0x0f, 0x81, 0xff, 0xff, 0xff, 0, 0xff, 0x05, 0xe8, 0xe9,
+            0x0f, 0x45, 0x8d, 5, 0, 1, 0, 0,
+        ];
+        for n in 0..=input.len() {
+            let mut data = input[..n].to_vec();
+            x86(&mut data, false);
+            if n >= 5 {
+                assert_eq!(&data[..5], &[0xe8, 1, 0, 0, 0]);
+            }
+            x86(&mut data, true);
+            assert_eq!(data, input[..n]);
+        }
+    }
 }

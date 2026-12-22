@@ -142,7 +142,15 @@ impl Writer<'_> {
                     let machine = matches!(trial, Some(adaptive::Strategy::Machine));
                     // Для обычного текста кодируем один раз. Если имеются ссылки,
                     // сравниваем их с несоставным блоком того же уровня.
-                    let search_level = if text { level.max(8) } else { level };
+                    let search_level = if text {
+                        level.max(8)
+                    } else if cfg!(feature = "alternate-codecs") && machine && level == 5 {
+                        // Основной поиск идёт по нормализованным адресам x86.
+                        // Для конкурирующего исходного блока достаточно быстрой пробы.
+                        1
+                    } else {
+                        level
+                    };
                     let alternate = (dense || profile.binary || machine).then(|| buf.clone());
                     // На малом числе потоков не сжимаем весь блок повторно,
                     // когда словарь уже заменил значительную часть его данных.

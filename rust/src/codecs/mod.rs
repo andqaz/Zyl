@@ -17,6 +17,9 @@ mod huffman;
 mod inflate;
 pub mod lz4;
 mod lz_reader;
+#[cfg(feature = "alternate-codecs")]
+mod lz_repeat;
+mod lz_sections;
 mod lzma;
 mod matches;
 mod model;

@@ -15,6 +15,117 @@ fn random(n: usize, seed: u32) -> Vec<u8> {
         })
         .collect()
 }
+
+#[test]
+fn zip_executable_boundaries_read_with_flate2() -> Result<()> {
+    use zyl_codecs::{Compression, write::DeflateEncoder};
+    for size in [
+        32768,
+        32769,
+        256 << 10,
+        (256 << 10) + 1,
+        1 << 20,
+        (1 << 20) + 1,
+    ] {
+        let mut src = random(size, 17);
+        src[..2].copy_from_slice(b"MZ");
+        src.copy_within(0..16384, 16384);
+        let packed = DeflateEncoder::encode_zip_slice(&src, Compression::new(5))?;
+        let mut restored = Vec::new();
+        flate2::read::DeflateDecoder::new(&packed[..]).read_to_end(&mut restored)?;
+        assert!(restored == src);
+    }
+    Ok(())
+}
+
+#[test]
+fn full_source_frame_does_not_change_short_frame_settings() -> Result<()> {
+    use zyl_rs::codecs::zst;
+    let mut source = Vec::new();
+    for i in 0..30000 {
+        writeln!(source, "fn record_{i}() -> usize {{ {i} + 1000 }}")?;
+    }
+    let short = &source[..128 << 10];
+    let full = &source[..1 << 20];
+    let initial = zst::compress(short, 6)?;
+    #[cfg(feature = "alternate-codecs")]
+    if let Some(tail) = zst::compress_text_tail(short) {
+        let mut decoded = Vec::new();
+        zst::Decoder::new(tail?.as_slice()).read_to_end(&mut decoded)?;
+        assert!(decoded == short);
+        assert!(zst::compress_text_tail(full).is_none());
+        assert!(initial == zst::compress(short, 6)?);
+    }
+    let frame = zst::compress(full, 6)?;
+    assert!(initial == zst::compress(short, 6)?);
+    assert!(frame == zst::compress(full, 6)?);
+    let mut restored = Vec::new();
+    zst::Decoder::new(frame.as_slice()).read_to_end(&mut restored)?;
+    assert!(restored == full);
+    Ok(())
+}
+
+#[test]
+fn text_and_binary_frames_are_independent() -> Result<()> {
+    use zyl_rs::codecs::zst;
+    let text = "Пример документа · Example text · 文本\n".repeat(4096);
+    let binary = random(131072, 11);
+    let first = zst::compress(&binary, 6)?;
+    let doc = zst::compress(text.as_bytes(), 6)?;
+    let code = zst::compress_x86(&binary, 9)?;
+    assert!(first == zst::compress(&binary, 6)?);
+    for (frame, input) in [
+        (code, binary.as_slice()),
+        (doc, text.as_bytes()),
+        (first, &binary[..]),
+    ] {
+        let mut legacy = Vec::new();
+        zst::Decoder::new(frame.as_slice()).read_to_end(&mut legacy)?;
+        assert!(legacy == input);
+    }
+    Ok(())
+}
+
+#[test]
+fn numeric_frames_do_not_change_next_encoder() -> Result<()> {
+    use zyl_rs::codecs::zst;
+    let source = b"fn example() { println!(\"hello\"); }\n".repeat(4096);
+    let initial = zst::compress(&source, 5)?;
+    let rows = b"2026-01-01,123456789,123.45,report\n".repeat(4096);
+    let packed = zst::compress(&rows, 5)?;
+    assert!(zst::decompress(&packed, rows.len())? == rows);
+    assert!(zst::compress(&source, 5)? == initial);
+    Ok(())
+}
+
+#[test]
+fn independent_zyl_frames() -> Result<()> {
+    use zyl_rs::codecs::zst;
+
+    // Меняем уровни и длины на одном потоке, затем читаем кадры в обратном
+    // порядке. Ни один кадр не должен ссылаться на предыдущий словарь.
+    let mut frames = Vec::new();
+    for (len, level) in [(4095, 3), (4096, 6), (65537, 6), (1 << 20, 9), (8192, 3)] {
+        let mut data = random(len, len as u32);
+        data.copy_within(..len / 2, len / 2);
+        frames.push((zst::compress(&data, level)?, data));
+    }
+    for (mut packed, expected) in frames.into_iter().rev() {
+        let n = expected.len();
+        let mut legacy = Vec::new();
+        zst::Decoder::new(packed.as_slice()).read_to_end(&mut legacy)?;
+        assert_eq!(legacy, expected);
+        assert_eq!(zst::decompress(&packed, n)?, expected);
+        assert!(zst::decompress(&packed, n - 1).is_err());
+        assert!(zst::decompress(&packed[..packed.len() - 1], n).is_err());
+        packed.push(0);
+        assert!(zst::decompress(&packed, n).is_err());
+        packed.pop();
+        *packed.last_mut().unwrap() ^= 1;
+        assert!(zst::decompress(&packed, n).is_err());
+    }
+    Ok(())
+}
 #[test]
 fn boundaries() -> Result<()> {
     for n in [
@@ -87,7 +198,7 @@ fn zip_backend_interoperability() -> Result<()> {
 fn buffered_zip_limits_and_reuse() -> Result<()> {
     use zyl_codecs::bufread::DeflateDecoder;
     let mut buffer = Vec::new();
-    for size in [8 << 20, 131073, 32768] {
+    for size in [(8 << 20) + 1, 8 << 20, 131073, 32768] {
         let raw = vec![0x91; size];
         let mut packed = encode("deflate", &raw, 5)?;
         DeflateDecoder::decode_buffered(&packed, size, &mut buffer)?;
@@ -96,7 +207,8 @@ fn buffered_zip_limits_and_reuse() -> Result<()> {
         packed.push(0);
         assert!(DeflateDecoder::decode_buffered(&packed, size, &mut buffer).is_err());
     }
-    assert!(DeflateDecoder::decode_buffered(&[], (8 << 20) + 1, &mut buffer).is_err());
+    let oversized = DeflateDecoder::MAX_BUFFERED + 1;
+    assert!(DeflateDecoder::decode_buffered(&[], oversized, &mut buffer).is_err());
     Ok(())
 }
 

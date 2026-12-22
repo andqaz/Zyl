@@ -61,8 +61,8 @@ impl<W: Write> Writer<W> {
         // Для многозаписного блока SDK использует быстрый поиск на 5–7,
         // оптимальный разбор на 8–9. Явный выбор кодека имеет приоритет.
         if level >= 5 && dict >= 4096 && backends::sdk(true) {
-            return Self(Engine::Sdk(super::sdk_writer::Writer::new(
-                dest, level, dict, true,
+            return Self(Engine::Sdk(super::sdk_writer::Writer::solid(
+                dest, level, dict,
             )));
         }
         Self::second(dest, level, dict)
@@ -181,6 +181,16 @@ impl<W: Write> Writer<W> {
             Engine::First(w) => w.inner_mut().get_mut(),
             Engine::Second(w) => w.inner_mut(),
         }
+    }
+
+    /// Завершает LZMA2 и сообщает требуемый словарь для заголовка 7z.
+    /// Для кодеров с фиксированным окном сохраняет выбор контейнера.
+    pub fn finish_with_window(self, window: u32) -> io::Result<(W, u32)> {
+        if let Engine::Sdk(w) = self.0 {
+            super::checkpoint()?;
+            return w.finish_with_window();
+        }
+        Ok((self.finish()?, window))
     }
 
     /// Дописывает завершающий маркер и передаёт выход контейнеру.

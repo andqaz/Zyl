@@ -20,6 +20,9 @@ const LIMIT: u64 = 32 << 20;
 // упреждающем чтении расход ограничен независимо от длины архива.
 const MIXED_READ_AHEAD: u64 = 128 << 20;
 const GROUP_OUTPUT: u64 = 8 << 20;
+// Только одна крупная запись в очереди может занять расширенный буфер.
+// Параллельные соседи продолжают распаковываться потоком.
+const LARGE_OUTPUT: u64 = DeflateDecoder::MAX_BUFFERED as u64;
 const SMALL_ENTRY: u64 = 128 << 10;
 
 struct Job {
@@ -48,9 +51,10 @@ impl Job {
         self,
         sink: &mut Sink<'_>,
         buffer: &mut Vec<u8>,
+        buffered: bool,
         #[cfg(windows)] writes: Option<&mut Writes>,
     ) -> Result<()> {
-        if self.size <= GROUP_OUTPUT {
+        if buffered {
             #[cfg(windows)]
             let direct = writes.is_none();
             #[cfg(not(windows))]
@@ -103,6 +107,7 @@ pub(super) struct Batch {
     expanded: u64,
     window: crate::zip_schedule::Window,
     group_limit: u64,
+    group_entries: usize,
     single_entry: u64,
     grouped: bool,
     #[cfg(windows)]
@@ -129,6 +134,14 @@ impl Batch {
             group_bytes: 0,
             expanded: 0,
             window: crate::zip_schedule::Window::new(cpus, small_tree),
+            // На NTFS длинная серия соседних имён иначе достаётся одному
+            // работнику. Оставляем достаточно файлов для повторного открытия
+            // относительно одного дескриптора каталога.
+            group_entries: if cfg!(windows) && !small_tree && cpus >= 4 {
+                16
+            } else {
+                128
+            },
             group_limit: if coalesce {
                 GROUP_OUTPUT
             } else if small_tree {
@@ -197,7 +210,7 @@ impl Batch {
         });
         self.group_bytes += len;
         self.expanded += size;
-        if self.group.len() >= 128 || size > self.single_entry {
+        if self.group.len() >= self.group_entries || size > self.single_entry {
             self.submit(scope)?;
         }
         Ok(())
@@ -214,6 +227,11 @@ impl Batch {
         let len = std::mem::take(&mut self.group_bytes);
         let expanded = std::mem::take(&mut self.expanded);
         let count = group.len();
+        let buffered = expanded <= GROUP_OUTPUT
+            || (cfg!(feature = "native-deflate")
+                && count == 1
+                && expanded <= LARGE_OUTPUT
+                && self.jobs.iter().all(|job| job.expanded <= GROUP_OUTPUT));
         let root = self.root.clone();
         #[cfg(windows)]
         let use_port = self.iocp && count >= 4;
@@ -229,6 +247,7 @@ impl Batch {
                 job.run(
                     &mut sink,
                     &mut buffer,
+                    buffered,
                     #[cfg(windows)]
                     writes.as_mut(),
                 )

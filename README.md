@@ -22,7 +22,7 @@ An SFX file combines a Windows executable with the archive data. The recipient r
 
 Only run an EXE from a trusted source. Archive integrity checks cannot establish who created the executable.
 
-[Windows creation code](windows/WinUIPrototype/SelfExtract.cpp) · [ZYL payload reader](rust/src/sfx.rs) · [Native dialogs](windows/SfxNative)
+[ZYL payload reader](rust/src/sfx.rs) · [Console extraction](rust/src/bin/sfx/command.rs)
 
 [SFX guides and screenshots in 11 languages](docs/SFX.md)
 
@@ -80,7 +80,7 @@ Windows used an Intel Core Ultra 9 285K with 24 logical processors and an SSD. m
 
 ## Changes in 2.0.0
 
-- Windows now installs from one EXE with a built-in ZYL archive. Choose a language and file types in Options. The installer always adds Zyl to Start. Remove it from Settings → Apps → Installed apps. [Deployment options](windows/installer/README.md)
+- Windows now installs from one EXE with a built-in ZYL archive. Choose a language and file types in Options. The installer always adds Zyl to Start. Remove it from Settings → Apps → Installed apps.
 - The Rust engine selects compression implementations according to the format and input. This release adds alternative codecs for DEFLATE, LZMA/LZMA2, Zstandard and BZip2. Existing archives do not need conversion.
 - Refreshed help in 11 languages and measured the packaged desktop engines on Windows, macOS and Ubuntu.
 
@@ -158,10 +158,25 @@ zyl hash -compare project.sha256.json restored
 
 ## Project
 
-[Windows build and features](windows/WinUIPrototype/README.md) · [macOS and Linux builds](unix/README.md) · [Release history](https://github.com/andqaz/Zyl/releases)
+This repository contains the Rust engine, command-line tools, SDK and documentation.
+Native Windows, macOS and Linux applications are developed separately.
+Download desktop installers from the release page.
+
+With stable Rust, Cargo and a native C/C++ toolchain (MSVC on Windows), run:
+
+```sh
+cargo build --locked --release --bins --manifest-path rust/Cargo.toml
+cargo test --locked --manifest-path rust/Cargo.toml --test cli --test sdk
+```
+
+The binaries are in `rust/target/release`. Keep the console SFX stub next
+to `zyl-rs.exe` for Windows SFX creation. Extract using
+`archive.exe --extract-to destination`. Desktop builds provide the graphical stub.
+
+[Release history](https://github.com/andqaz/Zyl/releases)
 
 Official builds are free for everyone, including businesses. You can use Zyl at work, deploy it internally, and sell your own output, including supported self-extracting archives. You may not sell Zyl, redistribute unofficial builds or reuse its covered source in other projects without prior written permission from Andrey Komarov.
 
-The ZYL format and SDK files identified in section 1 are separately available under [MIT](sdk/LICENSE), including for commercial reuse. This exception does not cover the desktop apps or branding.
+The ZYL specification, SDK and CLI source files identified in section 1 are separately available under [MIT](sdk/LICENSE), including for commercial reuse. The engine included in compiled tools remains under the Zyl Source Available License 1.0. The MIT exception does not cover desktop apps or branding.
 
 See the [Zyl Source Available License 1.0](LICENSE) and [contribution terms](CONTRIBUTING.md). Third-party licenses and rights already granted under [MIT through version 1.6.0](LICENSE) are unaffected.

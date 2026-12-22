@@ -164,13 +164,11 @@ impl Prepared {
             return Err(invalid());
         }
         let mut e = entry(name, opts, 0o100000)?;
-        let mut crc = zyl_codecs::crc32::Hasher::new();
-        crc.update(data);
-        e.crc = crc.finalize();
         e.size = data.len() as u64;
         let data = if e.method == 8 && opts.level != Some(0) {
             let level = opts.level.unwrap_or(5).clamp(0, 9) as u32;
-            let packed = DeflateEncoder::encode_zip_slice(data, Compression::new(level))?;
+            let (packed, crc) = DeflateEncoder::encode_zip_checked(data, Compression::new(level))?;
+            e.crc = crc;
             if packed.len() < data.len() {
                 packed
             } else {
@@ -178,6 +176,7 @@ impl Prepared {
                 std::mem::take(data)
             }
         } else {
+            e.crc = zyl_codecs::crc32::hash(data);
             e.method = 0;
             std::mem::take(data)
         };

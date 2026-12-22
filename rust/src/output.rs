@@ -95,8 +95,10 @@ fn consume(rx: std::sync::mpsc::Receiver<Action>) -> io::Result<()> {
     for task in rx {
         match task {
             Action::Whole(path, buf, range, time) => {
-                #[cfg(any(target_os = "linux", windows))]
+                #[cfg(target_os = "linux")]
                 let mut f = directory.create(&path)?;
+                #[cfg(windows)]
+                let mut f = directory.create_sized(&path, range.len() as u64)?;
                 #[cfg(not(any(target_os = "linux", windows)))]
                 let mut f = File::options().write(true).create_new(true).open(path)?;
                 f.write_all(&buf[range])?;

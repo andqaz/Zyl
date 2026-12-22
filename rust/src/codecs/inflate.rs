@@ -320,10 +320,13 @@ impl DeflateDecoder<&[u8]> {
         ensure!(size <= 128 << 10, "large DEFLATE entry");
         Self::decode_buffered(input, size, buffer)
     }
-    /// Декодирует до 8 МиБ в один буфер работника ZIP. Размер потока,
+    /// Верхняя граница буфера для одиночной записи очереди ZIP.
+    pub const MAX_BUFFERED: usize = 32 << 20;
+
+    /// Декодирует до 32 МиБ в один буфер работника ZIP. Размер потока,
     /// признак завершения и отсутствие посторонних байтов обязательны.
     pub fn decode_buffered(input: &[u8], size: usize, buffer: &mut Vec<u8>) -> Result<()> {
-        ensure!(size <= 8 << 20, "large DEFLATE entry");
+        ensure!(size <= Self::MAX_BUFFERED, "large DEFLATE entry");
         #[cfg(feature = "native-deflate")]
         if let Some(result) = crate::native_deflate::decode(input, size, buffer) {
             return result;

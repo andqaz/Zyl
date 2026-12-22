@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Командная строка автономного ядра Rust. Не передаёт операции эталонному процессу Go.
 mod desktop;
 mod job_cli;

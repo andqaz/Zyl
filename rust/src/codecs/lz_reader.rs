@@ -150,15 +150,44 @@ impl<R: Read> Read for Counted<R> {
     }
 }
 
+#[cfg(feature = "alternate-codecs")]
+fn large_dictionary(dict: u32, output_size: u64) -> bool {
+    // 7-Zip задаёт словарь 32 МиБ и для коротких записей. Резервируем
+    // расширенное окно только для крупных потоков с известной длиной.
+    output_size > 16 << 20 && dict > 16 << 20 && dict <= 32 << 20
+}
+
+#[cfg(all(test, feature = "alternate-codecs"))]
+#[test]
+fn large_dictionary_requires_a_large_output_and_bounded_window() {
+    assert!(!large_dictionary(32 << 20, 0));
+    assert!(!large_dictionary(32 << 20, 16 << 20));
+    assert!(large_dictionary(24 << 20, 20 << 20));
+    assert!(large_dictionary(32 << 20, 27 << 20));
+    assert!(!large_dictionary(48 << 20, u64::MAX));
+}
+
 impl<R: BufRead> Lzma2Reader<R> {
     /// Открывает буферизованный поток с точным учётом границ XZ и 7z.
     pub fn buffered(input: R, dict: u32) -> io::Result<Self> {
+        Self::buffered_sized(input, dict, 0)
+    }
+
+    /// Открывает LZMA2 с известным размером результата кодера 7z.
+    /// Нулевой размер означает неизвестную длину. Ошибки выделения памяти
+    /// передаются вызывающему коду до чтения первого байта.
+    pub fn buffered_sized(input: R, dict: u32, _output_size: u64) -> io::Result<Self> {
         #[cfg(feature = "alternate-codecs")]
-        if super::backends::sdk(cfg!(any(
-            target_os = "macos",
-            all(windows, target_env = "msvc", target_arch = "x86_64")
-        ))) && (4096..=16 << 20).contains(&dict)
-            && let Some(prop) = (0u8..=24).find(|&v| (2 + u32::from(v & 1)) << (11 + v / 2) == dict)
+        let large = large_dictionary(dict, _output_size);
+        #[cfg(feature = "alternate-codecs")]
+        if super::backends::sdk(
+            large
+                || cfg!(any(
+                    target_os = "macos",
+                    all(windows, target_env = "msvc", target_arch = "x86_64")
+                )),
+        ) && (large || (4096..=16 << 20).contains(&dict))
+            && let Some(prop) = (0u8..=26).find(|&v| (2 + u32::from(v & 1)) << (11 + v / 2) == dict)
         {
             return Ok(Self(Payload::Sdk(Box::new(super::sdk::Decoder::new(
                 input, [prop; 5], true, None,

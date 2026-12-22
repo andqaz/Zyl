@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! JSON-транспорт для синхронных и асинхронных SDK. Секреты читаются только из stdin.
 use anyhow::{Result, bail, ensure};
 use serde::Deserialize;

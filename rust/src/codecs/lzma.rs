@@ -126,6 +126,12 @@ impl<W: Write> Writer<W> {
         Self::second(dest, level, dict)
     }
 
+    #[cfg(not(feature = "alternate-codecs"))]
+    /// Завершает поток для 7z с фиксированным словарём контейнера.
+    pub fn finish_with_window(self, window: u32) -> io::Result<(W, u32)> {
+        Ok((self.finish()?, window))
+    }
+
     /// Поток LZMA2 с ограничением словаря, объявленным контейнером.
     pub fn second(dest: W, level: u32, dict: u32) -> Self {
         Self {

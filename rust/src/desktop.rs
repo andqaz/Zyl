@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Разбор общих аргументов оконных клиентов. Всё после разделителя остаётся путями.
 use anyhow::{Context, Result, ensure};
 use std::{fs::File, io::Read, path::Path};

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Локальные операции клиентов AppKit и GTK. Первая строка stdin содержит пароль.
 use anyhow::{Result, bail, ensure};
 use std::{
