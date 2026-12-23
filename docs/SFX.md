@@ -1,4 +1,4 @@
-# Zyl SFX · Windows 2.0.5
+# Zyl SFX · Windows 2.0.6
 
 [English](#en-sfx) · [Русский](#ru-sfx) · [Қазақша](#kk-sfx) · [Deutsch](#de-sfx) · [Français](#fr-sfx) · [Español](#es-sfx) · [Italiano](#it-sfx) · [Português](#pt-sfx) · [简体中文](#zh-sfx) · [日本語](#ja-sfx) · [한국어](#ko-sfx)
 

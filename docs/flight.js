@@ -185,7 +185,7 @@
     }
     download.removeAttribute('aria-disabled');
     $('compatibility').textContent = c.supported + ' · ' + selected[2];
-    const version = '2.0.5';
+    const version = '2.0.6';
     download.href = selected[3] ?? `https://github.com/andqaz/Zyl/releases/download/v${version}/Zyl-${version}-${selected[1]}`;
   }
   // Выпадающий список находится в верхнем слое браузера, а сцена использует
