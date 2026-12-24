@@ -120,6 +120,10 @@ impl Decoder {
         if flags & 128 != 0 {
             self.tables.parse(&mut b, true, false)?;
         }
-        self.commands(&mut b, out)
+        if self.standalone && out.size <= BATCH {
+            self.commands::<true>(&mut b, out)
+        } else {
+            self.commands::<false>(&mut b, out)
+        }
     }
 }

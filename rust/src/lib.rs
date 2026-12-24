@@ -286,6 +286,14 @@ pub fn extract_options(
             check_password(Format::Seven, password)?;
             return seven_output::extract(source, dir, password, list, smart, wrap);
         }
+        if !list
+            && source
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("rar"))
+            && rar::small::should_overlap(source.metadata()?.len())
+        {
+            return rar::small::extract(source, dir, password, smart, wrap);
+        }
         workspace = workspace::Workspace::start(parent(dir)?)?;
         Some(tempfile::tempdir_in(workspace.path())?)
     } else {

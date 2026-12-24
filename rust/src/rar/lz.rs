@@ -1,11 +1,13 @@
 //! Словарь и команды копирования RAR 5. Состояние переносится между
-//! зависимыми записями Solid. Преобразования применяются только к копии файла.
+//! зависимыми записями Solid. Независимый файл можно фильтровать на месте.
 use super::huffman::{Bits, Tables};
 
 mod streaming;
 use anyhow::{Context, Result, ensure};
 #[derive(Default)]
 pub(super) struct Decoder {
+    /// Словарь не потребуется последующим записям архива.
+    pub(super) standalone: bool,
     tables: Tables,
     offsets: [usize; 4],
     last: usize,
@@ -15,8 +17,9 @@ pub(super) struct Decoder {
 pub(super) struct Filter {
     pub(super) start: usize,
     pub(super) size: usize,
+    rar4: bool,
     kind: usize,
-    channels: usize,
+    registers: [usize; 2],
 }
 fn integer(b: &mut Bits) -> Result<usize> {
     let n = b.get(2)? + 1;
@@ -34,18 +37,20 @@ impl Filter {
         let channels = if kind == 0 { b.get(5)? + 1 } else { 0 };
         ensure!(size <= 4 << 20 && kind <= 3, "unsupported RAR filter");
         Ok(Self {
+            rar4: false,
             start,
             size,
             kind,
-            channels,
+            registers: [channels, 0],
         })
     }
-    pub(super) fn legacy(start: usize, size: usize, kind: usize, channels: usize) -> Self {
+    pub(super) fn legacy(start: usize, size: usize, kind: usize, registers: [usize; 2]) -> Self {
         Self {
+            rar4: true,
             start,
             size,
             kind,
-            channels,
+            registers,
         }
     }
     pub(super) fn apply(&self, data: &mut [u8]) -> Result<()> {
@@ -56,12 +61,26 @@ impl Filter {
         let dst = data
             .get_mut(at..at + self.size)
             .context("RAR filter range")?;
-        if self.kind == 0 {
+        if self.kind == 6 {
+            return super::classic_transforms::itanium(dst, self.start);
+        } else if self.kind == 5 {
+            return super::classic_transforms::rgb(dst, self.registers);
+        } else if self.kind == 4 {
+            return super::audio::decode(dst, self.registers[0]);
+        } else if self.kind == 0 {
+            if self.registers[0] == 1 {
+                let mut prev = 0u8;
+                for byte in dst {
+                    prev = prev.wrapping_sub(*byte);
+                    *byte = prev;
+                }
+                return Ok(());
+            }
             let src = dst.to_vec();
             let mut p = 0;
-            for channel in 0..self.channels {
+            for channel in 0..self.registers[0] {
                 let mut prev = 0u8;
-                for i in (channel..dst.len()).step_by(self.channels) {
+                for i in (channel..dst.len()).step_by(self.registers[0]) {
                     prev = prev.wrapping_sub(src[p]);
                     dst[i] = prev;
                     p += 1
@@ -77,17 +96,27 @@ impl Filter {
         } else {
             let mut i = 0;
             while i + 5 <= dst.len() {
-                let op = dst[i];
-                i += 1;
-                if op != 0xe8 && (op != 0xe9 || self.kind != 2) {
-                    continue;
-                }
-                let offset = ((self.start + i) & 0xffffff) as i32;
+                // Не ищем команды внутри операнда и неполного хвоста.
+                let scan = &dst[i..dst.len() - 4];
+                let next = if self.kind == 2 {
+                    memchr::memchr2(0xe8, 0xe9, scan)
+                } else {
+                    memchr::memchr(0xe8, scan)
+                };
+                let Some(skip) = next else { break };
+                i += skip + 1;
+                // RAR4 использует полный 32-битный адрес, RAR5 — младшие 24 бита.
+                let address = (self.start + i) as u32;
+                let offset = if self.rar4 {
+                    address
+                } else {
+                    address & 0xffffff
+                } as i32;
                 let v = i32::from_le_bytes(dst[i..i + 4].try_into()?);
-                let value = if v < 0 && v >= -offset {
+                let value = if v < 0 && v.wrapping_add(offset) >= 0 {
                     v + (1 << 24)
                 } else if (0..1 << 24).contains(&v) {
-                    v - offset
+                    v.wrapping_sub(offset)
                 } else {
                     v
                 };
@@ -137,7 +166,11 @@ impl Decoder {
         };
         Ok(((2 + (sym & 1)) << n) + tail + 1)
     }
-    fn commands(&mut self, b: &mut Bits, out: &mut streaming::Cursor) -> Result<()> {
+    fn commands<const SMALL: bool>(
+        &mut self,
+        b: &mut Bits,
+        out: &mut streaming::Cursor,
+    ) -> Result<()> {
         if self.tables.main.identity()
             && let Some(bytes) = b.aligned_tail()
         {
@@ -156,7 +189,14 @@ impl Decoder {
                 self.emit(out, false)?;
             }
             let end = out.start + (out.size - out.sent);
-            let sym = self.tables.main.symbol(b)?;
+            let sym = if SMALL && end - self.history.len() >= 3 {
+                let Some(sym) = self.tables.main.literals(b, &mut self.history)? else {
+                    continue;
+                };
+                sym
+            } else {
+                self.tables.main.symbol(b)?
+            };
             let pos = self.history.len();
             let (dist, n) = match sym {
                 0..=255 => {
@@ -243,6 +283,9 @@ impl Decoder {
     ) -> Result<Vec<u8>> {
         self.begin_member(window, solid);
         let start = self.history.len();
+        if self.standalone && size <= super::output::BATCH {
+            self.history.try_reserve_exact(size)?;
+        }
         if stored {
             ensure!(src.len() == size);
             self.history.extend_from_slice(src)
@@ -268,7 +311,12 @@ impl Decoder {
             self.history.len() - start == size,
             "invalid RAR decoded size"
         );
-        let mut output = self.history[start..].to_vec();
+        let mut output = super::output::member_bytes(
+            &mut self.history,
+            start,
+            start + size,
+            self.standalone && size <= super::output::BATCH,
+        );
         let mut last = 0;
         for f in &self.filters {
             ensure!(f.start >= last);
@@ -276,5 +324,71 @@ impl Decoder {
             last = f.start + f.size
         }
         Ok(output)
+    }
+}
+
+#[cfg(test)]
+mod address_tests {
+    use super::Filter;
+
+    #[test]
+    fn x86_address_after_sixteen_mib() {
+        let start = 1 << 24;
+        let mut filter = Filter::legacy(start, 5, 1, [0; 2]);
+        for (legacy, expected) in [(true, -16_777_217i32), (false, -1)] {
+            filter.rar4 = legacy;
+            let mut bytes = [0xe8, 0, 0, 0, 0];
+            filter.apply_at(&mut bytes, start).unwrap();
+            assert_eq!(bytes[1..], expected.to_le_bytes());
+        }
+    }
+}
+
+#[cfg(test)]
+mod standard_filter_tests {
+    use super::Filter;
+
+    #[test]
+    fn single_channel_wraps_in_place() {
+        let mut data = [1, 255, 3, 4];
+        Filter::legacy(0, data.len(), 0, [1, 0])
+            .apply_at(&mut data, 0)
+            .unwrap();
+        assert_eq!(data, [255, 0, 253, 249]);
+    }
+
+    #[test]
+    fn branch_search_skips_operands_and_incomplete_tail() {
+        let mut data = [7, 0xe8, 0xe9, 0, 0, 0, 0xe9, 9, 0, 0, 0, 0xe8, 1, 2, 3];
+        Filter::legacy(0, data.len(), 2, [0; 2])
+            .apply_at(&mut data, 0)
+            .unwrap();
+        assert_eq!(
+            data,
+            [7, 0xe8, 0xe7, 0, 0, 0, 0xe9, 2, 0, 0, 0, 0xe8, 1, 2, 3]
+        );
+    }
+
+    #[test]
+    fn rar5_transforms() {
+        for (kind, input, expected) in [
+            (0, [1, 2, 3, 4, 5], [255, 252, 253, 247, 250]),
+            (1, [232, 1, 0, 0, 0], [232, 0, 0, 0, 0]),
+            (2, [233, 1, 0, 0, 0], [233, 0, 0, 0, 0]),
+            (3, [3, 0, 0, 235, 1], [2, 0, 0, 235, 1]),
+        ] {
+            let mut data = input;
+            let start = if kind == 3 { 4 } else { 0 };
+            Filter {
+                rar4: false,
+                start,
+                size: 5,
+                kind,
+                registers: [2, 0],
+            }
+            .apply_at(&mut data, start)
+            .unwrap();
+            assert_eq!(data, expected);
+        }
     }
 }

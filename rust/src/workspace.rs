@@ -9,6 +9,8 @@ use std::{
     sync::OnceLock,
 };
 mod deferred;
+#[cfg(unix)]
+pub(crate) mod single;
 #[cfg(windows)]
 #[path = "workspace_windows.rs"]
 pub(crate) mod windows;

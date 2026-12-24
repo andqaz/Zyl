@@ -1,10 +1,12 @@
 //! Декодирование RAR в процессе ядра. Заголовки всех томов проверяются до
 //! первой записи. Распаковка передаёт только проверенные имена общему Sink.
+mod audio;
 mod blake2sp;
 mod classic;
 mod classic_crypto;
 mod classic_filters;
 mod classic_lz;
+mod classic_transforms;
 mod early;
 mod huffman;
 mod large;
@@ -16,6 +18,7 @@ mod ppm;
 mod protected;
 mod rar13;
 mod rar20;
+pub(crate) mod small;
 mod unicode;
 use crate::{containers::Sink, member_meta::MemberMeta, viewer::Row};
 use anyhow::{Context, Result, ensure};

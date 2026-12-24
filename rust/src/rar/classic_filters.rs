@@ -1,7 +1,7 @@
 //! Извлекает параметры стандартных фильтров RAR4 из описания VM.
 //! Байткод архива никогда не исполняется. Для известных программ вызывается
-//! проверенное преобразование данных из декодера RAR5.
-use super::{classic_lz::Extension, huffman::Bits, lz::Filter};
+//! проверенное преобразование данных из декодеров RAR.
+use super::{huffman::Bits, lz::Filter};
 use anyhow::{Result, ensure};
 
 #[derive(Default)]
@@ -65,14 +65,14 @@ impl Programs {
         );
         *work += size;
         ensure!(*work <= total * 4, "excessive RAR4 filter chain");
-        let mut channels = 0;
+        let mut registers = [0; 2];
         if flags & 16 != 0 {
             let mask = b.get(7)?;
             for i in 0..7 {
                 if mask & (1 << i) != 0 {
                     let value = number(&mut b)?;
-                    if i == 0 {
-                        channels = value
+                    if i < registers.len() {
+                        registers[i] = value
                     }
                 }
             }
@@ -88,15 +88,18 @@ impl Programs {
                 (53, 0xad576887) => 1,
                 (57, 0x3cd7e57e) => 2,
                 (29, 0x0e06077d) => 0,
-                _ => return Err(Extension.into()),
+                (216, 0xbc85e701) => 4,
+                (149, 0x1c2c5dc8) => 5,
+                (120, 0x3769893f) => 6,
+                (size, crc) => anyhow::bail!("Unsupported RAR4 filter ({size}, {crc:08x})"),
             };
             self.known.push((kind, size));
         }
         let kind = self.known[index].0;
         self.known[index].1 = size;
         if kind == 0 {
-            ensure!((1..=1024).contains(&channels));
+            ensure!((1..=1024).contains(&registers[0]));
         }
-        Ok(Filter::legacy(start, size, kind, channels))
+        Ok(Filter::legacy(start, size, kind, registers))
     }
 }

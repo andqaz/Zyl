@@ -127,8 +127,34 @@ pub(super) fn guard(parent: &Path) -> Result<()> {
     // Псевдодескриптор текущего процесса не требует закрытия.
     let name = prefix(std::process::id(), unsafe { GetCurrentProcess() })?;
     let path = parent.join(name + suffix);
-    ensure!(input.read(&mut [0])? == 0, "unexpected workspace command");
+    let mut signal = [0];
+    if input.read(&mut signal)? != 0 {
+        // Родитель уже удалил пустую папку. EOF без сигнала означает сбой.
+        ensure!(
+            signal == [1] && !path.try_exists()?,
+            "unexpected workspace command"
+        );
+        return Ok(());
+    }
     cleanup(&path, &packet[SUFFIX..], true)
+}
+
+/// После успешной публикации дожидаться завершения процесса уже не требуется,
+/// если удалена собственная пустая папка. При сбое остаётся обычный протокол EOF.
+pub(crate) fn finish_empty(mut owner: Workspace) {
+    if let Some(child) = owner.child.as_mut()
+        && let Ok(name) = prefix(child.id(), child.as_raw_handle())
+        && owner
+            .path
+            .file_name()
+            .and_then(|s| s.to_str())
+            .is_some_and(|s| s.starts_with(&name))
+        && std::fs::remove_dir(&owner.path).is_ok()
+        && let Some(mut pipe) = child.stdin.take()
+        && pipe.write_all(&[1]).is_ok()
+    {
+        drop(owner.child.take());
+    }
 }
 
 /// Закрепляет исходный каталог на время удаления. Быстрый протокол 7z

@@ -5,7 +5,7 @@ use anyhow::{Context, Result, ensure};
 use std::{
     collections::HashSet,
     fs::File,
-    io::{Read, Seek, SeekFrom},
+    io::{Read, Seek, SeekFrom, Write},
     path::Path,
     time::{Duration, UNIX_EPOCH},
 };
@@ -626,8 +626,10 @@ impl Archive {
             } else if self.classic && !e.stored && matches!(e.version, 20 | 26) {
                 rar20.decode(&data, row.size as usize, e.window, e.solid)?
             } else if self.classic && !e.stored {
+                legacy.standalone = rows.len() == 1;
                 legacy.decode(&data, row.size as usize, e.window, e.solid)?
             } else {
+                decoder.standalone = rows.len() == 1;
                 decoder.decode(
                     &data,
                     row.size as usize,

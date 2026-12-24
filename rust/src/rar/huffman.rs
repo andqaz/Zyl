@@ -1,6 +1,6 @@
 //! Битовые потоки и канонические коды RAR. Таблицы проверяются до чтения
 //! символов. Последний байт блока может содержать неполные данные.
-use anyhow::{Result, bail, ensure};
+use anyhow::{Context, Result, bail, ensure};
 pub(super) struct Bits<'a> {
     bytes: &'a [u8],
     stream: Option<(&'a mut dyn std::io::Read, Vec<u8>)>,
@@ -92,6 +92,7 @@ impl<'a> Bits<'a> {
         b[..len].copy_from_slice(&self.buffer()[at..at + len]);
         ((u64::from_be_bytes(b) << (self.pos & 7)) >> (64 - n)) as usize
     }
+    #[inline]
     pub fn get(&mut self, n: usize) -> Result<usize> {
         if n == 0 {
             return Ok(0);
@@ -135,8 +136,43 @@ impl Tree {
                 .enumerate()
                 .all(|(i, &v)| v == (i as u16, 8))
     }
+    /// Читает до трёх кодов RAR5 из одного слова. Возвращает команду LZ
+    /// либо None, если все три кода оказались обычными байтами.
+    #[inline]
+    pub(super) fn literals(&self, b: &mut Bits, dst: &mut Vec<u8>) -> Result<Option<usize>> {
+        // Три кода по 15 бит и сдвиг до 7 бит помещаются даже при неполном
+        // последнем байте. Хвост проверяет обычный декодер.
+        let Some(word) = b.buffer()[b.pos / 8..].first_chunk::<8>() else {
+            return self.symbol(b).map(Some);
+        };
+        ensure!(self.bits > 0, "missing RAR table");
+        let mut value = u64::from_be_bytes(*word) << (b.pos & 7);
+        for _ in 0..3 {
+            let index = (value >> (64 - self.bits)) as usize;
+            let &(sym, len) = self.items.get(index).context("invalid RAR code")?;
+            b.pos += len as usize;
+            if sym > 255 {
+                return Ok(Some(sym as usize));
+            }
+            dst.push(sym as u8);
+            value <<= len;
+        }
+        Ok(None)
+    }
+    #[inline]
     pub fn symbol(&self, b: &mut Bits) -> Result<usize> {
         ensure!(self.bits > 0, "missing RAR table");
+        // Код занимает до 15 бит, смещение внутри байта — ещё до семи.
+        // Четыре полных байта гарантируют, что код не заденет неполный хвост.
+        if let Some(word) = b.buffer()[b.pos / 8..].first_chunk::<4>() {
+            let prefix = (u32::from_be_bytes(*word) << (b.pos & 7)) >> (32 - self.bits);
+            let &(value, length) = self
+                .items
+                .get(prefix as usize)
+                .context("invalid RAR code")?;
+            b.pos += length as usize;
+            return Ok(value as usize);
+        }
         b.refill()?;
         let Some(&(v, n)) = self.items.get(b.peek(self.bits)) else {
             bail!("invalid RAR code")
@@ -210,5 +246,56 @@ impl Tables {
         self.repeat = Tree::build(&lens[a + d + l..])?;
         self.lengths = lens;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Bits, Tree};
+
+    #[test]
+    fn grouped_literals_stop_at_command_and_match_scalar_tail() {
+        let mut lengths = [0; 257];
+        lengths[65] = 1;
+        lengths[256] = 1;
+        let tree = Tree::build(&lengths).unwrap();
+        for skip in 0..8 {
+            let src = (0x2100_0000_0000_0000u64 >> skip).to_be_bytes();
+            let mut bits = Bits::new(&src, 1).unwrap();
+            bits.get(skip).unwrap();
+            let mut dst = vec![];
+            assert_eq!(tree.literals(&mut bits, &mut dst).unwrap(), Some(256));
+            assert_eq!(dst, b"AA");
+            assert_eq!(bits.pos, skip + 3);
+        }
+        let mut tail = Bits::new(&[0], 1).unwrap();
+        assert_eq!(tree.literals(&mut tail, &mut vec![]).unwrap(), Some(65));
+        assert!(tree.literals(&mut tail, &mut vec![]).is_err());
+    }
+
+    #[test]
+    fn streaming_codes_across_refill_and_tail() {
+        let bytes: Vec<u8> = (0..65543).map(|i| i as u8).collect();
+        let tree = Tree::build(&[8; 256]).unwrap();
+        let mut reader = bytes.as_slice();
+        let mut stream = Bits::stream(&mut reader, bytes.len()).unwrap();
+        for &byte in &bytes {
+            assert_eq!(tree.symbol(&mut stream).unwrap(), usize::from(byte));
+        }
+        assert!(tree.symbol(&mut stream).is_err());
+    }
+
+    #[test]
+    fn long_codes_at_unaligned_offsets() {
+        let tree = Tree::build(&[15, 15]).unwrap();
+        for skip in 0..8 {
+            let bytes = (1u32 << (17 - skip)).to_be_bytes();
+            let mut bits = Bits::new(&bytes, 1).unwrap();
+            bits.get(skip).unwrap();
+            assert_eq!(tree.symbol(&mut bits).unwrap(), 1);
+            assert!(tree.symbol(&mut bits).is_err());
+        }
+        let mut missing = Bits::new(&[255; 4], 8).unwrap();
+        assert!(tree.symbol(&mut missing).is_err());
     }
 }

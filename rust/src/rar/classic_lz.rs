@@ -39,6 +39,8 @@ impl std::fmt::Display for Extension {
 impl std::error::Error for Extension {}
 #[derive(Default)]
 pub(super) struct State {
+    /// У единственного файла нет следующей записи Solid, которой нужен словарь.
+    pub(super) standalone: bool,
     history: Vec<u8>,
     tables: Tables,
     offsets: [usize; 4],
@@ -66,8 +68,9 @@ impl State {
         len: usize,
         window: usize,
         solid: bool,
-        writer: Option<&mut dyn std::io::Write>,
+        writer: Option<&mut super::output::Sender>,
     ) -> Result<Vec<u8>> {
+        let standalone = self.standalone && writer.is_none() && len <= super::output::BATCH;
         if !solid {
             *self = Self::default()
         }
@@ -90,6 +93,8 @@ impl State {
         if writer.is_some() {
             // Допуск на одну команду LZ до следующего сброса блока.
             out.try_reserve_exact(window + super::output::BATCH + 1024)?;
+        } else if standalone {
+            out.try_reserve_exact(len)?;
         }
         let mut output = super::output::Output {
             sent: 0,
@@ -117,7 +122,12 @@ impl State {
                             ensure!(out.len() == output.end);
                             self.offsets = offsets;
                             self.last = last;
-                            let mut result = out[output.start..].to_vec();
+                            let mut result = super::output::member_bytes(
+                                out,
+                                output.start,
+                                output.end,
+                                standalone,
+                            );
                             for filter in pending {
                                 filter.apply_at(&mut result, output.sent)?;
                             }
@@ -137,7 +147,10 @@ impl State {
             }
             self.reuse = false;
             loop {
-                output.flush_block(out, &mut pending)?;
+                // Не вызываем обработчик вывода на каждый литерал.
+                if out.len() >= output.start + super::output::BATCH && output.writer.is_some() {
+                    output.flush_block(out, &mut pending)?;
+                }
                 // В ранних потоках конец файла может задаваться длиной
                 // и нулевым дополнением в конце потока. CRC остаётся обязательной.
                 let padded = out.len() == output.end && b.padding()?;
@@ -164,7 +177,8 @@ impl State {
                         self.repeats = repeats;
                         self.last = last;
                         self.offsets = offsets;
-                        let mut result = out[output.start..output.end].to_vec();
+                        let mut result =
+                            super::output::member_bytes(out, output.start, output.end, standalone);
                         for filter in pending {
                             filter.apply_at(&mut result, output.sent)?;
                         }
@@ -241,6 +255,12 @@ impl State {
                 // Лишние байты последней ссылки остаются в истории Solid.
                 excess = n.saturating_sub(output.end - out.len());
                 ensure!(excess == 0 || output.writer.is_none());
+                last = n;
+                if distance >= n && distance <= out.len() {
+                    let source = out.len() - distance;
+                    out.extend_from_within(source..source + n);
+                    continue;
+                }
                 let zeros = distance.saturating_sub(out.len()).min(n);
                 out.resize(out.len() + zeros, 0);
                 let p = out.len().saturating_sub(distance);
@@ -250,7 +270,6 @@ impl State {
                     out.extend_from_within(p..p + chunk);
                     remaining -= chunk
                 }
-                last = n
             }
         }
     }
