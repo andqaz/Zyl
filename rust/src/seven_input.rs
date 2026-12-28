@@ -2,7 +2,6 @@
 //! Обход задаёт порядок записей. Работники открывают независимые файлы,
 //! проверяют их по дескриптору и возвращают байты до начала кодирования.
 use anyhow::{Result, ensure};
-#[cfg(windows)]
 use rayon::prelude::*;
 use std::{
     fs::{File, Metadata},
@@ -95,6 +94,55 @@ pub(super) fn prepare(batch: &mut [Source], pool: &mut Option<rayon::ThreadPool>
         pool.install(|| batch.par_iter_mut().try_for_each(Source::prepare))?;
     }
     Ok(())
+}
+
+/// Ограниченная очередь независимых файлов 7z. При заполнении входные
+/// данные занимают меньше 4 МиБ. Порядок задаётся обходом, а не работниками.
+#[derive(Default)]
+pub(super) struct Independent(Vec<(seven::ArchiveEntry, Source)>);
+
+impl Independent {
+    /// Передаёт короткий файл без фильтра на отложенное чтение по пути.
+    /// Возвращает true при заполнении очереди или ошибку чтения времени файла.
+    pub(super) fn enqueue(
+        &mut self,
+        path: &std::path::Path,
+        name: &str,
+        meta: &Metadata,
+    ) -> Result<bool> {
+        self.0.push((
+            seven::ArchiveEntry::from_metadata(meta, name.to_owned()),
+            Source::pending(path, meta)?,
+        ));
+        Ok(self.0.len() >= 64)
+    }
+
+    /// Завершает кодирование перед сменой типа записи или закрытием архива.
+    /// Ошибки чтения и отмены прерывают публикацию всего архива.
+    pub(super) fn flush<W: io::Write + io::Seek>(
+        &mut self,
+        writer: &mut seven::ArchiveWriter<W>,
+        level: u32,
+    ) -> Result<()> {
+        if self.0.is_empty() {
+            return Ok(());
+        }
+        let encode = |(entry, mut source): (seven::ArchiveEntry, Source)| -> Result<_> {
+            source.prepare()?;
+            seven::PreparedEntry::encode(entry, source, level)
+        };
+        let pending = std::mem::take(&mut self.0);
+        let encoded: Vec<Result<_>> = if pending.len() >= 12 {
+            pending.into_par_iter().map(encode).collect()
+        } else {
+            pending.into_iter().map(encode).collect()
+        };
+        for item in encoded {
+            crate::control::checkpoint()?;
+            writer.append_prepared(item?)?;
+        }
+        Ok(())
+    }
 }
 
 #[cfg(test)]

@@ -234,8 +234,19 @@ impl<R: Read + Seek> ZipArchive<R> {
     /// Возвращает параметры обычного файла Deflate только для независимой
     /// распаковки. Локальный заголовок проверяется затем в by_index_raw.
     pub fn deflate_info(&self, i: usize) -> Option<(u64, u64, u32)> {
+        self.parallel_info(i)
+            .filter(|_| self.entries[i].method == 8)
+    }
+
+    /// Параметры независимой записи Store или Deflate. Для Store проверяем
+    /// совпадение размеров до выделения памяти и чтения сырого потока.
+    pub fn parallel_info(&self, i: usize) -> Option<(u64, u64, u32)> {
         let e = self.entries.get(i)?;
-        (e.method == 8
+        ((e.method == 8
+            || (cfg!(windows)
+                && e.method == 0
+                && e.size == e.packed
+                && (131073..=1 << 20).contains(&e.size)))
             && e.aes.is_none()
             && e.flags & 1 == 0
             && !e.name.ends_with(b"/")
@@ -360,6 +371,10 @@ pub struct ZipFile<'a> {
     hash: zyl_codecs::crc32::Hasher,
 }
 impl ZipFile<'_> {
+    /// Возвращает true для записей без сжатия (метод Store).
+    pub fn is_stored(&self) -> bool {
+        self.e.method == 0
+    }
     /// Исходные байты имени.
     pub fn name_raw(&self) -> &[u8] {
         &self.e.name

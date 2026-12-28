@@ -30,6 +30,7 @@ struct Job {
     meta: MemberMeta,
     size: u64,
     crc: u32,
+    stored: bool,
     packed: Vec<u8>,
 }
 
@@ -47,19 +48,42 @@ impl Read for Checked<'_> {
 }
 
 impl Job {
+    // CRC отбрасывает заведомо разные записи. Совпадение подтверждаем
+    // сравнением всего сжатого потока, включая его длину.
+    fn same_deflate(&self, other: &Self) -> bool {
+        !self.stored
+            && !other.stored
+            && self.crc == other.crc
+            && self.size == other.size
+            && self.packed == other.packed
+    }
+
     fn run(
-        self,
+        &self,
+        copies: &[Self],
         sink: &mut Sink<'_>,
         buffer: &mut Vec<u8>,
         buffered: bool,
         #[cfg(windows)] writes: Option<&mut Writes>,
     ) -> Result<()> {
+        if self.stored {
+            // Сырой поток не проходит через обычный проверяющий читатель ZIP.
+            ensure!(self.packed.len() as u64 == self.size, "invalid Store size");
+            ensure!(
+                zyl_codecs::crc32::hash(&self.packed) == self.crc,
+                "ZIP checksum mismatch"
+            );
+            return sink.write_file_slice(&self.name, self.meta, &self.packed);
+        }
         if buffered {
             #[cfg(windows)]
             let direct = writes.is_none();
             #[cfg(not(windows))]
             let direct = true;
-            if direct && let Some(data) = DeflateDecoder::stored_slice(&self.packed) {
+            if direct
+                && copies.is_empty()
+                && let Some(data) = DeflateDecoder::stored_slice(&self.packed)
+            {
                 ensure!(data.len() as u64 == self.size, "invalid DEFLATE size");
                 ensure!(
                     zyl_codecs::crc32::hash(data) == self.crc,
@@ -72,6 +96,14 @@ impl Job {
                 zyl_codecs::crc32::hash(buffer) == self.crc,
                 "ZIP checksum mismatch"
             );
+            if !copies.is_empty() {
+                // Каждая запись получает собственный файл и метаданные.
+                sink.write_file_slice(&self.name, self.meta, buffer)?;
+                for copy in copies {
+                    sink.write_file_slice(&copy.name, copy.meta, buffer)?;
+                }
+                return Ok(());
+            }
             #[cfg(not(windows))]
             return sink.write_file_slice(&self.name, self.meta, buffer);
             #[cfg(windows)]
@@ -115,7 +147,7 @@ pub(super) struct Batch {
 }
 
 impl Batch {
-    pub(super) fn new(small_tree: bool, cpus: usize) -> Self {
+    pub(super) fn new(small_tree: bool, cpus: usize, entries: usize) -> Self {
         // На малом пуле соседние файлы одного каталога переиспользуют
         // дескриптор и выходной буфер. На широком важнее загрузить все ядра.
         let coalesce = !small_tree && (3..=4).contains(&cpus);
@@ -137,7 +169,11 @@ impl Batch {
             // На NTFS длинная серия соседних имён иначе достаётся одному
             // работнику. Оставляем достаточно файлов для повторного открытия
             // относительно одного дескриптора каталога.
-            group_entries: if cfg!(windows) && !small_tree && cpus >= 4 {
+            group_entries: if cfg!(windows) && cpus >= 8 && (128..1024).contains(&entries) {
+                // Мелкие файлы одной папки конкурируют за индекс NTFS.
+                // Группы до 64 записей уменьшают число одновременных открытий.
+                64
+            } else if cfg!(windows) && !small_tree && cpus >= 4 {
                 16
             } else {
                 128
@@ -206,11 +242,15 @@ impl Batch {
             meta,
             size,
             crc,
+            stored: entry.is_stored(),
             packed,
         });
         self.group_bytes += len;
         self.expanded += size;
-        if self.group.len() >= self.group_entries || size > self.single_entry {
+        // Для тяжёлых групп сохраняем прежний параллелизм декодирования.
+        let full = self.group.len() >= self.group_entries
+            || (self.group_entries == 64 && self.group.len() >= 16 && self.expanded >= 512 << 10);
+        if full || size > self.single_entry {
             self.submit(scope)?;
         }
         Ok(())
@@ -243,15 +283,18 @@ impl Batch {
             sink.synchronous();
             #[cfg(windows)]
             let mut writes = if use_port { Writes::new().ok() } else { None };
-            let result = group.into_iter().try_for_each(|job| {
-                job.run(
-                    &mut sink,
-                    &mut buffer,
-                    buffered,
-                    #[cfg(windows)]
-                    writes.as_mut(),
-                )
-            });
+            let result = group
+                .chunk_by(|a, b| buffered && a.same_deflate(b))
+                .try_for_each(|run| {
+                    run[0].run(
+                        &run[1..],
+                        &mut sink,
+                        &mut buffer,
+                        buffered,
+                        #[cfg(windows)]
+                        writes.as_mut(),
+                    )
+                });
             #[cfg(windows)]
             let result = result.and_then(|_| {
                 if let Some(port) = writes.as_mut() {

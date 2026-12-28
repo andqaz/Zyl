@@ -12,7 +12,7 @@ use std::{
     path::Path,
     time::{SystemTime, UNIX_EPOCH},
 };
-pub use write::ArchiveWriter;
+pub use write::{ArchiveWriter, PreparedEntry};
 use zeroize::Zeroizing;
 use zyl_codecs::branch::Arch;
 const SIGNATURE: &[u8] = b"7z\xbc\xaf\x27\x1c";

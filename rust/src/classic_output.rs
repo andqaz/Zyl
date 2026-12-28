@@ -49,13 +49,38 @@ pub(crate) fn seven_workers() -> usize {
     writer_count(available_cpus().min(seven_limit()))
 }
 
-/// На двух CPU оставляем один поток декодеру и один писателю компактного
-/// архива. Для больших деревьев сохраняем группировку и два писателя.
+/// На широком пуле перекрываем задержки NTFS, оставляя ядра декодеру.
+/// Учитываем ограничение потока процесса и явный предел Rayon.
+#[cfg(windows)]
+pub(crate) fn solid_writers() -> usize {
+    solid_width(available_cpus().min(seven_limit()))
+}
+
+#[cfg(windows)]
+fn solid_width(cpus: usize) -> usize {
+    if cpus >= 12 {
+        (cpus / 2).min(8)
+    } else {
+        cpus.clamp(1, 2)
+    }
+}
+
+#[cfg(all(test, windows))]
+#[test]
+fn solid_writer_budget() {
+    for (cores, expected) in [(1, 1), (2, 2), (8, 2), (12, 6), (24, 8)] {
+        assert_eq!(solid_width(cores), expected);
+    }
+}
+
+/// Для небольших 7z оставляем прежнее число очередей записи.
 #[cfg(windows)]
 pub(crate) fn seven_writers(compact: bool, entries: usize) -> usize {
     let cpus = available_cpus().min(seven_limit());
     if compact {
         cpus.saturating_sub(1).clamp(1, 4).min(entries)
+    } else if entries >= 256 {
+        solid_width(cpus)
     } else {
         writer_count(cpus).min(2)
     }

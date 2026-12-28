@@ -144,15 +144,14 @@ pub(crate) fn run(root: Option<&Path>, produce: impl FnOnce(Output) -> Result<()
         std::thread::available_parallelism().map_or(1, |v| v.get().min(8)),
         24,
     );
-    #[cfg(not(target_os = "macos"))]
-    let (count, capacity) = if cfg!(windows) {
-        // На NTFS распаковка соседних записей конкурирует за индекс папки.
-        // Группируем мелкие записи и ограничиваем суммарную очередь 96 блоками.
-        (
-            std::thread::available_parallelism().map_or(1, |n| n.get().min(2)),
-            48,
-        )
-    } else {
+    #[cfg(windows)]
+    let (count, capacity) = {
+        // Сохраняем суммарный предел очередей при увеличении числа писателей.
+        let writers = crate::classic_output::solid_writers();
+        (writers, 96 / writers.max(2))
+    };
+    #[cfg(not(any(windows, target_os = "macos")))]
+    let (count, capacity) = {
         let cpu = std::thread::available_parallelism().map_or(1, usize::from);
         if cfg!(target_os = "linux") && cpu <= 2 {
             (cpu, 128)

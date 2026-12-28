@@ -83,6 +83,18 @@ pub(super) fn encode(data: &[u8], level: u32) -> Option<Vec<u8>> {
     // параллельному кодеру, который делит один файл между работниками.
     let executable =
         level == 5 && (32769..=1 << 20).contains(&data.len()) && data.starts_with(b"MZ");
+    // Средние исходники с переносами строк хорошо обрабатываются целиком.
+    // Три пробы исключают большинство двоичных файлов с текстовым заголовком.
+    let source = cfg!(all(windows, target_arch = "x86_64"))
+        && level == 5
+        && !executable
+        && (32769..=128 << 10).contains(&data.len())
+        && [0, data.len() / 2, data.len() - 512]
+            .into_iter()
+            .all(|start| {
+                let part = &data[start..start + 512];
+                part.contains(&b'\n') && part.iter().all(|&c| c >= 32 || matches!(c, 9 | 10 | 13))
+            });
     let enabled = match MODE.as_str() {
         "rust" => false,
         "native" => true,
@@ -90,6 +102,7 @@ pub(super) fn encode(data: &[u8], level: u32) -> Option<Vec<u8>> {
             level >= 7 && data.len() >= 32 << 10
                 || level == 5 && (512..=32768).contains(&data.len())
                 || executable
+                || source
         }
     };
     // Выше 8 МиБ малые пулы читают файл частями. Одинаковая граница
@@ -99,7 +112,7 @@ pub(super) fn encode(data: &[u8], level: u32) -> Option<Vec<u8>> {
     }
     // На коротких документах более глубокий поиск окупается за счёт
     // переиспользования таблиц. Явный выбор native сохраняет исходный уровень.
-    let level = if level == 5 && MODE.as_str() != "native" {
+    let level = if level == 5 && !source && MODE.as_str() != "native" {
         if !executable {
             7
         } else if data.len() <= 256 << 10 {

@@ -88,7 +88,50 @@ pub(crate) fn visit(
     password: Option<&[u8]>,
     sink: &mut crate::containers::Sink,
 ) -> Result<()> {
-    let archive = ZipArchive::new(file)?;
+    visit_archive(ZipArchive::new(file)?, password, sink)
+}
+
+/// Для одного короткого файла используем откат NTFS без запуска помощника.
+/// В остальных случаях передаём уже прочитанный каталог обычному распаковщику.
+#[cfg(windows)]
+pub(super) fn extract_local(source: &Path, dir: &Path, smart: bool, wrap: bool) -> Result<()> {
+    let mut archive = ZipArchive::new(File::open(source)?)?;
+    if archive.len() == 1 && !dir.try_exists()? {
+        let names = crate::zip_names::Names::detect(&mut archive)?;
+        let mut entry = archive.by_index(0)?;
+        let name = names.name(entry.name_raw(), entry.name())?;
+        if entry.is_file()
+            && !entry.encrypted()
+            && entry.size() <= 128 << 10
+            && !name.contains(['/', '\\'])
+            && crate::seven_ntfs::publish_one(dir, &name, |sink| {
+                sink.entry(&name, false, entry.size(), metadata(&entry), &mut entry)
+            })?
+        {
+            if smart {
+                println!("OUTPUT {}", dir.display());
+            }
+            return Ok(());
+        }
+    }
+    let workspace = crate::workspace::Workspace::start(crate::parent(dir)?)?;
+    let stage = tempfile::tempdir_in(workspace.path())?;
+    let mut sink = crate::containers::Sink::new(Some(stage.path()), false);
+    sink.zip_pipeline();
+    visit_archive(archive, None, &mut sink)?;
+    sink.finish()?;
+    let actual = crate::publish::directory(stage.path(), dir, smart, wrap)?;
+    if smart {
+        println!("OUTPUT {}", actual.display());
+    }
+    Ok(())
+}
+
+fn visit_archive(
+    archive: ZipArchive<impl Read + io::Seek>,
+    password: Option<&[u8]>,
+    sink: &mut crate::containers::Sink,
+) -> Result<()> {
     if password.is_none() && sink.independent_zip() && rayon::current_thread_index().is_none() {
         // Смешанные наборы оставляют отдельную очередь для мелких файлов.
         let small_tree = archive.len() >= 1024
@@ -107,11 +150,12 @@ pub(crate) fn visit(
         // На длинной очереди часть работников ждёт NTFS. Пока дескриптор
         // занят, другой работник может декодировать следующий файл.
         let overlap = cfg!(windows) && archive.len() >= 1024 && workers < 4;
-        let batch = parallel::Batch::new(small_tree, if overlap { 4 } else { workers });
+        let batch =
+            parallel::Batch::new(small_tree, if overlap { 4 } else { workers }, archive.len());
         // Для однопоточного вывода коротких записей достаточно фонового писателя.
         if (0..archive.len()).any(|i| {
             archive
-                .deflate_info(i)
+                .parallel_info(i)
                 .is_some_and(|(size, packed, _)| batch.eligible(size, packed))
         }) {
             if overlap {
@@ -137,7 +181,7 @@ fn visit_impl(
 
     for i in 0..archive.len() {
         if let Some((scope, batch)) = &mut worker
-            && let Some((size, packed, crc)) = archive.deflate_info(i)
+            && let Some((size, packed, crc)) = archive.parallel_info(i)
             && batch.eligible(size, packed)
         {
             let mut e = archive.by_index_raw(i)?;

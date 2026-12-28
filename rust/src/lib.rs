@@ -294,6 +294,10 @@ pub fn extract_options(
         {
             return rar::small::extract(source, dir, password, smart, wrap);
         }
+        #[cfg(windows)]
+        if !list && password.is_none() && matches!(format(source), Ok(Format::Zip)) {
+            return zip_io::extract_local(source, dir, smart, wrap);
+        }
         workspace = workspace::Workspace::start(parent(dir)?)?;
         Some(tempfile::tempdir_in(workspace.path())?)
     } else {

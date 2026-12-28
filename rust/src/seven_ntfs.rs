@@ -164,7 +164,7 @@ pub(super) fn extract_one(
     archive: &mut seven::ArchiveReader<File>,
     dir: &Path,
 ) -> anyhow::Result<bool> {
-    use crate::containers::{Sink, seven_entry};
+    use crate::containers::seven_entry;
     let [entry] = archive.archive().files.as_slice() else {
         return Ok(false);
     };
@@ -176,14 +176,30 @@ pub(super) fn extract_one(
     {
         return Ok(false);
     }
-    crate::validate(entry.name())?;
+    let name = entry.name().to_owned();
+    publish_one(dir, &name, |sink| {
+        archive.for_each_entries(|e, r| seven_entry(sink, e, r))?;
+        Ok(())
+    })
+}
+
+/// Записывает один обычный файл ZIP или 7z в новый каталог на NTFS.
+/// При недоступности транзакции возвращает false до вызова декодера.
+/// Любая ошибка проверки или записи отменяет публикацию каталога.
+pub(super) fn publish_one(
+    dir: &Path,
+    name: &str,
+    decode: impl FnOnce(&mut crate::containers::Sink<'_>) -> anyhow::Result<()>,
+) -> anyhow::Result<bool> {
+    use crate::containers::Sink;
+    crate::validate(name)?;
     let Some(tx) = Transaction::start() else {
         return Ok(false);
     };
     if tx.directory(dir).is_none() {
         return Ok(false);
     }
-    let Some(mut file) = tx.file(&dir.join(entry.name())) else {
+    let Some(mut file) = tx.file(&dir.join(name)) else {
         return Ok(false);
     };
     let mut written = false;
@@ -204,7 +220,7 @@ pub(super) fn extract_one(
             Ok(())
         };
         let mut sink = Sink::forward(&mut receive);
-        archive.for_each_entries(|e, r| seven_entry(&mut sink, e, r))?;
+        decode(&mut sink)?;
         sink.finish()?;
     }
     anyhow::ensure!(written);

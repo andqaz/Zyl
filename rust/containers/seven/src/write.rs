@@ -1,6 +1,7 @@
 //! Формирование потоков 7z. Данные пишутся сразу в назначение, в памяти
 //! остаются записи каталога и таблицы размеров для заголовка.
 use super::*;
+use anyhow::Context;
 use std::io::{self, BufWriter, Read, Seek, SeekFrom, Write};
 use zyl_codecs::{LzWriter, branch};
 /// Для уже упакованных ресурсов и непрозрачных двоичных данных
@@ -81,6 +82,31 @@ impl Block {
         ))
     }
 }
+/// Независимый блок LZMA2 с данными каталога. До последовательной
+/// записи принадлежит одному работнику, не содержит абсолютных смещений.
+pub struct PreparedEntry {
+    entry: ArchiveEntry,
+    block: Block,
+    bytes: Vec<u8>,
+}
+
+impl PreparedEntry {
+    /// Кодирует единственную короткую запись без фильтра и шифрования.
+    /// Проверяет размер источника и возвращает ошибки чтения и кодера.
+    pub fn encode(entry: ArchiveEntry, input: impl Read, level: u32) -> Result<Self> {
+        ensure!((1..65536).contains(&entry.size) && (1..=7).contains(&level));
+        let dict = entry.size.max(4096).next_power_of_two() as u32;
+        let mut writer = ArchiveWriter::new(io::Cursor::new(Vec::new()), level, None)?;
+        writer.configure(dict, None);
+        writer.push_archive_entry(entry, Some(input))?;
+        Ok(Self {
+            entry: writer.files.pop().context("missing 7z entry")?,
+            block: writer.blocks.pop().context("missing 7z block")?,
+            bytes: writer.out.into_inner(),
+        })
+    }
+}
+
 /// Потоковый построитель архива. Пароль защищает данные и каталог.
 pub struct ArchiveWriter<W> {
     out: W,
@@ -117,6 +143,17 @@ impl<W: Write + Seek> ArchiveWriter<W> {
         self.dict = dict.clamp(4096, 1 << 20).next_power_of_two();
         self.filter = filter;
     }
+    /// Добавляет уже закодированный блок в порядке обхода файлов.
+    /// Отклоняет несовместимый режим до первой записи в выходной поток.
+    pub fn append_prepared(&mut self, item: PreparedEntry) -> Result<()> {
+        ensure!(self.password.is_none() && !self.ppmd && self.level > 0);
+        // Временный писатель оставил место для начального заголовка 7z.
+        self.out.write_all(&item.bytes[32..])?;
+        self.files.push(item.entry);
+        self.blocks.push(item.block);
+        Ok(())
+    }
+
     /// Добавляет запись вне сплошного блока.
     pub fn push_archive_entry<R: Read>(
         &mut self,

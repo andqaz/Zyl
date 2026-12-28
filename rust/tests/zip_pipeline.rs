@@ -142,3 +142,59 @@ fn late_crc_failure_discards_pending_writes() -> Result<()> {
     assert!(!out.exists());
     Ok(())
 }
+
+#[cfg(windows)]
+#[test]
+fn parallel_store_checks_bounds_and_rolls_back_corruption() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let src = tmp.path().join("src");
+    fs::create_dir(&src)?;
+    let sizes = [128 << 10, (128 << 10) + 1, 1 << 20, (1 << 20) + 1];
+    for (i, size) in sizes.iter().enumerate() {
+        fs::write(src.join(i.to_string()), vec![i as u8; *size])?;
+    }
+    let file = tmp.path().join("store.zip");
+    zyl_rs::pack(&src, &file, 0, None)?;
+    let mut bytes = fs::read(&file)?;
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(&bytes))?;
+    for i in 0..sizes.len() {
+        assert!(archive.deflate_info(i).is_none());
+        assert_eq!(archive.parallel_info(i).is_some(), matches!(i, 1 | 2));
+    }
+    let offset = archive.by_index(2)?.data_start() as usize;
+    bytes[offset] ^= 1;
+    fs::write(&file, bytes)?;
+    let dest = tmp.path().join("out");
+    assert!(zyl_rs::unpack(&file, Some(&dest), false, None).is_err());
+    assert!(!dest.exists());
+    Ok(())
+}
+
+#[cfg(windows)]
+#[test]
+fn single_zip_commits_only_checked_data() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let src = tmp.path().join("данные.txt");
+    for (n, size) in [0, 13, 128 << 10, (128 << 10) + 1].into_iter().enumerate() {
+        let data = vec![42; size];
+        fs::write(&src, &data)?;
+        let file = tmp.path().join(format!("{n}.zip"));
+        zyl_rs::pack(&src, &file, 0, None)?;
+        let dest = tmp.path().join(format!("out-{n}"));
+        zyl_rs::unpack(&file, Some(&dest), false, None)?;
+        assert_eq!(fs::read(dest.join("данные.txt"))?, data);
+        assert!(zyl_rs::unpack(&file, Some(&dest), false, None).is_err());
+        if size > 0 {
+            let mut bytes = fs::read(&file)?;
+            let offset = zip::ZipArchive::new(std::io::Cursor::new(&bytes))?
+                .by_index(0)?
+                .data_start() as usize;
+            bytes[offset] ^= 1;
+            fs::write(&file, bytes)?;
+            let bad = tmp.path().join("bad");
+            assert!(zyl_rs::unpack(&file, Some(&bad), false, None).is_err());
+            assert!(!bad.exists());
+        }
+    }
+    Ok(())
+}

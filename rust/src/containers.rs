@@ -155,6 +155,8 @@ pub(crate) fn pack_seven<W: Write + io::Seek>(
     };
     #[cfg(windows)]
     let mut flush = flush;
+    let independent = !solid && !seven.ppmd && password.is_none() && (1..=7).contains(&level);
+    let mut short = crate::seven_input::Independent::default();
     let mut batch = Vec::new();
     let mut readers = Vec::new();
     let mut size = 0u64;
@@ -162,6 +164,15 @@ pub(crate) fn pack_seven<W: Write + io::Seek>(
         if up {
             return Ok(());
         }
+        // С 64 КиБ начинается выбор машинного фильтра. Такие записи
+        // и Solid-блоки остаются на обычном потоковом пути.
+        if independent && m.is_file() && (1..65536).contains(&m.len()) {
+            if short.enqueue(path, name, m)? {
+                short.flush(&mut a, level)?;
+            }
+            return Ok(());
+        }
+        short.flush(&mut a, level)?;
         if m.is_symlink() {
             let Some(dest) = links.resolve(path, name)? else {
                 return Ok(());
@@ -220,6 +231,7 @@ pub(crate) fn pack_seven<W: Write + io::Seek>(
         }
         Ok(())
     })?;
+    short.flush(&mut a, level)?;
     if !batch.is_empty() {
         flush(&mut a, &mut batch, &mut readers, size, bcj2)?;
     }
