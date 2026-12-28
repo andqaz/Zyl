@@ -1,4 +1,4 @@
-# Zyl 2.0.8
+# Zyl 2.1.0
 
 Zyl is a desktop archiver for Windows, macOS and Linux. Browse archives like folders, preview files, and extract a single item or a whole project. Official builds are free for personal and business use.
 
@@ -32,48 +32,58 @@ Only run an EXE from a trusted source. Archive integrity checks cannot establish
 |---|---|
 | Windows | <a href="https://apps.microsoft.com/detail/9NCJGV5CVLP9"><img src="docs/assets/store-en.svg" height="44" alt="Get Zyl Archiver from Microsoft Store"></a> |
 | Ubuntu | <a href="https://snapcraft.io/zyl-archiver"><img src="docs/assets/snap-store.svg" width="143" height="44" alt="Zyl · Ubuntu Snap Store"></a> |
-| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v2.0.8/Zyl-2.0.8-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v2.0.8/Zyl-2.0.8-Windows-Portable-x64.zip) |
-| Windows ARM64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v2.0.8/Zyl-2.0.8-Windows-Setup-arm64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v2.0.8/Zyl-2.0.8-Windows-Portable-arm64.zip) |
-| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v2.0.8/Zyl-2.0.8-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v2.0.8/Zyl-2.0.8-macOS-amd64.dmg) |
-| Linux, Ubuntu 26.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v2.0.8/Zyl-2.0.8-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v2.0.8/Zyl-2.0.8-linux-arm64.deb) |
+| Windows x64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v2.1.0/Zyl-2.1.0-Windows-Setup-x64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v2.1.0/Zyl-2.1.0-Windows-Portable-x64.zip) |
+| Windows ARM64 | [Installer EXE](https://github.com/andqaz/Zyl/releases/download/v2.1.0/Zyl-2.1.0-Windows-Setup-arm64.exe) · [Portable ZIP](https://github.com/andqaz/Zyl/releases/download/v2.1.0/Zyl-2.1.0-Windows-Portable-arm64.zip) |
+| macOS, DMG | [Apple Silicon](https://github.com/andqaz/Zyl/releases/download/v2.1.0/Zyl-2.1.0-macOS-arm64.dmg) · [Intel](https://github.com/andqaz/Zyl/releases/download/v2.1.0/Zyl-2.1.0-macOS-amd64.dmg) |
+| Linux, Ubuntu 26.04 | [x86-64](https://github.com/andqaz/Zyl/releases/download/v2.1.0/Zyl-2.1.0-linux-amd64.deb) · [ARM64](https://github.com/andqaz/Zyl/releases/download/v2.1.0/Zyl-2.1.0-linux-arm64.deb) |
 
 On Windows, get Zyl Archiver from the [Microsoft Store](https://apps.microsoft.com/detail/9NCJGV5CVLP9) for automatic updates or use the installer for direct updates. For a portable installation, extract the entire ZIP and run `Zyl.Desktop.exe`. Keep the accompanying files together.
 
-[Download SDK 2.0.0](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-SDK.zip) · [SHA-256 checksums](https://github.com/andqaz/Zyl/releases/download/v2.0.8/SHA256SUMS)
+[Download SDK 2.0.0](https://github.com/andqaz/Zyl/releases/download/v2.0.0/Zyl-2.0.0-SDK.zip) · [SHA-256 checksums](https://github.com/andqaz/Zyl/releases/download/v2.1.0/SHA256SUMS)
 
 ## Benchmarks
 
-We tested **2,000 synthetic files** in 40 folders (130,841,926 bytes). Each tool compressed the same files. For extraction, all three systems used identical copies of one ZIP and one 7z archive.
+We timed ZIP and 7z creation and extraction on **2,000 files in 40 folders** (130,841,926 bytes). Zyl 2.1.0 had the lowest median time in **11 of 12 comparisons**. Creating a ZIP took **72 ms on Windows** and **50 ms on macOS**. On Ubuntu, 7-Zip created a 7z archive about 1% faster.
 
-Times are in **milliseconds**. Lower is better. Each value is the median of three runs after one warm-up, including process startup and file I/O.
+Times in milliseconds include startup and file I/O. Lower is better. Windows and macOS show medians of three runs. Ubuntu shows nine runs because the initial 7z creation times were close. All tools extracted identical copies of the same two archives.
 
 ### ZIP
 
-| System | Operation | Zyl 2.0.3 | 7-Zip 26.06 | System tool | System time / Zyl time |
-|---|---|---:|---:|---|---:|
-| Windows | Extract | **579.772** | 1,020.198 | Windows tar · 717.732 | 1.24× |
-| Windows | Create | **98.956** | 196.273 | Windows tar · 907.831 | 9.17× |
-| macOS | Extract | **104.661** | 249.145 | ditto · 467.867 | 4.47× |
-| macOS | Create | **53.581** | 297.416 | ditto · 782.076 | 14.60× |
-| Ubuntu | Extract | **35.655** | 117.077 | File Roller (GUI) · 1,063.305 | 29.82× |
-| Ubuntu | Create | **55.937** | 539.549 | File Roller (GUI) · 1,509.763 | 26.99× |
-
-File Roller timings include GUI, Xvfb and D-Bus startup. For a command-line comparison on Ubuntu, use the 7-Zip column.
+| System | Operation | Zyl 2.1.0 | 7-Zip 26.06 | Platform tool | Time relative to Zyl¹ |
+|---|---|---:|---:|---:|---:|
+| Windows | Extract | **554.251** | 960.156 | Windows tar · 677.157 | 1.22× |
+| Windows | Create | **72.192** | 178.133 | Windows tar · 863.722 | 11.96× |
+| macOS | Extract | **123.539** | 264.618 | ditto · 534.349 | 4.33× |
+| macOS | Create | **49.956** | 290.960 | ditto · 782.654 | 15.67× |
+| Ubuntu | Extract | **68.167** | 305.197 | Info-ZIP · 470.965 | 6.91× |
+| Ubuntu | Create | **96.397** | 1,519.092 | Info-ZIP · 1,018.672 | 10.57× |
 
 ### 7z
 
-| System | Operation | Zyl 2.0.3 | 7-Zip 26.06 | 7-Zip time / Zyl time |
+| System | Operation | Zyl 2.1.0 | 7-Zip 26.06 | Time relative to Zyl¹ |
 |---|---|---:|---:|---:|
-| Windows | Extract | **625.027** | 1,001.751 | 1.60× |
-| Windows | Create | **764.989** | 1,173.586 | 1.53× |
-| macOS | Extract | **123.653** | 259.001 | 2.09× |
-| macOS | Create | **478.571** | 2,039.526 | 4.26× |
-| Ubuntu | Extract | **111.630** | 205.002 | 1.84× |
-| Ubuntu | Create | **745.826** | 1,671.783 | 2.24× |
+| Windows | Extract | **539.933** | 950.587 | 1.76× |
+| Windows | Create | **729.436** | 1,161.798 | 1.59× |
+| macOS | Extract | **124.266** | 270.247 | 2.17× |
+| macOS | Create | **481.599** | 2,048.339 | 4.25× |
+| Ubuntu | Extract | **225.286** | 457.409 | 2.03× |
+| Ubuntu | Create | 1,966.556 | **1,947.721** | 0.99× |
 
-[ZIP and 7z results, archive sizes and methodology](bench/shared-203/README.md) · [Run data](bench/shared-203/runs.json)
+¹ Platform tool time divided by Zyl time for ZIP, 7-Zip time divided by Zyl time for 7z. Values above 1 favor Zyl. These synthetic results depend on the data and hardware.
 
-## What's new in 2.0.8
+[Archive sizes, methodology and verification](bench/shared-210/README.md) · [Raw measurements](bench/shared-210/runs.json)
+
+## What's new in 2.1.0
+
+- **ZIP extraction.** Large files stored without compression can be written in parallel on Windows. Matching compressed streams in a batch can be decoded once while preserving separate files and timestamps.
+- **7z creation.** Zyl can compress independent small files in parallel when Solid mode is off. Existing archives remain compatible.
+- **Verification.** New tests cover mixed ZIP entries, corruption during parallel writes and rollback after checksum failures.
+
+## Changes in 2.0.8
+
+- **Windows notifications.** Choose whether clicking a notification opens the archive in Zyl or shows the result in File Explorer. Set separate actions for creation and extraction.
+
+## Changes in 2.0.7
 
 - **RAR compatibility.** Fixed extraction failures in older RAR4 archives using standard audio, RGB and Itanium filters.
 - **Faster decoding.** Improved x86 filtering, Delta decoding and RAR5 literal decoding for small files. Independent files can reuse the decoder buffer while Solid archives retain their original dictionary.
@@ -124,7 +134,7 @@ Zyl now creates and opens .zyl archives on Windows, macOS and Linux. Browse an i
 ![Zyl on macOS showing a ZIP archive and its inspector](docs/assets/features/en/mac-browse.png)
 
 1. In **Apple menu → About This Mac**, check the chip. Download the **Apple Silicon** DMG for an M-series Mac or the **Intel** DMG for an Intel Mac. Zyl requires macOS 14 or later.
-2. Download only from the [official Zyl release](https://github.com/andqaz/Zyl/releases/tag/v2.0.8). To verify the download, run `shasum -a 256` followed by a space and the DMG path in Terminal. Compare the result with the SHA-256 digest on GitHub.
+2. Download only from the [official Zyl release](https://github.com/andqaz/Zyl/releases/tag/v2.1.0). To verify the download, run `shasum -a 256` followed by a space and the DMG path in Terminal. Compare the result with the SHA-256 digest on GitHub.
 3. Open the disk image, drag **Zyl.app** into **Applications**, eject the image and open Zyl from Applications.
 4. This build has an ad hoc signature for local integrity checks. It has **no Apple Developer ID signature or notarization**. If macOS cannot verify the developer, dismiss the alert. Only if you trust the verified download, go to **System Settings → Privacy & Security**, scroll to **Security**, choose **Open Anyway** next to Zyl and confirm. On a managed Mac, this option may be unavailable.
 

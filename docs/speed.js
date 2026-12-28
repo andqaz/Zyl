@@ -10,7 +10,8 @@ function benchmarkContext(os, lang) {
     macOS: 'macOS 27.3 · M1 Pro',
     Ubuntu: 'Ubuntu 26.04 · VMware · 8 vCPU'
   };
-  return hosts[os]+' · '+fileCount(2000,lang)+' · '+medians[lang];
+  const median = os === 'Ubuntu' ? medians[lang].replace('3', '9') : medians[lang];
+  return hosts[os]+' · '+fileCount(2000,lang)+' · '+median;
 }
 
 // При распаковке все программы читают один и тот же файл.
@@ -20,17 +21,13 @@ const sharedInput = {
   zh:'同一压缩包', ja:'同一のアーカイブ', ko:'동일한 압축 파일'
 };
 
-const guiStartup = {
-  ru:'С запуском интерфейса File Roller', en:'Includes File Roller GUI startup',
-  kk:'File Roller интерфейсін іске қосу уақытымен', de:'Inkl. Start der File Roller-Oberfläche',
-  es:'Incluye el inicio de la interfaz de File Roller', fr:'Démarrage de l’interface File Roller inclus',
-  it:'Avvio dell’interfaccia di File Roller incluso', pt:'Inclui o início da interface do File Roller',
-  zh:'含 File Roller 图形界面启动时间', ja:'File Roller の GUI 起動時間を含む', ko:'File Roller GUI 시작 시간 포함'
-};
-
-function measurementContext(sample, lang) {
-  const context = benchmarkContext(sample.os, lang);
-  return sample.tools.includes('File Roller (GUI)') ? context+' · '+guiStartup[lang] : context;
+// Коэффициент сравнивает время выбранного инструмента со временем Zyl.
+function comparisonLabel(sample, lang) {
+  const peer = sample.tools.length - 1;
+  const factor = (sample.times[peer] / sample.times[0]).toLocaleString(lang, {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+  return sample.tools[peer]+' / Zyl = '+factor+'×';
 }
 
 function archiveSize(sample, i, lang) {
@@ -54,7 +51,7 @@ const speed = (() => {
   let codec = codecs.find(name => name.toLowerCase() === requested) || 'ZIP';
   let mac, linux;
   let selected;
-  let index = 0;
+  let index = 1;
   let language;
 
   /** Синхронизирует выбор платформы и формата с таблицей измерений. */
@@ -74,8 +71,9 @@ const speed = (() => {
     id('speed-files').textContent = fileCount(2000,lang);
     id('speed-time').textContent = copy.time.replace('@',seconds(selected.times[0]));
     id('speed-claim').textContent = actions[index]+' · '+archiveSize(selected,0,lang).textContent;
-    id('speed-legend').textContent = selected.tools.length > 1 ? copy.legend : '';
-    id('speed-conditions').textContent = measurementContext(selected,lang);
+    id('speed-legend').textContent = copy.legend;
+    id('speed-ratio').textContent = comparisonLabel(selected,lang);
+    id('speed-conditions').textContent = benchmarkContext(selected.os,lang);
     id('show-tests').textContent = copy.more;
     id('close-tests').setAttribute('aria-label',copy.close);
     [...formats.children].forEach((button,i) => button.setAttribute('aria-pressed',String(codecs[i] === codec)));
@@ -102,7 +100,6 @@ const speed = (() => {
   [...formats.children].forEach((button, i) => {
     button.onclick = () => {
       codec = codecs[i];
-      index = 0;
       update(language);
     };
   });

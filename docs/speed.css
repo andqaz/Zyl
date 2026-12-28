@@ -38,7 +38,8 @@
   #speed:not([inert]) li div::before {animation:reveal-time .7s cubic-bezier(.22,.7,.3,1)}
 }
 @keyframes reveal-time {from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.speed-chart figcaption {margin-top:1.6em;color:#eee5f5;font-size:.8em;line-height:1.45}
+#speed-ratio {display:block;color:var(--gold);font-size:1.1em;margin-bottom:.25em;font-variant-numeric:tabular-nums}
+.speed-chart figcaption {margin-top:1em;color:#eee5f5;font-size:.8em;line-height:1.45}
 .speed-chart small {display:block;margin-top:5px;color:#c6bfd5;font-size:.92em}
 #measurements {width:min(690px,95vw);border:1px solid #ffffff35;border-radius:20px;background:#141226;color:#fff8ef;padding:clamp(15px,3vw,38px)}
 #measurements::backdrop {background:#060512c9;backdrop-filter:blur(9px)}
