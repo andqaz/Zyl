@@ -1,16 +1,16 @@
-/* Замеры ядра 2.1.0 на 2 000 файлах. В исходных данных время указано в мс.
+/* Замеры ядра 2.1.1 на 2 000 файлах. В исходных данных время указано в мс.
  * Диаграмма и подробные таблицы используют одну и ту же медиану. */
 const medians = {"en": "Median of 3 runs", "ru": "Медиана 3 запусков", "kk": "3 өлшемнің медианасы", "de": "Median aus 3 Durchläufen", "es": "Mediana de 3 pruebas", "fr": "Médiane de 3 essais", "it": "Mediana di 3 prove", "pt": "Mediana de 3 testes", "zh": "3 次测试的中位数", "ja": "3 回の中央値", "ko": "3회 측정 중앙값"};
-const benchmarkReport = 'https://github.com/andqaz/Zyl/blob/main/bench/shared-210/README.md';
+const benchmarkReport = 'https://github.com/andqaz/Zyl/blob/main/bench/shared-211/README.md';
 // Размеры контрольных файлов общие для всех систем. В bytes хранятся результаты создания.
 const referenceSizes = {ZIP: 33728521, '7z': 33158341};
 const measurements = [
-  {"os": "Windows", "codec": "ZIP", "tools": ["Zyl 2.1.0", "7-Zip 26.06", "Windows tar"], "pack": [72.192, 178.133, 863.722], "extract": [554.251, 960.156, 677.157], "bytes": [33793653, 33807206, 33886977]},
-  {"os": "Windows", "codec": "7z", "tools": ["Zyl 2.1.0", "7-Zip 26.06"], "pack": [729.436, 1161.798], "extract": [539.933, 950.587], "bytes": [33279325, 33158343]},
-  {"os": "macOS", "codec": "ZIP", "tools": ["Zyl 2.1.0", "7-Zip 26.06", "ditto"], "pack": [49.956, 290.96, 782.654], "extract": [123.539, 264.618, 534.349], "bytes": [33793653, 33807206, 33821561]},
-  {"os": "macOS", "codec": "7z", "tools": ["Zyl 2.1.0", "7-Zip 26.06"], "pack": [481.599, 2048.339], "extract": [124.266, 270.247], "bytes": [33279462, 33158381]},
-  {"os": "Ubuntu", "codec": "ZIP", "tools": ["Zyl 2.1.0", "7-Zip 26.06", "Info-ZIP"], "pack": [96.397, 1519.092, 1018.672], "extract": [68.167, 305.197, 470.965], "bytes": [33793653, 33807206, 33832956]},
-  {"os": "Ubuntu", "codec": "7z", "tools": ["Zyl 2.1.0", "7-Zip 26.06"], "pack": [1966.556, 1947.721], "extract": [225.286, 457.409], "bytes": [33279741, 33159757]}
+  {"os": "Windows", "codec": "ZIP", "tools": ["Zyl 2.1.1", "7-Zip 26.06", "Windows tar"], "pack": [80.345, 187.017, 938.79], "extract": [549.654, 1125.963, 811.321], "bytes": [33793653, 33807206, 33886977]},
+  {"os": "Windows", "codec": "7z", "tools": ["Zyl 2.1.1", "7-Zip 26.06"], "pack": [700.415, 1230.014], "extract": [611.463, 1120.105], "bytes": [33277500, 33156350]},
+  {"os": "macOS", "codec": "ZIP", "tools": ["Zyl 2.1.1", "7-Zip 26.06", "ditto"], "pack": [47.137, 286.495, 772.675], "extract": [115.494, 258.222, 529.433], "bytes": [33793653, 33807206, 33821561]},
+  {"os": "macOS", "codec": "7z", "tools": ["Zyl 2.1.1", "7-Zip 26.06"], "pack": [467.88, 2025.663], "extract": [121.993, 263.848], "bytes": [33279459, 33158492]},
+  {"os": "Ubuntu", "codec": "ZIP", "tools": ["Zyl 2.1.1", "7-Zip 26.06", "Info-ZIP"], "pack": [58.258, 549.537, 773.715], "extract": [19.627, 116.522, 315.147], "bytes": [33793653, 33807206, 33832956]},
+  {"os": "Ubuntu", "codec": "7z", "tools": ["Zyl 2.1.1", "7-Zip 26.06"], "pack": [658.876, 1822.762], "extract": [114.612, 209.579], "bytes": [33279482, 33158476]}
 ];
 const siteBenchmarks = measurements.flatMap(row => ['create','extract'].map(task => {
   const times = (task === 'create' ? row.pack : row.extract).map(ms => ms / 1000);
