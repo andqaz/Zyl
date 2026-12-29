@@ -190,14 +190,17 @@ fn pack_profile(
     if kind == Format::Seven {
         return seven_output::pack(&base, source, dest, level as u32, password, seven);
     }
+    if kind == Format::Zip {
+        return workspace::pending::publish(&base, dest, |out| {
+            zip_io::pack(source, out, level, password)
+        });
+    }
     let workspace = workspace::Workspace::start(&base)?;
     let mut temp = workspace.temporary("")?;
     if let Some(pw) = password.filter(|_| kind == Format::Zyl) {
         seal::write(temp.as_file_mut(), pw, |w| {
             pack::write(source, w, level, dense)
         })?
-    } else if kind == Format::Zip {
-        zip_io::pack(source, temp.as_file_mut(), level, password)?
     } else if kind != Format::Zyl {
         containers::pack(
             kind,

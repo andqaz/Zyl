@@ -321,9 +321,13 @@ impl DeflateDecoder<&[u8]> {
         Self::decode_buffered(input, size, buffer)
     }
     /// Верхняя граница буфера для одиночной записи очереди ZIP.
-    pub const MAX_BUFFERED: usize = 32 << 20;
+    pub const MAX_BUFFERED: usize = if cfg!(target_os = "linux") {
+        32 << 20
+    } else {
+        96 << 20
+    };
 
-    /// Декодирует до 32 МиБ в один буфер работника ZIP. Размер потока,
+    /// Декодирует до MAX_BUFFERED байтов в один буфер работника ZIP. Размер потока,
     /// признак завершения и отсутствие посторонних байтов обязательны.
     pub fn decode_buffered(input: &[u8], size: usize, buffer: &mut Vec<u8>) -> Result<()> {
         ensure!(size <= Self::MAX_BUFFERED, "large DEFLATE entry");

@@ -97,7 +97,8 @@ impl Directory {
             ..Default::default()
         };
         let allocation = size as i64;
-        let hint = if (4096..=131072).contains(&size) {
+        // Для коротких записей NTFS достаточно одной записи данных.
+        let hint = if (32769..=131072).contains(&size) {
             &allocation as *const i64
         } else {
             ptr::null()

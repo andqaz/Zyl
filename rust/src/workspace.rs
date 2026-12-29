@@ -9,6 +9,7 @@ use std::{
     sync::OnceLock,
 };
 mod deferred;
+pub(crate) mod pending;
 #[cfg(unix)]
 pub(crate) mod single;
 #[cfg(windows)]

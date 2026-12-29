@@ -10,7 +10,12 @@ use zip::{CompressionMethod, ZipArchive, ZipWriter, write::SimpleFileOptions};
 #[path = "zip_decode.rs"]
 mod parallel;
 
-pub(crate) fn pack(src: &Path, out: &mut File, level: i32, password: Option<&[u8]>) -> Result<()> {
+pub(crate) fn pack(
+    src: &Path,
+    out: &mut (impl io::Write + io::Seek),
+    level: i32,
+    password: Option<&[u8]>,
+) -> Result<()> {
     let mut links = crate::classic_links::PackLinks::default();
     let mut z = ZipWriter::new(out);
     let opts = if level == 0 {
@@ -51,16 +56,19 @@ pub(crate) fn pack(src: &Path, out: &mut File, level: i32, password: Option<&[u8
                 if m.is_dir() {
                     z.add_directory(name, meta.zip_options(opts))?
                 } else {
-                    z.start_file(
+                    let mut src = File::open(path)?;
+                    z.add_reader(
                         name,
                         meta.zip_options(secure)
                             .large_file(m.len() >= u32::MAX as u64),
+                        &mut src,
+                        m.len(),
                     )?;
-                    let mut src = File::open(path)?;
+                    let after = src.metadata()?;
                     ensure!(
-                        io::copy(&mut src, &mut z)? == m.len()
-                            && m.modified()? == src.metadata()?.modified()?
-                    )
+                        m.len() == after.len() && m.modified()? == after.modified()?,
+                        "input changed"
+                    );
                 }
                 Ok(())
             },
@@ -179,9 +187,33 @@ fn visit_impl(
 ) -> Result<()> {
     let names = crate::zip_names::Names::detect(&mut archive)?;
 
+    #[cfg(any(windows, target_os = "linux"))]
+    if let Some((_, batch)) = &mut worker
+        && interleaved(&archive)
+    {
+        #[cfg(windows)]
+        batch.group_directories();
+        #[cfg(target_os = "linux")]
+        batch.stream_directories();
+    }
+    #[cfg(windows)]
+    let mixed = worker.is_some() && shares_output_queue(&archive);
+    #[cfg(windows)]
+    if mixed && let Some((_, batch)) = &mut worker {
+        batch.share_writers();
+    }
     for i in 0..archive.len() {
+        let info = archive.parallel_info(i);
+        #[cfg(windows)]
+        let info = info.or_else(|| {
+            if mixed {
+                archive.short_store_info(i)
+            } else {
+                None
+            }
+        });
         if let Some((scope, batch)) = &mut worker
-            && let Some((size, packed, crc)) = archive.parallel_info(i)
+            && let Some((size, packed, crc)) = info
             && batch.eligible(size, packed)
         {
             let mut e = archive.by_index_raw(i)?;
@@ -215,4 +247,128 @@ fn metadata(e: &zip::ZipFile<'_>) -> MemberMeta {
         .and_then(MemberMeta::filetime)
         .or(meta.modified);
     meta
+}
+
+/// Короткие записи вне параллельного DEFLATE проходят через очередь Sink.
+/// Ограничиваем конкуренцию только при заметной доле обоих видов задач.
+#[cfg(windows)]
+fn shares_output_queue(archive: &ZipArchive<impl Read + io::Seek>) -> bool {
+    if !(128..1024).contains(&archive.len()) {
+        return false;
+    }
+    let mut deflated = 0;
+    let mut other = 0;
+    let mut previous = None;
+    let mut switches = 0;
+    for (i, name) in archive.raw_names().enumerate() {
+        let parent = name
+            .iter()
+            .rposition(|&b| b == b'/')
+            .map_or(&name[..0], |at| &name[..at]);
+        if previous != Some(parent) {
+            previous = Some(parent);
+            switches += 1;
+        }
+        if name.ends_with(b"/") || name.ends_with(b"\\") {
+            continue;
+        }
+        match archive.parallel_info(i) {
+            Some((size, _, _)) if size <= 128 << 10 => deflated += 1,
+            Some(_) => return false,
+            None if archive.short_store_info(i).is_some() => other += 1,
+            None => return false,
+        }
+    }
+    // При частой смене папок отдельные писатели быстрее. Одна полная
+    // порция должна в среднем помещаться в одном каталоге.
+    switches * parallel::MIXED_GROUP <= archive.len() && deflated.min(other) * 4 >= archive.len()
+}
+
+/// Проверяет, что начало большого ZIP состоит из мелких файлов разных папок.
+/// При последовательном расположении сохраняем обычный одиночный буфер.
+#[cfg(any(windows, target_os = "linux"))]
+fn interleaved(archive: &ZipArchive<impl Read + io::Seek>) -> bool {
+    if archive.len() < 1024 {
+        return false;
+    }
+    let mut folders = std::collections::BTreeSet::new();
+    let mut previous = None;
+    let mut switches = 0;
+    for (i, name) in archive.raw_names().take(256).enumerate() {
+        if !archive
+            .deflate_info(i)
+            .is_some_and(|(size, packed, _)| size <= 128 << 10 && packed <= 128 << 10)
+        {
+            return false;
+        }
+        let parent = name
+            .iter()
+            .rposition(|&b| b == b'/')
+            .map_or(&name[..0], |at| &name[..at]);
+        if previous != Some(parent) {
+            switches += 1;
+            previous = Some(parent);
+        }
+        folders.insert(parent);
+        if folders.len() > 64 {
+            return false;
+        }
+    }
+    switches >= 128 && (4..=64).contains(&folders.len())
+}
+
+#[cfg(all(test, any(windows, target_os = "linux")))]
+mod tests {
+    use super::*;
+    use std::io::{Cursor, Write};
+
+    #[cfg(windows)]
+    #[test]
+    fn mixed_queue_requires_locality() -> Result<()> {
+        for (run, shared) in [(2, false), (8, true), (32, true)] {
+            let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+            for i in 0..128 {
+                let method = if i % 2 == 0 {
+                    CompressionMethod::Stored
+                } else {
+                    CompressionMethod::Deflated
+                };
+                writer.start_file(
+                    format!("d{}/{i}.bin", i / run),
+                    SimpleFileOptions::default().compression_method(method),
+                )?;
+                writer.write_all(&[42; 8192])?;
+            }
+            let archive = ZipArchive::new(writer.finish()?)?;
+            assert_eq!(shares_output_queue(&archive), shared);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn detects_interleaved_deflate_sample() -> Result<()> {
+        for (folders, stored, reorder) in [
+            (1, false, false),
+            (40, false, true),
+            (40, true, false),
+            (1024, false, false),
+        ] {
+            let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+            for i in 0..1024 {
+                let method = if stored && i == 190 {
+                    CompressionMethod::Stored
+                } else {
+                    CompressionMethod::Deflated
+                };
+                writer.start_file(
+                    format!("каталог-{}/{i}.txt", i % folders),
+                    SimpleFileOptions::default().compression_method(method),
+                )?;
+                writer.write_all(b"test")?;
+            }
+            let archive = ZipArchive::new(writer.finish()?)?;
+            assert_eq!(interleaved(&archive), reorder);
+        }
+        Ok(())
+    }
 }

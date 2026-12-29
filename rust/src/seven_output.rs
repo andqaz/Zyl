@@ -3,63 +3,10 @@
 //! модулю seven_ntfs, а большие деревья извлекаются под защитой Workspace.
 #[cfg(target_os = "macos")]
 use crate::workspace::Workspace;
-#[cfg(windows)]
-use std::io;
-use std::io::Read;
-#[cfg(target_os = "macos")]
-use std::io::{self, Seek, SeekFrom, Write};
-use std::path::Path;
-#[cfg(target_os = "macos")]
-use std::thread::ScopedJoinHandle;
-#[cfg(target_os = "macos")]
-use tempfile::NamedTempFile;
-
-#[cfg(target_os = "macos")]
-type Output = (NamedTempFile, Workspace);
-
-#[cfg(target_os = "macos")]
-struct Pending<'a> {
-    job: Option<ScopedJoinHandle<'a, anyhow::Result<Output>>>,
-    ready: Option<Output>,
-    prefix: Vec<u8>,
-}
-
-#[cfg(target_os = "macos")]
-impl Pending<'_> {
-    fn file(&mut self) -> io::Result<&mut NamedTempFile> {
-        if let Some(job) = self.job.take() {
-            let (mut file, workspace) = job
-                .join()
-                .map_err(|_| io::Error::other("7z workspace thread failed"))?
-                .map_err(io::Error::other)?;
-            file.write_all(&self.prefix)?;
-            self.ready = Some((file, workspace));
-        }
-        Ok(&mut self.ready.as_mut().ok_or(io::ErrorKind::BrokenPipe)?.0)
-    }
-}
-#[cfg(target_os = "macos")]
-impl Write for Pending<'_> {
-    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
-        if self.job.is_some() && bytes.len() <= 4096 - self.prefix.len() {
-            self.prefix.extend_from_slice(bytes);
-            return Ok(bytes.len());
-        }
-        self.file()?.write(bytes)
-    }
-    fn flush(&mut self) -> io::Result<()> {
-        self.file()?.flush()
-    }
-}
-#[cfg(target_os = "macos")]
-impl Seek for Pending<'_> {
-    fn seek(&mut self, pos: SeekFrom) -> io::Result<u64> {
-        if self.job.is_some() && pos == SeekFrom::Current(0) {
-            return Ok(self.prefix.len() as u64);
-        }
-        self.file()?.seek(pos)
-    }
-}
+use std::{
+    io::{self, Read},
+    path::Path,
+};
 
 /// Формирует 7z и публикует результат только после записи заголовка и sync_all.
 /// Все ошибки фоновой подготовки возвращаются до публикации.
@@ -78,26 +25,8 @@ pub(crate) fn pack(
         out.publish(dest)
     }
     #[cfg(target_os = "macos")]
-    std::thread::scope(|scope| {
-        let job = std::thread::Builder::new()
-            .name("7z-workspace".into())
-            .spawn_scoped(scope, || {
-                let workspace = Workspace::start(base)?;
-                Ok((workspace.temporary("")?, workspace))
-            })?;
-        let mut out = Pending {
-            job: Some(job),
-            ready: None,
-            prefix: Vec::new(),
-        };
-        crate::containers::pack_seven(source, &mut out, level, password, profile)?;
-        crate::control::checkpoint()?;
-        out.file()?.as_file().sync_all()?;
-        let (file, _workspace) = out
-            .ready
-            .ok_or(io::Error::from(io::ErrorKind::BrokenPipe))?;
-        file.persist_noclobber(dest)?;
-        Ok(())
+    crate::workspace::pending::publish(base, dest, |out| {
+        crate::containers::pack_seven(source, out, level, password, profile)
     })
 }
 

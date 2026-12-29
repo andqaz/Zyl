@@ -296,11 +296,14 @@ impl<W: Write + Seek> ZipWriter<W> {
         Ok(())
     }
     fn close(&mut self) -> io::Result<W> {
-        let mut p = match self.sink.take().ok_or_else(invalid)? {
+        let p = match self.sink.take().ok_or_else(invalid)? {
             Sink::Idle(w) => return Ok(w),
             Sink::Stored(p) => p,
             Sink::Packed(p) => p.finish()?,
         };
+        self.finish_payload(p)
+    }
+    fn finish_payload(&mut self, mut p: Payload<W>) -> io::Result<W> {
         let e = self.entries.last_mut().ok_or_else(invalid)?;
         let crc = std::mem::replace(&mut self.hash, zyl_codecs::crc32::Hasher::new()).finalize();
         if let Some(keys) = p.keys {
@@ -318,18 +321,27 @@ impl<W: Write + Seek> ZipWriter<W> {
         p.out.seek(SeekFrom::Start(end))?;
         Ok(p.out)
     }
-    fn begin(&mut self, name: &str, opts: SimpleFileOptions<'_>, kind: u32) -> io::Result<()> {
+    fn begin_payload(
+        &mut self,
+        name: &str,
+        opts: SimpleFileOptions<'_>,
+        kind: u32,
+    ) -> io::Result<Payload<W>> {
         let mut e = entry(name, opts, kind)?;
         let mut out = self.close()?;
         e.offset = out.stream_position()?;
-        let packed = e.method == 8;
         header(&mut out, &e, false)?;
         self.start = out.stream_position()?;
         let keys = opts
             .password
             .map(|p| Keys::start(&mut out, p.as_bytes()))
             .transpose()?;
-        let p = Payload { out, keys };
+        self.entries.push(e);
+        Ok(Payload { out, keys })
+    }
+    fn begin(&mut self, name: &str, opts: SimpleFileOptions<'_>, kind: u32) -> io::Result<()> {
+        let p = self.begin_payload(name, opts, kind)?;
+        let packed = opts.method == CompressionMethod::Deflated;
         self.sink = Some(if packed {
             Sink::Packed(Box::new(DeflateEncoder::new(
                 p,
@@ -338,7 +350,34 @@ impl<W: Write + Seek> ZipWriter<W> {
         } else {
             Sink::Stored(p)
         });
-        self.entries.push(e);
+        Ok(())
+    }
+
+    /// Читает файл известного размера. При ошибке ввода, кодирования или
+    /// записи вызывающий код должен отбросить весь временный архив.
+    pub fn add_reader(
+        &mut self,
+        name: &str,
+        opts: SimpleFileOptions<'_>,
+        input: &mut impl io::Read,
+        size: u64,
+    ) -> io::Result<()> {
+        #[cfg(feature = "parallel-zip")]
+        if size > Prepared::MAX_BYTES as u64
+            && opts.method == CompressionMethod::Deflated
+            && opts.level != Some(0)
+        {
+            let mut payload = self.begin_payload(name, opts, 0o100000)?;
+            let level = Compression::new(opts.level.unwrap_or(5).clamp(1, 9) as u32);
+            zyl_codecs::write::parallel_zip(input, &mut payload, size, level, &mut self.hash)?;
+            self.entries.last_mut().ok_or_else(invalid)?.size = size;
+            self.sink = Some(Sink::Idle(self.finish_payload(payload)?));
+            return Ok(());
+        }
+        self.start_file(name, opts)?;
+        if io::copy(input, self)? != size {
+            return Err(invalid());
+        }
         Ok(())
     }
     /// Завершает предыдущий файл и открывает новую запись.

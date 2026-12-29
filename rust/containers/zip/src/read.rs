@@ -241,12 +241,26 @@ impl<R: Read + Seek> ZipArchive<R> {
     /// Параметры независимой записи Store или Deflate. Для Store проверяем
     /// совпадение размеров до выделения памяти и чтения сырого потока.
     pub fn parallel_info(&self, i: usize) -> Option<(u64, u64, u32)> {
+        // Короткие Store на NTFS быстрее проходят через фоновый писатель.
+        let store_min = if cfg!(windows) { (128 << 10) + 1 } else { 4096 };
+        self.raw_info(i, store_min)
+    }
+
+    /// Возвращает размер, длину потока и CRC короткой записи Store,
+    /// если её можно проверить без расшифрования и разбора ссылок.
+    #[cfg(windows)]
+    pub fn short_store_info(&self, i: usize) -> Option<(u64, u64, u32)> {
+        let e = self.entries.get(i)?;
+        if e.method != 0 || e.size > 128 << 10 {
+            return None;
+        }
+        self.raw_info(i, 4096)
+    }
+
+    fn raw_info(&self, i: usize, store_min: u64) -> Option<(u64, u64, u32)> {
         let e = self.entries.get(i)?;
         ((e.method == 8
-            || (cfg!(windows)
-                && e.method == 0
-                && e.size == e.packed
-                && (131073..=1 << 20).contains(&e.size)))
+            || (e.method == 0 && e.size == e.packed && (store_min..=1 << 20).contains(&e.size)))
             && e.aes.is_none()
             && e.flags & 1 == 0
             && !e.name.ends_with(b"/")

@@ -12,6 +12,8 @@ pub mod brotli;
 pub mod bz;
 pub mod crc32;
 mod deflate;
+#[cfg(feature = "native-deflate")]
+mod deflate_stream;
 pub mod gzip;
 mod huffman;
 mod inflate;
@@ -44,6 +46,8 @@ pub use lz_backend::Writer as LzWriter;
 pub use lzma::Writer as LzWriter;
 pub mod write {
     pub use super::deflate::DeflateEncoder;
+    #[cfg(feature = "native-deflate")]
+    pub use super::deflate_stream::parallel_zip;
 }
 pub mod bufread {
     pub use super::inflate::DeflateDecoder;

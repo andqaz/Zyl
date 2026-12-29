@@ -515,15 +515,43 @@ impl<'a> Sink<'a> {
         Ok(file)
     }
     /// Создаёт файл в закрытом дереве после проверки имени и локального лимита.
-    fn create_member_output(&mut self, name: &str, size: u64, overlapped: bool) -> Result<File> {
+    fn create_member_output(
+        &mut self,
+        name: &str,
+        size: u64,
+        overlapped: bool,
+        mode: Option<u32>,
+    ) -> Result<File> {
         crate::control::checkpoint()?;
         let name = Self::checked_name(name)?;
         self.left = self.left.checked_sub(size).context("archive size limit")?;
         let path = self.root.context("missing archive root")?.join(name);
         crate::progress::report(name, size);
+        #[cfg(not(target_os = "linux"))]
+        let _ = mode;
         #[cfg(not(windows))]
         {
             let _ = overlapped;
+            // У соседних задач ZIP часто разные родители. Эксклюзивное
+            // создание в закрытом дереве экономит mkdir и открытие каталога.
+            #[cfg(target_os = "linux")]
+            {
+                use std::os::unix::fs::OpenOptionsExt;
+                // Для обычного файла сразу сужаем права, сохраняя umask.
+                // Итоговую проверку и восстановление исполняемости выполняет stamp.
+                let initial = mode
+                    .filter(|m| m & 0o111 == 0)
+                    .map_or(0o666, |m| 0o400 | (m & 0o644));
+                match File::options()
+                    .write(true)
+                    .create_new(true)
+                    .mode(initial)
+                    .open(&path)
+                {
+                    Err(e) if e.kind() == io::ErrorKind::NotFound => (),
+                    result => return Ok(result?),
+                }
+            }
             self.create_file(&path, size)
         }
         #[cfg(windows)]
@@ -553,7 +581,7 @@ impl<'a> Sink<'a> {
         meta: MemberMeta,
         data: &[u8],
     ) -> Result<()> {
-        let mut file = self.create_member_output(name, data.len() as u64, false)?;
+        let mut file = self.create_member_output(name, data.len() as u64, false, meta.mode)?;
         file.write_all(data)?;
         meta.stamp(&file)?;
         Ok(())
@@ -570,7 +598,7 @@ impl<'a> Sink<'a> {
         if !data.is_empty()
             && let Some(queue) = writes
         {
-            let file = self.create_member_output(name, data.len() as u64, true)?;
+            let file = self.create_member_output(name, data.len() as u64, true, meta.mode)?;
             queue.submit(file, data, meta)?;
             return Ok(());
         }

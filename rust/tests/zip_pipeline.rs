@@ -143,13 +143,19 @@ fn late_crc_failure_discards_pending_writes() -> Result<()> {
     Ok(())
 }
 
-#[cfg(windows)]
 #[test]
 fn parallel_store_checks_bounds_and_rolls_back_corruption() -> Result<()> {
     let tmp = tempfile::tempdir()?;
     let src = tmp.path().join("src");
     fs::create_dir(&src)?;
-    let sizes = [128 << 10, (128 << 10) + 1, 1 << 20, (1 << 20) + 1];
+    let sizes = [
+        4095,
+        4096,
+        128 << 10,
+        (128 << 10) + 1,
+        1 << 20,
+        (1 << 20) + 1,
+    ];
     for (i, size) in sizes.iter().enumerate() {
         fs::write(src.join(i.to_string()), vec![i as u8; *size])?;
     }
@@ -159,9 +165,14 @@ fn parallel_store_checks_bounds_and_rolls_back_corruption() -> Result<()> {
     let mut archive = zip::ZipArchive::new(std::io::Cursor::new(&bytes))?;
     for i in 0..sizes.len() {
         assert!(archive.deflate_info(i).is_none());
-        assert_eq!(archive.parallel_info(i).is_some(), matches!(i, 1 | 2));
+        let parallel = if cfg!(windows) {
+            matches!(i, 3 | 4)
+        } else {
+            matches!(i, 1..=4)
+        };
+        assert_eq!(archive.parallel_info(i).is_some(), parallel);
     }
-    let offset = archive.by_index(2)?.data_start() as usize;
+    let offset = archive.by_index(3)?.data_start() as usize;
     bytes[offset] ^= 1;
     fs::write(&file, bytes)?;
     let dest = tmp.path().join("out");
@@ -195,6 +206,84 @@ fn single_zip_commits_only_checked_data() -> Result<()> {
             assert!(zyl_rs::unpack(&file, Some(&bad), false, None).is_err());
             assert!(!bad.exists());
         }
+    }
+    Ok(())
+}
+
+/// Группировка не должна терять остаток очереди при смене метода или на конце ZIP.
+#[cfg(any(windows, target_os = "linux"))]
+#[test]
+fn interleaved_directory_batches_preserve_every_file() -> Result<()> {
+    use std::io::Write;
+    use zip::{CompressionMethod, ZipWriter, write::SimpleFileOptions};
+
+    let tmp = tempfile::tempdir()?;
+    let archive = tmp.path().join("folders.zip");
+    let out = tmp.path().join("result");
+    let mut zip = ZipWriter::new(fs::File::create(&archive)?);
+    let mut expected = Vec::new();
+    for i in 0..1609 {
+        let name = format!("Каталог-{}/日本語-{i}.txt", i % 40);
+        let method = if i == 689 {
+            CompressionMethod::Stored
+        } else {
+            CompressionMethod::Deflated
+        };
+        let bytes = match i {
+            590 => vec![1; 150_000],
+            n if n % 5 == 0 => Vec::new(),
+            _ => i.to_string().into_bytes(),
+        };
+        zip.start_file(
+            &name,
+            SimpleFileOptions::default().compression_method(method),
+        )?;
+        zip.write_all(&bytes)?;
+        expected.push((name, bytes));
+    }
+    drop(zip.finish()?);
+    zyl_rs::unpack(&archive, Some(&out), false, None)?;
+    for (name, bytes) in expected {
+        assert_eq!(fs::read(out.join(&name))?, bytes, "{name}");
+    }
+    Ok(())
+}
+
+#[test]
+fn mixed_writer_queues_discard_tree_on_late_store_failure() -> Result<()> {
+    use std::io::{Cursor, Write};
+    use zip::{CompressionMethod, ZipArchive, ZipWriter, write::SimpleFileOptions};
+
+    let tmp = tempfile::tempdir()?;
+    let file = tmp.path().join("mixed.zip");
+    let dest = tmp.path().join("out");
+    let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+    for i in 0..160 {
+        let method = if i % 2 == 0 {
+            CompressionMethod::Deflated
+        } else {
+            CompressionMethod::Stored
+        };
+        writer.start_file(
+            format!("каталог-{}/{i}.bin", i / 20),
+            SimpleFileOptions::default().compression_method(method),
+        )?;
+        writer.write_all(&[i as u8; 8192])?;
+    }
+    let mut data = writer.finish()?.into_inner();
+    let start = ZipArchive::new(Cursor::new(&data))?
+        .by_index(159)?
+        .data_start();
+    data[start as usize] ^= 1;
+    fs::write(&file, &data)?;
+    assert!(zyl_rs::unpack(&file, Some(&dest), false, None).is_err());
+    assert!(!dest.exists());
+    data[start as usize] ^= 1;
+    fs::write(&file, &data)?;
+    zyl_rs::unpack(&file, Some(&dest), false, None)?;
+    for i in 0..160 {
+        let path = dest.join(format!("каталог-{}/{i}.bin", i / 20));
+        assert_eq!(fs::read(path)?, vec![i as u8; 8192]);
     }
     Ok(())
 }

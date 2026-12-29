@@ -8,7 +8,7 @@ default-run = "zyl-rs"
 [features]
 default = ["native-deflate", "alternate-codecs"]
 alternate-codecs = ["zyl-codecs/alternate-codecs"]
-native-deflate = ["zyl-codecs/native-deflate"]
+native-deflate = ["zyl-codecs/native-deflate", "zip/parallel-zip"]
 
 [dependencies]
 anyhow = "1"

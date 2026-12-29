@@ -32,6 +32,8 @@ struct Sample {
 /// Для смешанных архивов не сравниваем несопоставимые крупные файлы.
 pub(super) struct Window {
     pub(super) limit: usize,
+    #[cfg(windows)]
+    pub(super) wide: bool,
     alternative: Option<usize>,
     baseline: Option<Sample>,
     started: Option<Instant>,
@@ -41,6 +43,22 @@ pub(super) struct Window {
 }
 
 impl Window {
+    /// Для однородной серии задаёт измеренную глубину без второй фазы подбора.
+    #[cfg(any(windows, target_os = "linux"))]
+    pub(super) fn fixed_depth(&mut self, limit: usize) {
+        self.limit = limit;
+        self.alternative = None;
+    }
+
+    /// Независимые каталоги меньше конкурируют за один индекс NTFS.
+    #[cfg(windows)]
+    pub(super) fn spread_directories(&mut self) {
+        if workers() >= 16 {
+            self.fixed_depth(16);
+            self.wide = true;
+        }
+    }
+
     /// На коротких очередях размер остаётся постоянным.
     pub(super) fn new(workers: usize, small_tree: bool) -> Self {
         let ceiling = if small_tree {
@@ -63,6 +81,8 @@ impl Window {
         };
         Self {
             limit,
+            #[cfg(windows)]
+            wide: false,
             alternative: (ceiling > limit).then_some(ceiling),
             baseline: None,
             started: None,
@@ -121,9 +141,48 @@ impl Window {
     }
 }
 
+/// Временный приоритет записи. Маркер запрещает перенос на другой поток Rayon.
+#[cfg(windows)]
+pub(super) struct WritePriority(bool, std::marker::PhantomData<*mut ()>);
+
+#[cfg(windows)]
+impl WritePriority {
+    /// Учитывает явно заданный пользователем приоритет и отказ Windows.
+    pub(super) fn enter() -> Self {
+        use windows_sys::Win32::System::Threading::*;
+        let changed = unsafe {
+            let thread = GetCurrentThread();
+            GetThreadPriority(thread) == THREAD_PRIORITY_NORMAL
+                && SetThreadPriority(thread, THREAD_PRIORITY_ABOVE_NORMAL) != 0
+        };
+        Self(changed, std::marker::PhantomData)
+    }
+}
+
+#[cfg(windows)]
+impl Drop for WritePriority {
+    fn drop(&mut self) {
+        use windows_sys::Win32::System::Threading::*;
+        if self.0 {
+            unsafe {
+                SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL);
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    #[cfg(windows)]
+    fn priority_is_local_to_wide_writes() {
+        use windows_sys::Win32::System::Threading::{GetCurrentThread, GetThreadPriority};
+        let current = || unsafe { GetThreadPriority(GetCurrentThread()) };
+        let initial = current();
+        drop(WritePriority::enter());
+        assert_eq!(current(), initial);
+    }
     #[test]
     fn pack_queue_is_bounded() {
         for n in 1..=128 {

@@ -3,6 +3,9 @@ name="zyl-zip"
 version="0.25.0"
 edition="2024"
 publish=false
+[features]
+parallel-zip = ["zyl-codecs/native-deflate"]
+
 [dependencies]
 anyhow="1"
 zyl-codecs={path="../../src/codecs"}
