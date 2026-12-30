@@ -91,33 +91,9 @@ const OPERAND: [u8; 256] = {
     table
 };
 
-/// Переводит смещения в нормализованные адреса или восстанавливает их
-/// на месте. Даже неподходящий операнд пропускаем целиком для совместимости.
-pub(crate) fn x86(b: &mut [u8], reverse: bool) {
-    let mut i = 0;
-    while i + 5 <= b.len() {
-        let kind = OPCODE[b[i] as usize] & OPERAND[b[i + 1] as usize];
-        if kind == 0 {
-            i += 1;
-            continue;
-        }
-        i += if kind == CALL { 1 } else { 2 };
-        if i + 4 > b.len() {
-            break;
-        }
-        let v = Le::read_u32(&b[i..]);
-        if matches!(v >> 24, 0 | 255) {
-            let pos = (i + 4) as u32;
-            let r = if reverse {
-                v.wrapping_sub(pos)
-            } else {
-                v.wrapping_add(pos)
-            };
-            Le::write_u32(&mut b[i..], (((r << 7) as i32) >> 7) as u32)
-        }
-        i += 4
-    }
-}
+mod scan;
+use scan::transform as x86;
+
 pub(crate) fn var(src: &mut &[u8]) -> Result<u64> {
     let mut value = 0;
     for shift in (0..64).step_by(7) {

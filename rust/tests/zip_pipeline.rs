@@ -287,3 +287,31 @@ fn mixed_writer_queues_discard_tree_on_late_store_failure() -> Result<()> {
     }
     Ok(())
 }
+
+#[cfg(windows)]
+#[test]
+fn shared_directory_handles_keep_identical_names_separate() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let src = tmp.path().join("source");
+    let out = tmp.path().join("out");
+    let archive = tmp.path().join("siblings.zip");
+    // Каждая папка занимает несколько групп. Имена совпадают, содержимое различается.
+    for folder in ["один", "два", "三"] {
+        fs::create_dir_all(src.join(folder))?;
+        for i in 0..150 {
+            fs::write(
+                src.join(folder).join(format!("{i}.txt")),
+                format!("{folder}-{i}").repeat(128),
+            )?;
+        }
+    }
+    zyl_rs::pack(&src, &archive, 5, None)?;
+    zyl_rs::unpack(&archive, Some(&out), false, None)?;
+    for folder in ["один", "два", "三"] {
+        for i in 0..150 {
+            let path = std::path::Path::new(folder).join(format!("{i}.txt"));
+            assert_eq!(fs::read(src.join(&path))?, fs::read(out.join(&path))?);
+        }
+    }
+    Ok(())
+}

@@ -95,10 +95,36 @@ impl PreparedEntry {
     /// Проверяет размер источника и возвращает ошибки чтения и кодера.
     pub fn encode(entry: ArchiveEntry, input: impl Read, level: u32) -> Result<Self> {
         ensure!((1..65536).contains(&entry.size) && (1..=7).contains(&level));
-        let dict = entry.size.max(4096).next_power_of_two() as u32;
+        Self::prepare(entry, input, level, None)
+    }
+
+    /// Кодирует проверенный буфер с теми же словарём и BCJ, что и потоковый
+    /// писатель. Ошибки размера, фильтра и кодирования возвращаются вызывающему.
+    pub fn encode_buffered(entry: ArchiveEntry, data: Vec<u8>, level: u32) -> Result<Self> {
+        ensure!(entry.size == data.len() as u64 && entry.size > 0 && (1..=7).contains(&level));
+        let filter = if data.len() >= 65536 {
+            Arch::detect(&data[..4096])
+        } else {
+            None
+        };
+        Self::prepare(entry, io::Cursor::new(data), level, filter)
+    }
+
+    fn prepare(
+        entry: ArchiveEntry,
+        input: impl Read,
+        level: u32,
+        filter: Option<Arch>,
+    ) -> Result<Self> {
+        let dict = entry.size.clamp(4096, 1 << 20).next_power_of_two() as u32;
         let mut writer = ArchiveWriter::new(io::Cursor::new(Vec::new()), level, None)?;
-        writer.configure(dict, None);
-        writer.push_archive_entry(entry, Some(input))?;
+        writer.configure(dict, filter);
+        let size = entry.size;
+        if level >= 5 && size >= 262144 && filter == Some(Arch::X86) {
+            writer.push_branches(vec![entry], vec![input], size)?;
+        } else {
+            writer.push_archive_entry(entry, Some(input))?;
+        }
         Ok(Self {
             entry: writer.files.pop().context("missing 7z entry")?,
             block: writer.blocks.pop().context("missing 7z block")?,
@@ -261,7 +287,8 @@ impl<W: Write + Seek> ArchiveWriter<W> {
         let size = if self.ppmd {
             zyl_codecs::ppm::encode(&mut src, &mut out, ORDER.into(), MEMORY as usize)?
         } else if self.level == 0 {
-            io::copy(&mut src, &mut out)?
+            let mut buffered = io::BufReader::with_capacity(256 << 10, &mut src);
+            io::copy(&mut buffered, &mut out)?
         } else {
             let mut stream = if solid {
                 LzWriter::solid(&mut out, self.level, 4 << 20)

@@ -89,6 +89,20 @@ impl<R: Read + Seek> ArchiveReader<R> {
     pub fn archive(&self) -> &Archive {
         &self.archive
     }
+    /// Извлекает независимые записи с ограниченным упреждающим чтением.
+    /// Для Solid, больших словарей и шифрования сохраняет потоковый режим.
+    /// При ошибке записи или CRC получатель обязан отбросить временное дерево.
+    pub fn extract_entries(
+        &mut self,
+        callback: impl FnMut(&ArchiveEntry, &mut dyn Read) -> io::Result<bool>,
+    ) -> Result<()> {
+        if parallel::supported(&self.archive.blocks) {
+            parallel::extract(&mut self.source, &self.archive, callback)
+        } else {
+            self.for_each_entries(callback)
+        }
+    }
+
     /// Обходит файлы по порядку. Возврат false прекращает чтение для предпросмотра.
     pub fn for_each_entries(
         &mut self,

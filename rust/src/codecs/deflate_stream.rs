@@ -7,7 +7,7 @@ use std::{
     cell::Cell,
     collections::VecDeque,
     io::{self, Read, Write},
-    sync::mpsc,
+    sync::{Arc, mpsc},
 };
 
 const BLOCK: usize = 1 << 20;
@@ -70,13 +70,19 @@ fn encode(data: &[u8], history: &[u8], level: u32, last: bool) -> io::Result<Vec
     Ok(output)
 }
 
-type Pending = mpsc::Receiver<io::Result<Vec<u8>>>;
+struct Pending {
+    result: mpsc::Receiver<io::Result<Vec<u8>>>,
+    copies: usize,
+}
 
 fn write_next(queue: &mut VecDeque<Pending>, out: &mut impl Write) -> io::Result<()> {
     let next = queue.pop_front().expect("nonempty ZIP queue");
-    let packed = next.recv().map_err(io::Error::other)??;
-    crate::checkpoint()?;
-    out.write_all(&packed)
+    let packed = next.result.recv().map_err(io::Error::other)??;
+    for _ in 0..next.copies {
+        crate::checkpoint()?;
+        out.write_all(&packed)?;
+    }
+    Ok(())
 }
 
 /// Сжимает ровно size байтов и обновляет CRC несжатого потока.
@@ -109,6 +115,7 @@ pub fn parallel_zip(
     rayon::in_place_scope_fifo(|scope| {
         let mut pending = VecDeque::with_capacity(limit);
         let mut history = Vec::new();
+        let mut reusable: Option<Arc<Vec<u8>>> = None;
         while size != 0 {
             crate::checkpoint()?;
             if pending.len() == limit {
@@ -125,16 +132,34 @@ pub fn parallel_zip(
             hash.update(&data);
             size -= n as u64;
             let last = size == 0;
+            // Только полный Sync-блок, чей входной словарь совпал с его
+            // хвостом, можно повторить без смены истории. Финальный блок
+            // всегда кодируем отдельно, поскольку у него другой BFINAL.
+            if !last && reusable.as_deref().is_some_and(|old| old == &data) {
+                pending.back_mut().expect("previous Sync block").copies += 1;
+                let _ = recycle.try_send(data);
+                continue;
+            }
+            reusable = None;
             let previous = std::mem::take(&mut history);
             if !last {
                 history = data[BLOCK - HISTORY..].to_vec();
             }
             let (tx, rx) = mpsc::channel();
-            pending.push_back(rx);
+            pending.push_back(Pending {
+                result: rx,
+                copies: 1,
+            });
             let recycle = recycle.clone();
+            let data = Arc::new(data);
+            if !last && previous == history {
+                reusable = Some(data.clone());
+            }
             scope.spawn_fifo(move |_| {
                 let packed = encode(&data, &previous, level.level(), last);
-                let _ = recycle.try_send(data);
+                if let Ok(data) = Arc::try_unwrap(data) {
+                    let _ = recycle.try_send(data);
+                }
                 let _ = tx.send(packed);
             });
         }
@@ -143,4 +168,37 @@ pub fn parallel_zip(
         }
         Ok(())
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repeated_sync_preserves_history_and_final_bit() -> io::Result<()> {
+        let mut input = vec![17; BLOCK * 7 + 15];
+        input[BLOCK * 4 + 16] = 18;
+        let mut expected = Vec::new();
+        let mut history = &[][..];
+        for chunk in input.chunks(BLOCK) {
+            expected.extend(encode(chunk, history, 5, chunk.len() != BLOCK)?);
+            if chunk.len() == BLOCK {
+                history = &chunk[BLOCK - HISTORY..];
+            }
+        }
+        let mut stream = Vec::new();
+        let mut hash = Hasher::new();
+        if rayon::current_num_threads() > 1 {
+            parallel_zip(
+                &mut &input[..],
+                &mut stream,
+                input.len() as u64,
+                Compression::new(5),
+                &mut hash,
+            )?;
+            assert_eq!(stream, expected);
+            assert_eq!(hash.finalize(), crate::crc32::hash(&input));
+        }
+        Ok(())
+    }
 }

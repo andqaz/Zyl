@@ -197,6 +197,18 @@ fn visit_impl(
         batch.stream_directories();
     }
     #[cfg(windows)]
+    if let Some((_, batch)) = &mut worker
+        && (128..1024).contains(&archive.len())
+        && archive.raw_names().enumerate().all(|(i, name)| {
+            !name.iter().any(|&b| matches!(b, b'/' | b'\\'))
+                && archive
+                    .parallel_info(i)
+                    .is_some_and(|(size, _, _)| size <= 8 << 10)
+        })
+    {
+        batch.limit_flat_writes();
+    }
+    #[cfg(windows)]
     let mixed = worker.is_some() && shares_output_queue(&archive);
     #[cfg(windows)]
     if mixed && let Some((_, batch)) = &mut worker {

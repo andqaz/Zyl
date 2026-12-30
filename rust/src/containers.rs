@@ -164,9 +164,12 @@ pub(crate) fn pack_seven<W: Write + io::Seek>(
         if up {
             return Ok(());
         }
-        // С 64 КиБ начинается выбор машинного фильтра. Такие записи
-        // и Solid-блоки остаются на обычном потоковом пути.
-        if independent && m.is_file() && (1..65536).contains(&m.len()) {
+        // Независимые записи могут выбирать фильтр на рабочем потоке.
+        // Большие файлы и Solid-блоки сохраняют потоковый путь.
+        if independent
+            && m.is_file()
+            && (1..=crate::seven_input::MAX_INDEPENDENT).contains(&m.len())
+        {
             if short.enqueue(path, name, m)? {
                 short.flush(&mut a, level)?;
             }
@@ -325,7 +328,7 @@ pub(crate) struct Sink<'a> {
     #[cfg(any(windows, target_os = "macos"))]
     compact_seven: bool,
     #[cfg(any(windows, target_os = "linux"))]
-    directory: crate::output::platform::Directory,
+    pub(super) directory: crate::output::platform::Directory,
     turn: usize,
     parent: std::path::PathBuf,
     buffer: Vec<u8>,
@@ -562,7 +565,7 @@ impl<'a> Sink<'a> {
                 if overlapped {
                     dir.create_overlapped(&path, size)
                 } else {
-                    dir.create_sized(&path, size)
+                    dir.create_buffered(&path, size)
                 }
             };
             match open(&mut self.directory) {
@@ -760,7 +763,7 @@ pub(crate) fn visit(
             // Перекрываем декодирование Solid с созданием мелких файлов на NTFS.
             #[cfg(windows)]
             sink.seven_pipeline(a.archive().files.len(), false);
-            a.for_each_entries(|e, r| seven_entry(sink, e, r))?;
+            a.extract_entries(|e, r| seven_entry(sink, e, r))?;
             return Ok(());
         }
         _ => decoder(kind, file)?,

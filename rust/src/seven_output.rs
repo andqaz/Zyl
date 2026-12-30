@@ -121,7 +121,7 @@ pub(crate) fn extract(
                 }
                 Ok(sink)
             };
-        archive.for_each_entries(|e, r| {
+        archive.extract_entries(|e, r| {
             if let Some(sink) = &mut output {
                 return seven_entry(sink, e, r);
             }

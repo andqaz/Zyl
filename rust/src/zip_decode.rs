@@ -149,6 +149,8 @@ pub(super) struct Batch {
     #[cfg(windows)]
     iocp: bool,
     #[cfg(windows)]
+    parent: Option<(PathBuf, crate::output::platform::SharedParent)>,
+    #[cfg(windows)]
     staging: Option<Vec<Job>>,
     #[cfg(windows)]
     staged_bytes: u64,
@@ -199,6 +201,8 @@ impl Batch {
             single_entry: if coalesce { GROUP_OUTPUT } else { SMALL_ENTRY },
             grouped: cpus >= 2,
             cross_directory: false,
+            #[cfg(windows)]
+            parent: None,
             #[cfg(windows)]
             staging: None,
             #[cfg(windows)]
@@ -275,6 +279,13 @@ impl Batch {
         self.group_entries = 16;
     }
 
+    /// Короткие записи в единственном каталоге конкурируют за индекс NTFS.
+    /// Два писателя перекрывают задержки без изменения глобального пула Rayon.
+    #[cfg(windows)]
+    pub(super) fn limit_flat_writes(&mut self) {
+        self.window.fixed_depth(2);
+    }
+
     /// Для смешанных ZIP две группы поочерёдно декодируют и записывают
     /// данные без пересылки коротких Store во второй пул писателей.
     #[cfg(windows)]
@@ -321,10 +332,9 @@ impl Batch {
         // Ограничиваем группу по распакованному
         // объёму и по каталогу. Это сокращает конкуренцию за один каталог NTFS.
         let parent = Path::new(name).parent();
-        let switched = self
-            .group
-            .last()
-            .is_some_and(|job| Path::new(&job.name).parent() != parent);
+        let switched = self.group.last().is_some_and(|job| {
+            Path::new(&job.name).parent().map(Path::as_os_str) != parent.map(Path::as_os_str)
+        });
         if (switched && !self.cross_directory)
             || self.expanded + size > GROUP_OUTPUT
             || self.group_bytes + len > self.group_limit
@@ -376,12 +386,32 @@ impl Batch {
         #[cfg(windows)]
         let wide = self.window.wide;
         #[cfg(windows)]
+        let shared = if !self.cross_directory && self.group_entries == 64 {
+            // Смена папки всегда завершает группу. Полное имя вновь
+            // проверяется перед NtCreateFile, даже при попадании в кэш.
+            let path = Path::new(&group[0].name).parent().unwrap_or(Path::new(""));
+            if self
+                .parent
+                .as_ref()
+                .is_none_or(|(p, _)| p.as_os_str() != path.as_os_str())
+            {
+                self.parent = Some((path.to_owned(), Default::default()));
+            }
+            self.parent.as_ref().map(|(_, handle)| handle.clone())
+        } else {
+            None
+        };
+        #[cfg(windows)]
         let use_port = self.iocp && count >= 4;
         let (tx, rx) = mpsc::channel();
         scope.spawn_fifo(move |_| {
             #[cfg(windows)]
             let _priority = wide.then(crate::zip_schedule::WritePriority::enter);
             let mut sink = Sink::new(Some(&root), false);
+            #[cfg(windows)]
+            {
+                sink.directory.shared = shared;
+            }
             let mut buffer = Vec::new();
             #[cfg(unix)]
             sink.synchronous();

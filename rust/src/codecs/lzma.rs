@@ -28,7 +28,18 @@ fn encode_symbol(
         if back > pos {
             continue;
         }
-        let len = common(data, pos, pos - back, max);
+        // Словарь уже измерил эту дистанцию до конца совпадения.
+        // Остальные варианты отбрасываем при первом отличии, не вызывая
+        // векторный поиск для заведомо проигрывающей ссылки.
+        let len = if back == normal.1 {
+            normal.0
+        } else if data[pos] != data[pos - back]
+            || data[pos + repeat.0] != data[pos - back + repeat.0]
+        {
+            continue;
+        } else {
+            common(data, pos, pos - back, max)
+        };
         if len > repeat.0 {
             repeat = (len, back);
             if len == max {
@@ -42,8 +53,12 @@ fn encode_symbol(
         n = 1;
     }
     model.symbol(r, &data[..pos], n, d, data[pos])?;
-    for i in pos + 1..pos + n {
-        find.put(data, i);
+    if n >= 65 {
+        find.insert_match(data, pos + 1, pos + n);
+    } else {
+        for i in pos + 1..pos + n {
+            find.put(data, i);
+        }
     }
     Ok(n.max(1))
 }

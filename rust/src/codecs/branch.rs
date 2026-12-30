@@ -155,6 +155,14 @@ fn ia64(b: &mut [u8], base: u32, adjust: impl Fn(u32, u32) -> u32) -> usize {
 fn x86(b: &mut [u8], base: u32, mask: &mut u32, adjust: impl Fn(u32, u32) -> u32) -> usize {
     let mut i = 0;
     while i + 5 <= b.len() {
+        if i.is_multiple_of(32) && i + 36 <= b.len() {
+            let skip = super::byte_scan::skip(b[i..].first_chunk().unwrap());
+            if skip != 0 {
+                *mask = (*mask << skip.min(3)) & 7;
+                i += skip;
+                continue;
+            }
+        }
         if b[i] & 0xfe != 0xe8 {
             *mask = (*mask << 1) & 7;
             i += 1;

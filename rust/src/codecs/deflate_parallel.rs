@@ -89,9 +89,88 @@ pub(super) fn append_batch(
     Ok(())
 }
 
+/// Кодирует начало PE штатными блоками без BFINAL, последний словарь —
+/// независимым DEFLATE. Отмена прерывает сборку, отказ ускорителя возвращает None.
+#[cfg(feature = "native-deflate")]
+pub(super) fn executable(data: &[u8]) -> io::Result<Option<Vec<u8>>> {
+    // Остаток от деления на размер порции может быть всего в несколько байт.
+    // Для окупаемости второго кодера выделяем ему не меньше половины порции.
+    let tail_len = (data.len() % STREAM_CHUNK).max(STREAM_CHUNK / 2);
+    let (prefix, tail) = data.split_at(data.len() - tail_len);
+    let encode_prefix = || {
+        let mut out = Writer::default();
+        if cfg!(windows) && prefix.len() <= STREAM_CHUNK {
+            // Для единственной порции не нужны повторное планирование
+            // в Rayon и промежуточный список частей перед объединением.
+            crate::checkpoint()?;
+            out.bytes.reserve(data.len() / 2);
+            append(&mut out, prefix, 5, false);
+        } else {
+            append_batch(&mut out, prefix, 5, false)?;
+        }
+        Ok::<_, io::Error>(out)
+    };
+    let encode_tail = || crate::native_deflate::executable_tail(tail);
+    let (head, suffix) = if cfg!(windows) {
+        // На широком пуле NTFS раньше начинаем последовательную часть.
+        // Параллельное начало файла доступно остальным работникам.
+        let (suffix, head) = rayon::join(encode_tail, encode_prefix);
+        (head, suffix)
+    } else {
+        rayon::join(encode_prefix, encode_tail)
+    };
+    let mut out = head?;
+    crate::checkpoint()?;
+    let Some(bytes) = suffix else { return Ok(None) };
+    // Stored с LEN=0 и NLEN=0xffff выравнивает начало последнего
+    // словаря по байту. Просто дописать нулевые биты между блоками нельзя.
+    if out.count != 0 {
+        out.put(0, 3);
+        out.align();
+        out.bytes.extend_from_slice(&[0, 0, 255, 255]);
+    }
+    out.bytes.extend_from_slice(&bytes);
+    Ok(Some(out.bytes))
+}
+
 #[cfg(test)]
 mod tests {
     use super::{Writer, merge};
+
+    #[cfg(feature = "native-deflate")]
+    #[test]
+    fn executable_tail_roundtrips_at_dictionary_boundaries() -> std::io::Result<()> {
+        use super::STREAM_CHUNK;
+        use std::io::Read;
+        // В одном потоке чередуются блоки Stored, длинные повторы и код.
+        let mut data = vec![0u8; 3 * STREAM_CHUNK + 1];
+        let mut state = 0x1234abcd_u32;
+        for (i, byte) in data.iter_mut().enumerate() {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            *byte = if i / 65536 % 3 == 0 {
+                state as u8
+            } else {
+                (i % 97) as u8
+            };
+        }
+        data[..2].copy_from_slice(b"MZ");
+        for size in [
+            STREAM_CHUNK + 1,
+            STREAM_CHUNK * 3 / 2,
+            STREAM_CHUNK * 2 - 1,
+            STREAM_CHUNK * 2,
+            data.len(),
+        ] {
+            let src = &data[..size];
+            let encoded = super::executable(src)?.expect("native DEFLATE unavailable");
+            let mut restored = Vec::new();
+            crate::bufread::DeflateDecoder::new(encoded.as_slice()).read_to_end(&mut restored)?;
+            assert!(restored == src, "size {size}");
+        }
+        Ok(())
+    }
 
     #[test]
     fn word_merge_preserves_all_bit_offsets() {

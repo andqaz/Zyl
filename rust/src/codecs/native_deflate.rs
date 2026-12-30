@@ -85,10 +85,9 @@ pub(super) fn encode(data: &[u8], level: u32) -> Option<Vec<u8>> {
         level == 5 && (32769..=1 << 20).contains(&data.len()) && data.starts_with(b"MZ");
     // Средние исходники с переносами строк хорошо обрабатываются целиком.
     // Три пробы исключают большинство двоичных файлов с текстовым заголовком.
-    let source = cfg!(all(windows, target_arch = "x86_64"))
-        && level == 5
+    let source = level == 5
         && !executable
-        && (32769..=128 << 10).contains(&data.len())
+        && (32769..=512 << 10).contains(&data.len())
         && [0, data.len() / 2, data.len() - 512]
             .into_iter()
             .all(|start| {
@@ -112,19 +111,36 @@ pub(super) fn encode(data: &[u8], level: u32) -> Option<Vec<u8>> {
     }
     // На коротких документах более глубокий поиск окупается за счёт
     // переиспользования таблиц. Явный выбор native сохраняет исходный уровень.
-    let level = if level == 5 && !source && MODE.as_str() != "native" {
-        if !executable {
-            7
-        } else if data.len() <= 256 << 10 {
-            // На коротких PE дополнительный поиск не задерживает
-            // обработку крупнейших записей в параллельной очереди.
+    let level = if level == 5 && MODE.as_str() != "native" {
+        // На PE второй уровень сохраняет больше дальних совпадений.
+        // Файлы свыше 1 МиБ остаются у параллельного кодера.
+        if executable {
             2
+        } else if source {
+            // Один словарь и более глубокий поиск сохраняют плотность
+            // на исходниках с повторяющимися фрагментами.
+            6
         } else {
-            1
+            7
         }
     } else {
         level as i32
     };
+    compress(data, level)
+}
+
+/// Явный выбор кодека отключает гибрид до запуска параллельных задач.
+pub(super) fn automatic() -> bool {
+    MODE.is_empty()
+}
+
+/// Сжимает завершающую часть PE в независимый поток с выставленным BFINAL.
+/// При нехватке памяти вызывающий код повторяет запись штатным алгоритмом.
+pub(super) fn executable_tail(data: &[u8]) -> Option<Vec<u8>> {
+    compress(data, 2)
+}
+
+fn compress(data: &[u8], level: i32) -> Option<Vec<u8>> {
     ENCODER.with_borrow_mut(|slot| {
         if slot.as_ref().is_none_or(|e| e.level != level) {
             // Вызывающий код ограничивает уровень диапазоном 1..=9.

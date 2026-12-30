@@ -96,13 +96,20 @@ pub(super) fn prepare(batch: &mut [Source], pool: &mut Option<rayon::ThreadPool>
     Ok(())
 }
 
-/// Ограниченная очередь независимых файлов 7z. При заполнении входные
-/// данные занимают меньше 4 МиБ. Порядок задаётся обходом, а не работниками.
+/// Более крупные файлы читаются напрямую без промежуточного буфера.
+pub(super) const MAX_INDEPENDENT: u64 = 8 << 20;
+const BATCH_BYTES: u64 = 32 << 20;
+
+/// Задания хранят только путь и метаданные до запуска на рабочем потоке.
+/// Очередь ограничена 128 файлами и 40 МиБ несжатых данных.
 #[derive(Default)]
-pub(super) struct Independent(Vec<(seven::ArchiveEntry, Source)>);
+pub(super) struct Independent {
+    entries: Vec<(seven::ArchiveEntry, Source)>,
+    bytes: u64,
+}
 
 impl Independent {
-    /// Передаёт короткий файл без фильтра на отложенное чтение по пути.
+    /// Откладывает открытие файла и запоминает размер и время изменения.
     /// Возвращает true при заполнении очереди или ошибку чтения времени файла.
     pub(super) fn enqueue(
         &mut self,
@@ -110,11 +117,12 @@ impl Independent {
         name: &str,
         meta: &Metadata,
     ) -> Result<bool> {
-        self.0.push((
+        self.entries.push((
             seven::ArchiveEntry::from_metadata(meta, name.to_owned()),
-            Source::pending(path, meta)?,
+            Source::Pending(path.to_owned(), meta.len() as usize, meta.modified()?),
         ));
-        Ok(self.0.len() >= 64)
+        self.bytes += meta.len();
+        Ok(self.entries.len() >= 128 || self.bytes >= BATCH_BYTES)
     }
 
     /// Завершает кодирование перед сменой типа записи или закрытием архива.
@@ -124,19 +132,24 @@ impl Independent {
         writer: &mut seven::ArchiveWriter<W>,
         level: u32,
     ) -> Result<()> {
-        if self.0.is_empty() {
+        if self.entries.is_empty() {
             return Ok(());
         }
         let encode = |(entry, mut source): (seven::ArchiveEntry, Source)| -> Result<_> {
             source.prepare()?;
-            seven::PreparedEntry::encode(entry, source, level)
+            let Source::Memory(data) = source else {
+                anyhow::bail!("missing 7z buffer")
+            };
+            seven::PreparedEntry::encode_buffered(entry, data.into_inner(), level)
         };
-        let pending = std::mem::take(&mut self.0);
-        let encoded: Vec<Result<_>> = if pending.len() >= 12 {
-            pending.into_par_iter().map(encode).collect()
-        } else {
-            pending.into_iter().map(encode).collect()
-        };
+        let pending = std::mem::take(&mut self.entries);
+        let bytes = std::mem::take(&mut self.bytes);
+        let encoded: Vec<Result<_>> =
+            if pending.len() >= 12 || (pending.len() > 1 && bytes >= SMALL) {
+                pending.into_par_iter().map(encode).collect()
+            } else {
+                pending.into_iter().map(encode).collect()
+            };
         for item in encoded {
             crate::control::checkpoint()?;
             writer.append_prepared(item?)?;

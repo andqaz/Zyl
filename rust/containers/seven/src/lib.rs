@@ -4,6 +4,7 @@ mod aes;
 mod catalog;
 mod decode;
 mod header;
+mod parallel;
 mod read;
 mod write;
 use anyhow::{Result, ensure};
@@ -135,7 +136,7 @@ impl ArchiveEntry {
         self.anti
     }
 }
-#[derive(Default)]
+#[derive(Default, Clone)]
 struct Coder {
     id: Vec<u8>,
     props: Vec<u8>,
@@ -150,7 +151,7 @@ struct Segment {
     crc: Option<u32>,
 }
 /// Блок связанных потоков и диапазонов входного файла.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct Block {
     coders: Vec<Coder>,
     links: Vec<Option<usize>>,

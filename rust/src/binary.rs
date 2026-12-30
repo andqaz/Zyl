@@ -7,12 +7,24 @@ const TILE: usize = 16384;
 fn stride(tile: &[u8]) -> Option<usize> {
     let mut best = (0, 0);
     for width in 25..=256.min(tile.len() / 8) {
-        let score = (0..96)
-            .filter(|&i| {
-                let pos = i * (tile.len() - width) / 96;
-                tile[pos].wrapping_sub(tile[pos + width]).wrapping_add(2) <= 4
-            })
-            .count();
+        // При равенстве остаётся первая ширина. Прекращаем поиск,
+        // когда даже все оставшиеся совпадения не изменят выбор.
+        let required = (best.0 + 1).max(36);
+        let mut score = 0;
+        let span = tile.len() - width;
+        for chunk in (0..96).step_by(8) {
+            if score + (96 - chunk) < required {
+                break;
+            }
+            for i in chunk..chunk + 8 {
+                let pos = i * span / 96;
+                score +=
+                    usize::from(tile[pos].wrapping_sub(tile[pos + width]).wrapping_add(2) <= 4);
+            }
+        }
+        if score == 96 {
+            return Some(width);
+        }
         if score > best.0 {
             best = (score, width);
         }

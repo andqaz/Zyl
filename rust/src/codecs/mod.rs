@@ -9,6 +9,7 @@ pub use bcj2_write::{BranchStreams, split_branches};
 pub mod branch;
 mod branch_io;
 pub mod brotli;
+mod byte_scan;
 pub mod bz;
 pub mod crc32;
 mod deflate;

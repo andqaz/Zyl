@@ -1,5 +1,5 @@
 //! Создание обычных файлов NTFS относительно открытой папки.
-//! Дескриптор используется только одним писателем и только внутри рабочего
+//! Общий дескриптор каталога доступен только для обхода внутри рабочего
 //! дерева, до размещения ссылок. Передаём ядру одно проверенное имя.
 use std::{
     fs::File,
@@ -11,6 +11,7 @@ use std::{
     },
     path::{Path, PathBuf},
     ptr,
+    sync::{Arc, OnceLock},
 };
 use windows_sys::{
     Wdk::{
@@ -31,8 +32,13 @@ use windows_sys::{
     },
 };
 
+/// Один открытый каталог на соседние порции ZIP. После закрытия очереди
+/// дескриптор освобождается до создания ссылок и публикации результата.
+pub(crate) type SharedParent = Arc<OnceLock<(PathBuf, File)>>;
+
 #[derive(Default)]
 pub(crate) struct Directory {
+    pub(crate) shared: Option<SharedParent>,
     active: Option<(PathBuf, File)>,
     wide: Vec<u16>,
 }
@@ -42,18 +48,31 @@ impl Directory {
     /// Размер файла меняется только при записи. Для больших и пустых записей
     /// оставляем обычное поведение, не резервируя место по данным из заголовка.
     pub(crate) fn create_sized(&mut self, path: &Path, size: u64) -> io::Result<File> {
-        self.create_mode(path, size, false)
+        self.create_mode(path, size, false, 128 << 10)
     }
 
     /// Создаёт новый файл для IOCP относительно того же открытого каталога.
     pub(crate) fn create_overlapped(&mut self, path: &Path, size: u64) -> io::Result<File> {
-        self.create_mode(path, size, true)
+        self.create_mode(path, size, true, 128 << 10)
     }
 
-    fn create_mode(&mut self, path: &Path, size: u64, overlapped: bool) -> io::Result<File> {
+    /// Резервирует место только для готового проверенного буфера.
+    /// Потоковые записи по-прежнему не доверяют размеру из заголовка.
+    pub(crate) fn create_buffered(&mut self, path: &Path, size: u64) -> io::Result<File> {
+        self.create_mode(path, size, false, 8 << 20)
+    }
+
+    fn create_mode(
+        &mut self,
+        path: &Path,
+        size: u64,
+        overlapped: bool,
+        sequential_limit: u64,
+    ) -> io::Result<File> {
         let parent = path.parent().ok_or(io::ErrorKind::InvalidInput)?;
         let leaf = path.file_name().ok_or(io::ErrorKind::InvalidInput)?;
-        let folder = match &self.active {
+        let cached = self.shared.as_ref().and_then(|slot| slot.get());
+        let folder = match cached.or(self.active.as_ref()) {
             Some((dir, file)) if dir.as_os_str() == parent.as_os_str() => file,
             _ => {
                 let handle = File::options()
@@ -74,7 +93,17 @@ impl Directory {
                         return options.write(true).create_new(true).open(path);
                     }
                 };
-                &self.active.insert((parent.to_owned(), file)).1
+                if let Some(slot) = &self.shared {
+                    // Работники могут открыть папку одновременно. Первый сохраняет
+                    // дескриптор, остальные закрывают собственные копии.
+                    let (dir, handle) = slot.get_or_init(|| (parent.to_owned(), file));
+                    if dir.as_os_str() != parent.as_os_str() {
+                        return Err(io::ErrorKind::InvalidInput.into());
+                    }
+                    handle
+                } else {
+                    &self.active.insert((parent.to_owned(), file)).1
+                }
             }
         };
         self.wide.clear();
@@ -98,7 +127,7 @@ impl Directory {
         };
         let allocation = size as i64;
         // Для коротких записей NTFS достаточно одной записи данных.
-        let hint = if (32769..=131072).contains(&size) {
+        let hint = if (32769..=sequential_limit).contains(&size) {
             &allocation as *const i64
         } else {
             ptr::null()
@@ -112,7 +141,7 @@ impl Directory {
         } else {
             // Короткая запись поступает целиком без позиционных операций.
             // Разреженные и перекрывающиеся записи не меняют режим кеша.
-            let sequential = if (1..=131072).contains(&size) {
+            let sequential = if (1..=sequential_limit).contains(&size) {
                 FILE_SEQUENTIAL_ONLY
             } else {
                 0

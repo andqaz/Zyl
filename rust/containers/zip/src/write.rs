@@ -375,7 +375,13 @@ impl<W: Write + Seek> ZipWriter<W> {
             return Ok(());
         }
         self.start_file(name, opts)?;
-        if io::copy(input, self)? != size {
+        let copied = if size >= 1 << 20 {
+            let mut buffered = io::BufReader::with_capacity(256 << 10, input);
+            io::copy(&mut buffered, self)?
+        } else {
+            io::copy(input, self)?
+        };
+        if copied != size {
             return Err(invalid());
         }
         Ok(())

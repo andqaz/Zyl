@@ -94,10 +94,14 @@ fn arm(mut state: u32, bytes: &[u8]) -> u32 {
 }
 
 #[cfg(target_arch = "x86_64")]
+#[path = "crc_wide.rs"]
+mod crc_wide;
+#[cfg(target_arch = "x86_64")]
 mod x86 {
+
     use std::arch::x86_64::*;
     // Остаток x^degree по полиному IEEE в отражённом представлении.
-    const fn factor(degree: usize) -> i64 {
+    pub(super) const fn factor(degree: usize) -> i64 {
         let mut v = 1u32;
         let mut i = 0;
         while i < degree {
@@ -108,7 +112,7 @@ mod x86 {
     }
     #[target_feature(enable = "pclmulqdq")]
     #[inline]
-    fn combine(x: __m128i, k: __m128i, y: __m128i) -> __m128i {
+    pub(super) fn combine(x: __m128i, k: __m128i, y: __m128i) -> __m128i {
         _mm_xor_si128(
             y,
             _mm_xor_si128(
@@ -181,7 +185,15 @@ impl Hasher {
         #[cfg(target_arch = "x86_64")]
         if bytes.len() >= 128 && std::is_x86_feature_detected!("pclmulqdq") {
             // SAFETY: проверена поддержка PCLMUL, вход содержит полные группы.
-            self.0 = unsafe { x86::update(self.0, bytes) };
+            self.0 = if bytes.len() >= 1024
+                && std::is_x86_feature_detected!("avx2")
+                && std::is_x86_feature_detected!("vpclmulqdq")
+            {
+                // SAFETY: проверены все три расширения и минимальная длина.
+                unsafe { crc_wide::update(self.0, bytes) }
+            } else {
+                unsafe { x86::update(self.0, bytes) }
+            };
             return;
         }
         #[cfg(target_arch = "aarch64")]
@@ -208,7 +220,7 @@ mod tests {
         assert_eq!(hash(b"123456789"), 0xcbf43926);
         assert_eq!(hash(&[]), 0);
         let buf: Vec<_> = (0..10000).map(|n| ((n * 89) ^ (n >> 3)) as u8).collect();
-        for len in (0..512).chain([4095, 4096, 4097, 8192, 9999]) {
+        for len in (0..1281).chain([4095, 4096, 4097, 8192, 9999]) {
             let src = &buf[1..=len];
             let expected = !portable(!0, src);
             assert_eq!(hash(src), expected, "len {len}");

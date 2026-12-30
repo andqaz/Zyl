@@ -26,6 +26,34 @@ impl<const WIDE: bool> Finder<WIDE> {
         }
     }
 
+    /// Проверяет резервный индекс троек только после промаха основного.
+    /// Младшие биты позиции могут обернуться, поэтому сверяем сами байты.
+    #[inline(always)]
+    pub(super) fn machine_match(&mut self, src: &[u8], pos: usize, max: usize) -> (usize, usize) {
+        let hit = self.direct_match(src, pos, max);
+        if hit.0 != 0 || max < 3 {
+            return hit;
+        }
+        let key = Self::hash3(src, pos, 19);
+        let prev = std::mem::replace(&mut self.short[key], pos as u16);
+        let distance = (pos as u16).wrapping_sub(prev) as usize;
+        // Дальние тройки часто стоят дороже трёх литералов.
+        if (1..=4096).contains(&distance)
+            && distance <= pos
+            && src[pos - distance..pos - distance + 3] == src[pos..pos + 3]
+        {
+            return (3, distance);
+        }
+        hit
+    }
+
+    /// Выделяет небольшой индекс только на первом подходящем блоке.
+    pub(super) fn prepare_machine(&mut self) {
+        if self.short.is_empty() {
+            self.short.resize(1 << 13, 0);
+        }
+    }
+
     /// Проверяет одну ссылку в окне RFC 1951. Коллизия хеша даёт литерал.
     #[inline(always)]
     pub(super) fn direct_match(&mut self, src: &[u8], pos: usize, max: usize) -> (usize, usize) {
@@ -35,7 +63,11 @@ impl<const WIDE: bool> Finder<WIDE> {
             let prefix = u64::from_le_bytes(src[pos..pos + 8].try_into().unwrap());
             let key = (prefix as u32).wrapping_mul(0x9e3779b1) >> self.shift;
             let at = std::mem::replace(&mut self.heads[key as usize], pos as u32) as usize;
-            if at >= pos || pos - at > 32768 {
+            // Весь словарь относится к одной порции DEFLATE. Расширяем до
+            // вычитания, чтобы маркер пустой корзины u32::MAX даже на x86
+            // не превратился в допустимое расстояние при переполнении.
+            let distance = (pos as u64).wrapping_sub(at as u64);
+            if distance.wrapping_sub(1) >= 32768 {
                 return (0, 0);
             }
             let delta = prefix ^ u64::from_le_bytes(src[at..at + 8].try_into().unwrap());
@@ -47,7 +79,7 @@ impl<const WIDE: bool> Finder<WIDE> {
             } else {
                 delta.trailing_zeros() as usize / 8
             };
-            return (len, pos - at);
+            return (len, distance as usize);
         }
         if max < 4 {
             return (0, 0);
@@ -140,6 +172,35 @@ impl<const WIDE: bool> Finder<WIDE> {
         }
         for p in start..end {
             self.put(src, p);
+        }
+    }
+    /// Вставляет позиции длинной ссылки LZMA. В одноцветной серии все
+    /// тройки ведут в одну корзину, поэтому цепочка последовательна.
+    #[inline]
+    pub(super) fn insert_match(&mut self, src: &[u8], start: usize, end: usize) {
+        if !WIDE
+            && end >= start + 64
+            && src[start..start + 8] == [src[start]; 8]
+            && src[start..end - 1] == src[start + 1..end]
+        {
+            // Последние две тройки могут выходить за пределы серии.
+            let stop = end - 2;
+            let key = self.key(src, start);
+            let old = std::mem::replace(&mut self.heads[key], (stop - 1) as u32);
+            let mask = self.prev.len() - 1;
+            self.prev[start & mask] = old;
+            let mut i = start + 1;
+            while i < stop {
+                let first = i & mask;
+                let n = (stop - i).min(self.prev.len() - first);
+                for (k, link) in self.prev[first..first + n].iter_mut().enumerate() {
+                    *link = (i + k - 1) as u32;
+                }
+                i += n;
+            }
+            self.insert_range(src, stop, end);
+        } else {
+            self.insert_range(src, start, end);
         }
     }
     #[inline]
@@ -347,6 +408,15 @@ impl<const WIDE: bool> Finder<WIDE> {
 #[inline]
 pub(super) fn common(data: &[u8], p: usize, q: usize, max: usize) -> usize {
     let mut n = 0;
+    // Короткие совпадения и коллизии не должны оплачивать диспетчеризацию.
+    if max >= 72 {
+        let a = u64::from_le_bytes(data[p..p + 8].try_into().unwrap());
+        let b = u64::from_le_bytes(data[q..q + 8].try_into().unwrap());
+        if a != b {
+            return (a ^ b).trailing_zeros() as usize / 8;
+        }
+        n = 8 + super::byte_scan::prefix(&data[p + 8..p + max], &data[q + 8..q + max]);
+    }
     while n + 8 <= max {
         let a = u64::from_le_bytes(data[p + n..p + n + 8].try_into().unwrap());
         let b = u64::from_le_bytes(data[q + n..q + n + 8].try_into().unwrap());
@@ -374,6 +444,15 @@ pub(super) fn span<const WIDE: bool>(
     let mut store = false;
     let mut samples = [usize::MAX; 512];
     while end + 256 <= limit {
+        // В 20 одинаковых байтах уже 190 пар. При таком префиксе
+        // основной цикл заведомо не меняет таблицу проб словаря.
+        if data[end..end + 20] == [data[end]; 20] {
+            if store {
+                return (end, true);
+            }
+            end += 256;
+            continue;
+        }
         const RANDOM_PAIR_LIMIT: u32 = 166;
         let mut counts = [0u8; 256];
         let mut pairs = 0u32;
@@ -417,6 +496,49 @@ mod range_tests {
     use super::Finder;
 
     #[test]
+    fn machine_triples_respect_distance_and_window_wrap() {
+        for distance in [4, 4096, 4097, 65540] {
+            let mut data = vec![0; distance + 8];
+            data[..4].copy_from_slice(b"abc0");
+            data[distance..distance + 4].copy_from_slice(b"abc1");
+            let mut f = Finder::<true>::direct(data.len());
+            f.prepare_machine();
+            assert_eq!(f.machine_match(&data, 0, 8), (0, 0));
+            let hit = f.machine_match(&data, distance, 8);
+            assert_eq!(
+                hit,
+                if distance <= 4096 {
+                    (3, distance)
+                } else {
+                    (0, 0)
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn uniform_chain_matches_scalar_including_wrap() {
+        for start in [1, 4000, 4095, 8191] {
+            for n in [63, 64, 65, 272] {
+                let end = start + n;
+                let mut src = vec![42; end + 2];
+                src[end..].copy_from_slice(&[3, 5]);
+                let mut plain = Finder::<false>::new(src.len(), 4096, 5);
+                let mut fast = Finder::<false>::new(src.len(), 4096, 5);
+                for i in 0..end {
+                    plain.put(&src, i);
+                }
+                for i in 0..start {
+                    fast.put(&src, i);
+                }
+                fast.insert_match(&src, start, end);
+                assert_eq!(fast.heads, plain.heads);
+                assert_eq!(fast.prev, plain.prev);
+            }
+        }
+    }
+
+    #[test]
     fn five_keys_match_scalar_inserts_at_end_of_chunk() {
         let data = b"abcabcabcabcabcabc";
         for start in 0..=data.len() - 5 {
@@ -427,6 +549,22 @@ mod range_tests {
                 scalar.direct_range(data, i, i + 1);
             }
             assert_eq!(batch.heads, scalar.heads);
+        }
+    }
+
+    #[test]
+    fn direct_distance_includes_last_byte_of_window() {
+        let data = vec![42; 32769 + 16];
+        for distance in [1, 32767, 32768, 32769] {
+            let mut finder = Finder::<true>::direct(data.len());
+            assert_eq!(finder.direct_match(&data, 0, 16), (0, 0));
+            let expected = if distance <= 32768 {
+                (16, distance)
+            } else {
+                (0, 0)
+            };
+            assert_eq!(finder.direct_match(&data, distance, 16), expected);
+            assert_eq!(finder.direct_match(&data, distance, 16), (0, 0));
         }
     }
 

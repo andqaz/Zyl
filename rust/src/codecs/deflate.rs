@@ -211,7 +211,7 @@ fn header(out: &mut Writer, lit: &[u8], dist: &[u8]) {
 fn cost(lens: &[u8], freq: &[usize]) -> usize {
     lens.iter().zip(freq).map(|(&l, &n)| l as usize * n).sum()
 }
-fn block<const WIDE: bool, const DIRECT: bool>(
+fn block<const WIDE: bool, const DIRECT: bool, const SHORT: bool>(
     out: &mut Writer,
     data: &[u8],
     start: usize,
@@ -231,6 +231,7 @@ fn block<const WIDE: bool, const DIRECT: bool>(
         let cap = 258.min(end - pos);
         let (len, d) = match period {
             Some(distance) => (cap, distance),
+            None if SHORT => find.machine_match(data, pos, cap),
             None if DIRECT => find.direct_match(data, pos, cap),
             None => find.find(data, pos, cap),
         };
@@ -331,21 +332,31 @@ fn block<const WIDE: bool, const DIRECT: bool>(
     }
     let a = codes::<288>(&lit);
     let b = codes::<32>(&dist);
-    let mut tokens = seq.iter().copied().peekable();
-    while let Some(token) = tokens.next() {
+    let mut tokens = seq.as_slice();
+    while let Some((&token, remaining)) = tokens.split_first() {
+        tokens = remaining;
         let s = (token & 511) as usize;
         let bits = a[s].bits as usize;
         let width = a[s].len as usize;
         if s <= 256 {
-            // Два соседних литерала занимают не более 30 бит. В двоичных
-            // блоках такие пары часты и требуют всего одной записи.
+            // Три литерала занимают до 45 бит. Даже с остатком предыдущей
+            // записи они помещаются в одно слово. Ссылки всегда больше 256.
             #[cfg(target_pointer_width = "64")]
-            if let Some(next) = tokens.next_if(|&next| next <= 256) {
-                let t = next as usize;
-                out.put(
-                    bits | ((a[t].bits as usize) << width),
-                    width + a[t].len as usize,
-                );
+            if let [next @ 0..=256, rest @ ..] = tokens {
+                let t = a[*next as usize];
+                let pair = bits | ((t.bits as usize) << width);
+                let pair_len = width + t.len as usize;
+                tokens = rest;
+                if DIRECT && let [third @ 0..=256, tail @ ..] = rest {
+                    let u = a[*third as usize];
+                    out.put(
+                        pair | ((u.bits as usize) << pair_len),
+                        pair_len + u.len as usize,
+                    );
+                    tokens = tail;
+                } else {
+                    out.put(pair, pair_len);
+                }
                 continue;
             }
             out.put(bits, width);
@@ -378,7 +389,7 @@ fn append(out: &mut Writer, data: &[u8], level: u32, last: bool) {
     // окно. Сверяем полный хвост, одного совпадения префикса недостаточно.
     if level == 5 && data.len() >= 4096 && short_period(data) {
         let mut find = Finder::<false>::new(1024, 1024, level);
-        block::<false, false>(out, data, 0, data.len(), &mut find, &mut Vec::new(), last);
+        block::<false, false, false>(out, data, 0, data.len(), &mut find, &mut Vec::new(), last);
         return;
     }
     // На коротких данных дополнительный индекс дороже поиска.
@@ -412,6 +423,25 @@ fn short_period(data: &[u8]) -> bool {
         .is_some_and(|i| data[i..] == data[..data.len() - i])
 }
 
+/// Оценивает долю троек, у которых меняется следующий байт.
+/// Нули и длинные повторы не дают ложных голосов за короткий поиск.
+fn prefers_triples(data: &[u8]) -> bool {
+    const SAMPLE: usize = 512;
+    if data.len() < SAMPLE {
+        return false;
+    }
+    let mut last = [0u32; 512];
+    let mut changes = 0;
+    for bytes in data[..SAMPLE].windows(4) {
+        let word = u32::from_le_bytes(bytes.try_into().unwrap());
+        let key = ((word & 0xff_ffff).wrapping_mul(0x9e3779b1) >> 23) as usize;
+        let previous = std::mem::replace(&mut last[key], word);
+        let delta = previous ^ word;
+        changes += usize::from(previous != 0 && delta != 0 && delta & 0xff_ffff == 0);
+    }
+    changes >= SAMPLE * 15 / 100
+}
+
 fn encode_chunk<const WIDE: bool, const DIRECT: bool>(
     out: &mut Writer,
     data: &[u8],
@@ -426,12 +456,19 @@ fn encode_chunk<const WIDE: bool, const DIRECT: bool>(
 
     // Соседние блоки одной порции переиспользуют память списка символов.
     let mut seq = Vec::with_capacity(data.len().min(32768));
+    let machine = DIRECT && level == 5 && data.len() >= 128 << 10 && data.starts_with(b"MZ");
     let mut pos = 0;
     loop {
         // В исполняемых файлах код, таблицы и ресурсы имеют разную
         // статистику. Обновляем дерево чаще, сохраняя историю словаря.
         let limit = if WIDE && !DIRECT { 32768 } else { 65535 };
-        let (mut end, store) = super::matches::span(data, pos, limit, &find);
+        let (mut end, store) = if machine {
+            // Блок 32 КиБ сохраняет историю соседней секции. Точный
+            // выбор Stored, Fixed или Dynamic остаётся в block.
+            ((pos + 32768).min(data.len()), false)
+        } else {
+            super::matches::span(data, pos, limit, &find)
+        };
         // Для смешанных двоичных файлов короткие участки с разной
         // энтропией выгоднее обслуживать одним деревом Хаффмана.
         if !store && level == 5 && data.len() > 32768 && end - pos < 8192 && end < data.len() {
@@ -452,8 +489,11 @@ fn encode_chunk<const WIDE: bool, const DIRECT: bool>(
                     find.insert_range(data, pos, end);
                 }
             }
+        } else if machine && prefers_triples(&data[pos..end]) {
+            find.prepare_machine();
+            end = block::<WIDE, DIRECT, true>(out, data, pos, end, &mut find, &mut seq, last);
         } else {
-            end = block::<WIDE, DIRECT>(out, data, pos, end, &mut find, &mut seq, last);
+            end = block::<WIDE, DIRECT, false>(out, data, pos, end, &mut find, &mut seq, last);
         }
         if end == data.len() {
             break;
@@ -537,6 +577,16 @@ impl DeflateEncoder<Vec<u8>> {
             && let Some(output) = crate::native_deflate::encode(data, level.level())
         {
             crate::checkpoint()?;
+            return Ok(output);
+        }
+        #[cfg(feature = "native-deflate")]
+        if level.level() == 5
+            && (STREAM_CHUNK + 1..=8 << 20).contains(&data.len())
+            && data.starts_with(b"MZ")
+            && rayon::current_num_threads() > 1
+            && crate::native_deflate::automatic()
+            && let Some(output) = parallel::executable(data)?
+        {
             return Ok(output);
         }
         Self::encode_slice(data, level)
@@ -639,3 +689,18 @@ const fn slots<const N: usize>(table: &[usize]) -> [u8; N] {
 }
 const LEN_SLOT: [u8; 259] = slots(&LENGTH);
 static DIST_SLOT: [u8; 32769] = slots(&DISTANCE);
+
+#[cfg(test)]
+mod machine_tests {
+    #[test]
+    fn selects_short_matches_only_for_varying_suffixes() {
+        let mut data = Vec::new();
+        for n in 0..128u8 {
+            data.extend_from_slice(&[0x48, 0x8b, 0x45, n]);
+        }
+        assert!(super::prefers_triples(&data));
+        assert!(!super::prefers_triples(&data[..511]));
+        assert!(!super::prefers_triples(&[0; 512]));
+        assert!(!super::prefers_triples(&[0xff; 512]));
+    }
+}
