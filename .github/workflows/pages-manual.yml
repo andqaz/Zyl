@@ -1,0 +1,40 @@
+# Ручная публикация статического сайта из docs, если очередь обычной сборки Pages недоступна.
+# Запуск разрешён только с main. Перед загрузкой проверяются ссылки на скрипты и версию.
+name: Publish static site on ARM64
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: zyl-pages-manual
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: docs
+      - name: Check download and benchmark versions
+        run: |
+          set -eu
+          version=$(grep -oE 'ZYL / [0-9]+\.[0-9]+\.[0-9]+' docs/index.html | head -1 | cut -d' ' -f3)
+          test -n "$version"
+          grep -Fq "const version = '$version'" docs/flight.js
+          grep -Fq "Zyl $version" docs/benchmarks.js
+          test -z "$(find docs -type l -print -quit)"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: docs
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
